@@ -6,6 +6,11 @@ extends RefCounted
 ## when the work is done.
 
 
+## A change for good (a lake made, a river dug): what is on its road plans
+## its way again, as round a fire that never goes out.
+const FOR_GOOD_MS := 10 * 365 * 24 * 3600000
+
+
 ## terraformProblem: why `action` can't be done ("" when it can).
 static func problem(data: Dictionary, action: String, terrain: Variant, distance: int, taken: bool, busy: bool, held := false, in_zone := false) -> String:
 	var rules: Dictionary = data.field.terraform
@@ -22,7 +27,8 @@ static func problem(data: Dictionary, action: String, terrain: Variant, distance
 		return "Land is reshaped within %d hexes of the village or in its forts' zones" % int(rules.range)
 	if busy:
 		return "Work is already under way there"
-	if terrain == null or not def.from.has(terrain):
+	# A river may be dug from a mountain's edge too (the other bank open land).
+	if terrain == null or (not def.from.has(terrain) and not terrain in def.get("alongside", [])):
 		return "That work cannot be done on this land"
 	return ""
 
@@ -60,8 +66,12 @@ static func reshape_problem(data: Dictionary, world: Dictionary, action: String,
 		if not (toward is Vector2i) or not HexMath.neighbors(cell).has(toward):
 			return "Choose a neighbouring hex for the river to run toward"
 		var there: Variant = land.terrain.get(LocalLand.key(toward))
-		if there == null or not def.from.has(there):
+		var here: Variant = land.terrain.get(LocalLand.key(cell))
+		if there == null or (not def.from.has(there) and not there in def.get("alongside", [])):
 			return "A river runs between land"
+		# Beside a mountain, the other bank must be open land.
+		if not (here != null and def.from.has(here)) and not def.from.has(there):
+			return "A river needs open land on one bank"
 		var key := LocalLand.edge_key(cell, toward)
 		if world.rivers.any(func(e: Dictionary) -> bool: return LocalLand.edge_key(e.a, e.b) == key):
 			return "A river runs there already"
@@ -322,6 +332,9 @@ static func on_done(server: LocalServer, world: Dictionary, event: Dictionary, c
 			if kept.size() != world.roads.size():
 				world.roads = kept
 				LocalArmies.relink_outposts(server, world, int(event.dueAt), changed)
+		# Nothing walks into it now: whatever is on a road through it goes round.
+		if server.data.terrain.terrain[def.from[terrain]].moveCost == null:
+			LocalDetours.avoid_fire(server, world, cell, int(event.dueAt) + FOR_GOOD_MS, int(event.dueAt))
 	# A forest a player set alight burnt out: it may wake the Leshen.
 	if def.has("fire") and int(work.get("generation", 0)) == 0 and work.get("villageId") != null:
 		LocalLeshen.maybe_rise(server, world, cell, int(event.dueAt), changed)
@@ -332,6 +345,10 @@ static func on_done(server: LocalServer, world: Dictionary, event: Dictionary, c
 			var ends := LocalServer._ordered(cell, work.toward)
 			# Dug across a road: a bridge stands over it.
 			world.rivers.append({"a": ends[0], "b": ends[1], "crossing": "standing" if work.get("bridge", false) else "none", "size": 1, "builtBy": null, "completesAt": null, "dug": true})
+		# Whatever is on a road across it now goes round (or over a bridge).
+		if not work.get("bridge", false):
+			for end in [cell, work.toward]:
+				LocalDetours.avoid_fire(server, world, end, int(event.dueAt) + FOR_GOOD_MS, int(event.dueAt))
 		# A long enough river line dug: the water god's blessing.
 		LocalBlessings.river_dug(server, world, int(event.dueAt), changed)
 	if work.villageId != null:

@@ -292,6 +292,7 @@ func _draw() -> void:
 	_clashes.show_battles(_ongoing_battles())
 
 	if has_hex(selected):
+		_draw_influence(Game.village_at(selected))
 		var outline := HexMath.corners(HexMath.to_pixel(selected, hex_size), hex_size * 0.92)
 		outline.append(outline[0])
 		draw_polyline(outline, SELECTION_COLOR, 4.0)
@@ -867,6 +868,37 @@ func _draw_fort(fort: Dictionary) -> void:
 	if fort.get("kind", "fort") == "fort":
 		_draw_fort_curtain(fort, c)
 	_draw_fort_body(fort, c)
+
+
+## Your village selected: how far its hand reaches, a faint line round the
+## hexes where it builds roads and walls (and its forts' zones), and a
+## dashed one round those where it reshapes the land.
+func _draw_influence(village: Dictionary) -> void:
+	if village.is_empty() or not Game.is_mine(village):
+		return
+	var home := Vector2i(int(village.q), int(village.r))
+	var id := int(village.id)
+	var reach := maxi(int(Game.data.field.road.range), int(Game.data.field.edgeWalls.range))
+	var shape := int(Game.data.field.terraform.range)
+	var forts: Array = Game.forts.filter(func(f: Dictionary) -> bool:
+		return f.get("kind", "fort") == "fort" and f.status == "standing" and f.get("villageId") != null and int(f.villageId) == id)
+	var cells := {}
+	for c in HexMath.spiral(home, reach):
+		cells[c] = true
+	for f in forts:
+		for c in HexMath.spiral(Vector2i(int(f.q), int(f.r)), LocalForts.zone_radius(Game.data, f.get("plots", {}))):
+			cells[c] = true
+	var within := func(c: Vector2i, radius: int) -> bool: return HexMath.distance(c, home) <= radius or LocalForts.in_zone(Game.data, Game.forts, id, c)
+	var color := Color(1.0, 0.96, 0.82, 0.55)
+	for c in cells:
+		var corners := HexMath.corners(HexMath.to_pixel(c, hex_size), hex_size)
+		for i in 6:
+			var n: Vector2i = c + HexMath.DIRECTIONS[i]
+			var side := _edge(corners, i)
+			if within.call(c, reach) and not within.call(n, reach):
+				draw_line(side[0], side[1], color, 2.5, true)
+			if within.call(c, shape) and not within.call(n, shape):
+				draw_dashed_line(side[0], side[1], Color(color, 0.45), 2.0, hex_size * 0.18, true)
 
 
 ## A wall along an edge: stakes for a palisade, timber on a stone footing,

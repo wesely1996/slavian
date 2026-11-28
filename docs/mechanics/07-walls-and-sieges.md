@@ -148,6 +148,18 @@ village builds them out in the land, and raises each one tier by tier.
 | 2 | 900 / 900 / 360 / 760 | 3 h |
 | 3 | 240 / 1,800 / 480 / 1,120 | 4.5 h |
 
+- **A wall made a gatehouse.** A standing wall of yours can be turned into a
+  gatehouse at its tier, so your own walls never shut you in. It costs what
+  the gatehouse costs beyond the wall, and takes the difference in time:
+
+| Tier | Making it a gatehouse (wood / stone / grain / iron) | Time |
+|---|---|---|
+| 1 | 400 / 40 / 120 / 400 | 30 min |
+| 2 | 450 / 450 / 180 / 730 | 1 h |
+| 3 | 120 / 900 / 240 / 1,060 | 1.5 h |
+
+  It keeps its tier, and stands as a wall until the gates are in.
+
 - **Nobody crosses a wall.** Armies, caravans, scouts, settlers and heroes
   go round it. A wall still being built for the first time is no
   obstacle yet. An army already on the march keeps its road.

@@ -23,6 +23,17 @@ export function wallTierSeconds(data: GameData, kind: WallKind, tier: number): n
   return kind === 'gate' ? seconds * data.field.edgeWalls.gatehouse.timeFactor : seconds;
 }
 
+// Making a standing wall of `tier` a gatehouse: what the gatehouse of that
+// tier costs and takes beyond the wall.
+export function gateConversion(data: GameData, tier: number): { cost: Resources; seconds: number } {
+  const gate = wallTierCost(data, 'gate', tier);
+  const wall = wallTierCost(data, 'wall', tier);
+  return {
+    cost: mapResources((r) => Math.max(0, gate[r] - wall[r])),
+    seconds: Math.max(0, wallTierSeconds(data, 'gate', tier) - wallTierSeconds(data, 'wall', tier)),
+  };
+}
+
 // How many game hours a horde takes to tear it down.
 export function breakHours(data: GameData, wall: { gate: boolean; tier: number }): number {
   const hours = data.field.edgeWalls.tiers[Math.max(1, wall.tier) - 1]!.breakHours;
