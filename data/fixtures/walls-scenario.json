@@ -39811,6 +39811,6662 @@
    }
   },
   {
+   "method": "POST",
+   "path": "/v1/villages/1/walls",
+   "body": {
+    "a": {
+     "q": -1,
+     "r": 2
+    },
+    "b": {
+     "q": -1,
+     "r": 1
+    },
+    "kind": "gate",
+    "bank": {
+     "q": -1,
+     "r": 2
+    }
+   },
+   "status": 200,
+   "response": {
+    "id": -1,
+    "name": "Walls",
+    "status": "running",
+    "inviteCode": null,
+    "speed": 50,
+    "maxPlayers": 1,
+    "hostAccountId": 1,
+    "startedAt": "2026-06-01T08:00:00.000Z",
+    "sanctity": 100,
+    "embers": 0,
+    "hatred": {},
+    "blessings": {
+     "water": null,
+     "forge": null,
+     "riverLine": 0
+    },
+    "difficulty": "baron",
+    "pvp": false,
+    "quietHours": null,
+    "ritualAt": null,
+    "endedAt": null,
+    "members": [
+     {
+      "accountId": 1,
+      "displayName": "You",
+      "clan": null,
+      "heroKind": "dobrynya",
+      "onboarding": {
+       "build": "2026-06-01T08:00:00.000Z",
+       "train": "2026-06-01T08:20:00.000Z"
+      },
+      "onboardingClaimed": {},
+      "bought": {},
+      "rallyVillageId": null,
+      "rallyFortId": null,
+      "merchantReadyAt": null,
+      "smithing": {},
+      "smithWork": null,
+      "embers": 0,
+      "armySlots": {
+       "used": 2,
+       "cap": 50
+      },
+      "ruinSearchReadyAt": null,
+      "research": {
+       "points": 0,
+       "perHour": 0,
+       "settledAt": null
+      }
+     }
+    ],
+    "villages": [
+     {
+      "id": 1,
+      "worldId": -1,
+      "ownerAccountId": 1,
+      "name": "Sosnovka",
+      "q": -2,
+      "r": 2,
+      "plots": {
+       "w": {
+        "level": 0,
+        "building": "wall"
+       },
+       "c0": {
+        "level": 1,
+        "building": "elder_hall"
+       },
+       "c1": {
+        "level": 0,
+        "building": null
+       },
+       "c2": {
+        "level": 1,
+        "building": "barracks"
+       },
+       "c3": {
+        "level": 0,
+        "building": null
+       },
+       "c4": {
+        "level": 0,
+        "building": null
+       },
+       "c5": {
+        "level": 0,
+        "building": null
+       },
+       "c6": {
+        "level": 0,
+        "building": null
+       },
+       "c7": {
+        "level": 0,
+        "building": null
+       },
+       "c8": {
+        "level": 0,
+        "building": null
+       },
+       "c9": {
+        "level": 0,
+        "building": null
+       },
+       "f0": {
+        "level": 0,
+        "building": "woodcutter"
+       },
+       "f1": {
+        "level": 0,
+        "building": "woodcutter"
+       },
+       "f2": {
+        "level": 0,
+        "building": "woodcutter"
+       },
+       "f3": {
+        "level": 0,
+        "building": "quarry"
+       },
+       "f4": {
+        "level": 0,
+        "building": "quarry"
+       },
+       "f5": {
+        "level": 0,
+        "building": "quarry"
+       },
+       "f6": {
+        "level": 0,
+        "building": "farm"
+       },
+       "f7": {
+        "level": 0,
+        "building": "farm"
+       },
+       "f8": {
+        "level": 0,
+        "building": "farm"
+       },
+       "f9": {
+        "level": 0,
+        "building": "farm"
+       },
+       "t0": {
+        "level": 0,
+        "building": null
+       },
+       "t1": {
+        "level": 0,
+        "building": null
+       },
+       "t2": {
+        "level": 0,
+        "building": null
+       },
+       "t3": {
+        "level": 0,
+        "building": null
+       },
+       "t4": {
+        "level": 0,
+        "building": null
+       },
+       "c10": {
+        "level": 0,
+        "building": null
+       },
+       "c11": {
+        "level": 0,
+        "building": null
+       },
+       "f10": {
+        "level": 0,
+        "building": "iron_mine"
+       },
+       "f11": {
+        "level": 0,
+        "building": "iron_mine"
+       }
+      },
+      "levels": {
+       "barracks": 1,
+       "elder_hall": 1
+      },
+      "queue": [],
+      "garrison": {
+       "spearman": 2
+      },
+      "away": {},
+      "stance": "balanced",
+      "maneuver": "encircle",
+      "besieged": false,
+      "adminUpkeep": 0,
+      "bonuses": {
+       "upkeep": 0.08,
+       "attack.all": 0.1,
+       "homeDefense": 0.06,
+       "season.grain": 1,
+       "attack.cavalry": 0.06,
+       "maneuver.flank": 0.2,
+       "maneuver.encircle": -0.1
+      },
+      "armyFloor": null,
+      "ruin": null,
+      "refuge": false,
+      "training": [],
+      "resources": {
+       "amounts": {
+        "iron": 7710,
+        "wood": 5630,
+        "grain": 7692,
+        "stone": 7370
+       },
+       "ratesPerHour": {
+        "iron": 150,
+        "wood": 450,
+        "grain": 773,
+        "stone": 300
+       },
+       "capacity": {
+        "iron": 1000,
+        "wood": 1000,
+        "grain": 1000,
+        "stone": 1000
+       },
+       "settledAt": "2026-06-01T08:51:00.000Z"
+      }
+     }
+    ],
+    "waves": [
+     {
+      "id": 1,
+      "index": 0,
+      "front": "south",
+      "status": "scheduled",
+      "threat": "Low",
+      "spawnAt": "2026-06-01T10:24:00.000Z",
+      "spawn": null,
+      "targetVillageId": null,
+      "path": null,
+      "arrivesAt": null,
+      "endsAt": null,
+      "rampageEndsAt": null,
+      "struck": [],
+      "ritual": false,
+      "leaderId": null,
+      "hatred": 0,
+      "bandOf": null,
+      "errand": null,
+      "forecast": {
+       "spawn": {
+        "q": -7,
+        "r": 10
+       },
+       "targetVillageId": 1,
+       "path": [
+        [
+         -7,
+         10,
+         0
+        ],
+        [
+         -6,
+         9,
+         28800
+        ],
+        [
+         -5,
+         8,
+         57600
+        ],
+        [
+         -4,
+         7,
+         72000
+        ],
+        [
+         -4,
+         6,
+         86400
+        ],
+        [
+         -4,
+         5,
+         100800
+        ],
+        [
+         -4,
+         4,
+         115200
+        ],
+        [
+         -3,
+         3,
+         129600
+        ],
+        [
+         -2,
+         2,
+         144000
+        ]
+       ],
+       "arrivesAt": "2026-06-01T10:26:24.000Z"
+      }
+     },
+     {
+      "id": 2,
+      "index": 1,
+      "front": "north",
+      "status": "scheduled",
+      "threat": "Low",
+      "spawnAt": "2026-06-01T10:52:48.000Z",
+      "spawn": null,
+      "targetVillageId": null,
+      "path": null,
+      "arrivesAt": null,
+      "endsAt": null,
+      "rampageEndsAt": null,
+      "struck": [],
+      "ritual": false,
+      "leaderId": null,
+      "hatred": 0,
+      "bandOf": null,
+      "errand": null,
+      "forecast": {
+       "spawn": {
+        "q": 10,
+        "r": -8
+       },
+       "targetVillageId": null,
+       "path": [
+        [
+         10,
+         -8,
+         0
+        ],
+        [
+         9,
+         -8,
+         43200
+        ],
+        [
+         8,
+         -7,
+         72000
+        ],
+        [
+         7,
+         -6,
+         100800
+        ],
+        [
+         6,
+         -5,
+         115200
+        ],
+        [
+         5,
+         -5,
+         129600
+        ],
+        [
+         4,
+         -4,
+         144000
+        ],
+        [
+         3,
+         -3,
+         158400
+        ],
+        [
+         2,
+         -2,
+         187200
+        ],
+        [
+         1,
+         -1,
+         201600
+        ],
+        [
+         0,
+         0,
+         216000
+        ]
+       ],
+       "arrivesAt": "2026-06-01T10:56:24.000Z"
+      }
+     }
+    ],
+    "scouting": [],
+    "ruinSearches": [],
+    "battles": [],
+    "raids": [],
+    "expeditions": [],
+    "research": [],
+    "heroes": [
+     {
+      "accountId": 1,
+      "kind": "dobrynya",
+      "name": "Dobrynya",
+      "status": "home",
+      "villageId": 1,
+      "armyId": null,
+      "level": 1,
+      "xp": 0,
+      "xpToNext": 30,
+      "skillPoints": 0,
+      "skills": {},
+      "gear": {},
+      "inventory": [],
+      "bonuses": {},
+      "path": null,
+      "departsAt": null,
+      "arrivesAt": null,
+      "woundedUntil": null,
+      "quest": null,
+      "offers": [
+       {
+        "id": "5:shrine",
+        "kind": "shrine",
+        "front": null,
+        "siteId": null,
+        "distance": 5,
+        "hours": 9.666666666666666,
+        "xp": 80,
+        "risk": 0.05
+       },
+       {
+        "id": "5:hunt",
+        "kind": "hunt",
+        "front": null,
+        "siteId": null,
+        "distance": 3,
+        "hours": 5,
+        "xp": 30,
+        "risk": 0.2
+       },
+       {
+        "id": "5:ruins",
+        "kind": "ruins",
+        "front": null,
+        "siteId": 1,
+        "distance": 3,
+        "hours": 5,
+        "xp": 35,
+        "risk": 0.15
+       }
+      ],
+      "armyQuest": null
+     }
+    ],
+    "generals": [],
+    "leaders": [],
+    "orders": [],
+    "armies": [
+     {
+      "id": 2,
+      "ownerAccountId": 1,
+      "homeVillageId": 1,
+      "targetVillageId": 1,
+      "target": [
+       -2,
+       2
+      ],
+      "heroAccountId": null,
+      "generalId": null,
+      "orders": "garrison",
+      "stance": "balanced",
+      "maneuver": "encircle",
+      "loot": null,
+      "units": {
+       "spearman": 1
+      },
+      "status": "done",
+      "battleId": null,
+      "path": [
+       [
+        -1,
+        1,
+        0
+       ],
+       [
+        -2,
+        2,
+        14400
+       ]
+      ],
+      "departsAt": "2026-06-01T08:44:00.000Z",
+      "arrivesAt": "2026-06-01T08:44:14.400Z",
+      "leavesAt": null,
+      "returnsAt": null,
+      "supply": 0,
+      "supplyAt": "2026-06-01T08:44:14.400Z",
+      "hungrySince": null,
+      "wagonFortAt": null,
+      "returnHome": false,
+      "raid": null,
+      "quarteredAt": null,
+      "respond": true,
+      "post": null,
+      "groupId": null
+     },
+     {
+      "id": 1,
+      "ownerAccountId": 1,
+      "homeVillageId": 1,
+      "targetVillageId": 1,
+      "target": [
+       -2,
+       2
+      ],
+      "heroAccountId": null,
+      "generalId": null,
+      "orders": "garrison",
+      "stance": "balanced",
+      "maneuver": "encircle",
+      "loot": null,
+      "units": {
+       "spearman": 1
+      },
+      "status": "done",
+      "battleId": null,
+      "path": [
+       [
+        -1,
+        2,
+        0
+       ],
+       [
+        -1,
+        1,
+        14400
+       ],
+       [
+        -2,
+        2,
+        28800
+       ]
+      ],
+      "departsAt": "2026-06-01T08:33:00.000Z",
+      "arrivesAt": "2026-06-01T08:33:28.800Z",
+      "leavesAt": null,
+      "returnsAt": null,
+      "supply": 0,
+      "supplyAt": "2026-06-01T08:33:28.800Z",
+      "hungrySince": null,
+      "wagonFortAt": null,
+      "returnHome": false,
+      "raid": null,
+      "quarteredAt": null,
+      "respond": true,
+      "post": null,
+      "groupId": null
+     }
+    ],
+    "armyGroups": [],
+    "forts": [],
+    "camps": [
+     {
+      "id": 1,
+      "kind": "bandit",
+      "front": "south",
+      "q": 1,
+      "r": 1,
+      "size": 4,
+      "waveId": null,
+      "reward": null,
+      "endsAt": null,
+      "quest": null
+     },
+     {
+      "id": 2,
+      "kind": "captives",
+      "front": "south",
+      "q": -6,
+      "r": 8,
+      "size": 6,
+      "waveId": null,
+      "reward": {
+       "units": {
+        "archer": 4
+       }
+      },
+      "endsAt": "2026-06-01T09:26:24.000Z",
+      "quest": null
+     }
+    ],
+    "sites": [
+     {
+      "id": 1,
+      "kind": "kurgan",
+      "q": -5,
+      "r": 5,
+      "status": "unexplored",
+      "guardians": null,
+      "exploredBy": null,
+      "find": null,
+      "exploredAt": null,
+      "hard": false,
+      "endsAt": null,
+      "quest": null
+     },
+     {
+      "id": 2,
+      "kind": "kurgan",
+      "q": 5,
+      "r": -5,
+      "status": "unexplored",
+      "guardians": null,
+      "exploredBy": null,
+      "find": null,
+      "exploredAt": null,
+      "hard": false,
+      "endsAt": null,
+      "quest": null
+     },
+     {
+      "id": 3,
+      "kind": "sunken_shrine",
+      "q": 6,
+      "r": 2,
+      "status": "unexplored",
+      "guardians": null,
+      "exploredBy": null,
+      "find": null,
+      "exploredAt": null,
+      "hard": false,
+      "endsAt": null,
+      "quest": null
+     },
+     {
+      "id": 4,
+      "kind": "frozen_ruin",
+      "q": 2,
+      "r": -9,
+      "status": "unexplored",
+      "guardians": null,
+      "exploredBy": null,
+      "find": null,
+      "exploredAt": null,
+      "hard": false,
+      "endsAt": null,
+      "quest": null
+     },
+     {
+      "id": 5,
+      "kind": "frozen_ruin",
+      "q": 9,
+      "r": -9,
+      "status": "unexplored",
+      "guardians": null,
+      "exploredBy": null,
+      "find": null,
+      "exploredAt": null,
+      "hard": false,
+      "endsAt": null,
+      "quest": null
+     },
+     {
+      "id": 6,
+      "kind": "kurgan",
+      "q": 1,
+      "r": 4,
+      "status": "unexplored",
+      "guardians": null,
+      "exploredBy": null,
+      "find": null,
+      "exploredAt": null,
+      "hard": true,
+      "endsAt": null,
+      "quest": "relic"
+     }
+    ],
+    "lore": [],
+    "achievements": [],
+    "shipyards": [],
+    "bridge": {
+     "stage": 0,
+     "embers": 0,
+     "quests": {},
+     "status": "open",
+     "donated": {
+      "iron": 0,
+      "wood": 0,
+      "grain": 0,
+      "stone": 0
+     },
+     "raisedAt": null,
+     "stageStartedAt": "2026-06-01T08:00:00.000Z",
+     "sanctityAtStart": 100
+    },
+    "fear": [],
+    "delegations": [],
+    "delegationLog": [],
+    "run": null,
+    "caravans": [],
+    "vault": {
+     "level": 1,
+     "amounts": {
+      "iron": 0,
+      "wood": 0,
+      "grain": 0,
+      "stone": 0
+     },
+     "capacity": 3000,
+     "upgradingTo": null,
+     "upgradeCompletesAt": null
+    },
+    "bounties": [],
+    "map": {
+     "radius": 10,
+     "activeFronts": [
+      "north",
+      "south"
+     ],
+     "hexes": [
+      [
+       0,
+       -10,
+       "ice"
+      ],
+      [
+       1,
+       -10,
+       "ice"
+      ],
+      [
+       2,
+       -10,
+       "ice"
+      ],
+      [
+       3,
+       -10,
+       "ice"
+      ],
+      [
+       4,
+       -10,
+       "ice"
+      ],
+      [
+       5,
+       -10,
+       "ice"
+      ],
+      [
+       6,
+       -10,
+       "dark_forest"
+      ],
+      [
+       7,
+       -10,
+       "dark_forest"
+      ],
+      [
+       8,
+       -10,
+       "dark_forest"
+      ],
+      [
+       9,
+       -10,
+       "ice"
+      ],
+      [
+       10,
+       -10,
+       "ice"
+      ],
+      [
+       -1,
+       -9,
+       "dark_forest"
+      ],
+      [
+       0,
+       -9,
+       "dark_forest"
+      ],
+      [
+       1,
+       -9,
+       "dark_forest"
+      ],
+      [
+       2,
+       -9,
+       "dark_forest"
+      ],
+      [
+       3,
+       -9,
+       "dark_forest"
+      ],
+      [
+       4,
+       -9,
+       "dark_forest"
+      ],
+      [
+       5,
+       -9,
+       "dark_forest"
+      ],
+      [
+       6,
+       -9,
+       "dark_forest"
+      ],
+      [
+       7,
+       -9,
+       "dark_forest"
+      ],
+      [
+       8,
+       -9,
+       "dark_forest"
+      ],
+      [
+       9,
+       -9,
+       "dark_forest"
+      ],
+      [
+       10,
+       -9,
+       "dark_forest"
+      ],
+      [
+       -2,
+       -8,
+       "dark_forest"
+      ],
+      [
+       -1,
+       -8,
+       "dark_forest"
+      ],
+      [
+       0,
+       -8,
+       "forest"
+      ],
+      [
+       1,
+       -8,
+       "plains"
+      ],
+      [
+       2,
+       -8,
+       "plains"
+      ],
+      [
+       3,
+       -8,
+       "plains"
+      ],
+      [
+       4,
+       -8,
+       "plains"
+      ],
+      [
+       5,
+       -8,
+       "hills"
+      ],
+      [
+       6,
+       -8,
+       "mountain"
+      ],
+      [
+       7,
+       -8,
+       "wooded_hills"
+      ],
+      [
+       8,
+       -8,
+       "wooded_hills"
+      ],
+      [
+       9,
+       -8,
+       "dark_forest"
+      ],
+      [
+       10,
+       -8,
+       "dark_forest"
+      ],
+      [
+       -3,
+       -7,
+       "ocean"
+      ],
+      [
+       -2,
+       -7,
+       "dark_forest"
+      ],
+      [
+       -1,
+       -7,
+       "plains"
+      ],
+      [
+       0,
+       -7,
+       "plains"
+      ],
+      [
+       1,
+       -7,
+       "plains"
+      ],
+      [
+       2,
+       -7,
+       "plains"
+      ],
+      [
+       3,
+       -7,
+       "plains"
+      ],
+      [
+       4,
+       -7,
+       "plains"
+      ],
+      [
+       5,
+       -7,
+       "plains"
+      ],
+      [
+       6,
+       -7,
+       "hills"
+      ],
+      [
+       7,
+       -7,
+       "forest"
+      ],
+      [
+       8,
+       -7,
+       "forest"
+      ],
+      [
+       9,
+       -7,
+       "dark_forest"
+      ],
+      [
+       10,
+       -7,
+       "ocean"
+      ],
+      [
+       -4,
+       -6,
+       "ocean"
+      ],
+      [
+       -3,
+       -6,
+       "ocean"
+      ],
+      [
+       -2,
+       -6,
+       "forest"
+      ],
+      [
+       -1,
+       -6,
+       "plains"
+      ],
+      [
+       0,
+       -6,
+       "hills"
+      ],
+      [
+       1,
+       -6,
+       "mountain"
+      ],
+      [
+       2,
+       -6,
+       "plains"
+      ],
+      [
+       3,
+       -6,
+       "plains"
+      ],
+      [
+       4,
+       -6,
+       "plains"
+      ],
+      [
+       5,
+       -6,
+       "plains"
+      ],
+      [
+       6,
+       -6,
+       "forest"
+      ],
+      [
+       7,
+       -6,
+       "forest"
+      ],
+      [
+       8,
+       -6,
+       "forest"
+      ],
+      [
+       9,
+       -6,
+       "ocean"
+      ],
+      [
+       10,
+       -6,
+       "ocean"
+      ],
+      [
+       -5,
+       -5,
+       "ocean"
+      ],
+      [
+       -4,
+       -5,
+       "ocean"
+      ],
+      [
+       -3,
+       -5,
+       "swamp"
+      ],
+      [
+       -2,
+       -5,
+       "forest"
+      ],
+      [
+       -1,
+       -5,
+       "plains"
+      ],
+      [
+       0,
+       -5,
+       "mountain"
+      ],
+      [
+       1,
+       -5,
+       "mountain"
+      ],
+      [
+       2,
+       -5,
+       "plains"
+      ],
+      [
+       3,
+       -5,
+       "plains"
+      ],
+      [
+       4,
+       -5,
+       "plains"
+      ],
+      [
+       5,
+       -5,
+       "plains"
+      ],
+      [
+       6,
+       -5,
+       "plains"
+      ],
+      [
+       7,
+       -5,
+       "forest"
+      ],
+      [
+       8,
+       -5,
+       "forest"
+      ],
+      [
+       9,
+       -5,
+       "ocean"
+      ],
+      [
+       10,
+       -5,
+       "ocean"
+      ],
+      [
+       -6,
+       -4,
+       "ocean"
+      ],
+      [
+       -5,
+       -4,
+       "ocean"
+      ],
+      [
+       -4,
+       -4,
+       "forest"
+      ],
+      [
+       -3,
+       -4,
+       "lake"
+      ],
+      [
+       -2,
+       -4,
+       "plains"
+      ],
+      [
+       -1,
+       -4,
+       "mountain"
+      ],
+      [
+       0,
+       -4,
+       "hills"
+      ],
+      [
+       1,
+       -4,
+       "plains"
+      ],
+      [
+       2,
+       -4,
+       "plains"
+      ],
+      [
+       3,
+       -4,
+       "plains"
+      ],
+      [
+       4,
+       -4,
+       "plains"
+      ],
+      [
+       5,
+       -4,
+       "forest"
+      ],
+      [
+       6,
+       -4,
+       "forest"
+      ],
+      [
+       7,
+       -4,
+       "forest"
+      ],
+      [
+       8,
+       -4,
+       "forest"
+      ],
+      [
+       9,
+       -4,
+       "ocean"
+      ],
+      [
+       10,
+       -4,
+       "ocean"
+      ],
+      [
+       -7,
+       -3,
+       "ocean"
+      ],
+      [
+       -6,
+       -3,
+       "ocean"
+      ],
+      [
+       -5,
+       -3,
+       "forest"
+      ],
+      [
+       -4,
+       -3,
+       "forest"
+      ],
+      [
+       -3,
+       -3,
+       "forest"
+      ],
+      [
+       -2,
+       -3,
+       "plains"
+      ],
+      [
+       -1,
+       -3,
+       "plains"
+      ],
+      [
+       0,
+       -3,
+       "hills"
+      ],
+      [
+       1,
+       -3,
+       "hills"
+      ],
+      [
+       2,
+       -3,
+       "plains"
+      ],
+      [
+       3,
+       -3,
+       "plains"
+      ],
+      [
+       4,
+       -3,
+       "plains"
+      ],
+      [
+       5,
+       -3,
+       "forest"
+      ],
+      [
+       6,
+       -3,
+       "forest"
+      ],
+      [
+       7,
+       -3,
+       "forest"
+      ],
+      [
+       8,
+       -3,
+       "forest"
+      ],
+      [
+       9,
+       -3,
+       "ocean"
+      ],
+      [
+       10,
+       -3,
+       "ocean"
+      ],
+      [
+       -8,
+       -2,
+       "ocean"
+      ],
+      [
+       -7,
+       -2,
+       "ocean"
+      ],
+      [
+       -6,
+       -2,
+       "hills"
+      ],
+      [
+       -5,
+       -2,
+       "forest"
+      ],
+      [
+       -4,
+       -2,
+       "lake"
+      ],
+      [
+       -3,
+       -2,
+       "forest"
+      ],
+      [
+       -2,
+       -2,
+       "plains"
+      ],
+      [
+       -1,
+       -2,
+       "plains"
+      ],
+      [
+       0,
+       -2,
+       "hills"
+      ],
+      [
+       1,
+       -2,
+       "hills"
+      ],
+      [
+       2,
+       -2,
+       "hills"
+      ],
+      [
+       3,
+       -2,
+       "forest"
+      ],
+      [
+       4,
+       -2,
+       "forest"
+      ],
+      [
+       5,
+       -2,
+       "forest"
+      ],
+      [
+       6,
+       -2,
+       "plains"
+      ],
+      [
+       7,
+       -2,
+       "forest"
+      ],
+      [
+       8,
+       -2,
+       "plains"
+      ],
+      [
+       9,
+       -2,
+       "ocean"
+      ],
+      [
+       10,
+       -2,
+       "ocean"
+      ],
+      [
+       -9,
+       -1,
+       "ocean"
+      ],
+      [
+       -8,
+       -1,
+       "ocean"
+      ],
+      [
+       -7,
+       -1,
+       "forest"
+      ],
+      [
+       -6,
+       -1,
+       "forest"
+      ],
+      [
+       -5,
+       -1,
+       "swamp"
+      ],
+      [
+       -4,
+       -1,
+       "swamp"
+      ],
+      [
+       -3,
+       -1,
+       "forest"
+      ],
+      [
+       -2,
+       -1,
+       "plains"
+      ],
+      [
+       -1,
+       -1,
+       "plains"
+      ],
+      [
+       0,
+       -1,
+       "hills"
+      ],
+      [
+       1,
+       -1,
+       "plains"
+      ],
+      [
+       2,
+       -1,
+       "hills"
+      ],
+      [
+       3,
+       -1,
+       "hills"
+      ],
+      [
+       4,
+       -1,
+       "plains"
+      ],
+      [
+       5,
+       -1,
+       "hills"
+      ],
+      [
+       6,
+       -1,
+       "plains"
+      ],
+      [
+       7,
+       -1,
+       "plains"
+      ],
+      [
+       8,
+       -1,
+       "plains"
+      ],
+      [
+       9,
+       -1,
+       "ocean"
+      ],
+      [
+       10,
+       -1,
+       "ocean"
+      ],
+      [
+       -10,
+       0,
+       "ocean"
+      ],
+      [
+       -9,
+       0,
+       "ocean"
+      ],
+      [
+       -8,
+       0,
+       "forest"
+      ],
+      [
+       -7,
+       0,
+       "forest"
+      ],
+      [
+       -6,
+       0,
+       "swamp"
+      ],
+      [
+       -5,
+       0,
+       "swamp"
+      ],
+      [
+       -4,
+       0,
+       "forest"
+      ],
+      [
+       -3,
+       0,
+       "forest"
+      ],
+      [
+       -2,
+       0,
+       "plains"
+      ],
+      [
+       -1,
+       0,
+       "plains"
+      ],
+      [
+       0,
+       0,
+       "holy_city"
+      ],
+      [
+       1,
+       0,
+       "plains"
+      ],
+      [
+       2,
+       0,
+       "plains"
+      ],
+      [
+       3,
+       0,
+       "hills"
+      ],
+      [
+       4,
+       0,
+       "mountain"
+      ],
+      [
+       5,
+       0,
+       "hills"
+      ],
+      [
+       6,
+       0,
+       "plains"
+      ],
+      [
+       7,
+       0,
+       "plains"
+      ],
+      [
+       8,
+       0,
+       "hills"
+      ],
+      [
+       9,
+       0,
+       "ocean"
+      ],
+      [
+       10,
+       0,
+       "ocean"
+      ],
+      [
+       -10,
+       1,
+       "ocean"
+      ],
+      [
+       -9,
+       1,
+       "ocean"
+      ],
+      [
+       -8,
+       1,
+       "hills"
+      ],
+      [
+       -7,
+       1,
+       "forest"
+      ],
+      [
+       -6,
+       1,
+       "forest"
+      ],
+      [
+       -5,
+       1,
+       "forest"
+      ],
+      [
+       -4,
+       1,
+       "forest"
+      ],
+      [
+       -3,
+       1,
+       "forest"
+      ],
+      [
+       -2,
+       1,
+       "plains"
+      ],
+      [
+       -1,
+       1,
+       "plains"
+      ],
+      [
+       0,
+       1,
+       "plains"
+      ],
+      [
+       1,
+       1,
+       "forest"
+      ],
+      [
+       2,
+       1,
+       "forest"
+      ],
+      [
+       3,
+       1,
+       "forest"
+      ],
+      [
+       4,
+       1,
+       "hills"
+      ],
+      [
+       5,
+       1,
+       "mountain"
+      ],
+      [
+       6,
+       1,
+       "hills"
+      ],
+      [
+       7,
+       1,
+       "hills"
+      ],
+      [
+       8,
+       1,
+       "ocean"
+      ],
+      [
+       9,
+       1,
+       "ocean"
+      ],
+      [
+       -10,
+       2,
+       "ocean"
+      ],
+      [
+       -9,
+       2,
+       "ocean"
+      ],
+      [
+       -8,
+       2,
+       "plains"
+      ],
+      [
+       -7,
+       2,
+       "forest"
+      ],
+      [
+       -6,
+       2,
+       "forest"
+      ],
+      [
+       -5,
+       2,
+       "forest"
+      ],
+      [
+       -4,
+       2,
+       "plains"
+      ],
+      [
+       -3,
+       2,
+       "forest"
+      ],
+      [
+       -2,
+       2,
+       "plains"
+      ],
+      [
+       -1,
+       2,
+       "plains"
+      ],
+      [
+       0,
+       2,
+       "plains"
+      ],
+      [
+       1,
+       2,
+       "swamp"
+      ],
+      [
+       2,
+       2,
+       "forest"
+      ],
+      [
+       3,
+       2,
+       "plains"
+      ],
+      [
+       4,
+       2,
+       "plains"
+      ],
+      [
+       5,
+       2,
+       "plains"
+      ],
+      [
+       6,
+       2,
+       "forest"
+      ],
+      [
+       7,
+       2,
+       "ocean"
+      ],
+      [
+       8,
+       2,
+       "ocean"
+      ],
+      [
+       -10,
+       3,
+       "ocean"
+      ],
+      [
+       -9,
+       3,
+       "ocean"
+      ],
+      [
+       -8,
+       3,
+       "plains"
+      ],
+      [
+       -7,
+       3,
+       "forest"
+      ],
+      [
+       -6,
+       3,
+       "forest"
+      ],
+      [
+       -5,
+       3,
+       "forest"
+      ],
+      [
+       -4,
+       3,
+       "plains"
+      ],
+      [
+       -3,
+       3,
+       "plains"
+      ],
+      [
+       -2,
+       3,
+       "forest"
+      ],
+      [
+       -1,
+       3,
+       "forest"
+      ],
+      [
+       0,
+       3,
+       "forest"
+      ],
+      [
+       1,
+       3,
+       "forest"
+      ],
+      [
+       2,
+       3,
+       "lake"
+      ],
+      [
+       3,
+       3,
+       "forest"
+      ],
+      [
+       4,
+       3,
+       "forest"
+      ],
+      [
+       5,
+       3,
+       "swamp"
+      ],
+      [
+       6,
+       3,
+       "ocean"
+      ],
+      [
+       7,
+       3,
+       "ocean"
+      ],
+      [
+       -10,
+       4,
+       "ocean"
+      ],
+      [
+       -9,
+       4,
+       "ocean"
+      ],
+      [
+       -8,
+       4,
+       "plains"
+      ],
+      [
+       -7,
+       4,
+       "forest"
+      ],
+      [
+       -6,
+       4,
+       "forest"
+      ],
+      [
+       -5,
+       4,
+       "plains"
+      ],
+      [
+       -4,
+       4,
+       "plains"
+      ],
+      [
+       -3,
+       4,
+       "forest"
+      ],
+      [
+       -2,
+       4,
+       "hills"
+      ],
+      [
+       -1,
+       4,
+       "plains"
+      ],
+      [
+       0,
+       4,
+       "plains"
+      ],
+      [
+       1,
+       4,
+       "plains"
+      ],
+      [
+       2,
+       4,
+       "forest"
+      ],
+      [
+       3,
+       4,
+       "hills"
+      ],
+      [
+       4,
+       4,
+       "wooded_hills"
+      ],
+      [
+       5,
+       4,
+       "ocean"
+      ],
+      [
+       6,
+       4,
+       "ocean"
+      ],
+      [
+       -10,
+       5,
+       "ocean"
+      ],
+      [
+       -9,
+       5,
+       "ocean"
+      ],
+      [
+       -8,
+       5,
+       "hills"
+      ],
+      [
+       -7,
+       5,
+       "plains"
+      ],
+      [
+       -6,
+       5,
+       "plains"
+      ],
+      [
+       -5,
+       5,
+       "plains"
+      ],
+      [
+       -4,
+       5,
+       "plains"
+      ],
+      [
+       -3,
+       5,
+       "plains"
+      ],
+      [
+       -2,
+       5,
+       "hills"
+      ],
+      [
+       -1,
+       5,
+       "plains"
+      ],
+      [
+       0,
+       5,
+       "plains"
+      ],
+      [
+       1,
+       5,
+       "hills"
+      ],
+      [
+       2,
+       5,
+       "mountain"
+      ],
+      [
+       3,
+       5,
+       "mountain"
+      ],
+      [
+       4,
+       5,
+       "ocean"
+      ],
+      [
+       5,
+       5,
+       "ocean"
+      ],
+      [
+       -10,
+       6,
+       "ocean"
+      ],
+      [
+       -9,
+       6,
+       "ocean"
+      ],
+      [
+       -8,
+       6,
+       "hills"
+      ],
+      [
+       -7,
+       6,
+       "plains"
+      ],
+      [
+       -6,
+       6,
+       "plains"
+      ],
+      [
+       -5,
+       6,
+       "plains"
+      ],
+      [
+       -4,
+       6,
+       "plains"
+      ],
+      [
+       -3,
+       6,
+       "hills"
+      ],
+      [
+       -2,
+       6,
+       "plains"
+      ],
+      [
+       -1,
+       6,
+       "plains"
+      ],
+      [
+       0,
+       6,
+       "hills"
+      ],
+      [
+       1,
+       6,
+       "mountain"
+      ],
+      [
+       2,
+       6,
+       "forest"
+      ],
+      [
+       3,
+       6,
+       "ocean"
+      ],
+      [
+       4,
+       6,
+       "ocean"
+      ],
+      [
+       -10,
+       7,
+       "ocean"
+      ],
+      [
+       -9,
+       7,
+       "hallowed"
+      ],
+      [
+       -8,
+       7,
+       "mountain"
+      ],
+      [
+       -7,
+       7,
+       "plains"
+      ],
+      [
+       -6,
+       7,
+       "plains"
+      ],
+      [
+       -5,
+       7,
+       "plains"
+      ],
+      [
+       -4,
+       7,
+       "plains"
+      ],
+      [
+       -3,
+       7,
+       "mountain"
+      ],
+      [
+       -2,
+       7,
+       "hills"
+      ],
+      [
+       -1,
+       7,
+       "plains"
+      ],
+      [
+       0,
+       7,
+       "mountain"
+      ],
+      [
+       1,
+       7,
+       "hills"
+      ],
+      [
+       2,
+       7,
+       "hallowed"
+      ],
+      [
+       3,
+       7,
+       "ocean"
+      ],
+      [
+       -10,
+       8,
+       "hallowed"
+      ],
+      [
+       -9,
+       8,
+       "hallowed"
+      ],
+      [
+       -8,
+       8,
+       "forest"
+      ],
+      [
+       -7,
+       8,
+       "forest"
+      ],
+      [
+       -6,
+       8,
+       "forest"
+      ],
+      [
+       -5,
+       8,
+       "forest"
+      ],
+      [
+       -4,
+       8,
+       "hills"
+      ],
+      [
+       -3,
+       8,
+       "hills"
+      ],
+      [
+       -2,
+       8,
+       "plains"
+      ],
+      [
+       -1,
+       8,
+       "hills"
+      ],
+      [
+       0,
+       8,
+       "hills"
+      ],
+      [
+       1,
+       8,
+       "hallowed"
+      ],
+      [
+       2,
+       8,
+       "hallowed"
+      ],
+      [
+       -10,
+       9,
+       "hallowed"
+      ],
+      [
+       -9,
+       9,
+       "hallowed"
+      ],
+      [
+       -8,
+       9,
+       "hallowed"
+      ],
+      [
+       -7,
+       9,
+       "hallowed"
+      ],
+      [
+       -6,
+       9,
+       "hallowed"
+      ],
+      [
+       -5,
+       9,
+       "hallowed"
+      ],
+      [
+       -4,
+       9,
+       "hallowed"
+      ],
+      [
+       -3,
+       9,
+       "hallowed"
+      ],
+      [
+       -2,
+       9,
+       "hallowed"
+      ],
+      [
+       -1,
+       9,
+       "hallowed"
+      ],
+      [
+       0,
+       9,
+       "hallowed"
+      ],
+      [
+       1,
+       9,
+       "hallowed"
+      ],
+      [
+       -10,
+       10,
+       "hallowed"
+      ],
+      [
+       -9,
+       10,
+       "hallowed"
+      ],
+      [
+       -8,
+       10,
+       "hallowed"
+      ],
+      [
+       -7,
+       10,
+       "hallowed"
+      ],
+      [
+       -6,
+       10,
+       "hallowed"
+      ],
+      [
+       -5,
+       10,
+       "hallowed"
+      ],
+      [
+       -4,
+       10,
+       "hallowed"
+      ],
+      [
+       -3,
+       10,
+       "hallowed"
+      ],
+      [
+       -2,
+       10,
+       "hallowed"
+      ],
+      [
+       -1,
+       10,
+       "hallowed"
+      ],
+      [
+       0,
+       10,
+       "hallowed"
+      ]
+     ],
+     "rivers": [
+      [
+       -19,
+       15,
+       -19,
+       16,
+       "none",
+       1
+      ],
+      [
+       -19,
+       16,
+       -20,
+       16,
+       "none",
+       1
+      ],
+      [
+       -18,
+       15,
+       -19,
+       16,
+       "none",
+       1
+      ],
+      [
+       -18,
+       15,
+       -18,
+       16,
+       "standing",
+       1
+      ],
+      [
+       -17,
+       14,
+       -17,
+       15,
+       "none",
+       1
+      ],
+      [
+       -17,
+       15,
+       -18,
+       15,
+       "none",
+       1
+      ],
+      [
+       -16,
+       13,
+       -16,
+       14,
+       "none",
+       1
+      ],
+      [
+       -16,
+       14,
+       -17,
+       14,
+       "none",
+       1
+      ],
+      [
+       -15,
+       13,
+       -16,
+       14,
+       "standing",
+       1
+      ],
+      [
+       -15,
+       13,
+       -15,
+       14,
+       "none",
+       1
+      ],
+      [
+       -15,
+       19,
+       -16,
+       19,
+       "none",
+       1
+      ],
+      [
+       -14,
+       12,
+       -14,
+       13,
+       "none",
+       1
+      ],
+      [
+       -14,
+       13,
+       -15,
+       13,
+       "none",
+       1
+      ],
+      [
+       -13,
+       12,
+       -14,
+       13,
+       "none",
+       1
+      ],
+      [
+       -13,
+       12,
+       -13,
+       13,
+       "standing",
+       1
+      ],
+      [
+       -12,
+       11,
+       -12,
+       12,
+       "none",
+       1
+      ],
+      [
+       -12,
+       12,
+       -13,
+       12,
+       "none",
+       1
+      ],
+      [
+       -11,
+       10,
+       -11,
+       11,
+       "none",
+       1
+      ],
+      [
+       -11,
+       11,
+       -12,
+       11,
+       "none",
+       1
+      ],
+      [
+       -6,
+       10,
+       -7,
+       10,
+       "none",
+       1
+      ],
+      [
+       -6,
+       10,
+       -6,
+       9,
+       "standing",
+       1
+      ],
+      [
+       -5,
+       8,
+       -5,
+       9,
+       "none",
+       1
+      ],
+      [
+       -5,
+       9,
+       -6,
+       9,
+       "none",
+       1
+      ],
+      [
+       -5,
+       19,
+       -5,
+       20,
+       "none",
+       1
+      ],
+      [
+       -5,
+       20,
+       -6,
+       20,
+       "none",
+       1
+      ],
+      [
+       -4,
+       8,
+       -5,
+       8,
+       "none",
+       1
+      ],
+      [
+       -4,
+       18,
+       -4,
+       19,
+       "standing",
+       1
+      ],
+      [
+       -4,
+       19,
+       -5,
+       19,
+       "none",
+       1
+      ],
+      [
+       -3,
+       16,
+       -3,
+       17,
+       "none",
+       1
+      ],
+      [
+       -3,
+       17,
+       -4,
+       17,
+       "none",
+       1
+      ],
+      [
+       -3,
+       17,
+       -4,
+       18,
+       "none",
+       1
+      ],
+      [
+       -3,
+       18,
+       -4,
+       18,
+       "none",
+       1
+      ],
+      [
+       -2,
+       -6,
+       -2,
+       -7,
+       "none",
+       1
+      ],
+      [
+       -2,
+       12,
+       -2,
+       13,
+       "none",
+       1
+      ],
+      [
+       -2,
+       13,
+       -3,
+       13,
+       "none",
+       1
+      ],
+      [
+       -2,
+       13,
+       -3,
+       14,
+       "standing",
+       1
+      ],
+      [
+       -2,
+       14,
+       -3,
+       14,
+       "none",
+       1
+      ],
+      [
+       -2,
+       14,
+       -3,
+       15,
+       "none",
+       1
+      ],
+      [
+       -2,
+       15,
+       -3,
+       15,
+       "none",
+       1
+      ],
+      [
+       -2,
+       15,
+       -3,
+       16,
+       "none",
+       1
+      ],
+      [
+       -2,
+       16,
+       -3,
+       16,
+       "standing",
+       1
+      ],
+      [
+       -1,
+       -7,
+       -2,
+       -6,
+       "none",
+       1
+      ],
+      [
+       -1,
+       -7,
+       0,
+       -7,
+       "none",
+       1
+      ],
+      [
+       -1,
+       -6,
+       -1,
+       -7,
+       "none",
+       1
+      ],
+      [
+       -1,
+       1,
+       -1,
+       2,
+       "none",
+       1
+      ],
+      [
+       -1,
+       8,
+       0,
+       8,
+       "standing",
+       1
+      ],
+      [
+       -1,
+       9,
+       0,
+       8,
+       "none",
+       1
+      ],
+      [
+       -1,
+       9,
+       0,
+       9,
+       "none",
+       1
+      ],
+      [
+       -1,
+       10,
+       -2,
+       10,
+       "none",
+       1
+      ],
+      [
+       -1,
+       10,
+       -1,
+       9,
+       "none",
+       1
+      ],
+      [
+       -1,
+       11,
+       -1,
+       12,
+       "none",
+       1
+      ],
+      [
+       -1,
+       11,
+       0,
+       11,
+       "standing",
+       1
+      ],
+      [
+       -1,
+       12,
+       -2,
+       12,
+       "none",
+       1
+      ],
+      [
+       0,
+       -17,
+       1,
+       -17,
+       "none",
+       1
+      ],
+      [
+       0,
+       -16,
+       1,
+       -17,
+       "none",
+       1
+      ],
+      [
+       0,
+       -16,
+       1,
+       -16,
+       "standing",
+       1
+      ],
+      [
+       0,
+       -15,
+       1,
+       -16,
+       "none",
+       1
+      ],
+      [
+       0,
+       -15,
+       1,
+       -15,
+       "none",
+       1
+      ],
+      [
+       0,
+       -14,
+       1,
+       -15,
+       "none",
+       1
+      ],
+      [
+       0,
+       -14,
+       1,
+       -14,
+       "none",
+       1
+      ],
+      [
+       0,
+       -13,
+       1,
+       -14,
+       "standing",
+       1
+      ],
+      [
+       0,
+       -13,
+       1,
+       -13,
+       "none",
+       1
+      ],
+      [
+       0,
+       -12,
+       1,
+       -13,
+       "none",
+       1
+      ],
+      [
+       0,
+       -12,
+       1,
+       -12,
+       "none",
+       1
+      ],
+      [
+       0,
+       -11,
+       1,
+       -12,
+       "none",
+       1
+      ],
+      [
+       0,
+       -11,
+       1,
+       -11,
+       "standing",
+       1
+      ],
+      [
+       0,
+       -7,
+       0,
+       -8,
+       "standing",
+       1
+      ],
+      [
+       0,
+       -7,
+       1,
+       -8,
+       "none",
+       1
+      ],
+      [
+       0,
+       -7,
+       1,
+       -7,
+       "none",
+       1
+      ],
+      [
+       0,
+       -6,
+       1,
+       -7,
+       "none",
+       1
+      ],
+      [
+       0,
+       -6,
+       1,
+       -6,
+       "none",
+       1
+      ],
+      [
+       1,
+       -18,
+       2,
+       -18,
+       "none",
+       1
+      ],
+      [
+       1,
+       -17,
+       1,
+       -18,
+       "none",
+       1
+      ],
+      [
+       1,
+       5,
+       2,
+       5,
+       "none",
+       1
+      ],
+      [
+       2,
+       -20,
+       3,
+       -20,
+       "none",
+       1
+      ],
+      [
+       2,
+       -19,
+       3,
+       -20,
+       "none",
+       1
+      ],
+      [
+       2,
+       -19,
+       3,
+       -19,
+       "none",
+       1
+      ],
+      [
+       2,
+       -18,
+       2,
+       -19,
+       "standing",
+       1
+      ],
+      [
+       2,
+       4,
+       2,
+       5,
+       "none",
+       1
+      ],
+      [
+       2,
+       4,
+       3,
+       3,
+       "standing",
+       1
+      ],
+      [
+       2,
+       4,
+       3,
+       4,
+       "none",
+       1
+      ],
+      [
+       5,
+       2,
+       6,
+       2,
+       "none",
+       1
+      ],
+      [
+       5,
+       3,
+       6,
+       2,
+       "none",
+       1
+      ],
+      [
+       6,
+       1,
+       6,
+       2,
+       "standing",
+       1
+      ],
+      [
+       11,
+       -11,
+       12,
+       -11,
+       "none",
+       1
+      ],
+      [
+       11,
+       -10,
+       11,
+       -11,
+       "none",
+       1
+      ],
+      [
+       12,
+       -12,
+       13,
+       -12,
+       "none",
+       1
+      ],
+      [
+       12,
+       -11,
+       12,
+       -12,
+       "none",
+       1
+      ],
+      [
+       13,
+       -13,
+       14,
+       -13,
+       "none",
+       1
+      ],
+      [
+       13,
+       -12,
+       13,
+       -13,
+       "standing",
+       1
+      ],
+      [
+       14,
+       -13,
+       14,
+       -14,
+       "none",
+       1
+      ],
+      [
+       14,
+       -13,
+       15,
+       -14,
+       "none",
+       1
+      ],
+      [
+       15,
+       -13,
+       15,
+       -14,
+       "none",
+       1
+      ],
+      [
+       15,
+       -13,
+       16,
+       -14,
+       "standing",
+       1
+      ],
+      [
+       16,
+       -13,
+       16,
+       -14,
+       "none",
+       1
+      ],
+      [
+       16,
+       -13,
+       17,
+       -14,
+       "none",
+       1
+      ],
+      [
+       17,
+       -14,
+       18,
+       -14,
+       "none",
+       1
+      ],
+      [
+       17,
+       -13,
+       17,
+       -14,
+       "none",
+       1
+      ],
+      [
+       18,
+       -14,
+       18,
+       -15,
+       "standing",
+       1
+      ],
+      [
+       18,
+       -14,
+       19,
+       -15,
+       "none",
+       1
+      ],
+      [
+       19,
+       -14,
+       19,
+       -15,
+       "none",
+       1
+      ],
+      [
+       19,
+       -14,
+       20,
+       -15,
+       "none",
+       1
+      ]
+     ],
+     "roads": [],
+     "walls": [
+      [
+       -17,
+       18,
+       -17,
+       19,
+       "wall",
+       "standing",
+       1,
+       null,
+       null,
+       "south",
+       0
+      ],
+      [
+       -17,
+       19,
+       -18,
+       19,
+       "wall",
+       "standing",
+       1,
+       null,
+       null,
+       "south",
+       0
+      ],
+      [
+       -17,
+       19,
+       -18,
+       20,
+       "wall",
+       "standing",
+       1,
+       null,
+       null,
+       "south",
+       0
+      ],
+      [
+       -17,
+       19,
+       -17,
+       20,
+       "wall",
+       "standing",
+       1,
+       null,
+       null,
+       "south",
+       0
+      ],
+      [
+       -16,
+       18,
+       -17,
+       19,
+       "wall",
+       "standing",
+       1,
+       null,
+       null,
+       "south",
+       0
+      ],
+      [
+       -16,
+       19,
+       -17,
+       19,
+       "wall",
+       "standing",
+       1,
+       null,
+       null,
+       "south",
+       0
+      ],
+      [
+       -1,
+       1,
+       -2,
+       2,
+       "gate",
+       "standing",
+       1,
+       1,
+       null,
+       null,
+       0
+      ],
+      [
+       -1,
+       1,
+       -1,
+       2,
+       "wall",
+       "upgrading",
+       1,
+       1,
+       "2026-06-01T08:51:36.000Z",
+       null,
+       2
+      ]
+     ],
+     "terraforms": [],
+     "enemy": {
+      "seed": 6262,
+      "sight": {
+       "north": 1,
+       "south": 1
+      }
+     },
+     "settlements": [],
+     "bands": []
+    },
+    "serverTime": "2026-06-01T08:51:00.000Z"
+   }
+  },
+  {
+   "advance": 180000
+  },
+  {
+   "method": "GET",
+   "path": "/v1/worlds/-1",
+   "status": 200,
+   "response": {
+    "id": -1,
+    "name": "Walls",
+    "status": "running",
+    "inviteCode": null,
+    "speed": 50,
+    "maxPlayers": 1,
+    "hostAccountId": 1,
+    "startedAt": "2026-06-01T08:00:00.000Z",
+    "sanctity": 100,
+    "embers": 0,
+    "hatred": {},
+    "blessings": {
+     "water": null,
+     "forge": null,
+     "riverLine": 0
+    },
+    "difficulty": "baron",
+    "pvp": false,
+    "quietHours": null,
+    "ritualAt": null,
+    "endedAt": null,
+    "members": [
+     {
+      "accountId": 1,
+      "displayName": "You",
+      "clan": null,
+      "heroKind": "dobrynya",
+      "onboarding": {
+       "build": "2026-06-01T08:00:00.000Z",
+       "train": "2026-06-01T08:20:00.000Z"
+      },
+      "onboardingClaimed": {},
+      "bought": {},
+      "rallyVillageId": null,
+      "rallyFortId": null,
+      "merchantReadyAt": null,
+      "smithing": {},
+      "smithWork": null,
+      "embers": 0,
+      "armySlots": {
+       "used": 2,
+       "cap": 50
+      },
+      "ruinSearchReadyAt": null,
+      "research": {
+       "points": 0,
+       "perHour": 0,
+       "settledAt": null
+      }
+     }
+    ],
+    "villages": [
+     {
+      "id": 1,
+      "worldId": -1,
+      "ownerAccountId": 1,
+      "name": "Sosnovka",
+      "q": -2,
+      "r": 2,
+      "plots": {
+       "w": {
+        "level": 0,
+        "building": "wall"
+       },
+       "c0": {
+        "level": 1,
+        "building": "elder_hall"
+       },
+       "c1": {
+        "level": 0,
+        "building": null
+       },
+       "c2": {
+        "level": 1,
+        "building": "barracks"
+       },
+       "c3": {
+        "level": 0,
+        "building": null
+       },
+       "c4": {
+        "level": 0,
+        "building": null
+       },
+       "c5": {
+        "level": 0,
+        "building": null
+       },
+       "c6": {
+        "level": 0,
+        "building": null
+       },
+       "c7": {
+        "level": 0,
+        "building": null
+       },
+       "c8": {
+        "level": 0,
+        "building": null
+       },
+       "c9": {
+        "level": 0,
+        "building": null
+       },
+       "f0": {
+        "level": 0,
+        "building": "woodcutter"
+       },
+       "f1": {
+        "level": 0,
+        "building": "woodcutter"
+       },
+       "f2": {
+        "level": 0,
+        "building": "woodcutter"
+       },
+       "f3": {
+        "level": 0,
+        "building": "quarry"
+       },
+       "f4": {
+        "level": 0,
+        "building": "quarry"
+       },
+       "f5": {
+        "level": 0,
+        "building": "quarry"
+       },
+       "f6": {
+        "level": 0,
+        "building": "farm"
+       },
+       "f7": {
+        "level": 0,
+        "building": "farm"
+       },
+       "f8": {
+        "level": 0,
+        "building": "farm"
+       },
+       "f9": {
+        "level": 0,
+        "building": "farm"
+       },
+       "t0": {
+        "level": 0,
+        "building": null
+       },
+       "t1": {
+        "level": 0,
+        "building": null
+       },
+       "t2": {
+        "level": 0,
+        "building": null
+       },
+       "t3": {
+        "level": 0,
+        "building": null
+       },
+       "t4": {
+        "level": 0,
+        "building": null
+       },
+       "c10": {
+        "level": 0,
+        "building": null
+       },
+       "c11": {
+        "level": 0,
+        "building": null
+       },
+       "f10": {
+        "level": 0,
+        "building": "iron_mine"
+       },
+       "f11": {
+        "level": 0,
+        "building": "iron_mine"
+       }
+      },
+      "levels": {
+       "barracks": 1,
+       "elder_hall": 1
+      },
+      "queue": [],
+      "garrison": {
+       "spearman": 2
+      },
+      "away": {},
+      "stance": "balanced",
+      "maneuver": "encircle",
+      "besieged": false,
+      "adminUpkeep": 0,
+      "bonuses": {
+       "upkeep": 0.08,
+       "attack.all": 0.1,
+       "homeDefense": 0.06,
+       "season.grain": 1,
+       "attack.cavalry": 0.06,
+       "maneuver.flank": 0.2,
+       "maneuver.encircle": -0.1
+      },
+      "armyFloor": null,
+      "ruin": null,
+      "refuge": false,
+      "training": [],
+      "resources": {
+       "amounts": {
+        "iron": 7710,
+        "wood": 5630,
+        "grain": 7692,
+        "stone": 7370
+       },
+       "ratesPerHour": {
+        "iron": 150,
+        "wood": 450,
+        "grain": 773,
+        "stone": 300
+       },
+       "capacity": {
+        "iron": 1000,
+        "wood": 1000,
+        "grain": 1000,
+        "stone": 1000
+       },
+       "settledAt": "2026-06-01T08:51:00.000Z"
+      }
+     }
+    ],
+    "waves": [
+     {
+      "id": 1,
+      "index": 0,
+      "front": "south",
+      "status": "scheduled",
+      "threat": "Low",
+      "spawnAt": "2026-06-01T10:24:00.000Z",
+      "spawn": null,
+      "targetVillageId": null,
+      "path": null,
+      "arrivesAt": null,
+      "endsAt": null,
+      "rampageEndsAt": null,
+      "struck": [],
+      "ritual": false,
+      "leaderId": null,
+      "hatred": 0,
+      "bandOf": null,
+      "errand": null,
+      "forecast": {
+       "spawn": {
+        "q": -7,
+        "r": 10
+       },
+       "targetVillageId": 1,
+       "path": [
+        [
+         -7,
+         10,
+         0
+        ],
+        [
+         -6,
+         9,
+         28800
+        ],
+        [
+         -5,
+         8,
+         57600
+        ],
+        [
+         -4,
+         7,
+         72000
+        ],
+        [
+         -4,
+         6,
+         86400
+        ],
+        [
+         -4,
+         5,
+         100800
+        ],
+        [
+         -4,
+         4,
+         115200
+        ],
+        [
+         -3,
+         3,
+         129600
+        ],
+        [
+         -2,
+         2,
+         144000
+        ]
+       ],
+       "arrivesAt": "2026-06-01T10:26:24.000Z"
+      }
+     },
+     {
+      "id": 2,
+      "index": 1,
+      "front": "north",
+      "status": "scheduled",
+      "threat": "Low",
+      "spawnAt": "2026-06-01T10:52:48.000Z",
+      "spawn": null,
+      "targetVillageId": null,
+      "path": null,
+      "arrivesAt": null,
+      "endsAt": null,
+      "rampageEndsAt": null,
+      "struck": [],
+      "ritual": false,
+      "leaderId": null,
+      "hatred": 0,
+      "bandOf": null,
+      "errand": null,
+      "forecast": {
+       "spawn": {
+        "q": 10,
+        "r": -8
+       },
+       "targetVillageId": null,
+       "path": [
+        [
+         10,
+         -8,
+         0
+        ],
+        [
+         9,
+         -8,
+         43200
+        ],
+        [
+         8,
+         -7,
+         72000
+        ],
+        [
+         7,
+         -6,
+         100800
+        ],
+        [
+         6,
+         -5,
+         115200
+        ],
+        [
+         5,
+         -5,
+         129600
+        ],
+        [
+         4,
+         -4,
+         144000
+        ],
+        [
+         3,
+         -3,
+         158400
+        ],
+        [
+         2,
+         -2,
+         187200
+        ],
+        [
+         1,
+         -1,
+         201600
+        ],
+        [
+         0,
+         0,
+         216000
+        ]
+       ],
+       "arrivesAt": "2026-06-01T10:56:24.000Z"
+      }
+     }
+    ],
+    "scouting": [],
+    "ruinSearches": [],
+    "battles": [],
+    "raids": [],
+    "expeditions": [],
+    "research": [],
+    "heroes": [
+     {
+      "accountId": 1,
+      "kind": "dobrynya",
+      "name": "Dobrynya",
+      "status": "home",
+      "villageId": 1,
+      "armyId": null,
+      "level": 1,
+      "xp": 0,
+      "xpToNext": 30,
+      "skillPoints": 0,
+      "skills": {},
+      "gear": {},
+      "inventory": [],
+      "bonuses": {},
+      "path": null,
+      "departsAt": null,
+      "arrivesAt": null,
+      "woundedUntil": null,
+      "quest": null,
+      "offers": [
+       {
+        "id": "5:shrine",
+        "kind": "shrine",
+        "front": null,
+        "siteId": null,
+        "distance": 5,
+        "hours": 9.666666666666666,
+        "xp": 80,
+        "risk": 0.05
+       },
+       {
+        "id": "5:hunt",
+        "kind": "hunt",
+        "front": null,
+        "siteId": null,
+        "distance": 3,
+        "hours": 5,
+        "xp": 30,
+        "risk": 0.2
+       },
+       {
+        "id": "5:ruins",
+        "kind": "ruins",
+        "front": null,
+        "siteId": 1,
+        "distance": 3,
+        "hours": 5,
+        "xp": 35,
+        "risk": 0.15
+       }
+      ],
+      "armyQuest": null
+     }
+    ],
+    "generals": [],
+    "leaders": [],
+    "orders": [],
+    "armies": [
+     {
+      "id": 2,
+      "ownerAccountId": 1,
+      "homeVillageId": 1,
+      "targetVillageId": 1,
+      "target": [
+       -2,
+       2
+      ],
+      "heroAccountId": null,
+      "generalId": null,
+      "orders": "garrison",
+      "stance": "balanced",
+      "maneuver": "encircle",
+      "loot": null,
+      "units": {
+       "spearman": 1
+      },
+      "status": "done",
+      "battleId": null,
+      "path": [
+       [
+        -1,
+        1,
+        0
+       ],
+       [
+        -2,
+        2,
+        14400
+       ]
+      ],
+      "departsAt": "2026-06-01T08:44:00.000Z",
+      "arrivesAt": "2026-06-01T08:44:14.400Z",
+      "leavesAt": null,
+      "returnsAt": null,
+      "supply": 0,
+      "supplyAt": "2026-06-01T08:44:14.400Z",
+      "hungrySince": null,
+      "wagonFortAt": null,
+      "returnHome": false,
+      "raid": null,
+      "quarteredAt": null,
+      "respond": true,
+      "post": null,
+      "groupId": null
+     },
+     {
+      "id": 1,
+      "ownerAccountId": 1,
+      "homeVillageId": 1,
+      "targetVillageId": 1,
+      "target": [
+       -2,
+       2
+      ],
+      "heroAccountId": null,
+      "generalId": null,
+      "orders": "garrison",
+      "stance": "balanced",
+      "maneuver": "encircle",
+      "loot": null,
+      "units": {
+       "spearman": 1
+      },
+      "status": "done",
+      "battleId": null,
+      "path": [
+       [
+        -1,
+        2,
+        0
+       ],
+       [
+        -1,
+        1,
+        14400
+       ],
+       [
+        -2,
+        2,
+        28800
+       ]
+      ],
+      "departsAt": "2026-06-01T08:33:00.000Z",
+      "arrivesAt": "2026-06-01T08:33:28.800Z",
+      "leavesAt": null,
+      "returnsAt": null,
+      "supply": 0,
+      "supplyAt": "2026-06-01T08:33:28.800Z",
+      "hungrySince": null,
+      "wagonFortAt": null,
+      "returnHome": false,
+      "raid": null,
+      "quarteredAt": null,
+      "respond": true,
+      "post": null,
+      "groupId": null
+     }
+    ],
+    "armyGroups": [],
+    "forts": [],
+    "camps": [
+     {
+      "id": 1,
+      "kind": "bandit",
+      "front": "south",
+      "q": 1,
+      "r": 1,
+      "size": 4,
+      "waveId": null,
+      "reward": null,
+      "endsAt": null,
+      "quest": null
+     },
+     {
+      "id": 2,
+      "kind": "captives",
+      "front": "south",
+      "q": -6,
+      "r": 8,
+      "size": 6,
+      "waveId": null,
+      "reward": {
+       "units": {
+        "archer": 4
+       }
+      },
+      "endsAt": "2026-06-01T09:26:24.000Z",
+      "quest": null
+     }
+    ],
+    "sites": [
+     {
+      "id": 1,
+      "kind": "kurgan",
+      "q": -5,
+      "r": 5,
+      "status": "unexplored",
+      "guardians": null,
+      "exploredBy": null,
+      "find": null,
+      "exploredAt": null,
+      "hard": false,
+      "endsAt": null,
+      "quest": null
+     },
+     {
+      "id": 2,
+      "kind": "kurgan",
+      "q": 5,
+      "r": -5,
+      "status": "unexplored",
+      "guardians": null,
+      "exploredBy": null,
+      "find": null,
+      "exploredAt": null,
+      "hard": false,
+      "endsAt": null,
+      "quest": null
+     },
+     {
+      "id": 3,
+      "kind": "sunken_shrine",
+      "q": 6,
+      "r": 2,
+      "status": "unexplored",
+      "guardians": null,
+      "exploredBy": null,
+      "find": null,
+      "exploredAt": null,
+      "hard": false,
+      "endsAt": null,
+      "quest": null
+     },
+     {
+      "id": 4,
+      "kind": "frozen_ruin",
+      "q": 2,
+      "r": -9,
+      "status": "unexplored",
+      "guardians": null,
+      "exploredBy": null,
+      "find": null,
+      "exploredAt": null,
+      "hard": false,
+      "endsAt": null,
+      "quest": null
+     },
+     {
+      "id": 5,
+      "kind": "frozen_ruin",
+      "q": 9,
+      "r": -9,
+      "status": "unexplored",
+      "guardians": null,
+      "exploredBy": null,
+      "find": null,
+      "exploredAt": null,
+      "hard": false,
+      "endsAt": null,
+      "quest": null
+     },
+     {
+      "id": 6,
+      "kind": "kurgan",
+      "q": 1,
+      "r": 4,
+      "status": "unexplored",
+      "guardians": null,
+      "exploredBy": null,
+      "find": null,
+      "exploredAt": null,
+      "hard": true,
+      "endsAt": null,
+      "quest": "relic"
+     }
+    ],
+    "lore": [],
+    "achievements": [],
+    "shipyards": [],
+    "bridge": {
+     "stage": 0,
+     "embers": 0,
+     "quests": {},
+     "status": "open",
+     "donated": {
+      "iron": 0,
+      "wood": 0,
+      "grain": 0,
+      "stone": 0
+     },
+     "raisedAt": null,
+     "stageStartedAt": "2026-06-01T08:00:00.000Z",
+     "sanctityAtStart": 100
+    },
+    "fear": [],
+    "delegations": [],
+    "delegationLog": [],
+    "run": null,
+    "caravans": [],
+    "vault": {
+     "level": 1,
+     "amounts": {
+      "iron": 0,
+      "wood": 0,
+      "grain": 0,
+      "stone": 0
+     },
+     "capacity": 3000,
+     "upgradingTo": null,
+     "upgradeCompletesAt": null
+    },
+    "bounties": [],
+    "map": {
+     "radius": 10,
+     "activeFronts": [
+      "north",
+      "south"
+     ],
+     "hexes": [
+      [
+       0,
+       -10,
+       "ice"
+      ],
+      [
+       1,
+       -10,
+       "ice"
+      ],
+      [
+       2,
+       -10,
+       "ice"
+      ],
+      [
+       3,
+       -10,
+       "ice"
+      ],
+      [
+       4,
+       -10,
+       "ice"
+      ],
+      [
+       5,
+       -10,
+       "ice"
+      ],
+      [
+       6,
+       -10,
+       "dark_forest"
+      ],
+      [
+       7,
+       -10,
+       "dark_forest"
+      ],
+      [
+       8,
+       -10,
+       "dark_forest"
+      ],
+      [
+       9,
+       -10,
+       "ice"
+      ],
+      [
+       10,
+       -10,
+       "ice"
+      ],
+      [
+       -1,
+       -9,
+       "dark_forest"
+      ],
+      [
+       0,
+       -9,
+       "dark_forest"
+      ],
+      [
+       1,
+       -9,
+       "dark_forest"
+      ],
+      [
+       2,
+       -9,
+       "dark_forest"
+      ],
+      [
+       3,
+       -9,
+       "dark_forest"
+      ],
+      [
+       4,
+       -9,
+       "dark_forest"
+      ],
+      [
+       5,
+       -9,
+       "dark_forest"
+      ],
+      [
+       6,
+       -9,
+       "dark_forest"
+      ],
+      [
+       7,
+       -9,
+       "dark_forest"
+      ],
+      [
+       8,
+       -9,
+       "dark_forest"
+      ],
+      [
+       9,
+       -9,
+       "dark_forest"
+      ],
+      [
+       10,
+       -9,
+       "dark_forest"
+      ],
+      [
+       -2,
+       -8,
+       "dark_forest"
+      ],
+      [
+       -1,
+       -8,
+       "dark_forest"
+      ],
+      [
+       0,
+       -8,
+       "forest"
+      ],
+      [
+       1,
+       -8,
+       "plains"
+      ],
+      [
+       2,
+       -8,
+       "plains"
+      ],
+      [
+       3,
+       -8,
+       "plains"
+      ],
+      [
+       4,
+       -8,
+       "plains"
+      ],
+      [
+       5,
+       -8,
+       "hills"
+      ],
+      [
+       6,
+       -8,
+       "mountain"
+      ],
+      [
+       7,
+       -8,
+       "wooded_hills"
+      ],
+      [
+       8,
+       -8,
+       "wooded_hills"
+      ],
+      [
+       9,
+       -8,
+       "dark_forest"
+      ],
+      [
+       10,
+       -8,
+       "dark_forest"
+      ],
+      [
+       -3,
+       -7,
+       "ocean"
+      ],
+      [
+       -2,
+       -7,
+       "dark_forest"
+      ],
+      [
+       -1,
+       -7,
+       "plains"
+      ],
+      [
+       0,
+       -7,
+       "plains"
+      ],
+      [
+       1,
+       -7,
+       "plains"
+      ],
+      [
+       2,
+       -7,
+       "plains"
+      ],
+      [
+       3,
+       -7,
+       "plains"
+      ],
+      [
+       4,
+       -7,
+       "plains"
+      ],
+      [
+       5,
+       -7,
+       "plains"
+      ],
+      [
+       6,
+       -7,
+       "hills"
+      ],
+      [
+       7,
+       -7,
+       "forest"
+      ],
+      [
+       8,
+       -7,
+       "forest"
+      ],
+      [
+       9,
+       -7,
+       "dark_forest"
+      ],
+      [
+       10,
+       -7,
+       "ocean"
+      ],
+      [
+       -4,
+       -6,
+       "ocean"
+      ],
+      [
+       -3,
+       -6,
+       "ocean"
+      ],
+      [
+       -2,
+       -6,
+       "forest"
+      ],
+      [
+       -1,
+       -6,
+       "plains"
+      ],
+      [
+       0,
+       -6,
+       "hills"
+      ],
+      [
+       1,
+       -6,
+       "mountain"
+      ],
+      [
+       2,
+       -6,
+       "plains"
+      ],
+      [
+       3,
+       -6,
+       "plains"
+      ],
+      [
+       4,
+       -6,
+       "plains"
+      ],
+      [
+       5,
+       -6,
+       "plains"
+      ],
+      [
+       6,
+       -6,
+       "forest"
+      ],
+      [
+       7,
+       -6,
+       "forest"
+      ],
+      [
+       8,
+       -6,
+       "forest"
+      ],
+      [
+       9,
+       -6,
+       "ocean"
+      ],
+      [
+       10,
+       -6,
+       "ocean"
+      ],
+      [
+       -5,
+       -5,
+       "ocean"
+      ],
+      [
+       -4,
+       -5,
+       "ocean"
+      ],
+      [
+       -3,
+       -5,
+       "swamp"
+      ],
+      [
+       -2,
+       -5,
+       "forest"
+      ],
+      [
+       -1,
+       -5,
+       "plains"
+      ],
+      [
+       0,
+       -5,
+       "mountain"
+      ],
+      [
+       1,
+       -5,
+       "mountain"
+      ],
+      [
+       2,
+       -5,
+       "plains"
+      ],
+      [
+       3,
+       -5,
+       "plains"
+      ],
+      [
+       4,
+       -5,
+       "plains"
+      ],
+      [
+       5,
+       -5,
+       "plains"
+      ],
+      [
+       6,
+       -5,
+       "plains"
+      ],
+      [
+       7,
+       -5,
+       "forest"
+      ],
+      [
+       8,
+       -5,
+       "forest"
+      ],
+      [
+       9,
+       -5,
+       "ocean"
+      ],
+      [
+       10,
+       -5,
+       "ocean"
+      ],
+      [
+       -6,
+       -4,
+       "ocean"
+      ],
+      [
+       -5,
+       -4,
+       "ocean"
+      ],
+      [
+       -4,
+       -4,
+       "forest"
+      ],
+      [
+       -3,
+       -4,
+       "lake"
+      ],
+      [
+       -2,
+       -4,
+       "plains"
+      ],
+      [
+       -1,
+       -4,
+       "mountain"
+      ],
+      [
+       0,
+       -4,
+       "hills"
+      ],
+      [
+       1,
+       -4,
+       "plains"
+      ],
+      [
+       2,
+       -4,
+       "plains"
+      ],
+      [
+       3,
+       -4,
+       "plains"
+      ],
+      [
+       4,
+       -4,
+       "plains"
+      ],
+      [
+       5,
+       -4,
+       "forest"
+      ],
+      [
+       6,
+       -4,
+       "forest"
+      ],
+      [
+       7,
+       -4,
+       "forest"
+      ],
+      [
+       8,
+       -4,
+       "forest"
+      ],
+      [
+       9,
+       -4,
+       "ocean"
+      ],
+      [
+       10,
+       -4,
+       "ocean"
+      ],
+      [
+       -7,
+       -3,
+       "ocean"
+      ],
+      [
+       -6,
+       -3,
+       "ocean"
+      ],
+      [
+       -5,
+       -3,
+       "forest"
+      ],
+      [
+       -4,
+       -3,
+       "forest"
+      ],
+      [
+       -3,
+       -3,
+       "forest"
+      ],
+      [
+       -2,
+       -3,
+       "plains"
+      ],
+      [
+       -1,
+       -3,
+       "plains"
+      ],
+      [
+       0,
+       -3,
+       "hills"
+      ],
+      [
+       1,
+       -3,
+       "hills"
+      ],
+      [
+       2,
+       -3,
+       "plains"
+      ],
+      [
+       3,
+       -3,
+       "plains"
+      ],
+      [
+       4,
+       -3,
+       "plains"
+      ],
+      [
+       5,
+       -3,
+       "forest"
+      ],
+      [
+       6,
+       -3,
+       "forest"
+      ],
+      [
+       7,
+       -3,
+       "forest"
+      ],
+      [
+       8,
+       -3,
+       "forest"
+      ],
+      [
+       9,
+       -3,
+       "ocean"
+      ],
+      [
+       10,
+       -3,
+       "ocean"
+      ],
+      [
+       -8,
+       -2,
+       "ocean"
+      ],
+      [
+       -7,
+       -2,
+       "ocean"
+      ],
+      [
+       -6,
+       -2,
+       "hills"
+      ],
+      [
+       -5,
+       -2,
+       "forest"
+      ],
+      [
+       -4,
+       -2,
+       "lake"
+      ],
+      [
+       -3,
+       -2,
+       "forest"
+      ],
+      [
+       -2,
+       -2,
+       "plains"
+      ],
+      [
+       -1,
+       -2,
+       "plains"
+      ],
+      [
+       0,
+       -2,
+       "hills"
+      ],
+      [
+       1,
+       -2,
+       "hills"
+      ],
+      [
+       2,
+       -2,
+       "hills"
+      ],
+      [
+       3,
+       -2,
+       "forest"
+      ],
+      [
+       4,
+       -2,
+       "forest"
+      ],
+      [
+       5,
+       -2,
+       "forest"
+      ],
+      [
+       6,
+       -2,
+       "plains"
+      ],
+      [
+       7,
+       -2,
+       "forest"
+      ],
+      [
+       8,
+       -2,
+       "plains"
+      ],
+      [
+       9,
+       -2,
+       "ocean"
+      ],
+      [
+       10,
+       -2,
+       "ocean"
+      ],
+      [
+       -9,
+       -1,
+       "ocean"
+      ],
+      [
+       -8,
+       -1,
+       "ocean"
+      ],
+      [
+       -7,
+       -1,
+       "forest"
+      ],
+      [
+       -6,
+       -1,
+       "forest"
+      ],
+      [
+       -5,
+       -1,
+       "swamp"
+      ],
+      [
+       -4,
+       -1,
+       "swamp"
+      ],
+      [
+       -3,
+       -1,
+       "forest"
+      ],
+      [
+       -2,
+       -1,
+       "plains"
+      ],
+      [
+       -1,
+       -1,
+       "plains"
+      ],
+      [
+       0,
+       -1,
+       "hills"
+      ],
+      [
+       1,
+       -1,
+       "plains"
+      ],
+      [
+       2,
+       -1,
+       "hills"
+      ],
+      [
+       3,
+       -1,
+       "hills"
+      ],
+      [
+       4,
+       -1,
+       "plains"
+      ],
+      [
+       5,
+       -1,
+       "hills"
+      ],
+      [
+       6,
+       -1,
+       "plains"
+      ],
+      [
+       7,
+       -1,
+       "plains"
+      ],
+      [
+       8,
+       -1,
+       "plains"
+      ],
+      [
+       9,
+       -1,
+       "ocean"
+      ],
+      [
+       10,
+       -1,
+       "ocean"
+      ],
+      [
+       -10,
+       0,
+       "ocean"
+      ],
+      [
+       -9,
+       0,
+       "ocean"
+      ],
+      [
+       -8,
+       0,
+       "forest"
+      ],
+      [
+       -7,
+       0,
+       "forest"
+      ],
+      [
+       -6,
+       0,
+       "swamp"
+      ],
+      [
+       -5,
+       0,
+       "swamp"
+      ],
+      [
+       -4,
+       0,
+       "forest"
+      ],
+      [
+       -3,
+       0,
+       "forest"
+      ],
+      [
+       -2,
+       0,
+       "plains"
+      ],
+      [
+       -1,
+       0,
+       "plains"
+      ],
+      [
+       0,
+       0,
+       "holy_city"
+      ],
+      [
+       1,
+       0,
+       "plains"
+      ],
+      [
+       2,
+       0,
+       "plains"
+      ],
+      [
+       3,
+       0,
+       "hills"
+      ],
+      [
+       4,
+       0,
+       "mountain"
+      ],
+      [
+       5,
+       0,
+       "hills"
+      ],
+      [
+       6,
+       0,
+       "plains"
+      ],
+      [
+       7,
+       0,
+       "plains"
+      ],
+      [
+       8,
+       0,
+       "hills"
+      ],
+      [
+       9,
+       0,
+       "ocean"
+      ],
+      [
+       10,
+       0,
+       "ocean"
+      ],
+      [
+       -10,
+       1,
+       "ocean"
+      ],
+      [
+       -9,
+       1,
+       "ocean"
+      ],
+      [
+       -8,
+       1,
+       "hills"
+      ],
+      [
+       -7,
+       1,
+       "forest"
+      ],
+      [
+       -6,
+       1,
+       "forest"
+      ],
+      [
+       -5,
+       1,
+       "forest"
+      ],
+      [
+       -4,
+       1,
+       "forest"
+      ],
+      [
+       -3,
+       1,
+       "forest"
+      ],
+      [
+       -2,
+       1,
+       "plains"
+      ],
+      [
+       -1,
+       1,
+       "plains"
+      ],
+      [
+       0,
+       1,
+       "plains"
+      ],
+      [
+       1,
+       1,
+       "forest"
+      ],
+      [
+       2,
+       1,
+       "forest"
+      ],
+      [
+       3,
+       1,
+       "forest"
+      ],
+      [
+       4,
+       1,
+       "hills"
+      ],
+      [
+       5,
+       1,
+       "mountain"
+      ],
+      [
+       6,
+       1,
+       "hills"
+      ],
+      [
+       7,
+       1,
+       "hills"
+      ],
+      [
+       8,
+       1,
+       "ocean"
+      ],
+      [
+       9,
+       1,
+       "ocean"
+      ],
+      [
+       -10,
+       2,
+       "ocean"
+      ],
+      [
+       -9,
+       2,
+       "ocean"
+      ],
+      [
+       -8,
+       2,
+       "plains"
+      ],
+      [
+       -7,
+       2,
+       "forest"
+      ],
+      [
+       -6,
+       2,
+       "forest"
+      ],
+      [
+       -5,
+       2,
+       "forest"
+      ],
+      [
+       -4,
+       2,
+       "plains"
+      ],
+      [
+       -3,
+       2,
+       "forest"
+      ],
+      [
+       -2,
+       2,
+       "plains"
+      ],
+      [
+       -1,
+       2,
+       "plains"
+      ],
+      [
+       0,
+       2,
+       "plains"
+      ],
+      [
+       1,
+       2,
+       "swamp"
+      ],
+      [
+       2,
+       2,
+       "forest"
+      ],
+      [
+       3,
+       2,
+       "plains"
+      ],
+      [
+       4,
+       2,
+       "plains"
+      ],
+      [
+       5,
+       2,
+       "plains"
+      ],
+      [
+       6,
+       2,
+       "forest"
+      ],
+      [
+       7,
+       2,
+       "ocean"
+      ],
+      [
+       8,
+       2,
+       "ocean"
+      ],
+      [
+       -10,
+       3,
+       "ocean"
+      ],
+      [
+       -9,
+       3,
+       "ocean"
+      ],
+      [
+       -8,
+       3,
+       "plains"
+      ],
+      [
+       -7,
+       3,
+       "forest"
+      ],
+      [
+       -6,
+       3,
+       "forest"
+      ],
+      [
+       -5,
+       3,
+       "forest"
+      ],
+      [
+       -4,
+       3,
+       "plains"
+      ],
+      [
+       -3,
+       3,
+       "plains"
+      ],
+      [
+       -2,
+       3,
+       "forest"
+      ],
+      [
+       -1,
+       3,
+       "forest"
+      ],
+      [
+       0,
+       3,
+       "forest"
+      ],
+      [
+       1,
+       3,
+       "forest"
+      ],
+      [
+       2,
+       3,
+       "lake"
+      ],
+      [
+       3,
+       3,
+       "forest"
+      ],
+      [
+       4,
+       3,
+       "forest"
+      ],
+      [
+       5,
+       3,
+       "swamp"
+      ],
+      [
+       6,
+       3,
+       "ocean"
+      ],
+      [
+       7,
+       3,
+       "ocean"
+      ],
+      [
+       -10,
+       4,
+       "ocean"
+      ],
+      [
+       -9,
+       4,
+       "ocean"
+      ],
+      [
+       -8,
+       4,
+       "plains"
+      ],
+      [
+       -7,
+       4,
+       "forest"
+      ],
+      [
+       -6,
+       4,
+       "forest"
+      ],
+      [
+       -5,
+       4,
+       "plains"
+      ],
+      [
+       -4,
+       4,
+       "plains"
+      ],
+      [
+       -3,
+       4,
+       "forest"
+      ],
+      [
+       -2,
+       4,
+       "hills"
+      ],
+      [
+       -1,
+       4,
+       "plains"
+      ],
+      [
+       0,
+       4,
+       "plains"
+      ],
+      [
+       1,
+       4,
+       "plains"
+      ],
+      [
+       2,
+       4,
+       "forest"
+      ],
+      [
+       3,
+       4,
+       "hills"
+      ],
+      [
+       4,
+       4,
+       "wooded_hills"
+      ],
+      [
+       5,
+       4,
+       "ocean"
+      ],
+      [
+       6,
+       4,
+       "ocean"
+      ],
+      [
+       -10,
+       5,
+       "ocean"
+      ],
+      [
+       -9,
+       5,
+       "ocean"
+      ],
+      [
+       -8,
+       5,
+       "hills"
+      ],
+      [
+       -7,
+       5,
+       "plains"
+      ],
+      [
+       -6,
+       5,
+       "plains"
+      ],
+      [
+       -5,
+       5,
+       "plains"
+      ],
+      [
+       -4,
+       5,
+       "plains"
+      ],
+      [
+       -3,
+       5,
+       "plains"
+      ],
+      [
+       -2,
+       5,
+       "hills"
+      ],
+      [
+       -1,
+       5,
+       "plains"
+      ],
+      [
+       0,
+       5,
+       "plains"
+      ],
+      [
+       1,
+       5,
+       "hills"
+      ],
+      [
+       2,
+       5,
+       "mountain"
+      ],
+      [
+       3,
+       5,
+       "mountain"
+      ],
+      [
+       4,
+       5,
+       "ocean"
+      ],
+      [
+       5,
+       5,
+       "ocean"
+      ],
+      [
+       -10,
+       6,
+       "ocean"
+      ],
+      [
+       -9,
+       6,
+       "ocean"
+      ],
+      [
+       -8,
+       6,
+       "hills"
+      ],
+      [
+       -7,
+       6,
+       "plains"
+      ],
+      [
+       -6,
+       6,
+       "plains"
+      ],
+      [
+       -5,
+       6,
+       "plains"
+      ],
+      [
+       -4,
+       6,
+       "plains"
+      ],
+      [
+       -3,
+       6,
+       "hills"
+      ],
+      [
+       -2,
+       6,
+       "plains"
+      ],
+      [
+       -1,
+       6,
+       "plains"
+      ],
+      [
+       0,
+       6,
+       "hills"
+      ],
+      [
+       1,
+       6,
+       "mountain"
+      ],
+      [
+       2,
+       6,
+       "forest"
+      ],
+      [
+       3,
+       6,
+       "ocean"
+      ],
+      [
+       4,
+       6,
+       "ocean"
+      ],
+      [
+       -10,
+       7,
+       "ocean"
+      ],
+      [
+       -9,
+       7,
+       "hallowed"
+      ],
+      [
+       -8,
+       7,
+       "mountain"
+      ],
+      [
+       -7,
+       7,
+       "plains"
+      ],
+      [
+       -6,
+       7,
+       "plains"
+      ],
+      [
+       -5,
+       7,
+       "plains"
+      ],
+      [
+       -4,
+       7,
+       "plains"
+      ],
+      [
+       -3,
+       7,
+       "mountain"
+      ],
+      [
+       -2,
+       7,
+       "hills"
+      ],
+      [
+       -1,
+       7,
+       "plains"
+      ],
+      [
+       0,
+       7,
+       "mountain"
+      ],
+      [
+       1,
+       7,
+       "hills"
+      ],
+      [
+       2,
+       7,
+       "hallowed"
+      ],
+      [
+       3,
+       7,
+       "ocean"
+      ],
+      [
+       -10,
+       8,
+       "hallowed"
+      ],
+      [
+       -9,
+       8,
+       "hallowed"
+      ],
+      [
+       -8,
+       8,
+       "forest"
+      ],
+      [
+       -7,
+       8,
+       "forest"
+      ],
+      [
+       -6,
+       8,
+       "forest"
+      ],
+      [
+       -5,
+       8,
+       "forest"
+      ],
+      [
+       -4,
+       8,
+       "hills"
+      ],
+      [
+       -3,
+       8,
+       "hills"
+      ],
+      [
+       -2,
+       8,
+       "plains"
+      ],
+      [
+       -1,
+       8,
+       "hills"
+      ],
+      [
+       0,
+       8,
+       "hills"
+      ],
+      [
+       1,
+       8,
+       "hallowed"
+      ],
+      [
+       2,
+       8,
+       "hallowed"
+      ],
+      [
+       -10,
+       9,
+       "hallowed"
+      ],
+      [
+       -9,
+       9,
+       "hallowed"
+      ],
+      [
+       -8,
+       9,
+       "hallowed"
+      ],
+      [
+       -7,
+       9,
+       "hallowed"
+      ],
+      [
+       -6,
+       9,
+       "hallowed"
+      ],
+      [
+       -5,
+       9,
+       "hallowed"
+      ],
+      [
+       -4,
+       9,
+       "hallowed"
+      ],
+      [
+       -3,
+       9,
+       "hallowed"
+      ],
+      [
+       -2,
+       9,
+       "hallowed"
+      ],
+      [
+       -1,
+       9,
+       "hallowed"
+      ],
+      [
+       0,
+       9,
+       "hallowed"
+      ],
+      [
+       1,
+       9,
+       "hallowed"
+      ],
+      [
+       -10,
+       10,
+       "hallowed"
+      ],
+      [
+       -9,
+       10,
+       "hallowed"
+      ],
+      [
+       -8,
+       10,
+       "hallowed"
+      ],
+      [
+       -7,
+       10,
+       "hallowed"
+      ],
+      [
+       -6,
+       10,
+       "hallowed"
+      ],
+      [
+       -5,
+       10,
+       "hallowed"
+      ],
+      [
+       -4,
+       10,
+       "hallowed"
+      ],
+      [
+       -3,
+       10,
+       "hallowed"
+      ],
+      [
+       -2,
+       10,
+       "hallowed"
+      ],
+      [
+       -1,
+       10,
+       "hallowed"
+      ],
+      [
+       0,
+       10,
+       "hallowed"
+      ]
+     ],
+     "rivers": [
+      [
+       -19,
+       15,
+       -19,
+       16,
+       "none",
+       1
+      ],
+      [
+       -19,
+       16,
+       -20,
+       16,
+       "none",
+       1
+      ],
+      [
+       -18,
+       15,
+       -19,
+       16,
+       "none",
+       1
+      ],
+      [
+       -18,
+       15,
+       -18,
+       16,
+       "standing",
+       1
+      ],
+      [
+       -17,
+       14,
+       -17,
+       15,
+       "none",
+       1
+      ],
+      [
+       -17,
+       15,
+       -18,
+       15,
+       "none",
+       1
+      ],
+      [
+       -16,
+       13,
+       -16,
+       14,
+       "none",
+       1
+      ],
+      [
+       -16,
+       14,
+       -17,
+       14,
+       "none",
+       1
+      ],
+      [
+       -15,
+       13,
+       -16,
+       14,
+       "standing",
+       1
+      ],
+      [
+       -15,
+       13,
+       -15,
+       14,
+       "none",
+       1
+      ],
+      [
+       -15,
+       19,
+       -16,
+       19,
+       "none",
+       1
+      ],
+      [
+       -14,
+       12,
+       -14,
+       13,
+       "none",
+       1
+      ],
+      [
+       -14,
+       13,
+       -15,
+       13,
+       "none",
+       1
+      ],
+      [
+       -13,
+       12,
+       -14,
+       13,
+       "none",
+       1
+      ],
+      [
+       -13,
+       12,
+       -13,
+       13,
+       "standing",
+       1
+      ],
+      [
+       -12,
+       11,
+       -12,
+       12,
+       "none",
+       1
+      ],
+      [
+       -12,
+       12,
+       -13,
+       12,
+       "none",
+       1
+      ],
+      [
+       -11,
+       10,
+       -11,
+       11,
+       "none",
+       1
+      ],
+      [
+       -11,
+       11,
+       -12,
+       11,
+       "none",
+       1
+      ],
+      [
+       -6,
+       10,
+       -7,
+       10,
+       "none",
+       1
+      ],
+      [
+       -6,
+       10,
+       -6,
+       9,
+       "standing",
+       1
+      ],
+      [
+       -5,
+       8,
+       -5,
+       9,
+       "none",
+       1
+      ],
+      [
+       -5,
+       9,
+       -6,
+       9,
+       "none",
+       1
+      ],
+      [
+       -5,
+       19,
+       -5,
+       20,
+       "none",
+       1
+      ],
+      [
+       -5,
+       20,
+       -6,
+       20,
+       "none",
+       1
+      ],
+      [
+       -4,
+       8,
+       -5,
+       8,
+       "none",
+       1
+      ],
+      [
+       -4,
+       18,
+       -4,
+       19,
+       "standing",
+       1
+      ],
+      [
+       -4,
+       19,
+       -5,
+       19,
+       "none",
+       1
+      ],
+      [
+       -3,
+       16,
+       -3,
+       17,
+       "none",
+       1
+      ],
+      [
+       -3,
+       17,
+       -4,
+       17,
+       "none",
+       1
+      ],
+      [
+       -3,
+       17,
+       -4,
+       18,
+       "none",
+       1
+      ],
+      [
+       -3,
+       18,
+       -4,
+       18,
+       "none",
+       1
+      ],
+      [
+       -2,
+       -6,
+       -2,
+       -7,
+       "none",
+       1
+      ],
+      [
+       -2,
+       12,
+       -2,
+       13,
+       "none",
+       1
+      ],
+      [
+       -2,
+       13,
+       -3,
+       13,
+       "none",
+       1
+      ],
+      [
+       -2,
+       13,
+       -3,
+       14,
+       "standing",
+       1
+      ],
+      [
+       -2,
+       14,
+       -3,
+       14,
+       "none",
+       1
+      ],
+      [
+       -2,
+       14,
+       -3,
+       15,
+       "none",
+       1
+      ],
+      [
+       -2,
+       15,
+       -3,
+       15,
+       "none",
+       1
+      ],
+      [
+       -2,
+       15,
+       -3,
+       16,
+       "none",
+       1
+      ],
+      [
+       -2,
+       16,
+       -3,
+       16,
+       "standing",
+       1
+      ],
+      [
+       -1,
+       -7,
+       -2,
+       -6,
+       "none",
+       1
+      ],
+      [
+       -1,
+       -7,
+       0,
+       -7,
+       "none",
+       1
+      ],
+      [
+       -1,
+       -6,
+       -1,
+       -7,
+       "none",
+       1
+      ],
+      [
+       -1,
+       1,
+       -1,
+       2,
+       "none",
+       1
+      ],
+      [
+       -1,
+       8,
+       0,
+       8,
+       "standing",
+       1
+      ],
+      [
+       -1,
+       9,
+       0,
+       8,
+       "none",
+       1
+      ],
+      [
+       -1,
+       9,
+       0,
+       9,
+       "none",
+       1
+      ],
+      [
+       -1,
+       10,
+       -2,
+       10,
+       "none",
+       1
+      ],
+      [
+       -1,
+       10,
+       -1,
+       9,
+       "none",
+       1
+      ],
+      [
+       -1,
+       11,
+       -1,
+       12,
+       "none",
+       1
+      ],
+      [
+       -1,
+       11,
+       0,
+       11,
+       "standing",
+       1
+      ],
+      [
+       -1,
+       12,
+       -2,
+       12,
+       "none",
+       1
+      ],
+      [
+       0,
+       -17,
+       1,
+       -17,
+       "none",
+       1
+      ],
+      [
+       0,
+       -16,
+       1,
+       -17,
+       "none",
+       1
+      ],
+      [
+       0,
+       -16,
+       1,
+       -16,
+       "standing",
+       1
+      ],
+      [
+       0,
+       -15,
+       1,
+       -16,
+       "none",
+       1
+      ],
+      [
+       0,
+       -15,
+       1,
+       -15,
+       "none",
+       1
+      ],
+      [
+       0,
+       -14,
+       1,
+       -15,
+       "none",
+       1
+      ],
+      [
+       0,
+       -14,
+       1,
+       -14,
+       "none",
+       1
+      ],
+      [
+       0,
+       -13,
+       1,
+       -14,
+       "standing",
+       1
+      ],
+      [
+       0,
+       -13,
+       1,
+       -13,
+       "none",
+       1
+      ],
+      [
+       0,
+       -12,
+       1,
+       -13,
+       "none",
+       1
+      ],
+      [
+       0,
+       -12,
+       1,
+       -12,
+       "none",
+       1
+      ],
+      [
+       0,
+       -11,
+       1,
+       -12,
+       "none",
+       1
+      ],
+      [
+       0,
+       -11,
+       1,
+       -11,
+       "standing",
+       1
+      ],
+      [
+       0,
+       -7,
+       0,
+       -8,
+       "standing",
+       1
+      ],
+      [
+       0,
+       -7,
+       1,
+       -8,
+       "none",
+       1
+      ],
+      [
+       0,
+       -7,
+       1,
+       -7,
+       "none",
+       1
+      ],
+      [
+       0,
+       -6,
+       1,
+       -7,
+       "none",
+       1
+      ],
+      [
+       0,
+       -6,
+       1,
+       -6,
+       "none",
+       1
+      ],
+      [
+       1,
+       -18,
+       2,
+       -18,
+       "none",
+       1
+      ],
+      [
+       1,
+       -17,
+       1,
+       -18,
+       "none",
+       1
+      ],
+      [
+       1,
+       5,
+       2,
+       5,
+       "none",
+       1
+      ],
+      [
+       2,
+       -20,
+       3,
+       -20,
+       "none",
+       1
+      ],
+      [
+       2,
+       -19,
+       3,
+       -20,
+       "none",
+       1
+      ],
+      [
+       2,
+       -19,
+       3,
+       -19,
+       "none",
+       1
+      ],
+      [
+       2,
+       -18,
+       2,
+       -19,
+       "standing",
+       1
+      ],
+      [
+       2,
+       4,
+       2,
+       5,
+       "none",
+       1
+      ],
+      [
+       2,
+       4,
+       3,
+       3,
+       "standing",
+       1
+      ],
+      [
+       2,
+       4,
+       3,
+       4,
+       "none",
+       1
+      ],
+      [
+       5,
+       2,
+       6,
+       2,
+       "none",
+       1
+      ],
+      [
+       5,
+       3,
+       6,
+       2,
+       "none",
+       1
+      ],
+      [
+       6,
+       1,
+       6,
+       2,
+       "standing",
+       1
+      ],
+      [
+       11,
+       -11,
+       12,
+       -11,
+       "none",
+       1
+      ],
+      [
+       11,
+       -10,
+       11,
+       -11,
+       "none",
+       1
+      ],
+      [
+       12,
+       -12,
+       13,
+       -12,
+       "none",
+       1
+      ],
+      [
+       12,
+       -11,
+       12,
+       -12,
+       "none",
+       1
+      ],
+      [
+       13,
+       -13,
+       14,
+       -13,
+       "none",
+       1
+      ],
+      [
+       13,
+       -12,
+       13,
+       -13,
+       "standing",
+       1
+      ],
+      [
+       14,
+       -13,
+       14,
+       -14,
+       "none",
+       1
+      ],
+      [
+       14,
+       -13,
+       15,
+       -14,
+       "none",
+       1
+      ],
+      [
+       15,
+       -13,
+       15,
+       -14,
+       "none",
+       1
+      ],
+      [
+       15,
+       -13,
+       16,
+       -14,
+       "standing",
+       1
+      ],
+      [
+       16,
+       -13,
+       16,
+       -14,
+       "none",
+       1
+      ],
+      [
+       16,
+       -13,
+       17,
+       -14,
+       "none",
+       1
+      ],
+      [
+       17,
+       -14,
+       18,
+       -14,
+       "none",
+       1
+      ],
+      [
+       17,
+       -13,
+       17,
+       -14,
+       "none",
+       1
+      ],
+      [
+       18,
+       -14,
+       18,
+       -15,
+       "standing",
+       1
+      ],
+      [
+       18,
+       -14,
+       19,
+       -15,
+       "none",
+       1
+      ],
+      [
+       19,
+       -14,
+       19,
+       -15,
+       "none",
+       1
+      ],
+      [
+       19,
+       -14,
+       20,
+       -15,
+       "none",
+       1
+      ]
+     ],
+     "roads": [],
+     "walls": [
+      [
+       -17,
+       18,
+       -17,
+       19,
+       "wall",
+       "standing",
+       1,
+       null,
+       null,
+       "south",
+       0
+      ],
+      [
+       -17,
+       19,
+       -18,
+       19,
+       "wall",
+       "standing",
+       1,
+       null,
+       null,
+       "south",
+       0
+      ],
+      [
+       -17,
+       19,
+       -18,
+       20,
+       "wall",
+       "standing",
+       1,
+       null,
+       null,
+       "south",
+       0
+      ],
+      [
+       -17,
+       19,
+       -17,
+       20,
+       "wall",
+       "standing",
+       1,
+       null,
+       null,
+       "south",
+       0
+      ],
+      [
+       -16,
+       18,
+       -17,
+       19,
+       "wall",
+       "standing",
+       1,
+       null,
+       null,
+       "south",
+       0
+      ],
+      [
+       -16,
+       19,
+       -17,
+       19,
+       "wall",
+       "standing",
+       1,
+       null,
+       null,
+       "south",
+       0
+      ],
+      [
+       -1,
+       1,
+       -2,
+       2,
+       "gate",
+       "standing",
+       1,
+       1,
+       null,
+       null,
+       0
+      ],
+      [
+       -1,
+       1,
+       -1,
+       2,
+       "gate",
+       "standing",
+       1,
+       1,
+       null,
+       null,
+       2
+      ]
+     ],
+     "terraforms": [],
+     "enemy": {
+      "seed": 6262,
+      "sight": {
+       "north": 1,
+       "south": 1
+      }
+     },
+     "settlements": [],
+     "bands": []
+    },
+    "serverTime": "2026-06-01T08:54:00.000Z"
+   }
+  },
+  {
    "set": {
     "amounts": {
      "wood": 9000,
@@ -40062,7 +46718,7 @@
         "grain": 1000,
         "stone": 1000
        },
-       "settledAt": "2026-06-01T08:51:00.000Z"
+       "settledAt": "2026-06-01T08:54:00.000Z"
       }
      }
     ],
@@ -43127,7 +49783,7 @@
        1,
        -1,
        2,
-       "wall",
+       "gate",
        "standing",
        1,
        1,
@@ -43144,7 +49800,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ]
@@ -43160,7 +49816,7 @@
      "settlements": [],
      "bands": []
     },
-    "serverTime": "2026-06-01T08:51:00.000Z"
+    "serverTime": "2026-06-01T08:54:00.000Z"
    }
   },
   {
@@ -43405,7 +50061,7 @@
         "grain": 1000,
         "stone": 1000
        },
-       "settledAt": "2026-06-01T08:51:00.000Z"
+       "settledAt": "2026-06-01T08:54:00.000Z"
       }
      }
     ],
@@ -46461,7 +53117,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -46483,7 +53139,7 @@
        1,
        -1,
        2,
-       "wall",
+       "gate",
        "standing",
        1,
        1,
@@ -46500,7 +53156,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ]
@@ -46516,7 +53172,7 @@
      "settlements": [],
      "bands": []
     },
-    "serverTime": "2026-06-01T08:51:00.000Z"
+    "serverTime": "2026-06-01T08:54:00.000Z"
    }
   },
   {
@@ -46761,7 +53417,7 @@
         "grain": 1000,
         "stone": 1000
        },
-       "settledAt": "2026-06-01T08:51:00.000Z"
+       "settledAt": "2026-06-01T08:54:00.000Z"
       }
      }
     ],
@@ -49817,7 +56473,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -49830,7 +56486,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -49852,7 +56508,7 @@
        1,
        -1,
        2,
-       "wall",
+       "gate",
        "standing",
        1,
        1,
@@ -49869,7 +56525,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ]
@@ -49885,7 +56541,7 @@
      "settlements": [],
      "bands": []
     },
-    "serverTime": "2026-06-01T08:51:00.000Z"
+    "serverTime": "2026-06-01T08:54:00.000Z"
    }
   },
   {
@@ -50130,7 +56786,7 @@
         "grain": 1000,
         "stone": 1000
        },
-       "settledAt": "2026-06-01T08:51:00.000Z"
+       "settledAt": "2026-06-01T08:54:00.000Z"
       }
      }
     ],
@@ -53186,7 +59842,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -53199,7 +59855,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -53212,7 +59868,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -53234,7 +59890,7 @@
        1,
        -1,
        2,
-       "wall",
+       "gate",
        "standing",
        1,
        1,
@@ -53251,7 +59907,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ]
@@ -53267,7 +59923,7 @@
      "settlements": [],
      "bands": []
     },
-    "serverTime": "2026-06-01T08:51:00.000Z"
+    "serverTime": "2026-06-01T08:54:00.000Z"
    }
   },
   {
@@ -53512,7 +60168,7 @@
         "grain": 1000,
         "stone": 1000
        },
-       "settledAt": "2026-06-01T08:51:00.000Z"
+       "settledAt": "2026-06-01T08:54:00.000Z"
       }
      }
     ],
@@ -56568,7 +63224,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -56581,7 +63237,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -56594,7 +63250,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -56607,7 +63263,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -56629,7 +63285,7 @@
        1,
        -1,
        2,
-       "wall",
+       "gate",
        "standing",
        1,
        1,
@@ -56646,7 +63302,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ]
@@ -56662,7 +63318,7 @@
      "settlements": [],
      "bands": []
     },
-    "serverTime": "2026-06-01T08:51:00.000Z"
+    "serverTime": "2026-06-01T08:54:00.000Z"
    }
   },
   {
@@ -56907,7 +63563,7 @@
         "grain": 1000,
         "stone": 1000
        },
-       "settledAt": "2026-06-01T08:51:00.000Z"
+       "settledAt": "2026-06-01T08:54:00.000Z"
       }
      }
     ],
@@ -59963,7 +66619,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -59976,7 +66632,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -59989,7 +66645,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -60002,7 +66658,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -60024,7 +66680,7 @@
        1,
        -1,
        2,
-       "wall",
+       "gate",
        "standing",
        1,
        1,
@@ -60041,7 +66697,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -60054,7 +66710,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ]
@@ -60070,7 +66726,7 @@
      "settlements": [],
      "bands": []
     },
-    "serverTime": "2026-06-01T08:51:00.000Z"
+    "serverTime": "2026-06-01T08:54:00.000Z"
    }
   },
   {
@@ -60315,7 +66971,7 @@
         "grain": 1000,
         "stone": 1000
        },
-       "settledAt": "2026-06-01T08:51:00.000Z"
+       "settledAt": "2026-06-01T08:54:00.000Z"
       }
      }
     ],
@@ -63371,7 +70027,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -63384,7 +70040,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -63397,7 +70053,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -63410,7 +70066,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -63432,7 +70088,7 @@
        1,
        -1,
        2,
-       "wall",
+       "gate",
        "standing",
        1,
        1,
@@ -63449,7 +70105,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -63462,7 +70118,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -63475,7 +70131,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ]
@@ -63491,7 +70147,7 @@
      "settlements": [],
      "bands": []
     },
-    "serverTime": "2026-06-01T08:51:00.000Z"
+    "serverTime": "2026-06-01T08:54:00.000Z"
    }
   },
   {
@@ -63736,7 +70392,7 @@
         "grain": 1000,
         "stone": 1000
        },
-       "settledAt": "2026-06-01T08:51:00.000Z"
+       "settledAt": "2026-06-01T08:54:00.000Z"
       }
      }
     ],
@@ -66792,7 +73448,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -66805,7 +73461,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -66818,7 +73474,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -66831,7 +73487,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -66853,7 +73509,7 @@
        1,
        -1,
        2,
-       "wall",
+       "gate",
        "standing",
        1,
        1,
@@ -66870,7 +73526,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -66883,7 +73539,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -66896,7 +73552,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -66909,7 +73565,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ]
@@ -66925,7 +73581,7 @@
      "settlements": [],
      "bands": []
     },
-    "serverTime": "2026-06-01T08:51:00.000Z"
+    "serverTime": "2026-06-01T08:54:00.000Z"
    }
   },
   {
@@ -67170,7 +73826,7 @@
         "grain": 1000,
         "stone": 1000
        },
-       "settledAt": "2026-06-01T08:51:00.000Z"
+       "settledAt": "2026-06-01T08:54:00.000Z"
       }
      }
     ],
@@ -70226,7 +76882,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -70239,7 +76895,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -70252,7 +76908,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -70265,7 +76921,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -70278,7 +76934,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -70300,7 +76956,7 @@
        1,
        -1,
        2,
-       "wall",
+       "gate",
        "standing",
        1,
        1,
@@ -70317,7 +76973,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -70330,7 +76986,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -70343,7 +76999,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -70356,7 +77012,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ]
@@ -70372,7 +77028,7 @@
      "settlements": [],
      "bands": []
     },
-    "serverTime": "2026-06-01T08:51:00.000Z"
+    "serverTime": "2026-06-01T08:54:00.000Z"
    }
   },
   {
@@ -70617,7 +77273,7 @@
         "grain": 1000,
         "stone": 1000
        },
-       "settledAt": "2026-06-01T08:51:00.000Z"
+       "settledAt": "2026-06-01T08:54:00.000Z"
       }
      }
     ],
@@ -73673,7 +80329,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -73686,7 +80342,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -73699,7 +80355,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -73712,7 +80368,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -73725,7 +80381,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -73747,7 +80403,7 @@
        1,
        -1,
        2,
-       "wall",
+       "gate",
        "standing",
        1,
        1,
@@ -73764,7 +80420,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -73777,7 +80433,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -73790,7 +80446,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -73803,7 +80459,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -73816,7 +80472,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ]
@@ -73832,7 +80488,7 @@
      "settlements": [],
      "bands": []
     },
-    "serverTime": "2026-06-01T08:51:00.000Z"
+    "serverTime": "2026-06-01T08:54:00.000Z"
    }
   },
   {
@@ -74077,7 +80733,7 @@
         "grain": 1000,
         "stone": 1000
        },
-       "settledAt": "2026-06-01T08:51:00.000Z"
+       "settledAt": "2026-06-01T08:54:00.000Z"
       }
      }
     ],
@@ -77133,7 +83789,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -77146,7 +83802,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -77159,7 +83815,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -77172,7 +83828,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -77185,7 +83841,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -77207,7 +83863,7 @@
        1,
        -1,
        2,
-       "wall",
+       "gate",
        "standing",
        1,
        1,
@@ -77224,7 +83880,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -77237,7 +83893,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -77250,7 +83906,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -77263,7 +83919,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -77276,7 +83932,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ],
@@ -77289,7 +83945,7 @@
        "building",
        0,
        1,
-       "2026-06-01T08:52:12.000Z",
+       "2026-06-01T08:55:12.000Z",
        null,
        0
       ]
@@ -77305,7 +83961,7 @@
      "settlements": [],
      "bands": []
     },
-    "serverTime": "2026-06-01T08:51:00.000Z"
+    "serverTime": "2026-06-01T08:54:00.000Z"
    }
   },
   {
@@ -77542,7 +84198,7 @@
         "grain": 1000,
         "stone": 1000
        },
-       "settledAt": "2026-06-01T08:51:00.000Z"
+       "settledAt": "2026-06-01T08:54:00.000Z"
       }
      }
     ],
@@ -80672,7 +87328,7 @@
        1,
        -1,
        2,
-       "wall",
+       "gate",
        "standing",
        1,
        1,
@@ -80770,11 +87426,11 @@
      "settlements": [],
      "bands": []
     },
-    "serverTime": "2026-06-01T08:53:00.000Z"
+    "serverTime": "2026-06-01T08:56:00.000Z"
    }
   },
   {
-   "advance": 5520000
+   "advance": 5340000
   },
   {
    "method": "GET",
@@ -84608,7 +91264,7 @@
        1,
        -1,
        2,
-       "wall",
+       "gate",
        "standing",
        1,
        1,
@@ -88544,7 +95200,7 @@
        1,
        -1,
        2,
-       "wall",
+       "gate",
        "standing",
        1,
        1,
@@ -92542,7 +99198,7 @@
        1,
        -1,
        2,
-       "wall",
+       "gate",
        "standing",
        1,
        1,

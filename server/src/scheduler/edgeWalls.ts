@@ -15,7 +15,7 @@ import { loadVillage, saveVillageState } from '../db/villages.js';
 import { listActiveWaves, loadWave, marchOnward, type Wave } from '../db/waves.js';
 import type { World } from '../db/worlds.js';
 import { RuleError } from '../errors.js';
-import { wallsCrossed, wallTierCost, wallTierSeconds } from '../sim/edgeWalls.js';
+import { gateConversion, wallsCrossed, wallTierCost, wallTierSeconds } from '../sim/edgeWalls.js';
 import { inFortZone } from '../sim/forts.js';
 import { hex, hexDistance, hexKey, neighbors, type Hex } from '../sim/hex.js';
 import { edgeKey } from '../sim/land.js';
@@ -30,7 +30,15 @@ import { holdForQuiet } from './waves.js';
 
 const THROUGH = new Set<Wave['status']>(['marching', 'battling', 'arrived', 'razing']);
 
-export const edgeWallPayload = z.object({ aq: z.number().int(), ar: z.number().int(), bq: z.number().int(), br: z.number().int(), side: z.union([z.literal(0), z.literal(1), z.literal(2)]).default(0) });
+export const edgeWallPayload = z.object({
+  aq: z.number().int(),
+  ar: z.number().int(),
+  bq: z.number().int(),
+  br: z.number().int(),
+  side: z.union([z.literal(0), z.literal(1), z.literal(2)]).default(0),
+  // A wall being made a gatehouse (its tier kept).
+  gate: z.boolean().optional(),
+});
 export const wallBreachPayload = edgeWallPayload.extend({ waveId: z.number().int() });
 
 function ends(w: { a: Hex; b: Hex; side: WallSide }): { aq: number; ar: number; bq: number; br: number; side: WallSide } {
@@ -65,16 +73,19 @@ export async function buildEdgeWall(client: DbClient, data: GameData, world: Wor
   }
   const side = await sideFor(client, world.id, a, b, bank);
   const existing = await edgeWallAt(client, world.id, a, b, side);
-  if (existing && existing.kind !== kind) throw new RuleError(existing.kind === 'gate' ? 'A gatehouse stands there' : 'A wall stands there');
+  // A wall may be made a gatehouse (at its tier); a gatehouse stays one.
+  const toGate = existing?.kind === 'wall' && kind === 'gate';
+  if (existing && existing.kind !== kind && !toGate) throw new RuleError('A gatehouse stands there');
   if (existing && existing.ownerAccountId !== village.ownerAccountId) throw new RuleError('That wall is not yours');
   if (existing?.status === 'building' || existing?.status === 'upgrading') throw new RuleError('That wall is being raised');
-  if (existing && existing.tier >= rules.tiers.length) throw new RuleError('That wall is as strong as it gets');
-  const tier = existing ? existing.tier + 1 : 1;
-  await saveVillageState(client, village.id, { ...village.state, ledger: spend(village.state.ledger, at, wallTierCost(data, kind, tier)) });
-  const completesAt = new Date(at.getTime() + (wallTierSeconds(data, kind, tier) * 1000) / world.speed);
+  if (existing && !toGate && existing.tier >= rules.tiers.length) throw new RuleError('That wall is as strong as it gets');
+  const tier = existing ? (toGate ? existing.tier : existing.tier + 1) : 1;
+  const work = toGate ? gateConversion(data, tier) : { cost: wallTierCost(data, kind, tier), seconds: wallTierSeconds(data, kind, tier) };
+  await saveVillageState(client, village.id, { ...village.state, ledger: spend(village.state.ledger, at, work.cost) });
+  const completesAt = new Date(at.getTime() + (work.seconds * 1000) / world.speed);
   if (existing) await saveEdgeWall(client, world.id, { ...existing, status: 'upgrading', builtBy: village.id, completesAt });
   else await insertEdgeWall(client, world.id, { a, b, kind, builtBy: village.id, ownerAccountId: village.ownerAccountId, completesAt, side });
-  await scheduleEvent(client, world.id, completesAt, 'edge_wall_built', ends({ a, b, side }));
+  await scheduleEvent(client, world.id, completesAt, 'edge_wall_built', { ...ends({ a, b, side }), ...(toGate ? { gate: true } : {}) });
   await notifyWorld(client, { worldId: world.id, type: 'village', villageId: village.id });
   await notifyWorld(client, { worldId: world.id, type: 'world' });
   return (await edgeWallAt(client, world.id, a, b, side))!;
@@ -171,10 +182,10 @@ export async function breachGatehouse(client: DbClient, worldId: number, a: Hex,
 
 export const edgeWallHandlers: HandlerRegistry = {
   async edge_wall_built({ client, data, world }, event) {
-    const { aq, ar, bq, br, side } = edgeWallPayload.parse(event.payload);
+    const { aq, ar, bq, br, side, gate } = edgeWallPayload.parse(event.payload);
     const wall = await edgeWallAt(client, world.id, hex(aq, ar), hex(bq, br), side);
     if (!wall || wall.status === 'standing' || wall.completesAt?.getTime() !== event.dueAt.getTime()) return;
-    await saveEdgeWall(client, world.id, { ...wall, tier: wall.tier + 1, status: 'standing', completesAt: null });
+    await saveEdgeWall(client, world.id, gate ? { ...wall, kind: 'gate', status: 'standing', completesAt: null } : { ...wall, tier: wall.tier + 1, status: 'standing', completesAt: null });
     await avoidWall(client, data, world, edgeKey(wall.a, wall.b), event.dueAt);
     await notifyWorld(client, { worldId: world.id, type: 'world' });
     await notifyWorld(client, { worldId: world.id, type: 'waves' });

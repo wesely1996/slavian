@@ -21,6 +21,10 @@ import { scheduleEvent, type HandlerRegistry } from './events.js';
 import { takenHexes } from './horde.js';
 import { tell, tellOwner } from './notices.js';
 import { avoidFire } from './detours.js';
+
+// A change for good (a lake made, a river dug): what is on its road plans
+// its way again, as round a fire that never goes out.
+const FOR_GOOD_MS = 10 * 365 * 24 * 3_600_000;
 import { armiesHolding } from '../db/armies.js';
 import { insertWave, lastWave } from '../db/waves.js';
 import { listMembers } from '../db/worlds.js';
@@ -182,7 +186,8 @@ export function terraformProblem(data: GameData, action: string, terrain: Terrai
   // A river may run along the village's own hex too.
   if (!inZone && (distance < (def.river ? 0 : 1) || distance > rules.range)) return `Land is reshaped within ${rules.range} hexes of the village or in its forts' zones`;
   if (busy) return 'Work is already under way there';
-  if (!terrain || !def.from[terrain]) return 'That work cannot be done on this land';
+  // A river may be dug from a mountain's edge too (the other bank open land).
+  if (!terrain || (!def.from[terrain] && !def.alongside?.includes(terrain))) return 'That work cannot be done on this land';
   return '';
 }
 
@@ -228,7 +233,11 @@ export function reshapeProblem(
   if (def.river) {
     if (!toward || !neighbors(cell).some((n) => hexKey(n) === hexKey(toward))) return 'Choose a neighbouring hex for the river to run toward';
     const there = land.get(hexKey(toward));
-    if (!there || !def.from[there]) return 'A river runs between land';
+    const here = land.get(hexKey(cell));
+    const bank = (t: TerrainId | undefined) => !!t && (!!def.from[t] || !!def.alongside?.includes(t));
+    if (!bank(there)) return 'A river runs between land';
+    // Beside a mountain, the other bank must be open land.
+    if (!(here && def.from[here]) && !(there && def.from[there])) return 'A river needs open land on one bank';
     if (input.rivers.some((e) => edgeKey(e.a, e.b) === edgeKey(cell, toward))) return 'A river runs there already';
     const fromLake = neighbors(cell).some((n) => hexDistance(n, toward) === 1 && land.get(hexKey(n)) === 'lake');
     if (!fromLake && !input.rivers.some((e) => edgesMeet(e.a, e.b, cell, toward))) return 'A river is dug on from a river or a lake';
@@ -335,6 +344,8 @@ export const terraformHandlers: HandlerRegistry = {
       await setHexTerrain(client, world.id, cell.q, cell.r, into);
       // Under water (a lake): the roads into it are gone.
       if (!roadsCross(data, into) && (await deleteRoadsAt(client, world.id, cell)) > 0) await relinkOutposts(client, data, world, event.dueAt);
+      // Nothing walks into it now: whatever is on a road through it goes round.
+      if (data.terrain.terrain[into].moveCost === null) await avoidFire(client, data, world, cell, new Date(event.dueAt.getTime() + FOR_GOOD_MS), event.dueAt);
     }
     // A forest a player set alight burnt out: it may wake the Leshen.
     if (def?.fire && work.generation === 0 && work.villageId !== null) await maybeLeshen(client, data, world, cell, event.dueAt);
@@ -342,6 +353,10 @@ export const terraformHandlers: HandlerRegistry = {
     // (dug across a road, one stands over it).
     if (def?.river && work.toward) {
       await insertRivers(client, world.id, [{ a: cell, b: work.toward, bridge: !!work.bridge, size: 1 }], true);
+      // Whatever is on a road across it now goes round (or over a bridge).
+      if (!work.bridge) {
+        for (const end of [cell, work.toward]) await avoidFire(client, data, world, end, new Date(event.dueAt.getTime() + FOR_GOOD_MS), event.dueAt);
+      }
       // A long enough river line dug: the water god's blessing.
       await riverDug(client, data, world.id, event.dueAt);
     }

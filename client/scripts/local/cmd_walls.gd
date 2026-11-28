@@ -34,6 +34,17 @@ static func tier_seconds(data: Dictionary, kind: String, tier: int) -> float:
 	return seconds * float(data.field.edgeWalls.gatehouse.timeFactor) if kind == "gate" else seconds
 
 
+## Making a standing wall of `tier` a gatehouse: what the gatehouse of that
+## tier costs and takes beyond the wall ({cost, seconds}).
+static func gate_conversion(data: Dictionary, tier: int) -> Dictionary:
+	var gate := tier_cost(data, "gate", tier)
+	var wall := tier_cost(data, "wall", tier)
+	var cost := {}
+	for r in ["wood", "stone", "grain", "iron"]:
+		cost[r] = maxi(0, int(gate[r]) - int(wall[r]))
+	return {"cost": cost, "seconds": maxf(0.0, tier_seconds(data, "gate", tier) - tier_seconds(data, "wall", tier))}
+
+
 ## How many game hours a horde takes to tear it down ({gate, tier}).
 static func break_hours(data: Dictionary, wall: Dictionary) -> float:
 	var hours := float(data.field.edgeWalls.tiers[maxi(1, int(wall.tier)) - 1].breakHours)
@@ -140,20 +151,25 @@ static func build(server: LocalServer, world: Dictionary, village: Dictionary, a
 			return LocalVillage.rule("No wall can stand there")
 	var side := side_for(world, a, b, bank)
 	var existing := wall_at(world, a, b, side)
-	if not existing.is_empty() and existing.kind != kind:
-		return LocalVillage.rule("A gatehouse stands there" if existing.kind == "gate" else "A wall stands there")
+	# A wall may be made a gatehouse (at its tier); a gatehouse stays one.
+	var to_gate: bool = existing.get("kind") == "wall" and kind == "gate"
+	if not existing.is_empty() and existing.kind != kind and not to_gate:
+		return LocalVillage.rule("A gatehouse stands there")
 	if not existing.is_empty() and existing.ownerAccountId != village.ownerAccountId:
 		return LocalVillage.rule("That wall is not yours")
 	if existing.get("status") == "building" or existing.get("status") == "upgrading":
 		return LocalVillage.rule("That wall is being raised")
-	if not existing.is_empty() and int(existing.tier) >= rules.tiers.size():
+	if not existing.is_empty() and not to_gate and int(existing.tier) >= rules.tiers.size():
 		return LocalVillage.rule("That wall is as strong as it gets")
-	var tier := int(existing.tier) + 1 if not existing.is_empty() else 1
-	var ledger := LocalLedger.spend(village.state.ledger, at, tier_cost(data, kind, tier))
+	var tier := 1
+	if not existing.is_empty():
+		tier = int(existing.tier) if to_gate else int(existing.tier) + 1
+	var work := gate_conversion(data, tier) if to_gate else {"cost": tier_cost(data, kind, tier), "seconds": tier_seconds(data, kind, tier)}
+	var ledger := LocalLedger.spend(village.state.ledger, at, work.cost)
 	if ledger.has("missing"):
 		return ledger
 	village.state.ledger = ledger
-	var completes_at := LocalTime.ms(at + (tier_seconds(data, kind, tier) * 1000.0) / world.speed)
+	var completes_at := LocalTime.ms(at + (float(work.seconds) * 1000.0) / world.speed)
 	var wall := existing
 	if wall.is_empty():
 		var ends := LocalServer._ordered(a, b)
@@ -165,7 +181,10 @@ static func build(server: LocalServer, world: Dictionary, village: Dictionary, a
 		wall.status = "upgrading"
 		wall.builtBy = village.id
 		wall.completesAt = completes_at
-	server.schedule(world, completes_at, "edge_wall_built", {"aq": a.x, "ar": a.y, "bq": b.x, "br": b.y, "side": side})
+	var payload := {"aq": a.x, "ar": a.y, "bq": b.x, "br": b.y, "side": side}
+	if to_gate:
+		payload.gate = true
+	server.schedule(world, completes_at, "edge_wall_built", payload)
 	return wall
 
 
@@ -273,7 +292,11 @@ static func on_edge_wall_built(server: LocalServer, world: Dictionary, event: Di
 	var wall := wall_at(world, Vector2i(int(p.aq), int(p.ar)), Vector2i(int(p.bq), int(p.br)), int(p.get("side", 0)))
 	if wall.is_empty() or wall.status == "standing" or wall.completesAt == null or int(wall.completesAt) != int(event.dueAt):
 		return
-	wall.tier = int(wall.tier) + 1
+	# Made a gatehouse (its tier kept), or raised a tier.
+	if p.get("gate", false):
+		wall.kind = "gate"
+	else:
+		wall.tier = int(wall.tier) + 1
 	wall.status = "standing"
 	wall.completesAt = null
 	_avoid_wall(server, world, LocalLand.edge_key(wall.a, wall.b), int(event.dueAt))

@@ -846,6 +846,8 @@ const fieldFileSchema = z.object({
         // Digs a river along the hex's edge toward a neighbour, on from a
         // river already there (the terrain stays as it is).
         river: z.boolean().optional(),
+        // A river may run beside these too (one bank only: the other in `from`).
+        alongside: z.array(z.enum(TERRAIN_IDS)).optional(),
       }),
     ),
   }),

@@ -1020,6 +1020,25 @@ func _wall_section(cell: Vector2i) -> void:
 		tear.disabled = village_id == 0
 		row.add_child(tear)
 		_panel_body.add_child(row)
+		# A wall may be made a gatehouse, at its tier, so your own walls never
+		# shut you in.
+		if w.kind == "wall" and w.status == "standing" and village_id != 0:
+			var change := LocalEdgeWalls.gate_conversion(Game.data, int(w.tier))
+			var gate_row := UI.hbox()
+			var gate_line := UI.rich("", UI.SMALL_SIZE, UiTheme.TEXT)
+			gate_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			gate_row.add_child(gate_line)
+			var make := UI.button(tr("Make a gatehouse"), func() -> void: _build_wall(village_id, cell, other, "gate", bank))
+			make.custom_minimum_size.x = 160
+			gate_row.add_child(make)
+			_panel_body.add_child(gate_row)
+			var gate_time := TimeUtil.format_duration(float(change.seconds) / float(Game.world.speed))
+			var where := direction
+			_tick(gate_line, func() -> String:
+				var current: Dictionary = Game.villages.get(village_id, home)
+				var have := Ledger.amounts_at(current.resources, Game.server_now())
+				make.disabled = not Ledger.can_afford(have, change.cost)
+				return tr("%s to a gatehouse: %s · %s") % [where, UI.costs(change.cost, 30, have), gate_time])
 	if open.is_empty() or village_id == 0:
 		return
 	# One button for each kind; then the hex across the edge is tapped on the map.
@@ -1256,7 +1275,7 @@ func _terraform_panel(terrain: String) -> void:
 				return tr("On fire: nothing gets through · out in %s") % TimeUtil.format_duration(maxf(0.0, left))
 			return tr("Under way · done in %s") % TimeUtil.format_duration(maxf(0.0, left)))
 		return
-	var options: Array = rules.actions.keys().filter(func(a: String) -> bool: return rules.actions[a].from.has(terrain))
+	var options: Array = rules.actions.keys().filter(func(a: String) -> bool: return rules.actions[a].from.has(terrain) or terrain in rules.actions[a].get("alongside", []))
 	# On a village's hex, only a river along its edge.
 	if not Game.village_at(cell).is_empty():
 		options = options.filter(func(a: String) -> bool: return rules.actions[a].get("river", false))
@@ -1293,7 +1312,7 @@ func _terraform_panel(terrain: String) -> void:
 		var burns_camp: bool = def.has("fire") and burnable_camp
 		var problem := LocalTerraform.problem(Game.data, action, terrain, HexMath.distance(cell, Vector2i(int(home.q), int(home.r))), taken and not burns_camp, false, held,
 			LocalForts.in_zone(Game.data, Game.forts, village_id, cell))
-		var into := Terrain.display_name(String(def.from[terrain]), Game.data)
+		var into := Terrain.display_name(String(def.from.get(terrain, terrain)), Game.data)
 		var row := UI.hbox()
 		var info := UI.vbox(2)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL

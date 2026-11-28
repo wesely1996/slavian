@@ -62,7 +62,8 @@ scenario('walls-scenario.json', START, async ({ started, now, play }) => {
   await play({ method: 'GET', path: world });
 
   // A river between two of the village's neighbours: a wall on each bank
-  // (the second refused while it is being raised), one bank's torn down.
+  // (the second refused while it is being raised), one bank's torn down,
+  // the other made a gatehouse.
   const [x, y] = (() => {
     for (const p of edges) for (const q of edges) if (hexDistance(p, q) === 1 && !rivers.has(edgeKey(p, q))) return [p, q];
     throw new Error('No two neighbouring neighbours');
@@ -76,6 +77,10 @@ scenario('walls-scenario.json', START, async ({ started, now, play }) => {
   await play({ advance: 3 * MINUTE });
   await play({ method: 'GET', path: world });
   await play({ method: 'POST', path: '/v1/villages/1/walls/tear', body: { a: { q: x!.q, r: x!.r }, b: { q: y!.q, r: y!.r }, bank: { q: y!.q, r: y!.r } } });
+  // The wall left made a gatehouse, at its tier.
+  await bankWall(x!, 'gate');
+  await play({ advance: 3 * MINUTE });
+  await play({ method: 'GET', path: world });
 
   // Walled all round (the gatehouse too stands in a horde's way), and the
   // Holy City too.

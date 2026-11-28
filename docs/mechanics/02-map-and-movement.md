@@ -143,6 +143,9 @@ the zone of influence of a fort it built
 forest, drain a swamp, level hills, burn a forest, make a lake or a
 wetland, or extend a river.
 
+- **Your village's reach.** Select one of your villages on the map: a
+  faint line rings the hexes where it builds roads and walls (4 hexes, and
+  its forts' zones), a dashed one those where it reshapes the land.
 - **Where.** On a hex with no village, outpost, fort, camp or site, and no
   other work under way there. A river is the exception: it runs along a
   hex's edge, so it can be dug whatever stands on the hex, a village's own
@@ -169,7 +172,9 @@ wetland, or extend a river.
   choose. It must run on from a river already there (the new edge meets an
   existing river edge corner to corner) or from a lake (a lake touches the
   new edge at one of its corners). Both hexes must be land (plains,
-  forest, hills, wooded hills or swamp). Nothing crosses it without a
+  forest, hills, wooded hills or swamp), except that one of them may be a
+  **mountain**: a river can run along a mountain's edge, as long as the
+  hex on its other bank is open land. Nothing crosses it without a
   bridge.
 - **A river across a road** comes with a bridge. When a road (built or
   being built) runs along the edge, the river costs a bridge's price on
@@ -182,8 +187,11 @@ wetland, or extend a river.
   while it is being flooded.
 - **No village is cut off.** Neither a lake nor a river may be made where
   it would cut any village off from the Holy City.
-- **Those already on the road** when the work is done keep their road; any
-  road planned after goes round, or over a bridge.
+- **Those already on the road** plan their way again when the work is
+  done: armies, caravans, settlers and hordes whose road runs into the new
+  lake, or into a hex beside a river just dug without a bridge, go round
+  from where they are (or over a bridge), as round a fire that never goes
+  out ([below](#fire)).
 
 ## Fire
 
