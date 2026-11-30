@@ -7,6 +7,7 @@
 // is always one). What it does there is the horde AI (horde.ts).
 import { edgeKey, fastestRoad, hordeCanCross, roadFactor, roadLevel, type Land } from './land.js';
 import { breakHours } from './edgeWalls.js';
+import { crossedInTime, hordeIceRisk, hordeParties, iceSteps } from './ice.js';
 import { frontWeight, seasonAt } from './seasons.js';
 import type { GameData, Season, Stance, TerrainId } from '../data/index.js';
 import { enemyUnitDef, waveStance } from './battle.js';
@@ -269,25 +270,19 @@ export interface OutpostSite {
 // greed (lootFactor), in road cost; it takes the one worth most above what
 // the detour adds, if any is, and again from there, at most `maxDetours`
 // times. Outposts on its road it takes anyway.
-export function routeFrom(
+function routeOnce(
   data: GameData,
-  input: {
-    terrain: Land;
-    from: Hex;
-    targets: readonly Target[];
-    front: Front;
-    composition: Composition;
-    fear?: ReadonlyMap<string, number>;
-    rng: () => number;
-    startMs: number;
-    worldSpeed: number;
-    outposts?: readonly OutpostSite[];
-  },
+  input: RouteInput,
+  ice: boolean,
 ): { targetVillageId: number | null; path: PathStep[]; arrivesMs: number } | null {
   const { terrain, fear } = input;
   const rules = data.horde;
+  // Over a frozen lake (seasons.json ice): in parties, at a risk.
+  const units = Object.values(input.composition).reduce((sum, n) => sum + n, 0);
+  const iceRisk = ice ? hordeIceRisk(data, units) : 0;
   const moveCost = (to: Hex): number | null => {
     const type = terrain.get(hexKey(to));
+    if (ice && type === 'lake') return data.seasons.ice.moveCost;
     // (Never into a mountain city: hordes keep out of the mountains.)
     return type === undefined || data.terrain.terrain[type].hordesPass === false ? null : data.terrain.terrain[type].moveCost;
   };
@@ -308,7 +303,8 @@ export function routeFrom(
   };
   const searchCost = (from: Hex, to: Hex): number | null => {
     const cost = stepCost(from, to);
-    return cost === null ? null : cost + rules.fear.pathWeight * (fear?.get(hexKey(to)) ?? 0);
+    if (cost === null) return null;
+    return cost + rules.fear.pathWeight * (fear?.get(hexKey(to)) ?? 0) + (ice && terrain.get(hexKey(to)) === 'lake' ? iceRisk : 0);
   };
   const erratic = data.enemies.fronts[input.front]!.personality.erratic;
   let best: { id: number | null; path: Hex[]; score: number } | null = null;
@@ -390,12 +386,56 @@ export function routeFrom(
   }
   const hoursPerCost = 1 / pace;
   let atMs = input.startMs;
-  const path = best.path.map((cell, i) => {
+  let path = best.path.map((cell, i) => {
     if (i > 0) atMs += (stepCost(best!.path[i - 1]!, cell)! * hoursPerCost * MS_PER_HOUR) / input.worldSpeed;
     return { q: cell.q, r: cell.r, atMs: Math.round(atMs) };
   });
+  // Over the ice the parties go one after another: the horde goes on once
+  // the last is across.
+  const onIce = ice ? iceSteps(terrain, path) : [];
+  if (onIce.length > 0) {
+    const lag = iceLag(data, path, onIce, units);
+    path = path.map((s, i) => (i > onIce.at(-1)! ? { ...s, atMs: s.atMs + lag } : s));
+    if (!crossedInTime(terrain, path, onIce, input.baseAt!, lag)) return null;
+  }
   return { targetVillageId: best.id, path, arrivesMs: path.at(-1)!.atMs };
 }
+
+export interface RouteInput {
+  terrain: Land;
+  from: Hex;
+  targets: readonly Target[];
+  front: Front;
+  composition: Composition;
+  fear?: ReadonlyMap<string, number>;
+  rng: () => number;
+  startMs: number;
+  worldSpeed: number;
+  outposts?: readonly OutpostSite[];
+  // When its path's times count from (ms): with the lakes frozen
+  // (terrain.iceUntil), it may go over the ice (sim/ice.ts).
+  baseAt?: number;
+}
+
+// How long the parties after the first wait to cross the ice: one crossing
+// of it (from the step before the first lake hex to the last) for each.
+export function iceLag(data: GameData, path: readonly PathStep[], onIce: readonly number[], units: number): number {
+  const { count } = hordeParties(data, units);
+  const crossing = path[onIce.at(-1)!]!.atMs - path[onIce[0]! - 1]!.atMs;
+  return (count - 1) * crossing;
+}
+
+// The cheapest target from `from` (routeOnce): with the lakes frozen and a
+// time to count from, over the ice where that is cheaper, risk and all, and
+// the last party is across before the thaw; otherwise round.
+export function routeFrom(data: GameData, input: RouteInput): { targetVillageId: number | null; path: PathStep[]; arrivesMs: number } | null {
+  if (input.terrain.iceUntil !== undefined && input.baseAt !== undefined) {
+    const over = routeOnce(data, input, true);
+    if (over) return over;
+  }
+  return routeOnce(data, input, false);
+}
+
 
 // Every village it may strike, and the Holy City.
 export function targetsOf(villages: readonly { id: number; q: number; r: number }[]): Target[] {
@@ -448,6 +488,7 @@ export function planMarch(
       ...(input.fear ? { fear: input.fear } : {}),
       rng: rngFor(input.seed, wave.index, 0x7a),
       startMs: 0,
+      baseAt: input.departAt.getTime(),
       worldSpeed: input.worldSpeed,
       ...(input.outposts ? { outposts: input.outposts } : {}),
     });

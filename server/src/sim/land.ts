@@ -14,6 +14,12 @@ export interface Land extends ReadonlyMap<string, TerrainId> {
   readonly damaged?: ReadonlySet<string>;
   // Steps (edge keys) along a river a finished boat sails (riverLanes).
   readonly lanes?: ReadonlySet<string>;
+  // The same while the lakes are frozen: a boat sails its own river, never
+  // across a lake nor on beyond it (riverLanes without the terrain).
+  readonly iceLanes?: ReadonlySet<string>;
+  // The lakes are frozen until then (ms; seasons.json ice): boats keep off
+  // them, and those told to walk the ice may (moveCostOn `ice`).
+  readonly iceUntil?: number;
   // Hexes (hexKey) on fire: nothing enters them until the fire is out.
   readonly burning?: ReadonlySet<string>;
   // Forts (hexKey) an army holds: hordes keep out of their zone of control
@@ -98,6 +104,22 @@ export function fastestRoad(data: GameData): number {
   return Math.min(...data.field.road.levels.map((l) => l.factor));
 }
 
+// The lanes boats sail now: none across a frozen lake.
+export function lanesOf(land: Land): ReadonlySet<string> | undefined {
+  return land.iceUntil !== undefined ? land.iceLanes : land.lanes;
+}
+
+// The land as it is with its lakes frozen until `until` (null: as it is).
+export function frozenLand(land: Land, until: Date | null): Land {
+  if (until === null) return land;
+  return Object.assign(new Map(land), land, { iceUntil: until.getTime() }) as Land;
+}
+
+// Whether `cell` is a lake (frozen or not) on this land.
+export function isLake(land: ReadonlyMap<string, TerrainId>, cell: Hex): boolean {
+  return land.get(hexKey(cell)) === 'lake';
+}
+
 // The share of the terrain's move cost a step along a boat's river costs.
 export function laneFactor(data: GameData): number {
   return 1 / data.events.kinds.shipyard.laneSpeed;
@@ -113,7 +135,7 @@ export function riverSpeed(data: GameData, land: Land): number {
 // a river's banks; 1 off the water.
 function waterFactor(data: GameData, land: Land, edge: string): number {
   const speed = riverSpeed(data, land);
-  const lane = land.lanes?.has(edge) ? laneFactor(data) / speed : 1;
+  const lane = lanesOf(land)?.has(edge) ? laneFactor(data) / speed : 1;
   const bank = land.banks?.has(edge) ? 1 / speed : 1;
   return Math.min(lane, bank);
 }
@@ -123,7 +145,7 @@ function waterFactor(data: GameData, land: Land, edge: string): number {
 export function fastestStep(data: GameData, land: Land): number {
   const speed = riverSpeed(data, land);
   let best = fastestRoad(data);
-  if (land.lanes?.size) best = Math.min(best, laneFactor(data) / speed);
+  if (lanesOf(land)?.size) best = Math.min(best, laneFactor(data) / speed);
   if (land.banks?.size) best = Math.min(best, 1 / speed);
   return best;
 }
@@ -225,13 +247,15 @@ export function riverWater(rivers: readonly { a: Hex; b: Hex }[], edge: { a: Hex
 // or a river lies between; along a road it is cheaper, unless `roads` is
 // false (the Monsters of the North keep off them).
 // `relief`: the share of harsh terrain's slowness (move cost above 1) that
-// pathfinders marching along take off (units.json pathfinding).
-export function moveCostOn(data: GameData, land: Land, roads = true, relief = 0): StepCost {
+// pathfinders marching along take off (units.json pathfinding). `ice`: they
+// walk over frozen lakes (seasons.json ice), as an army told to may.
+export function moveCostOn(data: GameData, land: Land, roads = true, relief = 0, ice = false): StepCost {
   return (from, to) => {
     const type = land.get(hexKey(to));
     if (type === undefined || !canCross(land, from, to)) return null;
-    // A lake is crossed only by boat.
-    const sailed = roads && type === 'lake' && !!land.lanes?.has(edgeKey(from, to));
+    // A lake is crossed by boat, or (frozen) on foot by those who dare.
+    const sailed = roads && type === 'lake' && !!lanesOf(land)?.has(edgeKey(from, to));
+    if (type === 'lake' && !sailed && ice && land.iceUntil !== undefined) return data.seasons.ice.moveCost;
     const level = roadLevel(land, from, to);
     // A mountain pass: impassable land entered only along a standing road.
     const pass = roads && level > 0 ? (data.terrain.terrain[type].roadMoveCost ?? null) : null;
@@ -258,6 +282,7 @@ export function landOf(
     blocked?: ReadonlySet<string>;
     roads?: ReadonlyMap<string, number>;
     lanes?: ReadonlySet<string>;
+    iceLanes?: ReadonlySet<string>;
     burning?: ReadonlySet<string>;
     damaged?: ReadonlySet<string>;
     forts?: ReadonlySet<string>;
@@ -265,6 +290,7 @@ export function landOf(
   land.blocked = new Set(blocked);
   land.roads = new Map(roads);
   land.lanes = new Set(lanes);
+  land.iceLanes = new Set(lanes);
   land.burning = new Set(burning);
   land.damaged = new Set(damaged);
   land.forts = new Set(forts);

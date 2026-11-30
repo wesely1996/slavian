@@ -1028,9 +1028,9 @@ static func move_on(server: LocalServer, world: Dictionary, wave: Dictionary, fr
 	var since_spawn := at - int(wave.spawnAt)
 	# A horde on its rampage may go out of its way for outposts' supplies
 	# (not the Avatar or the Leshen, nor a band after the bridge's builders).
-	var route: Variant = LocalHordes.route_from(data, LocalHordes.land_of(world), from, targets, wave.front, wave.composition,
+	var route: Variant = LocalHordes.route_from(data, LocalIce.land_at(data, world, at), from, targets, wave.front, wave.composition,
 		LocalHordes.fear_of(server, world), LocalWaves.rng_for(int(world.seed), int(wave.index), 0x90 + wave.struck.size()), since_spawn, world.speed,
-		[] if avatar or bridge_band else LocalHordes.outpost_sites(world))
+		[] if avatar or bridge_band else LocalHordes.outpost_sites(world), int(wave.spawnAt))
 	if route == null:
 		settle(server, world, wave, from, at, changed)
 		return
@@ -1049,6 +1049,7 @@ static func move_on(server: LocalServer, world: Dictionary, wave: Dictionary, fr
 	server.schedule(world, int(march.arrivesAt), "wave_arrive", {"waveId": wave.id})
 	LocalHordes.plan_raids(server, world, wave, since_spawn + 1)
 	LocalArmies.plan_intercepts(server, world, wave, since_spawn + 1)
+	LocalIce.plan_wave_ice(server, world, wave, at)
 	LocalHordes.plan_warning(server, world, wave, at)
 	changed.append(["world"])
 

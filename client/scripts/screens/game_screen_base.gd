@@ -201,6 +201,10 @@ var _army_hero := false
 
 ## Whether the army being sent comes home by itself once its errand is done.
 var _army_return := false
+## Whether the army about to be sent walks over frozen lakes in winter.
+var _army_ice := false
+## An army's choice to cross the ice, changed on its sheet: sent with its next move (by id).
+var _army_ice_for := {}
 ## Grain the next army takes from the granary (-1: all it can carry).
 var _army_grain := -1
 
@@ -451,6 +455,8 @@ func _update_season() -> void:
 	_shown_season = season
 	_season_label.tooltip_text = SeasonText.description(Game.data, season) if not at.is_empty() else ""
 	hex_map.set_season(season)
+	if _village_view != null:
+		_village_view.set_season(season)
 
 
 func _build_ui() -> void:
@@ -1232,6 +1238,25 @@ func _return_check(on: bool, explain: String, changed: Callable) -> Control:
 	box.add_theme_font_size_override("font_size", UI.SMALL_SIZE)
 	box.toggled.connect(func(pressed: bool) -> void: changed.call(pressed))
 	return UI.with_info(box, explain)
+
+
+## Whether an army walks over frozen lakes in winter (seasons.json ice),
+## with what that risks.
+func _ice_check(on: bool, changed: Callable) -> Control:
+	var box := CheckBox.new()
+	box.text = tr("Cross frozen lakes (winter)")
+	box.button_pressed = on
+	box.add_theme_font_size_override("font_size", UI.SMALL_SIZE)
+	box.toggled.connect(func(pressed: bool) -> void: changed.call(pressed))
+	var per := roundi(float(Game.data.seasons.ice.drownPerUnit) * 100.0)
+	return UI.with_info(box, tr("In winter the lakes freeze, and the march may go over them. Every lake hex it enters is a risk: %d%% for each soldier in the army that the ice gives way and all of them drown. Off: it goes round the lakes.") % per)
+
+
+## A move order for an army, with its choice to cross the ice if changed on its sheet.
+func _with_ice(army_id: int, body: Dictionary) -> Dictionary:
+	if _army_ice_for.has(army_id):
+		body.crossIce = bool(_army_ice_for[army_id])
+	return body
 
 
 ## What an army's scouts add to its attack and defense (sim/scouting.ts intelBonus).

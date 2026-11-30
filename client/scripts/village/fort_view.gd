@@ -12,7 +12,6 @@ const RINGS := [0.42, 0.64, 0.86]
 const SLOT := 0.11
 const CENTER := 0.17
 const EARTH := Color("#8c7a58")
-const GRASS := Color("#7d8c4c")
 const LOCKED := Color(0.16, 0.14, 0.11, 0.55)
 const EMPTY := Color("#4a3f30")
 const BUILT := Color("#8f6d45")
@@ -37,6 +36,10 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(UI.scaled(300), UI.scaled(300))
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	resized.connect(queue_redraw)
+	# Snow or leaves falling in their season (SeasonLook).
+	var weather := SeasonLook.new()
+	add_child(weather)
+	weather.set_season(MapFeatures.season)
 
 
 func _half() -> float:
@@ -79,7 +82,7 @@ func _draw() -> void:
 		return
 	var half := _half()
 	var mid := _middle()
-	draw_rect(Rect2(Vector2.ZERO, size), GRASS)
+	draw_rect(Rect2(Vector2.ZERO, size), SeasonLook.grass(MapFeatures.season))
 	draw_circle(mid, RINGS[2] * half * 1.08, EARTH.darkened(0.08))
 	var plots: Dictionary = fort.get("plots", {})
 	var work: Variant = fort.get("work")

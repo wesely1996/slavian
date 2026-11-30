@@ -6,6 +6,7 @@ import type { HandlerRegistry } from './events.js';
 import { armyHandlers, rallyTrained } from './armies.js';
 import { groupHandlers, groupTrained, joinGroup } from './armyGroups.js';
 import { seasonHandlers } from './seasons.js';
+import { iceHandlers } from './ice.js';
 import { loadArmy } from '../db/armies.js';
 import { batchCompletesAt } from '../sim/training.js';
 import { battleHandlers } from './battles.js';
@@ -122,6 +123,7 @@ export const handlers: HandlerRegistry = {
   },
   ...groupHandlers,
   ...seasonHandlers,
+  ...iceHandlers,
   ...fieldHandlers,
   ...terraformHandlers,
   ...fortHandlers,

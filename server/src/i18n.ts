@@ -118,6 +118,10 @@ const SERBIAN: Record<string, string> = {
 	// Field armies
 	'An army from {village} starved': 'Vojska iz sela {village} je umrla od gladi',
 	'With no food left it scattered; none of them will come back.': 'Bez hrane se razbežala; niko od njih se neće vratiti.',
+	'An army from {village} fell through the ice': 'Vojska iz sela {village} je propala kroz led',
+	'The lake gave way under all {units} of them; none came back.': 'Jezero je popustilo pod svih {units}; niko se nije vratio.',
+	'A horde fell through the ice': 'Horda je propala kroz led',
+	'{units} of the {front} drowned crossing a frozen lake.': '{units} sa {front} se udavilo prelazeći zaleđeno jezero.',
 	'Another horde joins the battle at ({q}, {r})': 'Još jedna horda se pridružuje bici na ({q}, {r})',
 	'{enemy} more from the {front} fight alongside the horde already there.': 'Još {enemy} sa {front} bori se uz hordu koja je već tamo.',
 	'Achievement: {name}': 'Dostignuće: {name}',

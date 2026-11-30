@@ -577,6 +577,7 @@ export function armyView(army: Army) {
     wagonFortAt: army.wagonFortAt?.toISOString() ?? null,
     // It comes home by itself once its errand is done.
     returnHome: army.returnHome,
+    crossIce: army.crossIce,
     // A raid beyond the map's edge: front, depth, stage reached, battles, finds.
     raid: army.raid,
     // Quartered in a settlement, fort or supply point since then: the place

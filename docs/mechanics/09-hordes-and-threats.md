@@ -130,6 +130,9 @@ A horde goes for the **nearest settlement** by road, with costs that steer it:
   next to one, so it keeps two hexes away. If going round costs more than
   50% more than the straight road, it marches on the fort first, fights its
   holders, and goes on to its target after.
+- **Frozen lakes** in winter: a horde may cross them in parties of 10, one
+  after another, weighing the risk of drowning against the way round
+  ([page 2](02-map-and-movement.md#frozen-lakes)).
 - **Walls along edges** ([page 7](07-walls-and-sieges.md#walls-along-the-edges))
   cost the hours it takes to tear them down: a horde goes round when that is
   quicker, and through (leaving no wall) when it isn't.

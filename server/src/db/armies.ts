@@ -49,6 +49,8 @@ export interface Army {
   wagonFortAt: Date | null;
   // It comes home by itself once its errand is done.
   returnHome: boolean;
+  // It walks over frozen lakes in winter (seasons.json ice).
+  crossIce: boolean;
   // A raid beyond the map's edge (orders 'raid'; null otherwise).
   raid: ArmyRaid | null;
   // Quartered in a settlement, fort or supply point: fed by it since then
@@ -145,6 +147,7 @@ interface ArmyRow {
   respond: boolean | null;
   post: ArmyPost | null;
   group_id?: number | string | null;
+  cross_ice?: boolean;
 }
 
 function fromRow(row: ArmyRow): Army {
@@ -179,6 +182,7 @@ function fromRow(row: ArmyRow): Army {
     hungerAt: row.hunger_at,
     wagonFortAt: row.wagon_fort_at,
     returnHome: row.return_home ?? false,
+    crossIce: row.cross_ice ?? false,
     raid: row.raid ?? null,
     quarteredAt: row.quartered_at ?? null,
     respond: row.respond ?? true,
@@ -202,12 +206,13 @@ export async function insertArmy(
       raid?: ArmyRaid | null;
       quarteredAt?: Date | null;
       respond?: boolean;
+      crossIce?: boolean;
     },
 ): Promise<Army> {
   const { rows } = await client.query<ArmyRow>(
     `INSERT INTO armies (world_id, owner_account_id, home_village_id, target_village_id, orders, units, path, departs_at, arrives_at,
-       target_q, target_r, hero_account_id, general_id, supply, supply_at, stance, return_home, raid, quartered_at, respond, maneuver)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21) RETURNING *`,
+       target_q, target_r, hero_account_id, general_id, supply, supply_at, stance, return_home, raid, quartered_at, respond, maneuver, cross_ice)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22) RETURNING *`,
     [
       a.worldId,
       a.ownerAccountId,
@@ -230,6 +235,7 @@ export async function insertArmy(
       a.quarteredAt ?? null,
       a.respond ?? true,
       a.maneuver ?? 'encircle',
+      a.crossIce ?? false,
     ],
   );
   return fromRow(rows[0]!);
@@ -246,7 +252,7 @@ export async function saveArmy(client: DbClient, a: Army): Promise<void> {
     `UPDATE armies SET units = $2, status = $3, battle_id = $4, joins_round = $5, join_bonus = $6, leaves_at = $7, returns_at = $8, loot = $9,
        orders = $10, target_village_id = $11, target_q = $12, target_r = $13, path = $14, departs_at = $15, arrives_at = $16,
        supply = $17, supply_at = $18, hungry_since = $19, hunger_at = $20, wagon_fort_at = $21, stance = $22, engaged_units = $23,
-       return_home = $24, raid = $25, home_village_id = $26, quartered_at = $27, respond = $28, post = $29, maneuver = $30
+       return_home = $24, raid = $25, home_village_id = $26, quartered_at = $27, respond = $28, post = $29, maneuver = $30, cross_ice = $31
      WHERE id = $1`,
     [
       a.id,
@@ -279,6 +285,7 @@ export async function saveArmy(client: DbClient, a: Army): Promise<void> {
       a.respond,
       a.post ? JSON.stringify(a.post) : null,
       a.maneuver,
+      a.crossIce,
     ],
   );
 }

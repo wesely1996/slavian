@@ -35,6 +35,10 @@ const RIVER_BANK := Color(0.1, 0.16, 0.12, 0.45)
 const RIVER_GLINT := Color(0.75, 0.88, 0.92, 0.45)
 const PLANK_COLOR := Color("#b07a45")
 const LANE_COLOR := Color(0.95, 0.8, 0.35, 0.85)
+## Frozen lakes (seasons.json ice): the ice, its rim at the shore, its cracks.
+const ICE_COLOR := Color(0.86, 0.93, 0.99, 0.62)
+const ICE_RIM := Color(1, 1, 1, 0.75)
+const ICE_CRACK := Color(0.45, 0.6, 0.74, 0.7)
 ## Walls along edges, by tier: a palisade of stakes, timber on stone, stone.
 const WALL_COLORS := [Color("#7a5230"), Color("#8f8578"), Color("#b3ada3")]
 const WALL_DARK := Color("#2b2118")
@@ -48,6 +52,8 @@ var radius := 0
 var selected := Vector2i.MAX
 var _ground: MapGround
 var _features: MapFeatures
+## The season the map wears (set_season).
+var _season := "spring"
 var _highlights: MapHighlights
 var _clashes: Clashes
 
@@ -71,6 +77,10 @@ func _ready() -> void:
 ## The map dressed for the season (data/seasons.json): the ground's colours
 ## (shaders/ground.gdshader) and the features' (MapFeatures.SEASON_TINTS).
 func set_season(season: String) -> void:
+	var frozen_before := _frozen()
+	_season = season
+	if _frozen() != frozen_before:
+		queue_redraw()
 	var index := maxi(0, SeasonText.ORDER.find(season))
 	(_ground.material as ShaderMaterial).set_shader_parameter("season", index)
 	_features.set_season(season)
@@ -212,7 +222,10 @@ func _draw() -> void:
 		_draw_road(road)
 	for edge in Game.rivers:
 		_draw_river(edge)
-	_draw_lake_lanes()
+	if _frozen():
+		_draw_ice()
+	else:
+		_draw_lake_lanes()
 	for wall in Game.walls:
 		_draw_wall(wall)
 
@@ -575,6 +588,36 @@ func _draw_river(edge: Array) -> void:
 	var tint := Color.WHITE if String(edge[4]) == "standing" else Color(1, 1, 1, 0.5)
 	draw_line(mid - across * hex_size * 0.3, mid + across * hex_size * 0.3, VILLAGE_OUTLINE_COLOR * tint, hex_size * 0.3)
 	draw_line(mid - across * hex_size * 0.27, mid + across * hex_size * 0.27, PLANK_COLOR * tint, hex_size * 0.22)
+
+
+## Whether the lakes are frozen now (seasons.json ice).
+func _frozen() -> bool:
+	return not Game.data.is_empty() and Game.data.has("seasons") and _season == String(Game.data.seasons.ice.get("season", "winter"))
+
+
+## Frozen lakes: pale ice over every lake hex, with a white rim where it
+## meets the shore and a few cracks across it (seeded by the hex), so the
+## ice armies may walk (and boats can't sail) reads at a glance.
+func _draw_ice() -> void:
+	for cell in Game.terrain:
+		if Game.terrain[cell] != "lake":
+			continue
+		var center := HexMath.to_pixel(cell, hex_size)
+		var corners := HexMath.corners(center, hex_size)
+		draw_colored_polygon(corners, ICE_COLOR)
+		for i in 6:
+			var n := HexMath.neighbors(cell)[i]
+			if Game.terrain.get(n, "") == "lake":
+				continue
+			var side := _edge(corners, i)
+			draw_line(side[0], side[1], ICE_RIM, hex_size * 0.06, true)
+		var h := absi(cell.x * 73856093 ^ cell.y * 19349663)
+		for k in 3:
+			var angle := float((h >> (k * 5)) % 360) * PI / 180.0
+			var from := center + Vector2(cos(angle), sin(angle)) * hex_size * (0.1 + 0.08 * k)
+			var mid := from + Vector2(cos(angle + 0.5), sin(angle + 0.5)) * hex_size * 0.32
+			var to := mid + Vector2(cos(angle - 0.3), sin(angle - 0.3)) * hex_size * 0.28
+			draw_polyline(PackedVector2Array([from, mid, to]), ICE_CRACK, hex_size * 0.025, true)
 
 
 ## Where a finished boat sails across a lake: a dashed golden thread along

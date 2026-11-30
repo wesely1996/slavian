@@ -273,6 +273,8 @@ const armyBody = z.object({
   stance: z.enum(STANCES).optional(),
   // It comes home by itself once its errand is done.
   returnHome: z.boolean().optional(),
+  // It walks over frozen lakes in winter (seasons.json ice).
+  crossIce: z.boolean().optional(),
   // Grain it takes from the granary (absent: all it can carry, down to the
   // village's floor for armies).
   grain: z.number().int().min(0).max(100_000_000).optional(),
@@ -301,7 +303,7 @@ const generalMoveBody = z.object({ villageId: z.number().int().positive() });
 // Grain a standing army leaves in a fort or supply point.
 const stockBody = z.object({ grain: z.number().int().positive().max(1_000_000) });
 // A village of the owner's: `join` false stands there as an army (else it joins the garrison).
-const armyMoveBody = z.object({ target: hexBody.optional(), villageId: z.number().int().positive().optional(), join: z.boolean().optional() });
+const armyMoveBody = z.object({ target: hexBody.optional(), villageId: z.number().int().positive().optional(), join: z.boolean().optional(), crossIce: z.boolean().optional() });
 const floorBody = z.object({ grain: z.number().min(0).max(10_000_000).nullable() });
 const armyHomeBody = z.object({ villageId: z.number().int().positive() });
 const respondBody = z.object({ respond: z.boolean() });
@@ -953,7 +955,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     const account = await authenticate(db, request);
     const { id } = idParams.parse(request.params);
     const body = armyMoveBody.parse(request.body);
-    const army = await moveArmyCommand(db, scheduler, { accountId: account.id, armyId: id, target: body.target, villageId: body.villageId, join: body.join, now: clock() });
+    const army = await moveArmyCommand(db, scheduler, { accountId: account.id, armyId: id, target: body.target, villageId: body.villageId, join: body.join, crossIce: body.crossIce, now: clock() });
     return { army: armyView(army), serverTime: clock().toISOString() };
   });
 

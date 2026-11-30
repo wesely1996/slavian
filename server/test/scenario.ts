@@ -14,7 +14,7 @@ import { raiseMountainCity } from '../src/scheduler/mapEvents.js';
 import { interceptAt } from '../src/scheduler/field.js';
 import { createCamp } from '../src/scheduler/camps.js';
 import { leshenRises, leshenSeed } from '../src/scheduler/leshen.js';
-import { getWorld } from '../src/db/worlds.js';
+import { getWorld, setHexTerrain } from '../src/db/worlds.js';
 import type { Front } from '../src/sim/mapgen.js';
 import type { TerrainId } from '../src/data/index.js';
 import { loadGameData } from '../src/data/index.js';
@@ -89,6 +89,8 @@ export type WorldSet = {
   // The run began then (ISO): as if it had gone on that long, for the
   // hordes' pressure (waves.json pressure).
   startedAt?: string;
+  // These hexes are of this terrain now (as terraforming would make them).
+  terrain?: { q: number; r: number; terrain: TerrainId }[];
 };
 export type Step = { advance?: number; method?: string; path?: string; body?: unknown; set?: WorldSet };
 
@@ -264,6 +266,7 @@ export function scenario(fixture: string, start: ScenarioStart, script: (session
             if (step.set.researchPoints !== undefined) {
               await db.query('UPDATE world_members SET research_points = $2, research_settled_at = $3 WHERE world_id = $1', [world.id, step.set.researchPoints, now]);
             }
+            for (const t of step.set.terrain ?? []) await setHexTerrain(db as unknown as Parameters<typeof setHexTerrain>[0], world.id, t.q, t.r, t.terrain);
             if (step.set.startedAt) await db.query('UPDATE worlds SET started_at = $2 WHERE id = $1', [world.id, new Date(step.set.startedAt)]);
             if (step.set.amounts) {
               await db.query(

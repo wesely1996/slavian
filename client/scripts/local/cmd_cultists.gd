@@ -66,7 +66,7 @@ static func send(server: LocalServer, world: Dictionary, wave: Dictionary, at: i
 				targets.append({"id": v.id, "cell": Vector2i(v.q, v.r)})
 	var route: Variant = null
 	if not targets.is_empty():
-		route = LocalHordes.route_from(server.data, LocalHordes.land_of(world), from, targets, wave.front, wave.composition, {}, LocalWaves.rng_for(int(world.seed), int(wave.index), 0xf7 if wave.errand.kind == "fled" else 0xa7), 0.0, world.speed)
+		route = LocalHordes.route_from(server.data, LocalIce.land_at(server.data, world, at), from, targets, wave.front, wave.composition, {}, LocalWaves.rng_for(int(world.seed), int(wave.index), 0xf7 if wave.errand.kind == "fled" else 0xa7), 0.0, world.speed, [], at)
 	if route == null:
 		wave.status = "dispersed"
 		wave.endsAt = at
@@ -83,6 +83,7 @@ static func send(server: LocalServer, world: Dictionary, wave: Dictionary, at: i
 	server.schedule(world, int(wave.arrivesAt), "wave_arrive", {"waveId": wave.id})
 	LocalHordes.plan_raids(server, world, wave, 0)
 	LocalArmies.plan_intercepts(server, world, wave)
+	LocalIce.plan_wave_ice(server, world, wave, at)
 	LocalHordes.plan_warning(server, world, wave, at)
 
 

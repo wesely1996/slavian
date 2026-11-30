@@ -159,6 +159,13 @@ const seasonsFileSchema = z.object({
   version: z.number().int(),
   dayHours: z.number().positive(),
   order: z.array(z.enum(SEASONS)).length(4),
+  // Frozen lakes (sim/ice.ts).
+  ice: z.object({
+    season: z.enum(SEASONS),
+    moveCost: z.number().positive(),
+    drownPerUnit: z.number().min(0).max(1),
+    hordes: z.object({ partySize: z.number().int().positive(), riskCost: z.number().nonnegative() }),
+  }),
   seasons: z.record(
     z.enum(SEASONS),
     z.object({

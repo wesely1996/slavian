@@ -8,7 +8,9 @@ extends Control
 ## perfect circle: every ring follows the village's own wobbly outline
 ## (wobble(), seeded by the village), and the land runs on to the edges of
 ## the view, with the map's grain and light (VillageGround), wild grass and
-## woods beyond the meadow and a road out of the gate.
+## woods beyond the meadow and a road out of the gate. It wears the season
+## (SeasonLook): the ground, trees, fields and roofs take its colours, and
+## snow or leaves fall over it.
 
 signal plot_tapped(plot: String)
 
@@ -55,6 +57,9 @@ var data: Dictionary = {}
 var village: Dictionary = {}
 var selected := ""
 var _ground: VillageGround
+var _weather: SeasonLook
+## The season it is drawn in (set_season).
+var season := MapFeatures.season
 var _woods := FastNoiseLite.new()
 ## What the ground is drawn for: the middle, the fields' radius, the seed.
 var _middle := Vector2.ZERO
@@ -105,8 +110,20 @@ func _ready() -> void:
 	clip_contents = true
 	_ground = VillageGround.new()
 	add_child(_ground)
+	_weather = SeasonLook.new()
+	add_child(_weather)
+	set_season(season)
 	_woods.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	_woods.frequency = 0.006
+
+
+## Dresses the village for `name`'s season.
+func set_season(name: String) -> void:
+	season = name
+	if _ground != null:
+		(_ground.material as ShaderMaterial).set_shader_parameter("season", SeasonLook.index(name))
+		_weather.set_season(name)
+	queue_redraw()
 
 
 func show_village(game_data: Dictionary, new_village: Dictionary, new_selected: String) -> void:
@@ -411,7 +428,7 @@ func _draw_wilds(center: Vector2, radius: float) -> void:
 			continue
 		var w: float = radius * 0.14 * tree[2] * (0.6 if tree[1] == "feature/grass" or tree[1] == "feature/bush" else 1.0)
 		var h := w * float(tex.get_height()) / float(tex.get_width())
-		draw_texture_rect(tex, Rect2(tree[0] - Vector2(w / 2.0, h), Vector2(w, h)), false)
+		draw_texture_rect(tex, Rect2(tree[0] - Vector2(w / 2.0, h), Vector2(w, h)), false, SeasonLook.tree_tint(season, tree[1]))
 
 
 ## Beaten-earth paths from the Hall out to each slot around it and to the
@@ -452,6 +469,8 @@ func _draw_plot_art(plot: String, rect: Rect2, holds: Dictionary, level: int, un
 	if tex == null:
 		return false
 	var tint := Color.WHITE if level > 0 or id.begins_with("plot/") else Color(1, 1, 1, 0.8)
+	if not id.begins_with("plot/"):
+		tint *= SeasonLook.field_tint(season) if field else SeasonLook.building_tint(season)
 	var box := rect.grow(rect.size.x * (0.12 if field else (0.34 if Rules.is_tower_slot(plot) or Rules.is_wall(plot) else 0.24)))
 	draw_texture_rect(tex, box, false, tint)
 	if plot == selected:

@@ -976,6 +976,8 @@ func _test_local_waves() -> void:
 	_replay_scenario("fort-scenario.json", "local forts: buildings, shared hex, zone, rally, upkeep, tear-down, bandits")
 	_replay_scenario("fort-siege-scenario.json", "local fort siege: the Garrison's defenders and the wall rings")
 	_replay_scenario("walls-scenario.json", "local walls: tiers, gatehouse, tear-down and a horde breaking through")
+	_replay_scenario("pressure-scenario.json", "local horde pressure: two, three and four at once, the bridge turning it back")
+	_replay_scenario("ice-scenario.json", "local frozen lakes: armies over the ice or not, drowning, a horde in parties")
 	_replay_scenario("gatehouse-fort-scenario.json", "local fort with a gatehouse as its outermost ring")
 	_replay_scenario("enemy-settlements-scenario.json", "local enemy settlements: founding, walls, roads, moats, rivers, growth")
 	_replay_scenario("enemy-forces-scenario.json", "local enemy forces: scouts spot an army, sallies and patrols fight it")
@@ -1147,6 +1149,8 @@ func _replay_scenario(file: String, name: String) -> void:
 			if step.set.has("researchPoints"):
 				world.members[0].researchPoints = float(step.set.researchPoints)
 				world.members[0].researchSettledAt = now
+			for t in step.set.get("terrain", []):
+				world.hexes[LocalLand.key(Vector2i(int(t.q), int(t.r)))] = String(t.terrain)
 			if step.set.has("startedAt"):
 				world.startedAt = LocalTime.parse(String(step.set.startedAt))
 			if step.set.has("amounts"):

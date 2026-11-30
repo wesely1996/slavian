@@ -63,6 +63,7 @@ export async function sendArmyCommand(
     generalId?: number | undefined;
     stance?: Stance | undefined;
     returnHome?: boolean | undefined;
+    crossIce?: boolean | undefined;
     grain?: number | undefined;
     now: Date;
   },
@@ -81,6 +82,7 @@ export async function sendArmyCommand(
       generalId: input.generalId,
       stance: input.stance,
       returnHome: input.returnHome,
+      crossIce: input.crossIce,
       grain: input.grain,
       at: input.now,
     });
@@ -323,10 +325,10 @@ async function armyCommand<T>(
 export async function moveArmyCommand(
   db: Db,
   deps: SchedulerDeps,
-  input: { accountId: number; armyId: number; target?: Hex | undefined; villageId?: number | undefined; join?: boolean | undefined; now: Date },
+  input: { accountId: number; armyId: number; target?: Hex | undefined; villageId?: number | undefined; join?: boolean | undefined; crossIce?: boolean | undefined; now: Date },
 ): Promise<Army> {
   return armyCommand(db, deps, input, 'moved an army', ({ client, world, army }) =>
-    moveArmy(client, deps.data, world, army, { hex: input.target, villageId: input.villageId, join: input.join }, input.now),
+    moveArmy(client, deps.data, world, army, { hex: input.target, villageId: input.villageId, join: input.join, crossIce: input.crossIce }, input.now),
   );
 }
 

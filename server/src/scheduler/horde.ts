@@ -4,6 +4,7 @@
 // into a bandit camp. Razed villages are ruins until rebuilt
 // (village_rebuilt); a player left with only ruins gets a refugee camp. A
 // horde reaching the Holy City fights its guard there (see field.ts).
+import { landAt, planWaveIce } from './ice.js';
 import { listShipyards } from '../db/shipyards.js';
 import { SETTLER } from '../sim/expansion.js';
 import { addBought } from '../db/worlds.js';
@@ -198,7 +199,7 @@ export async function moveOn(client: DbClient, data: GameData, world: World, wav
   const bridgeBand = wave.errand?.kind === 'bridge';
   const sinceSpawn = at.getTime() - wave.spawnAt.getTime();
   const route = routeFrom(data, {
-    terrain: await terrainOf(client, world.id),
+    terrain: await landAt(client, data, world, at),
     from,
     targets: (avatar ? avatarTargets(villages) : bridgeBand ? [nextConstructionTarget(from, villages.filter((v) => v.ownerAccountId !== null && v.refuge !== true))] : targetsOf(villages)).filter(
       (t) => t.cell.q !== from.q || t.cell.r !== from.r,
@@ -208,6 +209,7 @@ export async function moveOn(client: DbClient, data: GameData, world: World, wav
     fear: await fearOf(client, data, world),
     rng: rngFor(world.seed, wave.index, 0x90 + wave.struck.length),
     startMs: sinceSpawn,
+    baseAt: wave.spawnAt.getTime(),
     worldSpeed: world.speed,
     // A horde on its rampage may go out of its way for outposts' supplies
     // (not the Avatar or the Leshen, nor a band after the bridge's builders).
@@ -222,6 +224,7 @@ export async function moveOn(client: DbClient, data: GameData, world: World, wav
   await scheduleEvent(client, world.id, arrivesAt, 'wave_arrive', { waveId: wave.id });
   await planRaids(client, data, world, wave.id, sinceSpawn + 1);
   await planIntercepts(client, world, wave.id, sinceSpawn + 1);
+  await planWaveIce(client, data, world, wave.id, at);
   await planWaveWarning(client, data, world, wave.id, at);
   await notifyWorld(client, { worldId: world.id, type: 'waves' });
 }

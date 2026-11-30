@@ -539,7 +539,7 @@ func _hold_panel(terrain_id: String) -> void:
 			var army_id := int(army.id)
 			# Standing on a site nobody has searched: search it now.
 			if exploring and army.status == "stationed" and army.orders != "explore":
-				var search := UI.button(tr("Explore"), func() -> void: _army_command(army_id, "move", {"target": {"q": cell.x, "r": cell.y}}))
+				var search := UI.button(tr("Explore"), func() -> void: _army_command(army_id, "move", _with_ice(army_id, {"target": {"q": cell.x, "r": cell.y}})))
 				search.custom_minimum_size.x = 150
 				row.add_child(search)
 			var recall := UI.button(tr("Call home"), func() -> void: _recall_army(army_id))
@@ -564,9 +564,10 @@ func _hold_panel(terrain_id: String) -> void:
 	_danger_line(cell, func() -> Dictionary: return _picked_units(at_home), home, func() -> String: return _army_stance if _army_stance != "" else String(home.get("stance", "balanced")))
 	_grain_row(func() -> Dictionary: return _picked_units(at_home), home)
 	_panel_body.add_child(_return_check(_army_return, ArmyText.return_text(orders, Game.shipyard_at(cell)), func(on: bool) -> void: _army_return = on))
+	_panel_body.add_child(_ice_check(_army_ice, func(on: bool) -> void: _army_ice = on))
 	var go := UI.button({"explore": tr("Explore"), "hold": tr("Hold this hex"), "clear": tr("Storm it")}[orders], func() -> void:
 		var order := {"target": {"q": cell.x, "r": cell.y}, "units": _picked_units(at_home), "orders": orders, "withHero": _army_hero and hero_ready, "stance": _army_stance, "returnHome": _army_return,
-			"grain": _grain_to_take(_picked_units(at_home), home)}
+			"crossIce": _army_ice, "grain": _grain_to_take(_picked_units(at_home), home)}
 		if _ready_general(village_id) > 0:
 			order.generalId = _ready_general(village_id)
 		_send_army(village_id, order))
@@ -1217,7 +1218,7 @@ func _move_here_rows(cell: Vector2i) -> void:
 		var text := UI.label(tr("%s · %s") % [ArmyText.units_text(army.units, defs), ArmyText.target_name(army, Game.village_name)], UI.SMALL_SIZE)
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(text)
-		var go := UI.button(tr("Move here"), func() -> void: _army_command(army_id, "move", {"target": {"q": cell.x, "r": cell.y}}))
+		var go := UI.button(tr("Move here"), func() -> void: _army_command(army_id, "move", _with_ice(army_id, {"target": {"q": cell.x, "r": cell.y}})))
 		go.custom_minimum_size.x = 150
 		row.add_child(go)
 		_panel_body.add_child(row)
@@ -1595,11 +1596,11 @@ func _on_map_tapped(world_position: Vector2) -> void:
 		if hex_map.has_hex(cell):
 			var village := Game.village_at(cell)
 			if village.is_empty():
-				_army_command(army_id, "move", {"target": {"q": cell.x, "r": cell.y}})
+				_army_command(army_id, "move", _with_ice(army_id, {"target": {"q": cell.x, "r": cell.y}}))
 			elif Game.is_mine(village):
-				_army_command(army_id, "move", {"villageId": int(village.id), "join": _army_join})
+				_army_command(army_id, "move", _with_ice(army_id, {"villageId": int(village.id), "join": _army_join}))
 			else:
-				_army_command(army_id, "move", {"villageId": int(village.id)})
+				_army_command(army_id, "move", _with_ice(army_id, {"villageId": int(village.id)}))
 		_rebuild_panel()
 		return
 	# A new army's destination: back to the village's form with it.

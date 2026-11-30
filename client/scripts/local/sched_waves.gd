@@ -33,10 +33,14 @@ static func land_of(world: Dictionary) -> Dictionary:
 			if e.get("damaged", false):
 				damaged[LocalLand.edge_key(e.a, e.b)] = true
 	var lanes := {}
+	# Frozen lakes: each boat on its own river alone.
+	var ice_lanes := {}
 	for s in world.get("shipyards", []):
 		if s.get("kind", "boat") == "boat" and s.status == "done":
 			for k in LocalLand.river_lanes(world.rivers, s.edge.a, s.edge.b, world.hexes):
 				lanes[k] = true
+			for k in LocalLand.river_lanes(world.rivers, s.edge.a, s.edge.b):
+				ice_lanes[k] = true
 	# Burning forests: nothing enters them until the fire is out.
 	var burning := {}
 	for w in world.get("terraforms", []):
@@ -52,7 +56,7 @@ static func land_of(world: Dictionary) -> Dictionary:
 		var key := LocalLand.key(Vector2i(int(f.q), int(f.r)))
 		if f.get("kind", "fort") == "fort" and f.status == "standing" and (held.has(key) or LocalForts.is_manned(f)) and not key in forts:
 			forts.append(key)
-	var land := {"terrain": world.hexes, "blocked": blocked, "roads": roads, "lanes": lanes, "burning": burning, "damaged": damaged, "forts": forts}
+	var land := {"terrain": world.hexes, "blocked": blocked, "roads": roads, "lanes": lanes, "iceLanes": ice_lanes, "burning": burning, "damaged": damaged, "forts": forts}
 	# Walls along edges: nobody crosses one but the players' own through a
 	# gatehouse; hordes tear them down.
 	var walls := LocalEdgeWalls.land_walls(world)
@@ -68,9 +72,24 @@ static func land_of(world: Dictionary) -> Dictionary:
 ## The cheapest target from `from`: road cost plus fear, plus extra for the
 ## Holy City; erratic fronts jitter villages against each other. Null when
 ## nothing can be reached. `targets`: [{id (or null), cell}].
+## With the lakes frozen and `base_at` (ms; when the path's times count
+## from), over the ice where that is cheaper, risk and all, and the last
+## party is across before the thaw; otherwise round (sim/waves.ts routeFrom).
 static func route_from(data: Dictionary, land: Dictionary, from: Vector2i, targets: Array, front: String, composition: Dictionary,
-		fear: Dictionary, rng: LocalRng, start_ms: float, world_speed: float, outposts: Array = []) -> Variant:
+		fear: Dictionary, rng: LocalRng, start_ms: float, world_speed: float, outposts: Array = [], base_at := -1) -> Variant:
+	if land.get("iceUntil") != null and base_at >= 0:
+		var over: Variant = _route_once(data, land, from, targets, front, composition, fear, rng, start_ms, world_speed, outposts, base_at, true)
+		if over != null:
+			return over
+	return _route_once(data, land, from, targets, front, composition, fear, rng, start_ms, world_speed, outposts, base_at, false)
+
+
+static func _route_once(data: Dictionary, land: Dictionary, from: Vector2i, targets: Array, front: String, composition: Dictionary,
+		fear: Dictionary, rng: LocalRng, start_ms: float, world_speed: float, outposts: Array, base_at: int, ice: bool) -> Variant:
 	var rules: Dictionary = data.horde
+	# Over a frozen lake (seasons.json ice): in parties, at a risk.
+	var units := LocalBattle.total(composition)
+	var ice_risk := LocalIce.horde_ice_risk(data, units) if ice else 0.0
 	var roads := front != "north"
 	# A wall in the way is torn down: the hours that takes, in road cost at
 	# the horde's pace.
@@ -81,8 +100,10 @@ static func route_from(data: Dictionary, land: Dictionary, from: Vector2i, targe
 		if type == null or land.blocked.has(LocalLand.edge_key(a, b)) or land.get("burning", {}).has(LocalLand.key(b)):
 			return -1.0
 		var cost: Variant = data.terrain.terrain[type].moveCost
+		if ice and type == "lake":
+			cost = data.seasons.ice.moveCost
 		# (Never into a mountain city: hordes keep out of the mountains.)
-		if cost == null or data.terrain.terrain[type].get("hordesPass", true) == false:
+		elif cost == null or data.terrain.terrain[type].get("hordesPass", true) == false:
 			return -1.0
 		var walked: float = float(cost) * LocalLand.road_factor(data, int(land.roads.get(LocalLand.edge_key(a, b), 0)), land.get("damaged", {}).has(LocalLand.edge_key(a, b))) if roads else float(cost)
 		# (A wall on each bank: both torn down.)
@@ -92,7 +113,9 @@ static func route_from(data: Dictionary, land: Dictionary, from: Vector2i, targe
 		return walked + hours * pace
 	var search_cost := func(a: Vector2i, b: Vector2i) -> float:
 		var cost: float = step_cost.call(a, b)
-		return -1.0 if cost < 0.0 else cost + float(rules.fear.pathWeight) * float(fear.get(LocalLand.key(b), 0.0))
+		if cost < 0.0:
+			return -1.0
+		return cost + float(rules.fear.pathWeight) * float(fear.get(LocalLand.key(b), 0.0)) + (ice_risk if ice and land.terrain.get(LocalLand.key(b)) == "lake" else 0.0)
 	var erratic := float(data.enemies.fronts[front].personality.erratic)
 	var best: Variant = null
 	var holy: Variant = null
@@ -201,6 +224,15 @@ static func route_from(data: Dictionary, land: Dictionary, from: Vector2i, targe
 		if i > 0:
 			at_ms += (float(step_cost.call(best.path[i - 1], cell)) * hours_per_cost * LocalTime.MS_PER_HOUR) / world_speed
 		steps.append({"q": cell.x, "r": cell.y, "atMs": LocalWaves.js_round(at_ms)})
+	# Over the ice the parties go one after another: the horde goes on once
+	# the last is across.
+	var on_ice: Array = LocalIce.ice_steps(land, steps) if ice else []
+	if not on_ice.is_empty():
+		var lag := LocalIce.ice_lag(data, steps, on_ice, units)
+		for i in range(int(on_ice[-1]) + 1, steps.size()):
+			steps[i].atMs = int(steps[i].atMs) + lag
+		if not LocalIce.crossed_in_time(land, steps, on_ice, base_at, lag):
+			return null
 	return {"targetVillageId": best.id, "path": steps, "arrivesMs": steps[-1].atMs}
 
 
@@ -232,7 +264,7 @@ static func plan_march(data: Dictionary, land: Dictionary, wave: Dictionary, vil
 	var targets: Array = targets_override if targets_override != null else targets_of(villages)
 	for spawn in candidates.slice(0, MAX_SPAWN_CANDIDATES):
 		var route: Variant = route_from(data, land, spawn, targets, wave.front, wave.composition, fear,
-			LocalWaves.rng_for(seed_value, int(wave.index), 0x7a), 0.0, world_speed, outposts)
+			LocalWaves.rng_for(seed_value, int(wave.index), 0x7a), 0.0, world_speed, outposts, depart_at)
 		if route == null:
 			continue
 		return {"spawn": spawn, "targetVillageId": route.targetVillageId, "path": route.path, "arrivesAt": depart_at + int(route.arrivesMs)}
@@ -430,7 +462,7 @@ static func on_wave_spawn(server: LocalServer, world: Dictionary, event: Diction
 		if v.ruin == null:
 			villages.append({"id": v.id, "q": v.q, "r": v.r})
 	var weighted := fear_of(server, world)
-	var march := hold_for_quiet(world, int(wave.spawnAt), plan_march(data, land_of(world), wave, villages, int(world.seed), at, world.speed, weighted, null, outpost_sites(world)))
+	var march := hold_for_quiet(world, int(wave.spawnAt), plan_march(data, LocalIce.land_at(data, world, at), wave, villages, int(world.seed), at, world.speed, weighted, null, outpost_sites(world)))
 	wave.status = "marching"
 	wave.spawn = {"q": march.spawn.x, "r": march.spawn.y}
 	wave.targetVillageId = march.targetVillageId
@@ -439,6 +471,7 @@ static func on_wave_spawn(server: LocalServer, world: Dictionary, event: Diction
 	server.schedule(world, int(wave.arrivesAt), "wave_arrive", {"waveId": wave.id})
 	plan_raids(server, world, wave, 0)
 	LocalArmies.plan_intercepts(server, world, wave)
+	LocalIce.plan_wave_ice(server, world, wave, at)
 	plan_warning(server, world, wave, at)
 	if not wave.ritual and world.ritualAt == null:
 		var last: Dictionary = {}
@@ -496,7 +529,7 @@ static func anger_front(server: LocalServer, world: Dictionary, front: String, a
 static func send_band(server: LocalServer, world: Dictionary, band: Dictionary, at: int) -> void:
 	var data := server.data
 	var horde := server.find_wave(world, int(band.bandOf))
-	var land := land_of(world)
+	var land := LocalIce.land_at(data, world, at)
 	var targets: Array = []
 	for v in world.villages:
 		if v.ruin == null and v.ownerAccountId != null and (horde.targetVillageId == null or int(v.id) != int(horde.targetVillageId)):
@@ -504,7 +537,7 @@ static func send_band(server: LocalServer, world: Dictionary, band: Dictionary, 
 	var from: Variant = null if horde.status == "scheduled" else LocalWaves.wave_hex_at(horde, at)
 	var march: Dictionary = {}
 	if not targets.is_empty() and from != null:
-		var route: Variant = route_from(data, land, from, targets, band.front, band.composition, {}, LocalWaves.rng_for(int(world.seed), int(band.index), 0x7b), 0.0, world.speed)
+		var route: Variant = route_from(data, land, from, targets, band.front, band.composition, {}, LocalWaves.rng_for(int(world.seed), int(band.index), 0x7b), 0.0, world.speed, [], int(band.spawnAt))
 		if route != null:
 			march = {"spawn": from, "targetVillageId": route.targetVillageId, "path": route.path, "arrivesAt": at + int(route.arrivesMs)}
 	elif not targets.is_empty():
@@ -522,6 +555,7 @@ static func send_band(server: LocalServer, world: Dictionary, band: Dictionary, 
 	server.schedule(world, int(band.arrivesAt), "wave_arrive", {"waveId": band.id})
 	plan_raids(server, world, band, 0)
 	LocalArmies.plan_intercepts(server, world, band)
+	LocalIce.plan_wave_ice(server, world, band, at)
 	plan_warning(server, world, band, at)
 
 
@@ -536,7 +570,7 @@ static func send_errand(server: LocalServer, world: Dictionary, wave: Dictionary
 		return
 	var village: Dictionary = server.find_village(world, int(errand.target)) if errand.target != null else {}
 	var target := {"id": village.id, "cell": Vector2i(village.q, village.r)} if not village.is_empty() and village.get("ruin") == null else {"id": null, "cell": Vector2i.ZERO}
-	var march := plan_march(data, land_of(world), wave, [], int(world.seed), at, world.speed, {}, [target])
+	var march := plan_march(data, LocalIce.land_at(data, world, at), wave, [], int(world.seed), at, world.speed, {}, [target])
 	if march.is_empty():
 		wave.status = "dispersed"
 		wave.endsAt = at
@@ -551,6 +585,7 @@ static func send_errand(server: LocalServer, world: Dictionary, wave: Dictionary
 	server.schedule(world, int(wave.arrivesAt), "wave_arrive", {"waveId": wave.id})
 	plan_raids(server, world, wave, 0)
 	LocalArmies.plan_intercepts(server, world, wave)
+	LocalIce.plan_wave_ice(server, world, wave, at)
 	plan_warning(server, world, wave, at)
 
 

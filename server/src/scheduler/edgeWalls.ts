@@ -4,6 +4,7 @@
 // weighs tearing one down against going round (sim/waves.ts routeFrom); one
 // that tears it down (wall_breach, when it is through) leaves no wall. A
 // wall finished in a marching horde's way makes it plan its road again.
+import { landAt, planWaveIce } from './ice.js';
 import { z } from 'zod';
 import type { GameData } from '../data/index.js';
 import { bankSide, deleteEdgeWall, edgeWallAt, insertEdgeWall, listEdgeWalls, saveEdgeWall, type EdgeWall, type EdgeWallKind, type WallSide } from '../db/edgeWalls.js';
@@ -129,7 +130,7 @@ export async function planBreaches(client: DbClient, world: World, wave: Wave, f
 // plans its road again from the hex it is heading for, through the wall or
 // round it.
 async function avoidWall(client: DbClient, data: GameData, world: World, key: string, at: Date): Promise<void> {
-  const land = await loadLand(client, world.id);
+  const land = await landAt(client, data, world, at);
   for (const wave of await listActiveWaves(client, world.id)) {
     if (wave.status !== 'marching' || !wave.path) continue;
     const sinceSpawn = at.getTime() - wave.spawnAt.getTime();

@@ -224,7 +224,7 @@ static func plan_breaches(server: LocalServer, world: Dictionary, wave: Dictiona
 ## from the hex it is heading for, through the wall or round it.
 static func _avoid_wall(server: LocalServer, world: Dictionary, key: String, at: int) -> void:
 	var data := server.data
-	var land := LocalHordes.land_of(world)
+	var land := LocalIce.land_at(data, world, at)
 	var waves: Array = world.waves.filter(func(w: Dictionary) -> bool: return not w.status in ["dispersed", "defeated", "settled"])
 	waves.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x.index) < int(y.index) or (int(x.index) == int(y.index) and int(x.id) < int(y.id)))
 	for wave in waves:

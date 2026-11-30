@@ -97,11 +97,12 @@ static func army_terrain(data: Dictionary, world: Dictionary) -> Dictionary:
 	return terrain
 
 
-## LocalHordes.land_of with the enemy lands added (scheduler/armies.ts armyLand).
-static func army_land(data: Dictionary, world: Dictionary) -> Dictionary:
+## LocalHordes.land_of with the enemy lands added (scheduler/armies.ts
+## armyLand); setting out `at`, with its lakes frozen in winter (LocalIce).
+static func army_land(data: Dictionary, world: Dictionary, at := -1) -> Dictionary:
 	var land := LocalHordes.land_of(world)
 	land.terrain = army_terrain(data, world)
-	return land
+	return LocalLand.frozen_land(land, LocalIce.ice_until(data, world, at)) if at >= 0 else land
 
 
 ## An army reached `cell`: in the enemy lands, it sees the band past it.
