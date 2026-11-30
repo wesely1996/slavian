@@ -62,7 +62,8 @@ describe('wave schedule', () => {
     // Just before the second phase: the gap is nearly half, as many a day.
     expect(pressureAt(data, second!.fromDay - 1e-9).gap).toBeCloseTo(1 / 2);
     expect(pressureAt(data, second!.fromDay)).toEqual({ hordes: 2, gap: 1 });
-    expect(pressureAt(data, third!.fromDay + 100)).toEqual({ hordes: 3, gap: 1 });
+    expect(pressureAt(data, third!.fromDay)).toEqual({ hordes: 3, gap: 1 });
+    expect(pressureAt(data, 1000)).toEqual({ hordes: 4, gap: 1 });
     // A volley not yet full: the next sets out with it.
     const at = day(second!.fromDay + 1);
     expect(spawnTime(data, { ...ctx, alongside: ['north'] }, 5, at)).toEqual(at);

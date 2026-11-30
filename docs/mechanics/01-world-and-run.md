@@ -145,8 +145,8 @@ Winning a run earns that title's achievement, from *Baron of the Bridge* to
 | | |
 |---|---|
 | First horde | sets out after 5 days (120 game hours) of grace |
-| Afterwards | one horde a day (every 24 game hours), its front drawn by the season ([below](#seasons)); they come faster every day, then two and three at once, each bridge stage turning that back 2 days ([page 9](09-hordes-and-threats.md#rising-pressure)) |
-| Known ahead | the next 3 hordes are always on the schedule |
+| Afterwards | one horde a day (every 24 game hours), its front drawn by the season ([below](#seasons)); they come faster every day, then two (from day 14), three (day 22) and four (day 28) at once, each bridge stage turning that back 4 days ([page 9](09-hordes-and-threats.md#rising-pressure)) |
+| Known ahead | the next 4 hordes are always on the schedule |
 | Warning push | a horde due at your village within 6 game hours, plus 1 hour per Watchtower level |
 
 The whole schedule is public. What a horde is made of stays hidden until it

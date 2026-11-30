@@ -55,28 +55,32 @@ added after it, so later hordes are mostly the newest troops.
 | Grace | 5 days (120 game hours) before the first horde sets out |
 | Rhythm | One horde every 24 game hours after that, coming faster every day ([rising pressure](#rising-pressure)) |
 | Fronts | Each horde's front is drawn by the season it sets out in ([page 1](01-world-and-run.md#seasons)) |
-| Known ahead | The next 3 hordes, with their front, target, size class and arrival time |
+| Known ahead | The next 4 hordes, with their front, target, size class and arrival time |
 | Quiet hours | A horde that would arrive inside them waits until they end |
 
 ### Rising pressure
 
-The **pressure clock** counts game days from when the first horde was due.
-As it runs, the hordes come faster, then several at once:
+The **pressure clock** counts game days from when the first horde was due
+(the run's day 6). As it runs, the hordes come faster, then several at once.
+Without a bridge stage standing:
 
-| Pressure days | Hordes setting out together | Gap between them |
+| Run's days | Hordes setting out together | Gap between them |
 |---|---|---|
-| 0–10 | 1 | 24 h, shrinking evenly to 12 h by day 10 |
-| 10–18 | 2 | 24 h, shrinking evenly to 16 h by day 18 |
-| 18 on | 3 | 24 h |
+| 1–5 | none (grace) | |
+| 6–13 | 1 | 24 h, shrinking evenly to 12 h by day 14 |
+| 14–21 | 2 | 24 h, shrinking evenly to 16 h by day 22 |
+| 22–27 | 3 | 24 h, shrinking evenly to 18 h by day 28 |
+| 28 on | 4 (the most a regular horde comes in) | 24 h |
 
 - **No jumps.** Each gap shrinks until the next phase sets out as many hordes
   a day as the last one did: 2 every 24 h is as many as 1 every 12 h.
 - **Together** means the same hour. Each horde of a volley comes from a front
   not already in it while there is one (with two active fronts, a volley of
-  three repeats one).
+  three or four repeats them).
 - **The bridge buys time.** Every stage of the Kalinov Bridge standing turns
-  the clock back **2 days** ([page 14](14-bridge-and-endgame.md)): with all
-  five standing, it is 10 days behind. A turned-back clock is felt from the
+  the clock back **4 days** ([page 14](14-bridge-and-endgame.md)): with one
+  standing, two at a time come from day 18 instead of 14; with all five, the
+  clock is 20 days behind. A turned-back clock is felt from the
   next horde announced; those already announced keep their hour.
 - **Size isn't doubled.** Each horde of a volley is as big as one horde
   would be that day ([wave size](#wave-size)): the pressure is in their

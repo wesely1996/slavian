@@ -404,7 +404,7 @@
    "front": "south",
    "status": "scheduled",
    "threat": "Low",
-   "spawnAt": "2026-06-08T06:48:00.000Z",
+   "spawnAt": "2026-06-08T06:30:00.000Z",
    "spawn": null,
    "targetVillageId": null,
    "path": null,
@@ -475,7 +475,77 @@
       9360000
      ]
     ],
-    "arrivesAt": "2026-06-08T09:24:00.000Z"
+    "arrivesAt": "2026-06-08T09:06:00.000Z"
+   }
+  },
+  {
+   "id": 4,
+   "index": 3,
+   "front": "south",
+   "status": "scheduled",
+   "threat": "Low",
+   "spawnAt": "2026-06-09T03:35:37.500Z",
+   "spawn": null,
+   "targetVillageId": null,
+   "path": null,
+   "arrivesAt": null,
+   "endsAt": null,
+   "rampageEndsAt": null,
+   "struck": [],
+   "ritual": false,
+   "leaderId": null,
+   "hatred": 0,
+   "bandOf": null,
+   "errand": null,
+   "forecast": {
+    "spawn": {
+     "q": -9,
+     "r": 7
+    },
+    "targetVillageId": 1,
+    "path": [
+     [
+      -9,
+      7,
+      0
+     ],
+     [
+      -8,
+      6,
+      1440000
+     ],
+     [
+      -7,
+      6,
+      2880000
+     ],
+     [
+      -6,
+      5,
+      4320000
+     ],
+     [
+      -5,
+      4,
+      5760000
+     ],
+     [
+      -4,
+      3,
+      7200000
+     ],
+     [
+      -3,
+      2,
+      7920000
+     ],
+     [
+      -2,
+      2,
+      9360000
+     ]
+    ],
+    "arrivesAt": "2026-06-09T06:11:37.500Z"
    }
   }
  ],

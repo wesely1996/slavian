@@ -328,7 +328,7 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     const village = started.body.villages[0];
 
     const announced = started.body.waves;
-    expect(announced.map((w: { index: number }) => w.index)).toEqual([0, 1, 2]);
+    expect(announced.map((w: { index: number }) => w.index)).toEqual([0, 1, 2, 3]);
     expect(announced[0]).toMatchObject({ status: 'scheduled', path: null, targetVillageId: null });
     // Its front is drawn by the season it sets out in (data/seasons.json).
     expect(['north', 'south']).toContain(announced[0].front);
@@ -343,7 +343,7 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     now = new Date(announced[0].spawnAt);
     await tick(db, now, scheduler);
     let waves = await getWaves();
-    expect(waves.map((w: { index: number }) => w.index)).toEqual([0, 1, 2, 3]);
+    expect(waves.map((w: { index: number }) => w.index)).toEqual([0, 1, 2, 3, 4]);
     const marching = waves[0];
     expect(marching.status).toBe('marching');
     expect(marching.targetVillageId).toBe(village.id);
@@ -499,7 +499,7 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     expect(last.defenderLeft).toBe(world.villages[0].garrison.spearman ?? 0);
     expect(total(battle.attackerNow)).toBe(last.attackerLeft);
     // The beaten wave leaves the board; the next ones remain.
-    expect(world.waves.map((w: { index: number }) => w.index)).toEqual([1, 2, 3]);
+    expect(world.waves.map((w: { index: number }) => w.index)).toEqual([1, 2, 3, 4]);
     // Fallen spearmen stop eating.
     const fallen = 20 - (world.villages[0].garrison.spearman ?? 0);
     expect(world.villages[0].resources.ratesPerHour.grain).toBeCloseTo(fedAll + fallen * DOBRYNYA_UPKEEP);
