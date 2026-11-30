@@ -297,11 +297,17 @@ func _raid_tab(village: Dictionary) -> void:
 	_choice_rows(front_choices)
 	var max_depth := int(data.raids.maxDepth)
 	_raid_depth = clampi(_raid_depth, 1, max_depth)
-	# Hordes so far (the enemy grows with them): the latest that set out.
+	# Hordes so far (the enemy grows with them): one past the level of the
+	# latest that set out (sim/waves.ts waveLevel).
 	var waves_so_far := 0
+	var last := -1.0
 	for w in Game.waves:
-		if w.get("bandOf") == null and TimeUtil.parse_iso(String(w.spawnAt)) <= Game.server_now():
-			waves_so_far = maxi(waves_so_far, int(w.index) + 1)
+		var set_out := TimeUtil.parse_iso(String(w.spawnAt))
+		if w.get("bandOf") == null and set_out <= Game.server_now():
+			last = maxf(last, set_out)
+	if last >= 0.0 and Game.world.get("startedAt") != null:
+		var start := TimeUtil.parse_iso(String(Game.world.startedAt))
+		waves_so_far = LocalWaves.wave_level(data, roundi(start * 1000.0), float(Game.world.speed), roundi(last * 1000.0)) + 1
 	_panel_body.add_child(UI.label(tr("How deep"), UI.SMALL_SIZE, UI.MUTED))
 	var depth_choices: Array = []
 	for depth in range(1, max_depth + 1):

@@ -1,4 +1,4 @@
-// Enemy heroes (PLAN.md M5 step 8): every front has one named leader at a
+// Enemy heroes (M5 step 8): every front has one named leader at a
 // time. They lead the front's hordes, grow from battles like player heroes
 // (levels from experience, a skill each level, picked in the front's own
 // order), make their hordes hit harder, hold longer and carry off more, and

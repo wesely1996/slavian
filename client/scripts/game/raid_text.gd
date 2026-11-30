@@ -64,8 +64,8 @@ static func progress(army: Dictionary) -> String:
 
 
 ## One line per battle fought: "Won at the Open Steppe: 24 against 31 ·
-## 4 rounds · 14 killed, 2 lost · +520 loot" (the base stats where the raid
-## recorded them).
+## 4 rounds · 14 killed, 2 lost · +520 loot · +60 grain for the road" (the
+## base stats where the raid recorded them).
 static func battles(raid: Dictionary) -> Array:
 	var out: Array = []
 	for b in raid.get("battles", []):
@@ -80,6 +80,8 @@ static func battles(raid: Dictionary) -> Array:
 		parts.append(UI.t("%d killed, %d lost") % [int(b.kills), int(b.lost)])
 		if b.get("loot") is Dictionary and LocalLogistics.total(b.loot) > 0:
 			parts.append(UI.t("+%d loot") % int(LocalLogistics.total(b.loot)))
+		if int(b.get("supplies", 0)) > 0:
+			parts.append(UI.t("+%d grain for the road") % int(b.supplies))
 		out.append(line + ": " + " · ".join(parts))
 	return out
 

@@ -1,4 +1,4 @@
-// Error alerts (PLAN.md M5 step 17): a failed scheduler event, a failed
+// Error alerts (M5 step 17): a failed scheduler event, a failed
 // scheduler pass, a server error or a crash posts one line to
 // ALERT_WEBHOOK_URL, a Discord or Slack incoming webhook (both read the same
 // body), so the developer hears of it without watching the logs. The same

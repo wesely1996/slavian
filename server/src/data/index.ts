@@ -175,7 +175,7 @@ const seasonsFileSchema = z.object({
 });
 export type SeasonsData = z.infer<typeof seasonsFileSchema>;
 
-// The enemy lands beyond the map's edge (docs/enemy-lands.md).
+// The enemy lands beyond the map's edge (docs/mechanics/18-enemy-lands.md).
 const enemyLandsFileSchema = z.object({
   version: z.number().int(),
   // From the edge outward: each band's rings.
@@ -379,6 +379,13 @@ const wavesFileSchema = z.object({
   enabledFronts: z.array(z.enum(FRONTS)).min(1),
   graceHours: z.number().nonnegative(),
   intervalHours: z.tuple([z.number().positive(), z.number().positive()]),
+  // Horde pressure (sim/waves.ts pressureAt): from `fromDay` game days after
+  // the first horde, `hordes` set out together; each bridge stage standing
+  // turns the clock back `pushDaysPerStage` days.
+  pressure: z.object({
+    phases: z.array(z.object({ fromDay: z.number().nonnegative(), hordes: z.number().int().positive() })).min(1),
+    pushDaysPerStage: z.number().nonnegative(),
+  }),
   upcoming: z.number().int().positive(),
   baseUnits: z.number().positive(),
   growthPerWave: z.number().min(1),
@@ -974,6 +981,8 @@ const raidsFileSchema = z.object({
   stronghold: z.object({ sizeFactor: z.number().positive(), walls: z.number().nonnegative(), stance: z.enum(STANCES) }),
   // Loot x (1 + perStage x (stage - 1)) x (1 + perHatred x the front's hatred).
   loot: z.object({ perKill: resourceAmounts, stronghold: resourceAmounts, perStage: z.number().nonnegative(), perHatred: z.number().nonnegative() }),
+  // A battle won refills this share of the army's full supply (sim/raids.ts raidSupplies).
+  supplies: z.object({ field: z.number().min(0).max(1), stronghold: z.number().min(0).max(1) }),
   hatred: z.object({ perBattle: z.number().nonnegative(), stronghold: z.number().nonnegative() }),
   strike: z.object({ name: z.string(), gatherHours: z.number().positive(), minShare: z.number().min(0).max(1), hatred: z.number().nonnegative() }),
   north: z.object({

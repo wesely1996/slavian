@@ -1,4 +1,4 @@
-// The enemy lands beyond the map's edge (docs/enemy-lands.md, data/enemy-lands.json):
+// The enemy lands beyond the map's edge (docs/mechanics/18-enemy-lands.md, data/enemy-lands.json):
 // rings past the heartland's radius on the sides of the active fronts, four
 // bands deep, each front with its own terrain. They are not stored: the
 // world's seed, radius and fronts make them, the same each time, so worlds

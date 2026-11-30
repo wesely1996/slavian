@@ -1,4 +1,4 @@
-// Hero quests (PLAN.md M5 step 22, data/quests.json): the hero rides out
+// Hero quests (M5 step 22, data/quests.json): the hero rides out
 // alone for real time, and comes home with experience and what it went for,
 // or wounded. A hero offers a few quests at a time, new ones every few game
 // hours, drawn from what the world holds: a horde to ambush or count, an

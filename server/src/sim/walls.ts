@@ -1,4 +1,4 @@
-// Walls and siege (PLAN.md M5 step 10). A village's walls stand on plot "w"
+// Walls and siege (M5 step 10). A village's walls stand on plot "w"
 // and rise through tiers of sturdier material; wall slots ("t0"...) open as
 // they rise and hold towers. While the walls stand they toughen the
 // garrison, its archers shoot from them, and the horde's fighters can't come

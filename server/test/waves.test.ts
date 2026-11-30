@@ -12,7 +12,10 @@ import {
   planWave,
   raidsAlong,
   rngFor,
+  pressureAt,
+  pressureDays,
   spawnTime,
+  waveLevel,
   splitBand,
   threatOf,
   waveFronts,
@@ -35,17 +38,50 @@ describe('wave schedule', () => {
     expect(() => waveFronts(northOnly, ['south'])).toThrow();
   });
 
-  it('starts after the grace period, then at the set interval', () => {
+  it('starts after the grace period, then at the set interval, shrinking day by day', () => {
     const first = spawnTime(data, ctx, 0, null);
     expect(first.getTime() - T0.getTime()).toBe(data.waves.graceHours * HOUR);
     let previous = first;
+    let last = Infinity;
     for (let index = 1; index < 10; index++) {
       const next = spawnTime(data, ctx, index, previous);
       const gap = (next.getTime() - previous.getTime()) / HOUR;
-      expect(gap).toBeGreaterThanOrEqual(data.waves.intervalHours[0]);
-      expect(gap).toBeLessThanOrEqual(data.waves.intervalHours[1]);
+      const { gap: share } = pressureAt(data, pressureDays(data, ctx, previous));
+      expect(gap).toBeGreaterThanOrEqual(data.waves.intervalHours[0] * share - 1e-6);
+      expect(gap).toBeLessThanOrEqual(data.waves.intervalHours[1] * share + 1e-6);
+      expect(gap).toBeLessThanOrEqual(last);
+      last = gap;
       previous = next;
     }
+  });
+
+  it('sends hordes together as the pressure grows, and the bridge turns it back', () => {
+    const [, second, third] = data.waves.pressure.phases;
+    const day = (d: number) => new Date(T0.getTime() + (data.waves.graceHours + d * 24) * HOUR);
+    expect(pressureAt(data, 0)).toEqual({ hordes: 1, gap: 1 });
+    // Just before the second phase: the gap is nearly half, as many a day.
+    expect(pressureAt(data, second!.fromDay - 1e-9).gap).toBeCloseTo(1 / 2);
+    expect(pressureAt(data, second!.fromDay)).toEqual({ hordes: 2, gap: 1 });
+    expect(pressureAt(data, third!.fromDay + 100)).toEqual({ hordes: 3, gap: 1 });
+    // A volley not yet full: the next sets out with it.
+    const at = day(second!.fromDay + 1);
+    expect(spawnTime(data, { ...ctx, alongside: ['north'] }, 5, at)).toEqual(at);
+    expect(spawnTime(data, { ...ctx, alongside: ['north', 'south'] }, 5, at).getTime()).toBeGreaterThan(at.getTime());
+    // From another front.
+    expect(planWave(data, { ...ctx, alongside: ['north'] }, 5, at).front).not.toBe('north');
+    // Each bridge stage standing turns the clock back.
+    expect(pressureDays(data, { ...ctx, bridgeStages: 2 }, at)).toBeCloseTo(second!.fromDay + 1 - 2 * data.waves.pressure.pushDaysPerStage);
+    expect(spawnTime(data, { ...ctx, alongside: ['north'], bridgeStages: 1 }, 5, at).getTime()).toBeGreaterThan(at.getTime());
+  });
+
+  it('sizes hordes by how long they have been coming, not how many came', () => {
+    const day = (d: number) => new Date(T0.getTime() + (data.waves.graceHours + d * 24) * HOUR);
+    expect(waveLevel(data, ctx, day(0))).toBe(0);
+    expect(waveLevel(data, ctx, day(12))).toBe(12);
+    expect(waveLevel(data, ctx, T0)).toBe(0);
+    expect(planWave(data, { ...ctx, alongside: ['north'] }, 30, day(12)).composition).toEqual(
+      planWave(data, { ...ctx, alongside: ['north'] }, 30, day(12), undefined, day(12)).composition,
+    );
   });
 
   it('world speed compresses the schedule', () => {

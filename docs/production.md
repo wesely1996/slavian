@@ -1,16 +1,10 @@
 # Running Slavian in production
 
-PLAN.md M5 step 17. The playtest setup (`docs/playtest.md`) runs the server on
-your own computer behind a Cloudflare quick tunnel. Production runs it on a
-small server (VPS) with its own domain and HTTPS, nightly backups copied off
-the machine, error alerts and an uptime check. The database runs on the same
-machine (it can run on Neon instead; "Moving the database here" moves it off).
-
-A release never switches the database. The server keeps using the one its
-`.env` names (`DATABASE_URL`); the local Postgres and the off-site copies only
-start once `COMPOSE_PROFILES` in that `.env` lists them, and a deploy changes
-nothing in it but `SLAVIAN_TAG`. A server still on Neon stays on Neon until
-`move-db.sh` is run ("Moving the database here").
+The server runs on a small VPS (Hetzner, Falkenstein) with its own domain and
+HTTPS, Postgres on the same machine, nightly backups copied off it, error
+alerts and an uptime check. A deploy changes nothing in `.env` but
+`SLAVIAN_TAG`; `COMPOSE_PROFILES` there picks the optional parts (`local-db`,
+`offsite`).
 
 ## What runs where
 
@@ -18,7 +12,7 @@ nothing in it but `SLAVIAN_TAG`. A server still on Neon stays on Neon until
 |---|---|---|
 | Game server | `ops/production/docker-compose.yml`, service `server` | The image CI publishes on every merge to main: `ghcr.io/wesely1996/slavian-server:main`, plus one tagged with the commit's sha. |
 | HTTPS | service `caddy` | Fetches and renews the certificate for `DOMAIN` by itself; the live WebSocket passes through. |
-| Database | service `postgres` (profile `local-db`) | Postgres on the VPS, reached only by the other services (no port is open to the internet). Without the profile, `DATABASE_URL` points at a hosted one such as Neon (its *direct* connection string, not the pooled one). |
+| Database | service `postgres` (profile `local-db`) | Postgres on the VPS, reached only by the other services (no port is open to the internet). |
 | Backups | service `backup` | A `pg_dump` every night into `ops/production/backups/`, the last 14 days kept. |
 | Off-site backups | service `offsite` (profile `offsite`) | An hour later, the dumps copied to an S3-compatible bucket such as Cloudflare R2, the last 30 days kept there. |
 | Push | `fcm.json` beside the compose file | The Firebase service-account key (`docs/push.md`), never baked into the image. |
@@ -111,51 +105,24 @@ To go back to an earlier release, run it with that tag. To run the latest
 `main` between releases (every merge publishes a `main` image), set
 `SLAVIAN_TAG=main` in `.env` and run `docker compose pull && docker compose up -d`.
 
-## Moving the database here
+## Memory
 
-From Neon to Postgres on the VPS (`ops/production/move-db.sh`). The game is
-down for a few minutes; pick a quiet hour.
+A 1 GB machine needs swap (Hetzner's have none), so a busy moment slows the
+server down instead of a process being killed:
 
-1. **The files:** the script comes with the release after this change. Before
-   that, in `/opt/slavian`: `git fetch origin && git checkout origin/main`
-   (the next release's deploy checks out its tag again).
-2. **Docker Compose 2.20 or newer** (`docker compose version`), for the
-   services that wait on the database. **Memory:** `free -h`. On a 1 GB
-   machine, add swap first (Hetzner's have none), so a busy moment slows the
-   server down instead of a process being killed:
-   ```sh
-   fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
-   echo '/swapfile none swap sw 0 0' >> /etc/fstab
-   ```
-   If memory stays short, Rescale the server to the next size in Hetzner's
-   console and raise Postgres's `shared_buffers` and `effective_cache_size` in
-   the compose file.
-3. **Run it**, in `ops/production`:
-   ```sh
-   ./move-db.sh
-   ```
-   It reads Neon's Postgres version and runs the same one here, makes a
-   password, stops the game server, backs Neon up, restores the backup here,
-   and checks every table's rows against Neon's. Only when they all match
-   does it point `.env` at the database here (`DATABASE_URL`,
-   `COMPOSE_PROFILES=local-db`; Neon's address stays as
-   `HOSTED_DATABASE_URL`, the old file as `.env.before-move`) and start the
-   server again. If anything fails, `.env` is put back and the server runs on
-   Neon as before. Neon itself is never changed.
-4. **Check:** `curl https://<DOMAIN>/health` and play a turn.
-5. **Off-site backups:** set the `OFFSITE_*` lines (`.env.example`), add
-   `offsite` to `COMPOSE_PROFILES`, `docker compose up -d`, and try one copy:
-   `docker compose run --rm -e OFFSITE_ONCE=1 offsite`.
-6. **After a week** without trouble, delete the Neon project and cancel its
-   plan.
+```sh
+fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+```
 
-**Going back to Neon** (what was played since the move stays here unless you
-restore a fresh backup into Neon first): `cp .env.before-move .env && docker compose up -d`.
+If memory stays short (`free -h`), rescale the server to the next size in
+Hetzner's console and raise Postgres's `shared_buffers` and
+`effective_cache_size` in the compose file.
 
 ## Backups
 
 - Nightly at `BACKUP_HOUR` (UTC), into `ops/production/backups/slavian-<date>.dump`.
-- An hour later (`offsite`), copied to the bucket; there the last `OFFSITE_KEEP_DAYS` (30) are kept. A backup on the same disk doesn't survive losing the VPS: keep `offsite` on.
+- An hour later (`offsite`), copied to the bucket; there the last `OFFSITE_KEEP_DAYS` (30) are kept. A backup on the same disk doesn't survive losing the VPS: keep `offsite` on (the `OFFSITE_*` lines in `.env`, `offsite` in `COMPOSE_PROFILES`).
 - Back up by hand: `docker compose run --rm -e BACKUP_ONCE=1 backup`; copy off by hand: `docker compose run --rm -e OFFSITE_ONCE=1 offsite`.
 - Restore into the database here (the server stopped: `docker compose stop server`):
   ```sh

@@ -1,4 +1,4 @@
-// The enemy lands beyond the edge in a solo session (docs/enemy-lands.md,
+// The enemy lands beyond the edge in a solo session (docs/mechanics/18-enemy-lands.md,
 // phase 1): an army marches into the North's first band and, once there,
 // sees the second (its fog lifts in the world view); a rift between fronts'
 // lands takes no army; the army is called home.

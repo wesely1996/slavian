@@ -1,4 +1,4 @@
-// Svarog's Embers in a solo session (PLAN.md M5 step 27): a bridge stage
+// Svarog's Embers in a solo session (M5 step 27): a bridge stage
 // opens wanting an Ember the group lacks, a lair rises by the road of the
 // North's latest horde (though the stage has no lair quest), and clearing
 // it brings the Ember (a lair always holds one while the bridge lacks one;
@@ -41,13 +41,19 @@ scenario('ember-scenario.json', START, async ({ started, now, play }) => {
   // Raised: the Iron Span wants an Ember the group lacks.
   await play({ advance: (data.bridge.buildHours * 60 * MINUTE) / START.speed + MINUTE });
   let view = (await play({ method: 'GET', path: world })).body;
-  // A horde at the gates first: the army sets out once it is gone.
-  for (let i = 0; i < 30 && view.villages[0].besieged; i++) {
+  // A horde at the gates first: the army sets out once it is gone, and the
+  // hero has healed.
+  const heroReady = () => view.heroes.every((h: { status: string }) => h.status !== 'wounded');
+  for (let i = 0; i < 30 && (view.villages[0].besieged || !heroReady()); i++) {
     await play({ advance: 10 * MINUTE });
     view = (await play({ method: 'GET', path: world })).body;
   }
   const lair = view.camps.find((c: { kind: string }) => c.kind === 'lair');
-  // Every spearman at home, with the hero.
+  // Every spearman at home (the hordes may have left few), with the hero.
+  if ((view.villages[0].garrison.spearman ?? 0) < 8) {
+    await play({ set: { garrison: { spearman: 8 } } });
+    view = (await play({ method: 'GET', path: world })).body;
+  }
   const spearmen = view.villages[0].garrison.spearman;
   await play({ method: 'POST', path: '/v1/villages/1/armies', body: { orders: 'clear', target: { q: lair.q, r: lair.r }, units: { spearman: spearmen }, withHero: true } });
   for (let i = 0; i < 6; i++) {

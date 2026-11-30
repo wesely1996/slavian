@@ -262,5 +262,8 @@ one).
 
 A horde reaching a hex where another horde is already fighting (a village,
 the Holy City or a field battle) joins that battle instead of starting its
-own. Its troops add to the attackers. A bridge quest's host keeps to its own
-errand.
+own. Its troops add to the attackers, each fighting and marching with its
+own numbers even when the two hordes come from different fronts (as a
+volley of hordes setting out together often does,
+[page 9](09-hordes-and-threats.md#rising-pressure)). A bridge quest's host
+keeps to its own errand.

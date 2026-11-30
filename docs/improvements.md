@@ -22,9 +22,6 @@ Contents:
   threats, inbox, chat, the almanac and reports. Where you are depends on
   hidden state (`_panel_mode`, `_tab`, `_view`), and "Back"/"Close" lands in
   different places from different sheets.
-- **Icon-only top bar.** Forces, orders, research, hero, messages, almanac,
-  settings are unlabeled icons on the wood band. New players have to tap each
-  to learn it; on a phone tooltips never show.
 - **Too much unneeded text.** A lot of the text can be shorter to increase
   overview and lower the clutter. A lot of things don't need to be full
   sentences.
@@ -54,15 +51,6 @@ Contents:
 
 ### 1.3 Navigation
 
-- [x] **Bottom navigation bar with five labeled tabs** (L): **Map · Village ·
-  Army · Hero · More**. Replaces the view toggle and most top-bar icons.
-  "More" holds research, orders, caravans/market, almanac, settings, report a
-  bug. Badges on tabs (idle queue, unread, army in battle).
-- [x] **Slim top bar** (M): village switcher on the left, the four resources
-  in the middle, messages bell on the right. One row, no title, no live label
-  (show a thin red line only while offline).
-- [x] **Threat ribbon** (S): the next horde as a ribbon under the top bar with
-  a countdown; tap centres the map on it. Hidden when nothing threatens.
 - [ ] **Real back stack** (M): every screen pushes onto a stack; the Android
   back button and a single "←" pop it. No more per-sheet Close buttons.
   *(Partly done: the phone's back button and Escape now step sheet → map →
@@ -89,17 +77,11 @@ Contents:
   Under it the troops as a row of unit portraits with counts. Actions as a
   fixed bar: **Move · Stance · Supply · More**. Settings and leaders go
   behind "More".
-- [x] *(caravans and bounties are three-step wizards; the troops form keeps Send at the top)* **Send troops / caravan / bounty as a 3-step wizard** (M): *What*
-  (steppers with "all"/"half" chips) → *Where* (tap the map, with the route,
-  travel time and grain cost drawn live) → *Confirm* (one summary card).
-  The confirm button is pinned to the bottom the whole time.
 - [ ] *(partly done: XP bar, skills as cards with rank pips, gear slots as cards)* **Hero** (M): paper-doll with gear slots, skill tree as nodes rather
   than a list, quests as cards with reward icons.
 - [ ] *(partly done: filter chips, notices as cards)* **Messages** (M): one inbox with filter chips (All · Battles · Economy ·
   Events · Chat). Battle reports open as a result card first (won/lost,
   losses, loot) with "Watch the battle" for the round-by-round replay.
-- [x] **Threats** (S): a timeline — hordes as beads on a line by arrival time,
-  coloured by front, with what you know from scouting.
 - [ ] **Main menu** (M): a painted backdrop, "Continue" as the one big button
   (last world), then Solo / Multiplayer / Achievements / Settings.
 
@@ -108,8 +90,6 @@ Contents:
 - [ ] **Design tokens** (M): one file with the spacing scale (4/8/12/16/24),
   three text sizes, the colour roles (surface, on-surface, accent, good,
   warning, danger) and corner radius. Every screen draws from it.
-- [x] **Card component** (M): parchment card with a carved-wood header, one
-  shadow, one radius. Replaces today's mix of panels, rules and plain labels.
 - [ ] **Three button kinds only** (S): primary (filled, madder red), secondary
   (outlined), quiet (text). At least 48 dp tall. Destructive actions always
   ask via a hold-to-confirm rather than a second "Sure?" tap.
@@ -122,26 +102,20 @@ Contents:
   with a "reduce motion" setting.
 - [ ] **Typography** (S): a display face with Slavic character for headings,
   a clean humanist sans for numbers and body; tabular digits for timers.
-- [x] **Dark "night" theme** (M): follows the device, or the in-game hour.
 
 ### 1.6 Feedback and safety
 
-- [x] **Toasts** (S): every command answers with a short toast ("Barracks
-  queued · 12 min"); errors shake the button and say what is missing.
 - [ ] **Undo for five seconds** (M) on cheap reversible actions (queue a build,
   send a caravan) in place of confirmation dialogs.
 - [ ] **Disabled buttons explain themselves** (S): tap a greyed button to see
   why ("needs Barracks 3", "40 stone short — ready in 6 min").
 - [ ] **Keep state across live updates** (M): update the numbers in place;
   never rebuild a sheet the player is typing or scrolling in.
-- [x] **Haptics** (S) on confirm, error, battle start, horde horn.
 
 ### 1.7 Onboarding and help
 
 - [ ] **Guided first ten minutes** (M): spotlight the control to press, one
   sentence each, skippable; replaces reading the quest card.
-- [x] **"What next?" button** (M): one suggestion from the game's state (idle
-  queue, full store, unspent skill point, unscouted horde).
 - [ ] **Almanac search and deep links** (S): every "i" opens the right
   almanac entry; the almanac gets a search box.
 
@@ -154,15 +128,10 @@ Contents:
 
 ### 1.9 Suggested order
 
-1. Tokens, card, buttons, resource chips (the kit) — no screen changes yet.
-2. Bottom navigation, slim top bar, back stack.
-3. Village screen and recruit grid.
-4. Map peek card, army action bar, the send wizard.
-5. Messages, hero, threats timeline.
-6. Motion, haptics, night theme, onboarding.
-
-Splitting `game_screen.gd` (6,400 lines) into one script per screen should
-happen with step 2: each later step then touches one small file.
+1. Village screen and recruit grid.
+2. Map peek card, army action bar.
+3. Messages, hero.
+4. Motion, onboarding.
 
 ---
 
@@ -226,22 +195,16 @@ Things worth doing even without the redesign.
   vault instead of wasting it.
 - [ ] **Market prices that move** (M): trade rates drift with what the group
   buys and sells.
-- [ ] **Seasons** (L): a four-week year; winter cuts grain and slows marches,
-  rivers freeze and can be crossed, spring floods them.
 - [ ] **Trade routes with allies** (M): a standing caravan between two
   players' villages that pays both.
 
 ### 3.3 Military
 
-- [ ] **Formations** (M): pick front/flank/reserve per army; counters archer
-  and cavalry mixes without new units.
 - [ ] **Veterancy** (M): units that survive battles gain a rank (+5%/+10%);
   losing veterans hurts, so retreat matters.
 - [ ] **Retreat rule** (S): a threshold per army ("fall back at 40% losses").
 - [ ] **Battle preview** (M): before attacking, a rough odds line from what
   scouts know ("likely win, heavy losses").
-- [ ] **Siege phase** (M): walls must be breached (rams, scorpions) before
-  the garrison fights at full strength — gives siege units a clear job.
 - [ ] **Joint attacks** (M): armies of several players arriving within a
   window fight as one battle with a combined-arms bonus.
 - [ ] **Named units and trophies** (S): an army that wins big earns a title
@@ -290,31 +253,13 @@ Things worth doing even without the redesign.
 - [ ] **AI allies in solo** (L): one or two bot villages that trade, ask for
   help and send help, so solo teaches the co-op game.
 - [ ] **Scenarios** (M): short hand-made starts (hold the ford for five days).
-- [ ] **Pause and speed controls in solo** (S).
+- [ ] **Pause in solo** (S): the speed runs from 0.5x to 100x, but a run
+  can't be stopped while you are away.
 
 ---
 
 ## 4. Performance and code health
 
-### 4.1 Done in this change
-
-- Auth and membership checks are single statements (no `BEGIN`/`COMMIT`
-  around them), and a session's `last_used_at` is written once an hour rather
-  than on every request: 2–4 fewer round trips on every call.
-- The world view reads each shared source once (`memoReads`): opening a
-  world went from 51 queries to 39, and more in worlds with several heroes.
-- Reading the vault no longer writes on every read.
-- Live updates: a burst of the same news for a world is read once, and each
-  message is turned to JSON once for all subscribers.
-- Map: a battle's swords are drawn on a layer of their own; the whole map is
-  no longer redrawn every frame while any battle is on.
-- Game screen: several live updates in one frame rebuild the sheet once; the
-  resource rate labels are no longer re-laid-out four times a second.
-
-### 4.2 Still open
-
-- [x] **Split `game_screen.gd`** (L) — one script per screen. The largest
-  single cost to every UI change.
 - [ ] **Update sheets in place** (L): bind labels to state so a live update
   changes numbers rather than rebuilding hundreds of controls.
 - [ ] **Scheduler: fewer round trips per event** (M): each event costs about
@@ -326,8 +271,6 @@ Things worth doing even without the redesign.
   read-only snapshot connection per request and pipeline them.
 - [ ] **Smaller live messages** (M): `world` events resend the whole world
   (terrain included). Send only the part that changed; send terrain once.
-- [ ] **Cache terrain in memory** (S): a world's terrain never changes after
-  the start, yet is read on most commands.
 - [ ] **`/v1/data` with an ETag** (S): 95 KB serialised on every session
   start; cache it on the device by version.
 - [ ] **Map culling** (M): draw only what the camera sees; matters once maps

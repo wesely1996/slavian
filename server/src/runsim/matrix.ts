@@ -1,4 +1,4 @@
-// Many simulator runs at once (PLAN.md M5 step 27): every player count and
+// Many simulator runs at once (M5 step 27): every player count and
 // preset asked for, several runs each on fixed map seeds (so two tunings
 // meet the same maps), spread over parallel processes, then a table of
 // win rates.

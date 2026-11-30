@@ -1054,6 +1054,86 @@
        ],
        "arrivesAt": "2026-06-01T22:36:00.000Z"
       }
+     },
+     {
+      "id": 3,
+      "index": 2,
+      "front": "south",
+      "status": "scheduled",
+      "threat": "Low",
+      "spawnAt": "2026-06-02T00:40:48.000Z",
+      "spawn": null,
+      "targetVillageId": null,
+      "path": null,
+      "arrivesAt": null,
+      "endsAt": null,
+      "rampageEndsAt": null,
+      "struck": [],
+      "ritual": false,
+      "leaderId": null,
+      "hatred": 0,
+      "bandOf": null,
+      "errand": null,
+      "forecast": {
+       "spawn": {
+        "q": -9,
+        "r": 8
+       },
+       "targetVillageId": 1,
+       "path": [
+        [
+         -9,
+         8,
+         0
+        ],
+        [
+         -8,
+         8,
+         144000
+        ],
+        [
+         -7,
+         7,
+         288000
+        ],
+        [
+         -6,
+         7,
+         432000
+        ],
+        [
+         -5,
+         7,
+         504000
+        ],
+        [
+         -4,
+         6,
+         576000
+        ],
+        [
+         -3,
+         5,
+         648000
+        ],
+        [
+         -2,
+         4,
+         720000
+        ],
+        [
+         -2,
+         3,
+         792000
+        ],
+        [
+         -2,
+         2,
+         936000
+        ]
+       ],
+       "arrivesAt": "2026-06-02T00:56:24.000Z"
+      }
      }
     ],
     "scouting": [],
@@ -4126,6 +4206,86 @@
         ]
        ],
        "arrivesAt": "2026-06-01T22:36:00.000Z"
+      }
+     },
+     {
+      "id": 3,
+      "index": 2,
+      "front": "south",
+      "status": "scheduled",
+      "threat": "Low",
+      "spawnAt": "2026-06-02T00:40:48.000Z",
+      "spawn": null,
+      "targetVillageId": null,
+      "path": null,
+      "arrivesAt": null,
+      "endsAt": null,
+      "rampageEndsAt": null,
+      "struck": [],
+      "ritual": false,
+      "leaderId": null,
+      "hatred": 0,
+      "bandOf": null,
+      "errand": null,
+      "forecast": {
+       "spawn": {
+        "q": -9,
+        "r": 8
+       },
+       "targetVillageId": 1,
+       "path": [
+        [
+         -9,
+         8,
+         0
+        ],
+        [
+         -8,
+         8,
+         144000
+        ],
+        [
+         -7,
+         7,
+         288000
+        ],
+        [
+         -6,
+         7,
+         432000
+        ],
+        [
+         -5,
+         7,
+         504000
+        ],
+        [
+         -4,
+         6,
+         576000
+        ],
+        [
+         -3,
+         5,
+         648000
+        ],
+        [
+         -2,
+         4,
+         720000
+        ],
+        [
+         -2,
+         3,
+         792000
+        ],
+        [
+         -2,
+         2,
+         936000
+        ]
+       ],
+       "arrivesAt": "2026-06-02T00:56:24.000Z"
       }
      }
     ],

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_comment": "Hours are game hours (divided by world speed). Fronts take turns among the world's active fronts that are also enabled here. A marching horde burns every outpost within its front's raidReach (data/enemies.json personality) of its route down a level.",
+  "_comment": "Hours are game hours (divided by world speed). Fronts take turns among the world's active fronts that are also enabled here. Horde pressure: the clock runs from the first horde (graceHours after the start), in game days, turned back pushDaysPerStage days for every bridge stage standing. From each phase's fromDay its `hordes` set out together (a volley, each from a front not already in it while one is left); the gap between volleys (intervalHours) shrinks through the phase, from whole to hordes / the next phase's hordes, so when the next phase comes as many set out in a day as just before it; the last phase keeps the whole gap. A horde's size and troops follow its level, not its index: one level for every usual gap (the mean of intervalHours) since the first was due, so more hordes at once are not each bigger. `upcoming` are always announced ahead. A marching horde burns every outpost within its front's raidReach (data/enemies.json personality) of its route down a level.",
   "enabledFronts": [
     "north",
     "east",
@@ -12,7 +12,15 @@
     24,
     24
   ],
-  "upcoming": 2,
+  "pressure": {
+    "phases": [
+      { "fromDay": 0, "hordes": 1 },
+      { "fromDay": 10, "hordes": 2 },
+      { "fromDay": 18, "hordes": 3 }
+    ],
+    "pushDaysPerStage": 2
+  },
+  "upcoming": 3,
   "baseUnits": 8,
   "growthPerWave": 1.068,
   "perExtraPlayer": 0.5,

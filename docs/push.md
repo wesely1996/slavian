@@ -25,12 +25,10 @@ Pushes go through **Firebase Cloud Messaging** (free). Two halves:
 2. *Project settings → Service accounts → Generate new private key*. This
    downloads a JSON file. Keep it private.
 3. Give it to the server, either as the whole JSON in `FCM_SERVICE_ACCOUNT`,
-   or as a file path in `FCM_SERVICE_ACCOUNT_FILE`. For the playtest
-   setup: save it as `ops/playtest/fcm.json` (git-ignored), uncomment the
-   `volumes` lines in `ops/playtest/docker-compose.yml`, and add to `.env`:
-   ```
-   FCM_SERVICE_ACCOUNT_FILE=/run/secrets/fcm.json
-   ```
+   or as a file path in `FCM_SERVICE_ACCOUNT_FILE`. In production: save it
+   as `ops/production/fcm.json` (git-ignored) and uncomment
+   `FCM_SERVICE_ACCOUNT_FILE=/run/secrets/fcm.json` in `.env`
+   ([production.md](production.md)).
 4. Restart the server. It logs `Push notifications: Firebase Cloud Messaging`.
 
 ### 2. App
