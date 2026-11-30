@@ -4177,6 +4177,7 @@
      "hungrySince": null,
      "wagonFortAt": null,
      "returnHome": false,
+     "crossIce": false,
      "raid": null,
      "quarteredAt": null,
      "respond": true,
@@ -4947,6 +4948,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": null,
       "quarteredAt": null,
       "respond": true,
@@ -8691,6 +8693,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": null,
       "quarteredAt": null,
       "respond": true,
@@ -12438,6 +12441,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": null,
       "quarteredAt": null,
       "respond": true,
@@ -16201,6 +16205,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": null,
       "quarteredAt": null,
       "respond": true,
@@ -19964,6 +19969,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": null,
       "quarteredAt": null,
       "respond": true,
@@ -23810,6 +23816,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": null,
       "quarteredAt": null,
       "respond": true,
@@ -27706,6 +27713,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": null,
       "quarteredAt": null,
       "respond": true,
@@ -31577,6 +31585,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": null,
       "quarteredAt": null,
       "respond": true,
@@ -35506,6 +35515,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": null,
       "quarteredAt": null,
       "respond": true,
@@ -39512,6 +39522,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": null,
       "quarteredAt": null,
       "respond": true,
@@ -43518,6 +43529,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": null,
       "quarteredAt": null,
       "respond": true,
@@ -47524,6 +47536,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": null,
       "quarteredAt": null,
       "respond": true,
@@ -51546,6 +51559,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": null,
       "quarteredAt": null,
       "respond": true,
@@ -55573,6 +55587,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": null,
       "quarteredAt": null,
       "respond": true,
@@ -59599,6 +59614,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": null,
       "quarteredAt": null,
       "respond": true,
@@ -63657,6 +63673,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": null,
       "quarteredAt": null,
       "respond": true,
@@ -67438,22 +67455,17 @@
         ],
         [
          -6,
-         6,
+         5,
          86400
         ],
         [
          -5,
-         6,
+         4,
          115200
         ],
         [
          -4,
-         6,
-         129600
-        ],
-        [
-         -3,
-         5,
+         4,
          144000
         ],
         [
@@ -68295,6 +68307,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": null,
       "quarteredAt": null,
       "respond": true,
@@ -72389,22 +72402,17 @@
         ],
         [
          -6,
-         6,
+         5,
          86400
         ],
         [
          -5,
-         6,
+         4,
          115200
         ],
         [
          -4,
-         6,
-         129600
-        ],
-        [
-         -3,
-         5,
+         4,
          144000
         ],
         [
@@ -73290,6 +73298,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": null,
       "quarteredAt": null,
       "respond": true,
@@ -77452,22 +77461,17 @@
         ],
         [
          -6,
-         6,
+         5,
          86400
         ],
         [
          -5,
-         6,
+         4,
          115200
         ],
         [
          -4,
-         6,
-         129600
-        ],
-        [
-         -3,
-         5,
+         4,
          144000
         ],
         [
@@ -78381,6 +78385,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": null,
       "quarteredAt": null,
       "respond": true,
@@ -82622,22 +82627,17 @@
         ],
         [
          -6,
-         6,
+         5,
          86400
         ],
         [
          -5,
-         6,
+         4,
          115200
         ],
         [
          -4,
-         6,
-         129600
-        ],
-        [
-         -3,
-         5,
+         4,
          144000
         ],
         [
@@ -83710,6 +83710,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": null,
       "quarteredAt": null,
       "respond": true,

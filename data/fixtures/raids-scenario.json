@@ -4390,6 +4390,7 @@
      "hungrySince": null,
      "wagonFortAt": null,
      "returnHome": false,
+     "crossIce": false,
      "raid": {
       "front": "north",
       "depth": 1,
@@ -4498,6 +4499,7 @@
      "hungrySince": null,
      "wagonFortAt": null,
      "returnHome": false,
+     "crossIce": false,
      "raid": {
       "front": "south",
       "depth": 2,
@@ -4606,6 +4608,7 @@
      "hungrySince": null,
      "wagonFortAt": null,
      "returnHome": false,
+     "crossIce": false,
      "raid": {
       "front": "south",
       "depth": 1,
@@ -4727,6 +4730,7 @@
      "hungrySince": null,
      "wagonFortAt": null,
      "returnHome": false,
+     "crossIce": false,
      "raid": {
       "front": "south",
       "depth": 1,
@@ -5456,6 +5460,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "depth": 1,
        "finds": [],
@@ -5549,6 +5554,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "depth": 1,
        "finds": [],
@@ -5642,6 +5648,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "depth": 2,
        "finds": [],
@@ -5750,6 +5757,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "depth": 1,
        "finds": [],
@@ -9287,6 +9295,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "depth": 1,
        "finds": [],
@@ -9380,6 +9389,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "depth": 1,
        "finds": [],
@@ -9473,6 +9483,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "depth": 2,
        "finds": [],
@@ -9581,6 +9592,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "depth": 1,
        "finds": [],
@@ -13416,6 +13428,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "depth": 1,
        "finds": [],
@@ -13507,6 +13520,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "road": [
         {
@@ -13650,6 +13664,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "road": [
         {
@@ -13821,6 +13836,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "road": [
         {
@@ -17890,6 +17906,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "depth": 1,
        "finds": [],
@@ -17981,6 +17998,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "road": [
         {
@@ -18124,6 +18142,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "road": [
         {
@@ -18295,6 +18314,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "road": [
         {
@@ -22712,6 +22732,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "road": [
         {
@@ -22855,6 +22876,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "road": [
         {
@@ -22998,6 +23020,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "road": [
         {
@@ -23169,6 +23192,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "road": [
         {
@@ -27741,6 +27765,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "road": [
         {
@@ -27903,6 +27928,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "road": [
         {
@@ -28046,6 +28072,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "road": [
         {
@@ -28212,6 +28239,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "road": [
         {
@@ -32886,6 +32914,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "road": [
         {
@@ -33048,6 +33077,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "road": [
         {
@@ -33191,6 +33221,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "road": [
         {
@@ -33357,6 +33388,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "road": [
         {
@@ -37886,6 +37918,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "road": [
         {
@@ -38048,6 +38081,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "road": [
         {
@@ -38191,6 +38225,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "road": [
         {
@@ -38357,6 +38392,7 @@
       "hungrySince": null,
       "wagonFortAt": null,
       "returnHome": false,
+      "crossIce": false,
       "raid": {
        "road": [
         {
