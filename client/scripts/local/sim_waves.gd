@@ -26,18 +26,51 @@ static func wave_fronts(data: Dictionary, active_fronts: Array) -> Array:
 	return out
 
 
+## Horde pressure (waves.json pressure, sim/waves.ts pressureDays): game
+## days since the first horde was due at `at`, less pushDaysPerStage for
+## every bridge stage standing.
+static func pressure_days(data: Dictionary, ctx: Dictionary, at: int) -> float:
+	var hours := (float(at - int(ctx.startedAt)) * float(ctx.worldSpeed)) / LocalTime.MS_PER_HOUR - float(data.waves.graceHours)
+	return maxf(0.0, hours / 24.0 - float(data.waves.pressure.pushDaysPerStage) * float(ctx.get("bridgeStages", 0)))
+
+
+## How many hordes set out together `days` into the pressure, and the share
+## of the usual gap between volleys (sim/waves.ts pressureAt). {hordes, gap}.
+static func pressure_at(data: Dictionary, days: float) -> Dictionary:
+	var phases: Array = data.waves.pressure.phases
+	var i := 0
+	while i + 1 < phases.size() and days >= float(phases[i + 1].fromDay):
+		i += 1
+	var phase: Dictionary = phases[i]
+	if i + 1 >= phases.size():
+		return {"hordes": int(phase.hordes), "gap": 1.0}
+	var next: Dictionary = phases[i + 1]
+	var progress := minf(1.0, maxf(0.0, (days - float(phase.fromDay)) / (float(next.fromDay) - float(phase.fromDay))))
+	return {"hordes": int(phase.hordes), "gap": 1.0 - (1.0 - float(phase.hordes) / float(next.hordes)) * progress}
+
+
+## When wave `index` sets out: the first after the grace; then with the
+## previous one while its volley (ctx.alongside, the fronts already setting
+## out then) is not full, else the usual gap after it, shrunk by the pressure.
 static func spawn_time(data: Dictionary, ctx: Dictionary, index: int, previous_spawn_at: Variant) -> int:
-	var hours: float
-	var from: int
 	if index == 0 or previous_spawn_at == null:
-		hours = float(data.waves.graceHours)
-		from = int(ctx.startedAt)
-	else:
-		var low := float(data.waves.intervalHours[0])
-		var high := float(data.waves.intervalHours[1])
-		hours = low + (high - low) * rng_for(int(ctx.seed), index, 0x51).next()
-		from = int(previous_spawn_at)
-	return LocalTime.ms(from + (hours * LocalTime.MS_PER_HOUR) / float(ctx.worldSpeed))
+		return LocalTime.ms(int(ctx.startedAt) + (float(data.waves.graceHours) * LocalTime.MS_PER_HOUR) / float(ctx.worldSpeed))
+	var pressure := pressure_at(data, pressure_days(data, ctx, int(previous_spawn_at)))
+	var alongside: Array = ctx.get("alongside", [null])
+	if alongside.size() < int(pressure.hordes):
+		return int(previous_spawn_at)
+	var low := float(data.waves.intervalHours[0])
+	var high := float(data.waves.intervalHours[1])
+	var hours := (low + (high - low) * rng_for(int(ctx.seed), index, 0x51).next()) * float(pressure.gap)
+	return LocalTime.ms(int(previous_spawn_at) + (hours * LocalTime.MS_PER_HOUR) / float(ctx.worldSpeed))
+
+
+## How far on the hordes setting out at `at` are (sim/waves.ts waveLevel):
+## one level for every usual gap since the first was due.
+static func wave_level(data: Dictionary, started_at: int, world_speed: float, at: int) -> int:
+	var hours := (float(at - started_at) * world_speed) / LocalTime.MS_PER_HOUR - float(data.waves.graceHours)
+	var mean := (float(data.waves.intervalHours[0]) + float(data.waves.intervalHours[1])) / 2.0
+	return maxi(0, js_round(hours / mean))
 
 
 static func wave_size(data: Dictionary, index: int, player_count: int) -> int:
@@ -69,8 +102,9 @@ static func wave_units(data: Dictionary, front: String, index: int, player_count
 
 
 ## Splits the size between the front's units by weight, the rest at random.
-static func compose_wave(data: Dictionary, front: String, index: int, size: int, seed_value: int, player_count := 1) -> Dictionary:
-	var units := wave_units(data, front, index, player_count)
+## `level`: the troops it draws from (wave_units), when not its index.
+static func compose_wave(data: Dictionary, front: String, index: int, size: int, seed_value: int, player_count := 1, level := -1) -> Dictionary:
+	var units := wave_units(data, front, index if level < 0 else level, player_count)
 	var total_weight := 0.0
 	for u in units:
 		total_weight += u[1]
@@ -182,14 +216,19 @@ static func pick_front(data: Dictionary, fronts: Array, season: String, rng: Loc
 	return fronts[0]
 
 
-## `forced`: from that front, whatever the season (Ritual Night's hordes).
-static func plan_wave(data: Dictionary, ctx: Dictionary, index: int, previous_spawn_at: Variant, forced := "") -> Dictionary:
+## `forced`: from that front, whatever the season (Ritual Night's hordes);
+## `at`: setting out then (Ritual Night). A horde joining a volley comes
+## from a front not already in it, while there is one.
+static func plan_wave(data: Dictionary, ctx: Dictionary, index: int, previous_spawn_at: Variant, forced := "", at: Variant = null) -> Dictionary:
 	var fronts := wave_fronts(data, ctx.activeFronts)
-	var spawn_at := spawn_time(data, ctx, index, previous_spawn_at)
+	var spawn_at := int(at) if at != null else spawn_time(data, ctx, index, previous_spawn_at)
 	var season := String(LocalSeasons.season_at(data, {"startedAt": ctx.startedAt, "speed": ctx.worldSpeed}, spawn_at).season)
-	var front := forced if forced != "" else pick_front(data, fronts, season, rng_for(int(ctx.seed), index, 0x5e), index)
-	var size := maxi(1, js_round(wave_size(data, index, int(ctx.playerCount)) * float(ctx.get("sizeFactor", 1.0))))
-	var composition := compose_wave(data, front, index, size, int(ctx.seed), int(ctx.playerCount))
+	var joining: Array = ctx.get("alongside", []) if previous_spawn_at != null and spawn_at == int(previous_spawn_at) else []
+	var free: Array = fronts.filter(func(f: String) -> bool: return not f in joining)
+	var front := forced if forced != "" else pick_front(data, free if not free.is_empty() else fronts, season, rng_for(int(ctx.seed), index, 0x5e), index)
+	var level := wave_level(data, int(ctx.startedAt), float(ctx.worldSpeed), spawn_at)
+	var size := maxi(1, js_round(wave_size(data, level, int(ctx.playerCount)) * float(ctx.get("sizeFactor", 1.0))))
+	var composition := compose_wave(data, front, index, size, int(ctx.seed), int(ctx.playerCount), level)
 	return {
 		"index": index,
 		"front": front,

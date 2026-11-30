@@ -1,5 +1,5 @@
 // Writes the shared fixtures the client's local engine is checked against
-// (PLAN.md M5 step 24), and the game data the app bundles for it: the
+// (M5 step 24), and the game data the app bundles for it: the
 // server's rules are the reference, the GDScript port must give the same
 // results. `npm run fixtures` after changing a rule or anything in data/;
 // test/fixtures.test.ts fails while either is out of date.

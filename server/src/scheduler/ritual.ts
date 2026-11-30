@@ -9,7 +9,7 @@ import type { DbClient } from '../db/pool.js';
 import { cancelScheduledWaves, insertWave, lastWave, ritualWavesLeft } from '../db/waves.js';
 import { getWorld, listMembers, markRitual, markWon, quietWindow, type World } from '../db/worlds.js';
 import { afterQuiet, waveFactor } from '../sim/difficulty.js';
-import { planWave, waveFronts } from '../sim/waves.js';
+import { planWave, waveFronts, waveLevel } from '../sim/waves.js';
 import { scheduleEvent, type HandlerRegistry } from './events.js';
 import { tell } from './notices.js';
 import { groupPower, waveContext, type WavePayload } from './waves.js';
@@ -36,8 +36,8 @@ export async function callRitualNight(client: DbClient, data: GameData, world: W
   // Every front sends one.
   for (let i = 0; i < fronts.length; i++) {
     const index = first + i;
-    const sizeFactor = waveFactor(data, world.difficulty, await groupPower(client, data, world, index)) * rules.sizeFactor;
-    const wave = await insertWave(client, world.id, { ...planWave(data, { ...ctx, sizeFactor }, index, null, fronts[i]), spawnAt }, true);
+    const sizeFactor = waveFactor(data, world.difficulty, await groupPower(client, data, world, waveLevel(data, ctx, spawnAt))) * rules.sizeFactor;
+    const wave = await insertWave(client, world.id, planWave(data, { ...ctx, sizeFactor }, index, null, fronts[i], spawnAt), true);
     const payload: WavePayload = { waveId: wave.id };
     await scheduleEvent(client, world.id, spawnAt, 'wave_spawn', payload);
   }

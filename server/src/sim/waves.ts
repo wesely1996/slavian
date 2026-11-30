@@ -9,7 +9,7 @@ import { edgeKey, fastestRoad, hordeCanCross, roadFactor, roadLevel, type Land }
 import { breakHours } from './edgeWalls.js';
 import { frontWeight, seasonAt } from './seasons.js';
 import type { GameData, Season, Stance, TerrainId } from '../data/index.js';
-import { waveStance } from './battle.js';
+import { enemyUnitDef, waveStance } from './battle.js';
 import { findPath, hex, hexDistance, hexKey, neighbors, type Hex } from './hex.js';
 import { frontOf, type Front } from './mapgen.js';
 import { createRng } from './rng.js';
@@ -51,6 +51,11 @@ export interface WaveContext {
   readonly worldSpeed: number;
   // Difficulty and group power (difficulty.ts): base size × this.
   readonly sizeFactor?: number;
+  // Stages of the Kalinov Bridge standing: each turns the pressure clock back.
+  readonly bridgeStages?: number;
+  // The fronts of the hordes already setting out at the previous wave's
+  // hour (it among them): a volley not yet full takes one more.
+  readonly alongside?: readonly Front[];
 }
 
 export function rngFor(seed: number, index: number, salt: number): () => number {
@@ -64,6 +69,32 @@ export function waveFronts(data: GameData, activeFronts: readonly Front[]): Fron
   return fronts;
 }
 
+// Horde pressure (waves.json pressure): game days since the first horde
+// was due at `at`, less pushDaysPerStage for every bridge stage standing.
+export function pressureDays(data: GameData, ctx: WaveContext, at: Date): number {
+  const hours = ((at.getTime() - ctx.startedAt.getTime()) * ctx.worldSpeed) / MS_PER_HOUR - data.waves.graceHours;
+  return Math.max(0, hours / 24 - data.waves.pressure.pushDaysPerStage * (ctx.bridgeStages ?? 0));
+}
+
+// How many hordes set out together `days` into the pressure, and the share
+// of the usual gap between volleys: it shrinks through each phase, from
+// whole to hordes / the next phase's hordes, so when the next phase comes
+// as many set out in a day as just before it. The last phase keeps the
+// whole gap.
+export function pressureAt(data: GameData, days: number): { hordes: number; gap: number } {
+  const phases = data.waves.pressure.phases;
+  let i = 0;
+  while (i + 1 < phases.length && days >= phases[i + 1]!.fromDay) i++;
+  const phase = phases[i]!;
+  const next = phases[i + 1];
+  if (!next) return { hordes: phase.hordes, gap: 1 };
+  const progress = Math.min(1, Math.max(0, (days - phase.fromDay) / (next.fromDay - phase.fromDay)));
+  return { hordes: phase.hordes, gap: 1 - (1 - phase.hordes / next.hordes) * progress };
+}
+
+// When wave `index` sets out: the first after the grace; then with the
+// previous one while its volley is not full, else the usual gap after it,
+// shrunk by the pressure.
 export function spawnTime(
   data: GameData,
   ctx: WaveContext,
@@ -71,17 +102,22 @@ export function spawnTime(
   previousSpawnAt: Date | null,
 ): Date {
   const { graceHours, intervalHours } = data.waves;
-  let hours: number;
-  let from: Date;
-  if (index === 0 || !previousSpawnAt) {
-    hours = graceHours;
-    from = ctx.startedAt;
-  } else {
-    const [min, max] = intervalHours;
-    hours = min + (max - min) * rngFor(ctx.seed, index, 0x51)();
-    from = previousSpawnAt;
-  }
-  return new Date(from.getTime() + (hours * MS_PER_HOUR) / ctx.worldSpeed);
+  if (index === 0 || !previousSpawnAt) return new Date(ctx.startedAt.getTime() + (graceHours * MS_PER_HOUR) / ctx.worldSpeed);
+  const { hordes, gap } = pressureAt(data, pressureDays(data, ctx, previousSpawnAt));
+  if ((ctx.alongside?.length ?? 1) < hordes) return previousSpawnAt;
+  const [min, max] = intervalHours;
+  const hours = (min + (max - min) * rngFor(ctx.seed, index, 0x51)()) * gap;
+  return new Date(previousSpawnAt.getTime() + (hours * MS_PER_HOUR) / ctx.worldSpeed);
+}
+
+// How far on the hordes setting out at `at` are, for their size and the
+// troops they bring: one level for every usual gap since the first was
+// due, as many as a horde would have had when one set out a day (not
+// raised by more hordes setting out together).
+export function waveLevel(data: GameData, ctx: Pick<WaveContext, 'startedAt' | 'worldSpeed'>, at: Date): number {
+  const [min, max] = data.waves.intervalHours;
+  const hours = ((at.getTime() - ctx.startedAt.getTime()) * ctx.worldSpeed) / MS_PER_HOUR - data.waves.graceHours;
+  return Math.max(0, Math.round(hours / ((min + max) / 2)));
 }
 
 export function waveSize(data: GameData, index: number, playerCount: number): number {
@@ -108,8 +144,9 @@ export function waveUnits(data: GameData, front: Front, index: number, playerCou
   return out;
 }
 
-export function composeWave(data: GameData, front: Front, index: number, size: number, seed: number, playerCount = 1): Composition {
-  const units = waveUnits(data, front, index, playerCount);
+// `level`: the troops it draws from (waveUnits), when not its index.
+export function composeWave(data: GameData, front: Front, index: number, size: number, seed: number, playerCount = 1, level = index): Composition {
+  const units = waveUnits(data, front, level, playerCount);
   const totalWeight = units.reduce((sum, [, weight]) => sum + weight, 0);
   const composition: Composition = {};
   let assigned = 0;
@@ -181,14 +218,19 @@ export function pickFront(data: GameData, fronts: readonly Front[], season: Seas
   return fronts[weights.findLastIndex((w) => w > 0)]!;
 }
 
-// `front`: from that front, whatever the season (Ritual Night's hordes).
-export function planWave(data: GameData, ctx: WaveContext, index: number, previousSpawnAt: Date | null, front?: Front): PlannedWave {
+// `front`: from that front, whatever the season (Ritual Night's hordes);
+// `at`: setting out then (Ritual Night). A horde joining a volley comes
+// from a front not already in it, while there is one.
+export function planWave(data: GameData, ctx: WaveContext, index: number, previousSpawnAt: Date | null, front?: Front, at?: Date): PlannedWave {
   const fronts = waveFronts(data, ctx.activeFronts);
-  const spawnAt = spawnTime(data, ctx, index, previousSpawnAt);
+  const spawnAt = at ?? spawnTime(data, ctx, index, previousSpawnAt);
   const { season } = seasonAt(data, { startedAt: ctx.startedAt, speed: ctx.worldSpeed }, spawnAt);
-  front ??= pickFront(data, fronts, season, rngFor(ctx.seed, index, 0x5e), index);
-  const size = Math.max(1, Math.round(waveSize(data, index, ctx.playerCount) * (ctx.sizeFactor ?? 1)));
-  const composition = composeWave(data, front, index, size, ctx.seed, ctx.playerCount);
+  const joining = previousSpawnAt !== null && spawnAt.getTime() === previousSpawnAt.getTime() ? (ctx.alongside ?? []) : [];
+  const free = fronts.filter((f) => !joining.includes(f));
+  front ??= pickFront(data, free.length > 0 ? free : fronts, season, rngFor(ctx.seed, index, 0x5e), index);
+  const level = waveLevel(data, ctx, spawnAt);
+  const size = Math.max(1, Math.round(waveSize(data, level, ctx.playerCount) * (ctx.sizeFactor ?? 1)));
+  const composition = composeWave(data, front, index, size, ctx.seed, ctx.playerCount, level);
   return {
     index,
     front,
@@ -201,8 +243,7 @@ export function planWave(data: GameData, ctx: WaveContext, index: number, previo
 
 // The slowest unit sets the pace, in hexes per hour on plains.
 export function marchSpeed(data: GameData, front: Front, composition: Composition): number {
-  const units = data.enemies.fronts[front]!.units;
-  return Math.min(...Object.keys(composition).map((id) => units[id]!.speed));
+  return Math.min(...Object.keys(composition).map((id) => enemyUnitDef(data, front, id)!.speed));
 }
 
 export interface Target {

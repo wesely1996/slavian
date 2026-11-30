@@ -1,6 +1,6 @@
 class_name QuestCard
 extends PanelContainer
-## The getting-started quest card (PLAN.md M5 step 23): always on screen over
+## The getting-started quest card (M5 step 23): always on screen over
 ## the map and the village while the chain is open. Folded, it shows the step
 ## and its reward; open, the elder's reason, what to tap, and Show me. A done
 ## step's reward waits behind Claim, and the card pulses until it is taken.

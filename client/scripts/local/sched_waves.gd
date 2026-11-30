@@ -12,10 +12,9 @@ const MAX_SPAWN_CANDIDATES := 12
 
 ## The slowest unit sets the pace, in hexes per hour on plains.
 static func march_speed(data: Dictionary, front: String, composition: Dictionary) -> float:
-	var units: Dictionary = data.enemies.fronts[front].units
 	var slowest := INF
 	for id in composition:
-		slowest = minf(slowest, float(units[id].speed))
+		slowest = minf(slowest, float(LocalBattle.enemy_unit_def(data, front, id).speed))
 	return slowest
 
 

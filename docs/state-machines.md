@@ -74,6 +74,11 @@ stateDiagram-v2
 
 - `arrived` survives only from old worlds: hordes that camped at an unguarded
   Holy City. New hordes never enter it.
+- **Volleys.** Under rising pressure (waves.json pressure) several waves are
+  planned for the same hour and each goes `scheduled → marching` on its own
+  `wave_spawn`. Two of them meeting at one battle: the later one goes
+  `marching → dispersed` into the first, which fights on with both fronts'
+  troops.
 - `settled` creates a [camp](#camp).
 - The **Avatar of Černobog** (errand `avatar`) and the **Leshen** (errand
   `leshen`) never settle. Their rampage has no end until no player village

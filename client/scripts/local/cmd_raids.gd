@@ -158,6 +158,13 @@ static func loot(data: Dictionary, front: String, kills: int, stronghold: bool, 
 
 
 ## sim/raids.ts carryHome: `gain` added to `carried` as far as `room` allows.
+## The grain a battle won adds to the army's supply (sim/raids.ts
+## raidSupplies): a share of its full supply, never past full.
+static func supplies(data: Dictionary, army: Dictionary, stronghold: bool, at: int, world_speed: float) -> int:
+	var share := float(data.raids.supplies.stronghold if stronghold else data.raids.supplies.field)
+	return int(minf(LocalWaves.js_round(LocalSupply.full_supply(data, army.units) * share), LocalSupply.room(data, army, at, world_speed)))
+
+
 static func carry_home(carried: Dictionary, gain: Dictionary, cap: float) -> Dictionary:
 	var room := maxf(0.0, cap - LocalLogistics.total(carried))
 	var out := {}
@@ -349,12 +356,14 @@ static func _stage_ms(data: Dictionary, world_speed: float) -> int:
 	return LocalWaves.js_round((float(data.raids.stageHours) * LocalTime.MS_PER_HOUR) / world_speed)
 
 
-static func _waves_so_far(world: Dictionary, at: int) -> int:
-	var best := -1
+static func _waves_so_far(data: Dictionary, world: Dictionary, at: int) -> int:
+	var last := -1
 	for w in world.waves:
 		if w.get("bandOf") == null and int(w.spawnAt) <= at:
-			best = maxi(best, int(w.index))
-	return best + 1
+			last = maxi(last, int(w.spawnAt))
+	if last < 0:
+		return 0
+	return LocalWaves.wave_level(data, int(world.startedAt), float(world.speed), last) + 1
 
 
 ## A North find made concrete (scheduler/raids.ts pickFind): {} for none.
@@ -394,7 +403,7 @@ static func on_raid_stage(server: LocalServer, world: Dictionary, event: Diction
 		if int(sight.get(front, 0)) < seen:
 			sight[front] = seen
 			world.enemySight = sight
-	var stage := raid_stage(data, front, int(raid.depth), stage_no, _waves_so_far(world, at), int(world.seed), int(army.id), world.members.size())
+	var stage := raid_stage(data, front, int(raid.depth), stage_no, _waves_so_far(data, world, at), int(world.seed), int(army.id), world.members.size())
 	var home := server.find_village(world, int(army.homeVillageId))
 	var hero := LocalArmies.hero_with_army(world, int(army.id))
 	var general := LocalGenerals.general_with_army(world, int(army.id))
@@ -413,6 +422,12 @@ static func on_raid_stage(server: LocalServer, world: Dictionary, event: Diction
 	# The more the front hates (and the North, what the blessings set for good), the richer.
 	var hatred := LocalHordes.front_hatred(world, front) + LocalBlessings.lasting_hatred(data, world, front)
 	var taken := carry_home(carried, loot(data, front, kills, stage.stronghold, stage_no, hatred), capacity(data, after.units)) if result.won else carried
+	# The enemy's stores feed it too.
+	var fed := 0
+	if result.won and LocalArmies.supplied(after):
+		fed = supplies(data, after, stage.stronghold, at, world.speed)
+		if fed > 0:
+			LocalSupply.add(data, after, fed, at, world.speed)
 	var battle := LocalArmies._assault_battle(world, {"waveId": null, "villageId": null, "q": army.targetQ, "r": army.targetR,
 		"setup": {"raid": {"front": front, "name": stage.name, "stronghold": stage.stronghold, "stage": stage_no}},
 		"attackerStance": data.raids.stronghold.stance if stage.stronghold else data.raids.fieldStance,
@@ -461,7 +476,7 @@ static func on_raid_stage(server: LocalServer, world: Dictionary, event: Diction
 						finds.append("the scroll \"%s\"" % data.lore.scrolls.get(picked.scroll, {}).get("name", picked.scroll))
 	var entry := {"stage": stage_no, "name": stage.name, "stronghold": stage.stronghold, "won": result.won, "battleId": battle.id, "kills": kills, "lost": LocalBattle.total(lost),
 		"army": LocalBattle.total(fighters), "enemy": LocalBattle.total(stage.enemy), "rounds": result.rounds.size(),
-		"loot": LocalVillage.resources(func(kind: String) -> float: return float(taken[kind]) - float(carried[kind]))}
+		"loot": LocalVillage.resources(func(kind: String) -> float: return float(taken[kind]) - float(carried[kind])), "supplies": fed}
 	var next_raid: Dictionary = raid.duplicate()
 	next_raid.stage = stage_no
 	next_raid.battles = raid.battles + [entry]
@@ -472,6 +487,9 @@ static func on_raid_stage(server: LocalServer, world: Dictionary, event: Diction
 	if done:
 		LocalArmies.send_home(server, world, after, at)
 	else:
+		# Fed again: hunger comes at another time.
+		if fed > 0:
+			LocalArmies.plan_hunger(server, world, after, at)
 		# Along its road: when it gets to the next band (or the stronghold).
 		var due := at + _stage_ms(data, world.speed)
 		if raid.has("stageAt") and raid.has("edgeAt"):

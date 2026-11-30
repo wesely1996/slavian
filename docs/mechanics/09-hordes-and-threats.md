@@ -24,8 +24,8 @@ Each front has its own faction and personality:
 ### Enemy units
 
 Each front has an infantry, an archer and a cavalry unit in each of **four
-tiers**. A tier joins the hordes from wave **0, 8, 15 and 25** (counting from
-0). Once a newer tier joins, every older tier is half as common for each tier
+tiers**. A tier joins the hordes from level **0, 8, 15 and 25** (a horde's
+level is the game days since the first was due, [below](#wave-size)). Once a newer tier joins, every older tier is half as common for each tier
 added after it, so later hordes are mostly the newest troops.
 
 | Tier | North | East | South / West |
@@ -36,7 +36,7 @@ added after it, so later hordes are mostly the newest troops.
 | 4 | Div, **Firebird** (burns), **Zmey Whelp** (burns; groups of 3+) | Bagatur, Khan's Marksman, Steppe Cataphract | Champion of the Throne, **Fire Priest** (burns), Lord Marshal |
 
 - **Siege engines on the march.** The Order's hordes may also bring Siege Rams
-  (from wave 10), Siege Towers (13) and Catapults (15), in groups of 2–3 or
+  (from level 10), Siege Towers (13) and Catapults (15), in groups of 2–3 or
   more.
 - **The Avatar of Černobog** only appears through the cultist ritual
   ([page 13](13-events-and-raids.md#the-cultist-ritual)). It razes every
@@ -53,10 +53,34 @@ added after it, so later hordes are mostly the newest troops.
 | | |
 |---|---|
 | Grace | 5 days (120 game hours) before the first horde sets out |
-| Rhythm | One horde every 24 game hours after that |
+| Rhythm | One horde every 24 game hours after that, coming faster every day ([rising pressure](#rising-pressure)) |
 | Fronts | Each horde's front is drawn by the season it sets out in ([page 1](01-world-and-run.md#seasons)) |
-| Known ahead | The next 2 hordes, with their front, target, size class and arrival time |
+| Known ahead | The next 3 hordes, with their front, target, size class and arrival time |
 | Quiet hours | A horde that would arrive inside them waits until they end |
+
+### Rising pressure
+
+The **pressure clock** counts game days from when the first horde was due.
+As it runs, the hordes come faster, then several at once:
+
+| Pressure days | Hordes setting out together | Gap between them |
+|---|---|---|
+| 0–10 | 1 | 24 h, shrinking evenly to 12 h by day 10 |
+| 10–18 | 2 | 24 h, shrinking evenly to 16 h by day 18 |
+| 18 on | 3 | 24 h |
+
+- **No jumps.** Each gap shrinks until the next phase sets out as many hordes
+  a day as the last one did: 2 every 24 h is as many as 1 every 12 h.
+- **Together** means the same hour. Each horde of a volley comes from a front
+  not already in it while there is one (with two active fronts, a volley of
+  three repeats one).
+- **The bridge buys time.** Every stage of the Kalinov Bridge standing turns
+  the clock back **2 days** ([page 14](14-bridge-and-endgame.md)): with all
+  five standing, it is 10 days behind. A turned-back clock is felt from the
+  next horde announced; those already announced keep their hour.
+- **Size isn't doubled.** Each horde of a volley is as big as one horde
+  would be that day ([wave size](#wave-size)): the pressure is in their
+  number.
 
 **Threat levels** describe a horde's size before it is scouted: Low (up to
 12 units), Moderate (up to 25), High (up to 50), Severe (more).
@@ -64,7 +88,8 @@ added after it, so later hordes are mostly the newest troops.
 ## Wave size
 
 ```
-base   = 8 × 1.068^wave index × (1 + 0.5 × (players − 1))
+level  = game days since the first horde was due, rounded
+base   = 8 × 1.068^level × (1 + 0.5 × (players − 1))
 
 factor = title's wave scale
          × (1 + power weight × (extra villages + extra army))
@@ -79,7 +104,7 @@ size   = base × factor
   expected. Collective power adds up every fighting unit the group has (at
   home, in training, out in the field), each counting attack + defense +
   0.1 × health. An Axe Levy counts 25 + 15 + 13 = 53. Expected is 1,250 per
-  player, growing 6% a wave. It is measured each time a horde is planned.
+  player, growing 6% a level. It is measured each time a horde is planned.
 - **The point.** A group that grows faster than expected faces bigger hordes,
   so it's worth staying ahead.
 - **Hatred** doesn't add troops: it makes them stronger ([below](#hatred)).
@@ -229,7 +254,8 @@ Bandit camps (human fronts) and monster lairs (the North) rise on the map.
 - **When.** When a wave ends, 1 camp of its front rises near its road
   (×the title's camp rate), within 1 hex of the road and at least 3 hexes from
   any village. There are at most 4 per front, more through hatred.
-- **Size.** It starts with 6 × 1.057^wave index units of its front, times
+- **Size.** It starts with 6 × 1.057^level units of its front (the level of
+  the horde whose end raised it, [wave size](#wave-size)), times
   the group's strength: 1 + power weight × (extra villages + extra army), as
   in [wave size](#wave-size). That factor is never below 1 and at most the
   title's max factor. It then grows 10% every 24 game hours, up to 150.

@@ -86,6 +86,9 @@ export type WorldSet = {
   // player's Academies have brought in (as of now).
   known?: string[];
   researchPoints?: number;
+  // The run began then (ISO): as if it had gone on that long, for the
+  // hordes' pressure (waves.json pressure).
+  startedAt?: string;
 };
 export type Step = { advance?: number; method?: string; path?: string; body?: unknown; set?: WorldSet };
 
@@ -261,6 +264,7 @@ export function scenario(fixture: string, start: ScenarioStart, script: (session
             if (step.set.researchPoints !== undefined) {
               await db.query('UPDATE world_members SET research_points = $2, research_settled_at = $3 WHERE world_id = $1', [world.id, step.set.researchPoints, now]);
             }
+            if (step.set.startedAt) await db.query('UPDATE worlds SET started_at = $2 WHERE id = $1', [world.id, new Date(step.set.startedAt)]);
             if (step.set.amounts) {
               await db.query(
                 'UPDATE villages SET amounts = amounts || $2::jsonb WHERE id = (SELECT min(id) FROM villages WHERE world_id = $1)',

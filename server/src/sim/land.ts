@@ -1,6 +1,6 @@
 // The land armies, hordes and caravans move over: terrain by hex, and the
 // river edges between two hexes that nothing can cross without a standing
-// bridge (PLAN.md M5 step 3). A plain terrain map is land without rivers.
+// bridge (M5 step 3). A plain terrain map is land without rivers.
 import type { GameData, TerrainId } from '../data/index.js';
 import { hexKey, neighbors, type Hex, type StepCost } from './hex.js';
 import { mapResources, type Resources } from './resources.js';

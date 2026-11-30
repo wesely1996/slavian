@@ -80,10 +80,24 @@ static func player_stats(data: Dictionary, bonuses: Dictionary = {}, home := fal
 		return stats
 
 
+## An enemy unit's numbers: its front's, or (a horde that took in another
+## front's horde) the first front that has it; {} for none (sim/battle.ts
+## enemyUnitDef).
+static func enemy_unit_def(data: Dictionary, front: String, unit: String) -> Dictionary:
+	var own: Dictionary = data.enemies.fronts.get(front, {}).get("units", {})
+	if own.has(unit):
+		return own[unit]
+	for f in data.enemies.fronts:
+		if data.enemies.fronts[f].units.has(unit):
+			return data.enemies.fronts[f].units[unit]
+	return {}
+
+
 static func enemy_stats(data: Dictionary, front: String) -> Callable:
-	var units: Dictionary = data.enemies.fronts.get(front, {}).get("units", {})
 	return func(unit: String) -> Dictionary:
-		var def: Dictionary = units.get(unit, {"attack": 0, "defense": 1, "health": 1, "family": "infantry"})
+		var def: Dictionary = enemy_unit_def(data, front, unit)
+		if def.is_empty():
+			def = {"attack": 0, "defense": 1, "health": 1, "family": "infantry"}
 		var stats := {"family": def.family, "attack": float(def.attack), "defense": float(def.defense), "health": float(def.health)}
 		if def.get("inflicts") != null:
 			stats.inflicts = def.inflicts

@@ -1,4 +1,4 @@
-// Svarog's Embers in a solo session (PLAN.md M5 step 27): a bridge stage
+// Svarog's Embers in a solo session (M5 step 27): a bridge stage
 // opens wanting an Ember the group lacks, a lair rises by the road of the
 // North's latest horde (though the stage has no lair quest), and clearing
 // it brings the Ember (a lair always holds one while the bridge lacks one;

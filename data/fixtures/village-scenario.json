@@ -1468,6 +1468,86 @@
        ],
        "arrivesAt": "2026-06-01T22:40:48.000Z"
       }
+     },
+     {
+      "id": 3,
+      "index": 2,
+      "front": "south",
+      "status": "scheduled",
+      "threat": "Low",
+      "spawnAt": "2026-06-02T00:40:48.000Z",
+      "spawn": null,
+      "targetVillageId": null,
+      "path": null,
+      "arrivesAt": null,
+      "endsAt": null,
+      "rampageEndsAt": null,
+      "struck": [],
+      "ritual": false,
+      "leaderId": null,
+      "hatred": 0,
+      "bandOf": null,
+      "errand": null,
+      "forecast": {
+       "spawn": {
+        "q": -1,
+        "r": 9
+       },
+       "targetVillageId": 1,
+       "path": [
+        [
+         -1,
+         9,
+         0
+        ],
+        [
+         0,
+         8,
+         144000
+        ],
+        [
+         0,
+         7,
+         216000
+        ],
+        [
+         0,
+         6,
+         288000
+        ],
+        [
+         -1,
+         6,
+         360000
+        ],
+        [
+         -1,
+         5,
+         504000
+        ],
+        [
+         -1,
+         4,
+         648000
+        ],
+        [
+         -1,
+         3,
+         792000
+        ],
+        [
+         -2,
+         3,
+         936000
+        ],
+        [
+         -2,
+         2,
+         1008000
+        ]
+       ],
+       "arrivesAt": "2026-06-02T00:57:36.000Z"
+      }
      }
     ],
     "scouting": [],
@@ -5072,6 +5152,86 @@
        ],
        "arrivesAt": "2026-06-01T22:40:48.000Z"
       }
+     },
+     {
+      "id": 3,
+      "index": 2,
+      "front": "south",
+      "status": "scheduled",
+      "threat": "Low",
+      "spawnAt": "2026-06-02T00:40:48.000Z",
+      "spawn": null,
+      "targetVillageId": null,
+      "path": null,
+      "arrivesAt": null,
+      "endsAt": null,
+      "rampageEndsAt": null,
+      "struck": [],
+      "ritual": false,
+      "leaderId": null,
+      "hatred": 0,
+      "bandOf": null,
+      "errand": null,
+      "forecast": {
+       "spawn": {
+        "q": -1,
+        "r": 9
+       },
+       "targetVillageId": 1,
+       "path": [
+        [
+         -1,
+         9,
+         0
+        ],
+        [
+         0,
+         8,
+         144000
+        ],
+        [
+         0,
+         7,
+         216000
+        ],
+        [
+         0,
+         6,
+         288000
+        ],
+        [
+         -1,
+         6,
+         360000
+        ],
+        [
+         -1,
+         5,
+         504000
+        ],
+        [
+         -1,
+         4,
+         648000
+        ],
+        [
+         -1,
+         3,
+         792000
+        ],
+        [
+         -2,
+         3,
+         936000
+        ],
+        [
+         -2,
+         2,
+         1008000
+        ]
+       ],
+       "arrivesAt": "2026-06-02T00:57:36.000Z"
+      }
      }
     ],
     "scouting": [],
@@ -5125,7 +5285,7 @@
        {
         "id": "3:ambush",
         "kind": "ambush",
-        "front": "north",
+        "front": "south",
         "siteId": null,
         "distance": 5,
         "hours": 5.666666666666667,
@@ -8307,6 +8467,86 @@
        ],
        "arrivesAt": "2026-06-01T22:40:48.000Z"
       }
+     },
+     {
+      "id": 3,
+      "index": 2,
+      "front": "south",
+      "status": "scheduled",
+      "threat": "Low",
+      "spawnAt": "2026-06-02T00:40:48.000Z",
+      "spawn": null,
+      "targetVillageId": null,
+      "path": null,
+      "arrivesAt": null,
+      "endsAt": null,
+      "rampageEndsAt": null,
+      "struck": [],
+      "ritual": false,
+      "leaderId": null,
+      "hatred": 0,
+      "bandOf": null,
+      "errand": null,
+      "forecast": {
+       "spawn": {
+        "q": -1,
+        "r": 9
+       },
+       "targetVillageId": 1,
+       "path": [
+        [
+         -1,
+         9,
+         0
+        ],
+        [
+         0,
+         8,
+         144000
+        ],
+        [
+         0,
+         7,
+         216000
+        ],
+        [
+         0,
+         6,
+         288000
+        ],
+        [
+         -1,
+         6,
+         360000
+        ],
+        [
+         -1,
+         5,
+         504000
+        ],
+        [
+         -1,
+         4,
+         648000
+        ],
+        [
+         -1,
+         3,
+         792000
+        ],
+        [
+         -2,
+         3,
+         936000
+        ],
+        [
+         -2,
+         2,
+         1008000
+        ]
+       ],
+       "arrivesAt": "2026-06-02T00:57:36.000Z"
+      }
      }
     ],
     "scouting": [],
@@ -11345,6 +11585,86 @@
         ]
        ],
        "arrivesAt": "2026-06-01T22:40:48.000Z"
+      }
+     },
+     {
+      "id": 3,
+      "index": 2,
+      "front": "south",
+      "status": "scheduled",
+      "threat": "Low",
+      "spawnAt": "2026-06-02T00:40:48.000Z",
+      "spawn": null,
+      "targetVillageId": null,
+      "path": null,
+      "arrivesAt": null,
+      "endsAt": null,
+      "rampageEndsAt": null,
+      "struck": [],
+      "ritual": false,
+      "leaderId": null,
+      "hatred": 0,
+      "bandOf": null,
+      "errand": null,
+      "forecast": {
+       "spawn": {
+        "q": -1,
+        "r": 9
+       },
+       "targetVillageId": 1,
+       "path": [
+        [
+         -1,
+         9,
+         0
+        ],
+        [
+         0,
+         8,
+         144000
+        ],
+        [
+         0,
+         7,
+         216000
+        ],
+        [
+         0,
+         6,
+         288000
+        ],
+        [
+         -1,
+         6,
+         360000
+        ],
+        [
+         -1,
+         5,
+         504000
+        ],
+        [
+         -1,
+         4,
+         648000
+        ],
+        [
+         -1,
+         3,
+         792000
+        ],
+        [
+         -2,
+         3,
+         936000
+        ],
+        [
+         -2,
+         2,
+         1008000
+        ]
+       ],
+       "arrivesAt": "2026-06-02T00:57:36.000Z"
       }
      }
     ],
@@ -14434,6 +14754,86 @@
         ]
        ],
        "arrivesAt": "2026-06-01T22:40:48.000Z"
+      }
+     },
+     {
+      "id": 3,
+      "index": 2,
+      "front": "south",
+      "status": "scheduled",
+      "threat": "Low",
+      "spawnAt": "2026-06-02T00:40:48.000Z",
+      "spawn": null,
+      "targetVillageId": null,
+      "path": null,
+      "arrivesAt": null,
+      "endsAt": null,
+      "rampageEndsAt": null,
+      "struck": [],
+      "ritual": false,
+      "leaderId": null,
+      "hatred": 0,
+      "bandOf": null,
+      "errand": null,
+      "forecast": {
+       "spawn": {
+        "q": -1,
+        "r": 9
+       },
+       "targetVillageId": 1,
+       "path": [
+        [
+         -1,
+         9,
+         0
+        ],
+        [
+         0,
+         8,
+         144000
+        ],
+        [
+         0,
+         7,
+         216000
+        ],
+        [
+         0,
+         6,
+         288000
+        ],
+        [
+         -1,
+         6,
+         360000
+        ],
+        [
+         -1,
+         5,
+         504000
+        ],
+        [
+         -1,
+         4,
+         648000
+        ],
+        [
+         -1,
+         3,
+         792000
+        ],
+        [
+         -2,
+         3,
+         936000
+        ],
+        [
+         -2,
+         2,
+         1008000
+        ]
+       ],
+       "arrivesAt": "2026-06-02T00:57:36.000Z"
       }
      }
     ],
@@ -18334,6 +18734,86 @@
        ],
        "arrivesAt": "2026-06-02T06:00:00.000Z"
       }
+     },
+     {
+      "id": 3,
+      "index": 2,
+      "front": "south",
+      "status": "scheduled",
+      "threat": "Low",
+      "spawnAt": "2026-06-02T00:40:48.000Z",
+      "spawn": null,
+      "targetVillageId": null,
+      "path": null,
+      "arrivesAt": null,
+      "endsAt": null,
+      "rampageEndsAt": null,
+      "struck": [],
+      "ritual": false,
+      "leaderId": null,
+      "hatred": 0,
+      "bandOf": null,
+      "errand": null,
+      "forecast": {
+       "spawn": {
+        "q": -1,
+        "r": 9
+       },
+       "targetVillageId": 1,
+       "path": [
+        [
+         -1,
+         9,
+         0
+        ],
+        [
+         0,
+         8,
+         144000
+        ],
+        [
+         0,
+         7,
+         216000
+        ],
+        [
+         0,
+         6,
+         288000
+        ],
+        [
+         -1,
+         6,
+         360000
+        ],
+        [
+         -1,
+         5,
+         504000
+        ],
+        [
+         -1,
+         4,
+         648000
+        ],
+        [
+         -1,
+         3,
+         792000
+        ],
+        [
+         -2,
+         3,
+         936000
+        ],
+        [
+         -2,
+         2,
+         19152000
+        ]
+       ],
+       "arrivesAt": "2026-06-02T06:00:00.000Z"
+      }
      }
     ],
     "scouting": [],
@@ -18367,7 +18847,7 @@
        {
         "id": "7:ambush",
         "kind": "ambush",
-        "front": "north",
+        "front": "south",
         "siteId": null,
         "distance": 5,
         "hours": 5.666666666666667,
@@ -21492,6 +21972,86 @@
        ],
        "arrivesAt": "2026-06-02T06:00:00.000Z"
       }
+     },
+     {
+      "id": 3,
+      "index": 2,
+      "front": "south",
+      "status": "scheduled",
+      "threat": "Low",
+      "spawnAt": "2026-06-02T00:40:48.000Z",
+      "spawn": null,
+      "targetVillageId": null,
+      "path": null,
+      "arrivesAt": null,
+      "endsAt": null,
+      "rampageEndsAt": null,
+      "struck": [],
+      "ritual": false,
+      "leaderId": null,
+      "hatred": 0,
+      "bandOf": null,
+      "errand": null,
+      "forecast": {
+       "spawn": {
+        "q": -1,
+        "r": 9
+       },
+       "targetVillageId": 1,
+       "path": [
+        [
+         -1,
+         9,
+         0
+        ],
+        [
+         0,
+         8,
+         144000
+        ],
+        [
+         0,
+         7,
+         216000
+        ],
+        [
+         0,
+         6,
+         288000
+        ],
+        [
+         -1,
+         6,
+         360000
+        ],
+        [
+         -1,
+         5,
+         504000
+        ],
+        [
+         -1,
+         4,
+         648000
+        ],
+        [
+         -1,
+         3,
+         792000
+        ],
+        [
+         -2,
+         3,
+         936000
+        ],
+        [
+         -2,
+         2,
+         19152000
+        ]
+       ],
+       "arrivesAt": "2026-06-02T06:00:00.000Z"
+      }
      }
     ],
     "scouting": [],
@@ -21525,7 +22085,7 @@
        {
         "id": "7:ambush",
         "kind": "ambush",
-        "front": "north",
+        "front": "south",
         "siteId": null,
         "distance": 5,
         "hours": 5.666666666666667,
@@ -25804,6 +26364,86 @@
        ],
        "arrivesAt": "2026-06-02T06:00:00.000Z"
       }
+     },
+     {
+      "id": 3,
+      "index": 2,
+      "front": "south",
+      "status": "scheduled",
+      "threat": "Low",
+      "spawnAt": "2026-06-02T00:40:48.000Z",
+      "spawn": null,
+      "targetVillageId": null,
+      "path": null,
+      "arrivesAt": null,
+      "endsAt": null,
+      "rampageEndsAt": null,
+      "struck": [],
+      "ritual": false,
+      "leaderId": null,
+      "hatred": 0,
+      "bandOf": null,
+      "errand": null,
+      "forecast": {
+       "spawn": {
+        "q": -1,
+        "r": 9
+       },
+       "targetVillageId": 1,
+       "path": [
+        [
+         -1,
+         9,
+         0
+        ],
+        [
+         0,
+         8,
+         144000
+        ],
+        [
+         0,
+         7,
+         216000
+        ],
+        [
+         0,
+         6,
+         288000
+        ],
+        [
+         -1,
+         6,
+         360000
+        ],
+        [
+         -1,
+         5,
+         504000
+        ],
+        [
+         -1,
+         4,
+         648000
+        ],
+        [
+         -1,
+         3,
+         792000
+        ],
+        [
+         -2,
+         3,
+         936000
+        ],
+        [
+         -2,
+         2,
+         19152000
+        ]
+       ],
+       "arrivesAt": "2026-06-02T06:00:00.000Z"
+      }
      }
     ],
     "scouting": [],
@@ -29900,6 +30540,86 @@
        ],
        "arrivesAt": "2026-06-02T06:00:00.000Z"
       }
+     },
+     {
+      "id": 3,
+      "index": 2,
+      "front": "south",
+      "status": "scheduled",
+      "threat": "Low",
+      "spawnAt": "2026-06-02T00:40:48.000Z",
+      "spawn": null,
+      "targetVillageId": null,
+      "path": null,
+      "arrivesAt": null,
+      "endsAt": null,
+      "rampageEndsAt": null,
+      "struck": [],
+      "ritual": false,
+      "leaderId": null,
+      "hatred": 0,
+      "bandOf": null,
+      "errand": null,
+      "forecast": {
+       "spawn": {
+        "q": -1,
+        "r": 9
+       },
+       "targetVillageId": 1,
+       "path": [
+        [
+         -1,
+         9,
+         0
+        ],
+        [
+         0,
+         8,
+         144000
+        ],
+        [
+         0,
+         7,
+         216000
+        ],
+        [
+         0,
+         6,
+         288000
+        ],
+        [
+         -1,
+         6,
+         360000
+        ],
+        [
+         -1,
+         5,
+         504000
+        ],
+        [
+         -1,
+         4,
+         648000
+        ],
+        [
+         -1,
+         3,
+         792000
+        ],
+        [
+         -2,
+         3,
+         936000
+        ],
+        [
+         -2,
+         2,
+         19152000
+        ]
+       ],
+       "arrivesAt": "2026-06-02T06:00:00.000Z"
+      }
      }
     ],
     "scouting": [],
@@ -33566,6 +34286,86 @@
        ],
        "arrivesAt": "2026-06-02T06:00:00.000Z"
       }
+     },
+     {
+      "id": 3,
+      "index": 2,
+      "front": "south",
+      "status": "scheduled",
+      "threat": "Low",
+      "spawnAt": "2026-06-02T00:40:48.000Z",
+      "spawn": null,
+      "targetVillageId": null,
+      "path": null,
+      "arrivesAt": null,
+      "endsAt": null,
+      "rampageEndsAt": null,
+      "struck": [],
+      "ritual": false,
+      "leaderId": null,
+      "hatred": 0,
+      "bandOf": null,
+      "errand": null,
+      "forecast": {
+       "spawn": {
+        "q": -1,
+        "r": 9
+       },
+       "targetVillageId": 1,
+       "path": [
+        [
+         -1,
+         9,
+         0
+        ],
+        [
+         0,
+         8,
+         144000
+        ],
+        [
+         0,
+         7,
+         216000
+        ],
+        [
+         0,
+         6,
+         288000
+        ],
+        [
+         -1,
+         6,
+         360000
+        ],
+        [
+         -1,
+         5,
+         504000
+        ],
+        [
+         -1,
+         4,
+         648000
+        ],
+        [
+         -1,
+         3,
+         792000
+        ],
+        [
+         -2,
+         3,
+         936000
+        ],
+        [
+         -2,
+         2,
+         19152000
+        ]
+       ],
+       "arrivesAt": "2026-06-02T06:00:00.000Z"
+      }
      }
     ],
     "scouting": [],
@@ -33609,12 +34409,12 @@
        {
         "id": "10:ambush",
         "kind": "ambush",
-        "front": "north",
+        "front": "south",
         "siteId": null,
         "distance": 5,
         "hours": 5.666666666666667,
-        "xp": 40,
-        "risk": 0.25
+        "xp": 64,
+        "risk": 0.37
        },
        {
         "id": "10:tribute",
@@ -37264,6 +38064,86 @@
        ],
        "arrivesAt": "2026-06-02T06:00:00.000Z"
       }
+     },
+     {
+      "id": 3,
+      "index": 2,
+      "front": "south",
+      "status": "scheduled",
+      "threat": "Low",
+      "spawnAt": "2026-06-02T00:40:48.000Z",
+      "spawn": null,
+      "targetVillageId": null,
+      "path": null,
+      "arrivesAt": null,
+      "endsAt": null,
+      "rampageEndsAt": null,
+      "struck": [],
+      "ritual": false,
+      "leaderId": null,
+      "hatred": 0,
+      "bandOf": null,
+      "errand": null,
+      "forecast": {
+       "spawn": {
+        "q": -1,
+        "r": 9
+       },
+       "targetVillageId": 1,
+       "path": [
+        [
+         -1,
+         9,
+         0
+        ],
+        [
+         0,
+         8,
+         144000
+        ],
+        [
+         0,
+         7,
+         216000
+        ],
+        [
+         0,
+         6,
+         288000
+        ],
+        [
+         -1,
+         6,
+         360000
+        ],
+        [
+         -1,
+         5,
+         504000
+        ],
+        [
+         -1,
+         4,
+         648000
+        ],
+        [
+         -1,
+         3,
+         792000
+        ],
+        [
+         -2,
+         3,
+         936000
+        ],
+        [
+         -2,
+         2,
+         19152000
+        ]
+       ],
+       "arrivesAt": "2026-06-02T06:00:00.000Z"
+      }
      }
     ],
     "scouting": [],
@@ -37307,12 +38187,12 @@
        {
         "id": "10:ambush",
         "kind": "ambush",
-        "front": "north",
+        "front": "south",
         "siteId": null,
         "distance": 5,
         "hours": 5.666666666666667,
-        "xp": 40,
-        "risk": 0.25
+        "xp": 64,
+        "risk": 0.37
        },
        {
         "id": "10:tribute",

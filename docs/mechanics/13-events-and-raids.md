@@ -213,8 +213,10 @@ hex or fort where it stands ([expeditions](#expeditions-from-the-field)):
 
 - **Fields.** Each field scales each side's attack and defense by up to ±15%.
   Field enemies fight Balanced.
-- **Enemy size.** 12 × 1.3^(stage − 1) × 1.039^(waves so far), more for bigger
-  groups.
+- **Enemy size.** 12 × 1.3^(stage − 1) × 1.039^(hordes so far), more for bigger
+  groups. Hordes so far is one past the level of the latest horde that set
+  out ([page 9](09-hordes-and-threats.md#wave-size)): about the days they
+  have been coming, however many came at once.
 - **Deeper is tougher.** Each stage past the first adds **+10%** to the
   enemies' attack and defense: ×1.1 in the second field, ×1.2 in the third,
   ×1.3 at a stronghold after three fields.
@@ -222,7 +224,10 @@ hex or fort where it stands ([expeditions](#expeditions-from-the-field)):
   (home bonus, +40% defense), and **battering rams** take a quarter of its
   walls off each.
 - **Grain.** The army eats its own grain all the way: only what its military
-  reserve and wagons carry.
+  reserve and wagons carry. Each battle it wins refills **a quarter** of its
+  full supply from the enemy's stores (**half** for sacking the stronghold),
+  never past full, so a deep raid that keeps winning keeps eating. The army
+  sheet lists the grain each battle brought ("+60 grain for the road").
 
 **Spoils.** Each battle won takes:
 - **Loot per kill:** 14 wood, 10 stone, 16 grain and 8 iron per enemy killed

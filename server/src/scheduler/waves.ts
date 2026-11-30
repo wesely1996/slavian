@@ -13,7 +13,7 @@ import type { DbClient } from '../db/pool.js';
 import { listVillages, loadVillage } from '../db/villages.js';
 import { endWave, insertWave, isWrath, lastWave, loadWave, markDispersed, markMarching, markStruck, setWaveHatred, setWaveStrength, type Wave } from '../db/waves.js';
 import { addFrontHatred, drainFrontHatred, getWorld, listMembers, loadHexes, quietWindow, type World } from '../db/worlds.js';
-import { hatredCrossings, planMarch, planWave, routeFrom, rngFor, splitBand, threatOf, waveHexAt, type March, type PathStep, type PlannedWave, type Target, type WaveContext } from '../sim/waves.js';
+import { hatredCrossings, planMarch, planWave, routeFrom, rngFor, spawnTime, splitBand, threatOf, waveHexAt, waveLevel, type March, type PathStep, type PlannedWave, type Target, type WaveContext } from '../sim/waves.js';
 import { decayFear, loadFear } from '../db/fear.js';
 import { findBridge } from '../db/bridges.js';
 import { stagesStanding } from '../sim/bridge.js';
@@ -49,7 +49,8 @@ export async function waveContext(client: DbClient, world: World): Promise<WaveC
   };
 }
 
-// What the group has built up, for wave sizes (difficulty.ts).
+// What the group has built up, for wave sizes (difficulty.ts), against
+// what it should have by a horde of `waveIndex` (its level, waveLevel).
 export async function groupPower(client: DbClient, data: GameData, world: World, waveIndex: number): Promise<GroupPower> {
   const villages = (await listVillages(client, world.id)).filter((v) => !v.ruin);
   let armyPower = 0;
@@ -72,11 +73,24 @@ async function announceWave(
   index: number,
   previousSpawnAt: Date | null,
 ): Promise<Wave> {
-  const sizeFactor = waveFactor(data, world.difficulty, await groupPower(client, data, world, index));
-  const wave = await insertWave(client, world.id, planWave(data, { ...ctx, sizeFactor }, index, previousSpawnAt));
+  const bridgeStages = stagesStanding(await findBridge(client, world.id));
+  const alongside = previousSpawnAt ? await wavesSettingOut(client, world.id, previousSpawnAt) : [];
+  const timed: WaveContext = { ...ctx, bridgeStages, alongside };
+  const level = waveLevel(data, ctx, spawnTime(data, timed, index, previousSpawnAt));
+  const sizeFactor = waveFactor(data, world.difficulty, await groupPower(client, data, world, level));
+  const wave = await insertWave(client, world.id, planWave(data, { ...timed, sizeFactor }, index, previousSpawnAt));
   const payload: WavePayload = { waveId: wave.id };
   await scheduleEvent(client, world.id, wave.spawnAt, 'wave_spawn', payload);
   return wave;
+}
+
+// The fronts of the hordes (not bands, not Ritual Night's) setting out at `at`.
+async function wavesSettingOut(client: DbClient, worldId: number, at: Date): Promise<Front[]> {
+  const { rows } = await client.query<{ front: Front }>(
+    'SELECT front FROM waves WHERE world_id = $1 AND band_of IS NULL AND NOT ritual AND spawn_at = $2 ORDER BY index',
+    [worldId, at],
+  );
+  return rows.map((r) => r.front);
 }
 
 // A horde wiped out before it set out (a strike on its encampment): the

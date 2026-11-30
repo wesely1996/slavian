@@ -12,6 +12,7 @@ import { mapResources, type Resources } from './resources.js';
 import { createRng } from './rng.js';
 import { composeWave, type PathStep } from './waves.js';
 import type { Units } from './training.js';
+import { fullSupply, supplyRoom, type Supplied } from './supply.js';
 
 const MS_PER_HOUR = 3_600_000;
 
@@ -187,6 +188,13 @@ export function raidLoot(data: GameData, front: Front, kills: number, stronghold
     (1 + rules.loot.perStage * Math.max(0, stage - 1)) *
     (1 + rules.loot.perHatred * Math.max(0, hatred));
   return mapResources((kind) => Math.round((rules.loot.perKill[kind] * kills + (stronghold ? rules.loot.stronghold[kind] : 0)) * factor));
+}
+
+// The grain a battle won adds to the army's supply (raids.json supplies):
+// a share of what it carries when full, never past full.
+export function raidSupplies(data: GameData, army: Supplied, stronghold: boolean, at: Date, worldSpeed: number): number {
+  const share = stronghold ? data.raids.supplies.stronghold : data.raids.supplies.field;
+  return Math.floor(Math.min(Math.round(fullSupply(data, army.units) * share), supplyRoom(data, army, at, worldSpeed)));
 }
 
 // Adds `gain` to `carried`, as far as `capacity` allows (each kind in turn).

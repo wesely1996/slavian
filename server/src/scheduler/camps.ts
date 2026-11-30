@@ -42,7 +42,7 @@ import { frontOf, type Front } from '../sim/mapgen.js';
 import { emptyResources, mapResources, type Resources } from '../sim/resources.js';
 import { receive } from '../sim/logistics.js';
 import { loseAway } from '../sim/village.js';
-import { composeWave, rngFor } from '../sim/waves.js';
+import { composeWave, rngFor, waveLevel } from '../sim/waves.js';
 import { armyLosses, holdHex, sendHome, terrainOf } from './armies.js';
 import { scheduleEvent, type HandlerRegistry } from './events.js';
 import { heroAfterBattle } from './heroes.js';
@@ -131,17 +131,23 @@ async function spawnAfterWave(client: DbClient, data: GameData, world: World, wa
   });
   const players = (await listMembers(client, world.id)).length;
   // As strong as the group has grown (difficulty.json power).
-  const size = grownCampSize(data, world.difficulty, await groupPower(client, data, world, wave.index), wave.index);
+  const level = hordeLevel(data, world, wave);
+  const size = grownCampSize(data, world.difficulty, await groupPower(client, data, world, level), level);
   for (const [i, cell] of sites.entries()) {
-    const units = composeWave(data, wave.front, wave.index, size, world.seed ^ (0xc0 + i), players);
+    const units = composeWave(data, wave.front, wave.index, size, world.seed ^ (0xc0 + i), players, level);
     await createCamp(client, data, world, { kind: wave.front === 'north' ? 'lair' : 'bandit', front: wave.front, q: cell.q, r: cell.r, units, waveId: wave.id }, at);
   }
 }
 
-// A camp rising after wave `index`: its base size, grown with the group's
-// power (the starter camps keep theirs).
-function grownCampSize(data: GameData, difficulty: World['difficulty'], power: GroupPower, index: number): number {
-  return Math.max(1, Math.round(campSize(data, index) * campFactor(data, difficulty, power)));
+// A camp rising after a horde of `level` (waveLevel): its base size, grown
+// with the group's power (the starter camps keep theirs).
+function grownCampSize(data: GameData, difficulty: World['difficulty'], power: GroupPower, level: number): number {
+  return Math.max(1, Math.round(campSize(data, level) * campFactor(data, difficulty, power)));
+}
+
+// How far on a horde is (sim/waves.ts waveLevel), by when it set out.
+function hordeLevel(data: GameData, world: World, wave: Wave): number {
+  return waveLevel(data, { startedAt: world.startedAt ?? wave.spawnAt, worldSpeed: world.speed }, wave.spawnAt);
 }
 
 // When a run starts: a small bandit camp near every village, the first one
@@ -187,8 +193,9 @@ export async function revealLair(client: DbClient, data: GameData, world: World,
   });
   if (!cell) return false;
   const players = (await listMembers(client, world.id)).length;
-  const size = grownCampSize(data, world.difficulty, await groupPower(client, data, world, wave.index), wave.index);
-  const units = composeWave(data, 'north', wave.index, size, world.seed ^ 0x1a1, players);
+  const level = hordeLevel(data, world, wave);
+  const size = grownCampSize(data, world.difficulty, await groupPower(client, data, world, level), level);
+  const units = composeWave(data, 'north', wave.index, size, world.seed ^ 0x1a1, players, level);
   await createCamp(client, data, world, { kind: 'lair', front: 'north', q: cell.q, r: cell.r, units, waveId: wave.id }, at);
   return true;
 }

@@ -1,6 +1,6 @@
 # The local engine (single player on the device)
 
-PLAN.md M5 step 24. A solo world runs entirely in the app, with no calls to
+A solo world runs entirely in the app, with no calls to
 the server. Co-op worlds keep using the server.
 
 ## Shape
@@ -73,7 +73,7 @@ change: they keep calling `Api` and listening to `Live`.
   script on a solo world started in the app and compares each answer.
   New rules come with new steps in a scenario. Where play would take too
   long, a `set` step jumps the world ahead (the bridge's state, the group's
-  Ember) on both sides.
+  Ember, when the run began) on both sides.
 - **Coverage:** `server/test/parity.test.ts` fails when an API route is
   played by no scenario (unless it's listed as one a solo world never
   calls, with the reason), when a scenario calls a route the server lacks,
@@ -85,10 +85,9 @@ change: they keep calling `Api` and listening to `Live`.
   after a rule change, and the client test compares the local engine's view
   with it value by value.
 
-## Progress
+## Where things live
 
-Tracked in PLAN.md under step 24, now done. Where each part lives in
-`client/scripts/local/`:
+In `client/scripts/local/` (built as M5 step 24, [history](history.md#m5)):
 
 1. The map: RNG, noise, A*, map generation (`rng.gd`, `noise.gd`,
    `land.gd`, `mapgen.gd`).
@@ -107,7 +106,9 @@ Tracked in PLAN.md under step 24, now done. Where each part lives in
    (`cmd_scouting.gd`), standing orders (`cmd_orders.gd`), the bridge,
    Ritual Night and the end of a run (`cmd_bridge.gd`), and the inbox
    (`inbox.gd`, with the server's notice table bundled as
-   `client/data/notices.json`).
+   `client/data/notices.json`). Later rules sit in files of their own named
+   after the server's (`cmd_walls.gd`, `cmd_raids.gd`, `enemy_lands.gd`,
+   `enemy_settlements.gd`, `enemy_forces.gd`, …).
 6. The start screen's **Play solo**: start, continue and delete solo
    worlds, signed in or not, with or without a connection.
 

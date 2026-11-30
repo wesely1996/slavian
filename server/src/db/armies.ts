@@ -85,6 +85,8 @@ export interface RaidBattleEntry {
   enemy?: number;
   rounds?: number;
   loot?: Resources;
+  // Grain the enemy's stores added to its supply.
+  supplies?: number;
 }
 
 export interface ArmyRaid {

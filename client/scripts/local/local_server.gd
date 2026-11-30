@@ -215,7 +215,10 @@ func _announce_first_waves(world: Dictionary) -> void:
 ## null for the first), and schedules its spawn (announceWave).
 func announce_wave(world: Dictionary, index: int, previous_spawn_at: Variant) -> Dictionary:
 	var ctx := {"seed": world.seed, "activeFronts": world.activeFronts, "playerCount": world.members.size(), "startedAt": world.startedAt,
-		"worldSpeed": world.speed, "sizeFactor": LocalWaves.wave_factor(data, world.difficulty, _group_power(world, index))}
+		"worldSpeed": world.speed, "bridgeStages": int(world.bridge.stage) if world.has("bridge") and world.bridge != null else 0,
+		"alongside": _setting_out(world, previous_spawn_at) if previous_spawn_at != null else []}
+	var level := LocalWaves.wave_level(data, int(world.startedAt), float(world.speed), LocalWaves.spawn_time(data, ctx, index, previous_spawn_at))
+	ctx.sizeFactor = LocalWaves.wave_factor(data, world.difficulty, _group_power(world, level))
 	var planned := LocalWaves.plan_wave(data, ctx, index, previous_spawn_at)
 	var wave := {"id": world.next.wave, "index": planned.index, "front": planned.front, "status": "scheduled", "threat": planned.threat,
 		"stance": planned.stance, "composition": planned.composition, "initial": planned.composition.duplicate(), "spawnAt": planned.spawnAt,
@@ -225,6 +228,14 @@ func announce_wave(world: Dictionary, index: int, previous_spawn_at: Variant) ->
 	world.waves.append(wave)
 	schedule(world, planned.spawnAt, "wave_spawn", {"waveId": wave.id})
 	return wave
+
+
+## The fronts of the hordes (not bands, not Ritual Night's) setting out at
+## `at`, by index (scheduler/waves.ts wavesSettingOut).
+func _setting_out(world: Dictionary, at: int) -> Array:
+	var found: Array = world.waves.filter(func(w: Dictionary) -> bool: return w.get("bandOf") == null and not w.get("ritual", false) and int(w.spawnAt) == at)
+	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.index) < int(b.index))
+	return found.map(func(w: Dictionary) -> String: return String(w.front))
 
 
 func find_wave(world: Dictionary, id: int) -> Dictionary:

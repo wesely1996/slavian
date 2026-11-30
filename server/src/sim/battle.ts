@@ -140,8 +140,16 @@ function terrainOf(shares: TerrainShares | undefined): { terrain?: TerrainShares
 }
 
 export function enemyStats(data: GameData, front: Front): (unit: string) => UnitStats {
-  const units = data.enemies.fronts[front]?.units ?? {};
-  return (unit) => units[unit] ?? { attack: 0, defense: 1, health: 1, family: 'infantry' };
+  return (unit) => enemyUnitDef(data, front, unit) ?? { attack: 0, defense: 1, health: 1, family: 'infantry' };
+}
+
+// An enemy unit's numbers: its front's, or (a horde that took in another
+// front's horde) the first front that has it.
+export function enemyUnitDef(data: GameData, front: Front, unit: string): NonNullable<GameData['enemies']['fronts'][Front]>['units'][string] | undefined {
+  const own = data.enemies.fronts[front]?.units[unit];
+  if (own) return own;
+  for (const f of Object.values(data.enemies.fronts)) if (f?.units[unit]) return f.units[unit];
+  return undefined;
 }
 
 export function battleRng(seed: number, battleId: number, round: number): () => number {

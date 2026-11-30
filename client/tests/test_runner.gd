@@ -1147,6 +1147,8 @@ func _replay_scenario(file: String, name: String) -> void:
 			if step.set.has("researchPoints"):
 				world.members[0].researchPoints = float(step.set.researchPoints)
 				world.members[0].researchSettledAt = now
+			if step.set.has("startedAt"):
+				world.startedAt = LocalTime.parse(String(step.set.startedAt))
 			if step.set.has("amounts"):
 				for kind in step.set.amounts:
 					world.villages[0].state.ledger.amounts[kind] = float(step.set.amounts[kind])

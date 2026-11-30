@@ -1,11 +1,10 @@
-# Production (PLAN.md M5 step 17; docs/production.md): the game server from
+# Production (M5 step 17; docs/production.md): the game server from
 # the image CI publishes on every merge to main, Caddy in front of it for
 # HTTPS on your domain (certificates are fetched and renewed by themselves),
 # Postgres on this machine, a nightly database backup and its copy off the
 # machine. COMPOSE_PROFILES in .env picks the optional parts: `local-db`
-# (Postgres here; without it DATABASE_URL points at a hosted one such as
-# Neon) and `offsite` (backups copied to S3-compatible storage such as
-# Cloudflare R2). Moving an existing Neon database here: move-db.sh.
+# (Postgres here) and `offsite` (backups copied to S3-compatible storage
+# such as Cloudflare R2).
 #   cp .env.example .env   # then fill it in
 #   docker compose -f ops/production/docker-compose.yml up -d
 #   docker compose -f ops/production/docker-compose.yml pull && docker compose -f ops/production/docker-compose.yml up -d   # update
@@ -72,7 +71,7 @@ services:
     profiles: [local-db]
     environment:
       POSTGRES_USER: slavian
-      # Postgres refuses to start without one (move-db.sh makes it).
+      # Postgres refuses to start without one.
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
       POSTGRES_DB: slavian
       # The data at the volume's root on every version. From 18 the image

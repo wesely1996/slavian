@@ -1,5 +1,5 @@
 extends Node
-## Sound effects and music (PLAN.md M5 step 26). Two buses, "Music" and
+## Sound effects and music (M5 step 26). Two buses, "Music" and
 ## "Effects", each with its own volume kept on the device. Music crossfades
 ## from one track to the next; every button taps. The sounds are all free to
 ## use and listed in client/audio/CREDITS.md and the menu's Help.

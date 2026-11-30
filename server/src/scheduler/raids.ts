@@ -27,14 +27,16 @@ import { championsFall, championsOf, commandBonuses } from './champions.js';
 import { generalBonuses } from '../sim/generals.js';
 import { hex } from '../sim/hex.js';
 import type { Front } from '../sim/mapgen.js';
-import { carryHome, northFinds, raidBattle, raidCapacity, raidEdge, raidLoot, raidRoad, raidStage, raidStageTimes, strikeShare, strikeStage, type RaidFind } from '../sim/raids.js';
+import { carryHome, northFinds, raidBattle, raidCapacity, raidEdge, raidLoot, raidRoad, raidStage, raidStageTimes, raidSupplies, strikeShare, strikeStage, type RaidFind } from '../sim/raids.js';
+import { addSupply, type Supplied } from '../sim/supply.js';
 import { armySpeed } from '../sim/armies.js';
 import { scoutsIn } from '../sim/enemyForces.js';
 import { sightOf } from '../sim/enemyLands.js';
 import { emptyResources, mapResources } from '../sim/resources.js';
 import { createRng } from '../sim/rng.js';
 import { combatants, withIntel } from '../sim/scouting.js';
-import { armyLand, armyLosses, dispatchArmy, moveArmy, sendHome, terrainOf } from './armies.js';
+import { waveLevel } from '../sim/waves.js';
+import { armyLand, armyLosses, dispatchArmy, moveArmy, planHunger, sendHome, terrainOf } from './armies.js';
 import { scheduleEvent, type HandlerRegistry } from './events.js';
 import { generalAfterBattle } from './generals.js';
 import { heroAfterBattle } from './heroes.js';
@@ -193,12 +195,15 @@ export async function reachEdge(client: DbClient, data: GameData, world: World, 
 }
 
 // Waves so far (the newest wave's index, + 1): the enemy grows with them.
-async function wavesSoFar(client: DbClient, worldId: number, at: Date): Promise<number> {
-  const { rows } = await client.query<{ n: number | null }>(
-    'SELECT MAX(index) AS n FROM waves WHERE world_id = $1 AND band_of IS NULL AND spawn_at <= $2',
-    [worldId, at],
+// How far on the hordes are by `at`, for the enemy's numbers: one past the
+// level (sim/waves.ts waveLevel) of the latest to set out, 0 before any.
+async function wavesSoFar(client: DbClient, data: GameData, world: World, at: Date): Promise<number> {
+  const { rows } = await client.query<{ at: Date | null }>(
+    'SELECT MAX(spawn_at) AS at FROM waves WHERE world_id = $1 AND band_of IS NULL AND spawn_at <= $2',
+    [world.id, at],
   );
-  return rows[0]?.n === null || rows[0]?.n === undefined ? 0 : Number(rows[0].n) + 1;
+  const last = rows[0]?.at;
+  return last ? waveLevel(data, { startedAt: world.startedAt ?? last, worldSpeed: world.speed }, new Date(last)) + 1 : 0;
 }
 
 // A North find made concrete, seeded by the raid: gear the hero lacks, a
@@ -347,7 +352,7 @@ export const raidHandlers: HandlerRegistry = {
       front,
       depth: raid.depth,
       stage: payload.stage,
-      waves: await wavesSoFar(client, world.id, at),
+      waves: await wavesSoFar(client, data, world, at),
       seed: world.seed,
       id: army.id,
       players: (await listMembers(client, world.id)).length,
@@ -395,6 +400,13 @@ export const raidHandlers: HandlerRegistry = {
     // The more the front hates (and the North, what the blessings set for good), the richer.
     const hatred = ((await getWorld(client, world.id)).hatred[front] ?? 0) + lastingHatred(data, world, front);
     const loot = result.won ? carryHome(carried, raidLoot(data, front, kills, stage.stronghold, payload.stage, hatred), raidCapacity(data, after.units)) : carried;
+    // The enemy's stores feed it too.
+    let fed = 0;
+    if (result.won && after.supply !== null && after.supplyAt !== null) {
+      const supplied = after as Army & Supplied;
+      fed = raidSupplies(data, supplied, stage.stronghold, at, world.speed);
+      if (fed > 0) after = addSupply(data, supplied, fed, at, world.speed);
+    }
     for (const [i, round] of result.rounds.entries()) {
       const log: RoundLog = {
         round: round.round,
@@ -456,6 +468,7 @@ export const raidHandlers: HandlerRegistry = {
       enemy: total(stage.enemy),
       rounds: result.rounds.length,
       loot: mapResources((kind) => loot[kind] - carried[kind]),
+      supplies: fed,
     };
     const nextRaid: ArmyRaid = { ...raid, stage: payload.stage, battles: [...raid.battles, entry], finds: [...raid.finds, ...finds] };
     after = { ...after, raid: nextRaid, loot };
@@ -463,7 +476,9 @@ export const raidHandlers: HandlerRegistry = {
     if (done) {
       await sendHome(client, world, after, at, data);
     } else {
-      await saveArmy(client, after);
+      // Fed again: hunger comes at another time.
+      if (fed > 0) await planHunger(client, data, world, after, at);
+      else await saveArmy(client, after);
       const next: RaidStagePayload = { armyId: army.id, stage: payload.stage + 1 };
       // Along its road: when it gets to the next band (or the stronghold).
       const due = raid.stageAt && raid.edgeAt ? Math.max(at.getTime(), new Date(raid.edgeAt).getTime() + raid.stageAt[payload.stage]!) : at.getTime() + stageMs(data, world.speed);
