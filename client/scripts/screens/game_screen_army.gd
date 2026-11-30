@@ -131,6 +131,7 @@ func _send_troops(village: Dictionary) -> void:
 		order.grain = _grain_to_take(order.units, village)
 		if stays:
 			order.returnHome = _army_return
+		order.crossIce = _army_ice
 		if _ready_general(village_id) > 0:
 			order.generalId = _ready_general(village_id)
 		if fights:
@@ -177,6 +178,7 @@ func _send_troops(village: Dictionary) -> void:
 	# Support and holding stay until called home, unless told to come back once done.
 	if stays:
 		_panel_body.add_child(_return_check(_army_return, ArmyText.return_text(String(body.orders), Game.shipyard_at(cell)), func(on: bool) -> void: _army_return = on))
+	_panel_body.add_child(_ice_check(_army_ice, func(on: bool) -> void: _army_ice = on))
 
 
 ## In a PvP world, another player's village (armies.json pvp).
@@ -839,6 +841,9 @@ func _army_tab_settings(army: Dictionary) -> void:
 		var on: bool = army.get("returnHome", false)
 		_panel_body.add_child(_return_check(on, ArmyText.return_text(String(army.orders), Game.shipyard_at(ArmyText.held_hex(army))), func(next: bool) -> void:
 			_army_command(army_id, "return-home", {"returnHome": next})))
+	# Over frozen lakes or round them: from its next move.
+	if army.status in ["stationed", "marching"]:
+		_panel_body.add_child(_ice_check(bool(_army_ice_for.get(army_id, army.get("crossIce", false))), func(next: bool) -> void: _army_ice_for[army_id] = next))
 	_army_settings(army)
 
 

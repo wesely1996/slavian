@@ -15,7 +15,7 @@ Impassable terrain has none.
 | Wooded hills | 3 | Yes | A little of each resource; ambush ground |
 | Swamp | 3 | No | Ambush ground; can be drained |
 | Mountain | impassable | No | Rich stone and iron outposts; a road makes a **pass** (move cost 8 before the road's factor) |
-| Lake | impassable | No | Grain outposts (fishing boats); sailed once a river boat is built |
+| Lake | impassable | No | Grain outposts (fishing boats); sailed once a river boat is built; frozen in winter ([below](#frozen-lakes)) |
 | Holy City | 1 | No | The centre |
 | Mountain City | 2 | No | A mountain hex while a mountain city stands there ([page 13](13-events-and-raids.md#the-mountain-city)); hordes never enter it |
 | Ocean | impassable | No | Edge belt of an inactive side |
@@ -125,6 +125,36 @@ builds a boat on a river.
 - **The water god's blessing** doubles river travel: every step between two
   hexes on a river's banks goes **2×** as fast, and a boat's lanes **6×**
   ([page 13](13-events-and-raids.md#blessings-of-the-gods)).
+- **Not in winter.** While the lakes are frozen no boat sails across one,
+  nor on to the rivers beyond it: a boat keeps to its own river
+  ([below](#frozen-lakes)).
+
+## Frozen lakes
+
+In winter ([page 1](01-world-and-run.md#seasons)) every lake freezes, and
+the map shows it: pale ice with a white rim at the shore, and cracks.
+
+- **Walking the ice.** An army sent with **Cross frozen lakes (winter)**
+  ticked (off by default, on the send-troops sheet and on the army's sheet
+  for its next move) may march over frozen lakes: each lake hex costs **1.5**
+  to enter, with no road on the ice. With it off, armies go round the lakes
+  as at any other time. It only takes the ice when it gets where it is going
+  before the thaw; otherwise it goes round. No army can stop on a lake.
+- **Falling through.** Every lake hex a body of troops enters is a risk:
+  **1%** for each unit in it that the ice gives way and **all of them**
+  drown (at most 100%). An army of 30 crossing two lake hexes has a 30%
+  chance at each. The army is lost as a starved one is: its hero is carried
+  home wounded, its general dies.
+- **Hordes** may cross the ice too, and weigh it. They cross in **parties of
+  at most 10**, one after another, each waiting for the one before to be
+  across, so a horde of 40 crosses as four parties of 10 (10% each per lake
+  hex), and the horde goes on once the last is across. Planning its road, a
+  horde counts each lake hex as its move cost plus **30 × a party's chance**
+  of drowning there, so a short way over the ice beats a long way round and a
+  long way over it doesn't. It only takes the ice when its last party is
+  across before the thaw. Parties that fall through are gone; the rest go
+  on. Every player hears of it.
+- **Numbers** are in `data/seasons.json` (`ice`).
 
 ## Fog of war
 

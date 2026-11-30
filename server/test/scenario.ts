@@ -266,7 +266,7 @@ export function scenario(fixture: string, start: ScenarioStart, script: (session
             if (step.set.researchPoints !== undefined) {
               await db.query('UPDATE world_members SET research_points = $2, research_settled_at = $3 WHERE world_id = $1', [world.id, step.set.researchPoints, now]);
             }
-            for (const t of step.set.terrain ?? []) await setHexTerrain(db, world.id, t.q, t.r, t.terrain);
+            for (const t of step.set.terrain ?? []) await setHexTerrain(db as unknown as Parameters<typeof setHexTerrain>[0], world.id, t.q, t.r, t.terrain);
             if (step.set.startedAt) await db.query('UPDATE worlds SET started_at = $2 WHERE id = $1', [world.id, new Date(step.set.startedAt)]);
             if (step.set.amounts) {
               await db.query(

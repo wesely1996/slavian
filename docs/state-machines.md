@@ -57,7 +57,7 @@ stateDiagram-v2
   scheduled --> marching: wave_spawn (after quiet hours)
   scheduled --> dispersed: Ritual Night replaces it, or no road / nothing left (strike)
   marching --> battling: wave_arrive at a village or the Holy City, field_intercept
-  marching --> dispersed: joins another horde's battle on that hex
+  marching --> dispersed: joins another horde's battle on that hex, or wave_ice (every party fell through the ice)
   marching --> marching: a fire or new road on the way (detour)
   battling --> marching: field battle won (march resumes), raid done (moves on)
   battling --> razing: beats a village and decides to raze
@@ -132,7 +132,8 @@ stateDiagram-v2
   returning --> marching: move (turned), shelter after its home is razed
   returning --> done: army_return (troops, grain and loot into the garrison)
   stationed --> done: army_hunger (24 game hours without food), or none left after a war band's battle
-  marching --> done: army_hunger
+  marching --> done: army_hunger, or army_ice (fell through a frozen lake)
+  returning --> done: army_ice (fell through a frozen lake)
   done --> [*]
 ```
 

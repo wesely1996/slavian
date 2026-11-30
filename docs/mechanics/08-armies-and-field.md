@@ -56,6 +56,10 @@ More things you can do with an army:
   fort can set out on a raid or a strike from where it stands
   ([page 13](13-events-and-raids.md#expeditions-from-the-field)), or be moved
   onto a camp to storm it or a site to explore it.
+- **Cross frozen lakes:** in winter an army told to may march over the ice,
+  at a risk of drowning to the last man (off by default;
+  [page 2](02-map-and-movement.md#frozen-lakes)). Changed on its sheet, it
+  counts from its next move.
 - **Spoils go home.** What an army wins storming a camp or exploring a site
   goes to its home settlement at once. Raids and strikes carry their loot
   home at the end.

@@ -158,8 +158,10 @@ Every game day (24 game hours) is a season, in turn from the run's start:
 spring, summer, autumn, winter, then spring again. The run begins in spring;
 the first horde sets out on day 5, a summer. The season and how long it
 lasts yet show under your Embers, and the map wears it: golden grass in
-summer, rust leaves in autumn, snow in winter. Every turn of the season is
-pushed to every player.
+summer, rust leaves in autumn, snow in winter, and frozen lakes. So do the
+village and fort views: their ground, trees, fields and roofs take the
+season's colours, with leaves falling in autumn and snow in winter. Every
+turn of the season is pushed to every player.
 
 | Season | Grain | Battles | The day's horde comes from |
 |---|---|---|---|
@@ -179,6 +181,9 @@ pushed to every player.
   weighted by the season it sets out in (a front not named counts ×1). With
   only fronts weighted 0 active, they take turns. Ritual Night's hordes come
   one from every front whatever the season.
+- **Frozen lakes.** In winter the lakes freeze: armies told to, and
+  hordes, may walk over them at a risk, and boats can't cross them
+  ([page 2](02-map-and-movement.md#frozen-lakes)).
 - **Numbers** are in `data/seasons.json`.
 
 ## Quiet hours
