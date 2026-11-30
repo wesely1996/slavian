@@ -4,6 +4,7 @@
 // point, fort). Win, and the horde is beaten in the open; lose, and the
 // holders fall back while the horde marches on, late. Forts are built
 // from a village (fort_complete).
+import { landAt, planWaveIce } from './ice.js';
 import { seasonAt, seasonDefense } from '../sim/seasons.js';
 import { achieve } from './achievements.js';
 import { WATER } from '../sim/mapgen.js';
@@ -561,6 +562,7 @@ async function marchOn(client: DbClient, data: GameData, world: World, wave: Wav
   await scheduleEvent(client, world.id, arrivesAt, 'wave_arrive', { waveId: wave.id });
   await planRaids(client, data, world, wave.id, sinceSpawn);
   await planIntercepts(client, world, wave.id, sinceSpawn + 1);
+  await planWaveIce(client, data, world, wave.id, at);
 }
 
 // What a fort costs its builder (some clans pay more, some less).

@@ -204,10 +204,25 @@ static func river_speed(data: Dictionary, land: Dictionary) -> float:
 	return float(data.events.blessings.water.speed) if land.get("blessed", false) else 1.0
 
 
+## sim/land.ts lanesOf: the lanes boats sail now (none across a frozen lake).
+static func lanes_of(land: Dictionary) -> Dictionary:
+	return land.get("iceLanes", {}) if land.get("iceUntil") != null else land.get("lanes", {})
+
+
+## sim/land.ts frozenLand: the land with its lakes frozen until `until`
+## (ms; null: as it is).
+static func frozen_land(land: Dictionary, until: Variant) -> Dictionary:
+	if until == null:
+		return land
+	var out := land.duplicate()
+	out.iceUntil = int(until)
+	return out
+
+
 ## sim/land.ts waterFactor: along a boat's river, or (blessed) a river's banks.
 static func water_factor(data: Dictionary, land: Dictionary, edge: String) -> float:
 	var speed := river_speed(data, land)
-	var lane := lane_factor(data) / speed if land.get("lanes", {}).has(edge) else 1.0
+	var lane := lane_factor(data) / speed if lanes_of(land).has(edge) else 1.0
 	var bank := 1.0 / speed if land.get("banks", {}).has(edge) else 1.0
 	return minf(lane, bank)
 
@@ -216,7 +231,7 @@ static func water_factor(data: Dictionary, land: Dictionary, edge: String) -> fl
 static func fastest_step(data: Dictionary, land: Dictionary) -> float:
 	var speed := river_speed(data, land)
 	var best := fastest_road(data)
-	if not land.get("lanes", {}).is_empty():
+	if not lanes_of(land).is_empty():
 		best = minf(best, lane_factor(data) / speed)
 	if not land.get("banks", {}).is_empty():
 		best = minf(best, 1.0 / speed)
@@ -323,7 +338,8 @@ static func _reach(cell: Vector2i, by_hex: Dictionary, terrain: Dictionary, stat
 ## (edge key -> level), lanes (edge key -> true)}.
 ## `relief`: the share of harsh terrain's slowness (move cost above 1) that
 ## pathfinders marching along take off (units.json pathfinding).
-static func move_cost_on(data: Dictionary, land: Dictionary, roads := true, relief := 0.0) -> Callable:
+## `ice`: they walk over frozen lakes (seasons.json ice), as an army told to may.
+static func move_cost_on(data: Dictionary, land: Dictionary, roads := true, relief := 0.0, ice := false) -> Callable:
 	return func(from: Vector2i, to: Vector2i) -> float:
 		var type: Variant = land.terrain.get(key(to))
 		if type == null or land.blocked.has(edge_key(from, to)) or land.get("burning", {}).has(key(to)):
@@ -332,8 +348,10 @@ static func move_cost_on(data: Dictionary, land: Dictionary, roads := true, reli
 		for wall in land.get("walls", {}).get(edge_key(from, to), []):
 			if not wall.gate or wall.get("enemy", false):
 				return -1.0
-		# A lake is crossed only by boat.
-		var sailed: bool = roads and type == "lake" and land.get("lanes", {}).has(edge_key(from, to))
+		# A lake is crossed by boat, or (frozen) on foot by those who dare.
+		var sailed: bool = roads and type == "lake" and lanes_of(land).has(edge_key(from, to))
+		if type == "lake" and not sailed and ice and land.get("iceUntil") != null:
+			return float(data.seasons.ice.moveCost)
 		var level := int(land.roads.get(edge_key(from, to), 0))
 		# A mountain pass: impassable land entered only along a standing road.
 		var pass_cost: Variant = data.terrain.terrain[type].get("roadMoveCost") if roads and level > 0 else null

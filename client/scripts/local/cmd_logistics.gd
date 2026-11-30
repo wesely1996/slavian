@@ -84,9 +84,21 @@ static func splice_route(path: Array, elapsed_ms: int, next: Callable) -> Varian
 	return out
 
 
-static func road_route(data: Dictionary, land: Dictionary, from: Vector2i, to: Vector2i, hexes_per_hour: float, world_speed: float, relief := 0.0) -> Variant:
-	var move_cost := LocalLand.move_cost_on(data, land, true, relief)
-	var path: Variant = LocalLand.find_path(from, to, move_cost, LocalLand.fastest_step(data, land))
+## sim/logistics.ts roadRoute. `ice_from`: an army told to cross the ice,
+## setting out then (ms; -1: not): it walks over frozen lakes, when it gets
+## there before the thaw (LocalIce).
+static func road_route(data: Dictionary, land: Dictionary, from: Vector2i, to: Vector2i, hexes_per_hour: float, world_speed: float, relief := 0.0, ice_from := -1) -> Variant:
+	if ice_from >= 0 and land.get("iceUntil") != null:
+		var over: Variant = _road_route(data, land, from, to, hexes_per_hour, world_speed, relief, true)
+		if over != null and (LocalIce.ice_steps(land, over).is_empty() or ice_from + int(over[-1].atMs) < int(land.iceUntil)):
+			return over
+	return _road_route(data, land, from, to, hexes_per_hour, world_speed, relief, false)
+
+
+static func _road_route(data: Dictionary, land: Dictionary, from: Vector2i, to: Vector2i, hexes_per_hour: float, world_speed: float, relief: float, ice: bool) -> Variant:
+	var move_cost := LocalLand.move_cost_on(data, land, true, relief, ice)
+	var min_step := minf(LocalLand.fastest_step(data, land), float(data.seasons.ice.moveCost)) if ice else LocalLand.fastest_step(data, land)
+	var path: Variant = LocalLand.find_path(from, to, move_cost, min_step)
 	if path == null:
 		return null
 	var ms_per_cost := LocalTime.MS_PER_HOUR / hexes_per_hour / world_speed

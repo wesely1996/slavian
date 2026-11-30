@@ -1,3 +1,4 @@
+import { landAt, planWaveIce } from './ice.js';
 import type { Bonuses } from '../sim/research.js';
 import { ownerBonuses } from './armies.js';
 import { unitSpeed } from '../sim/smithing.js';
@@ -92,7 +93,7 @@ function safely(route: () => PathStep[]): PathStep[] | null {
 }
 
 export async function avoidFire(client: DbClient, data: GameData, world: World, cell: Hex, until: Date, at: Date): Promise<void> {
-  const land = await loadLand(client, world.id);
+  const land = await landAt(client, data, world, at);
   // Hordes on the march: round it to their target.
   for (const wave of await listActiveWaves(client, world.id)) {
     if (wave.status !== 'marching' || !wave.path || !entersBefore(wave.path, wave.spawnAt, at, cell, until)) continue;

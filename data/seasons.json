@@ -3,6 +3,13 @@
   "_comment": "Seasons (docs/mechanics/01-world-and-run.md#seasons): each lasts `dayHours` game hours (one game day), in `order`, from the run's start, then round again. A season's `grain` is added to the grain production factor (1: twice the grain, -1: none at all), on top of every other bonus, in every settlement, while it lasts. `defense` is added to every unit's defense in every battle, players' and hordes' alike (0.2: 20% better). `fronts` multiplies how likely each front is to send the day's horde (a front not named: 1; 0: none from it); the horde's front is drawn by these weights, for the season it sets out in. `art` names how the map looks (the client).",
   "dayHours": 24,
   "order": ["spring", "summer", "autumn", "winter"],
+  "ice": {
+    "_comment": "Lakes freeze in `season` (docs/mechanics/02-map-and-movement.md#frozen-lakes): no boat sails across a frozen lake (nor on to the rivers beyond it), and armies told to cross the ice, and hordes, walk over it at `moveCost` (no roads on the ice). Every lake hex entered is a risk: a body crossing together falls through and drowns, all of it, with a chance of `drownPerUnit` for each unit in it (at most 1). Armies cross whole. Hordes weigh it (`hordes`): they cross in parties of at most `partySize`, one after another (each waits for the one before to be across), and count `riskCost` move cost for each lake hex times a party's chance of drowning there, so a short way over the ice beats a long way round, a long way over it doesn't. A way over the ice is only taken when every lake hex on it is crossed (the last party too) before the thaw.",
+    "season": "winter",
+    "moveCost": 1.5,
+    "drownPerUnit": 0.01,
+    "hordes": { "partySize": 10, "riskCost": 30 }
+  },
   "seasons": {
     "spring": {
       "name": "Spring",

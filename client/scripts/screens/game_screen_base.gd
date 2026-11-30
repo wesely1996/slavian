@@ -451,6 +451,8 @@ func _update_season() -> void:
 	_shown_season = season
 	_season_label.tooltip_text = SeasonText.description(Game.data, season) if not at.is_empty() else ""
 	hex_map.set_season(season)
+	if _village_view != null:
+		_village_view.set_season(season)
 
 
 func _build_ui() -> void:

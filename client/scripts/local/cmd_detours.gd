@@ -90,7 +90,7 @@ static func _by_departure(items: Array, key: String) -> Array:
 
 static func avoid_fire(server: LocalServer, world: Dictionary, cell: Vector2i, until: int, at: int) -> void:
 	var data := server.data
-	var land := LocalHordes.land_of(world)
+	var land := LocalIce.land_at(data, world, at)
 	# Hordes on the march: round it to their target.
 	var waves: Array = world.waves.filter(func(w: Dictionary) -> bool: return not w.status in ["dispersed", "defeated", "settled"])
 	waves.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.index) < int(b.index) or (int(a.index) == int(b.index) and int(a.id) < int(b.id)))

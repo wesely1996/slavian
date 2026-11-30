@@ -2,6 +2,7 @@
 // load (or empty, to fetch from the vault), unloads at the other end and
 // walks home; whatever didn't fit rides back with it.
 import { fastestStep, moveCostOn, type Land } from './land.js';
+import { iceSteps } from './ice.js';
 import type { GameData, TerrainId } from '../data/index.js';
 import { RuleError } from '../errors.js';
 import { findPath, hex, hexKey, type Hex } from './hex.js';
@@ -37,7 +38,9 @@ export function caravansFor(data: GameData, load: Resources, bonuses: Bonuses = 
 
 // The road between two hexes at `hexesPerHour` on plains (terrain move
 // cost slows it, less by `relief`: pathfinders along): each step is the hex
-// and the ms after departure it is entered.
+// and the ms after departure it is entered. `iceFrom`: an army told to
+// cross the ice, setting out then (ms): it walks over frozen lakes, when
+// it gets there before the thaw (sim/ice.ts).
 export function roadRoute(
   data: GameData,
   terrain: Land,
@@ -46,16 +49,26 @@ export function roadRoute(
   hexesPerHour: number,
   worldSpeed: number,
   relief = 0,
+  iceFrom?: number,
 ): PathStep[] {
-  const moveCost = moveCostOn(data, terrain, true, relief);
-  const path = findPath(from, to, moveCost, fastestStep(data, terrain));
+  const route = (ice: boolean): PathStep[] | null => {
+    const moveCost = moveCostOn(data, terrain, true, relief, ice);
+    const path = findPath(from, to, moveCost, ice ? Math.min(fastestStep(data, terrain), data.seasons.ice.moveCost) : fastestStep(data, terrain));
+    if (!path) return null;
+    const msPerCost = MS_PER_HOUR / hexesPerHour / worldSpeed;
+    let atMs = 0;
+    return path.map((cell, i) => {
+      if (i > 0) atMs += moveCost(path[i - 1]!, cell)! * msPerCost;
+      return { q: cell.q, r: cell.r, atMs: Math.max(i, Math.round(atMs)) };
+    });
+  };
+  if (iceFrom !== undefined && terrain.iceUntil !== undefined) {
+    const over = route(true);
+    if (over && (iceSteps(terrain, over).length === 0 || iceFrom + over.at(-1)!.atMs < terrain.iceUntil)) return over;
+  }
+  const path = route(false);
   if (!path) throw new RuleError('No road leads there');
-  const msPerCost = MS_PER_HOUR / hexesPerHour / worldSpeed;
-  let atMs = 0;
-  return path.map((cell, i) => {
-    if (i > 0) atMs += moveCost(path[i - 1]!, cell)! * msPerCost;
-    return { q: cell.q, r: cell.r, atMs: Math.max(i, Math.round(atMs)) };
-  });
+  return path;
 }
 
 export function caravanRoute(

@@ -340,7 +340,9 @@ static func dispatch_army(server: LocalServer, world: Dictionary, order: Diction
 		state.ledger = LocalLedger.spend(state.ledger, at, _grain_only(grain))
 	var supplied := {"units": units, "supply": grain, "supplyAt": at, "hungrySince": null}
 	var speed := army_speed(data, units, home.state.bonuses) * LocalSupply.speed_factor(data, supplied, at, world.speed)
-	var path: Variant = LocalLogistics.road_route(data, LocalEnemyLands.army_land(server.data, world), Vector2i(home.q, home.r), to, speed, world.speed, terrain_relief(data, units))
+	var cross_ice := bool(order.get("crossIce", false))
+	var land := LocalEnemyLands.army_land(server.data, world, at)
+	var path: Variant = army_road(data, land, units, cross_ice, Vector2i(home.q, home.r), to, speed, world, at)
 	if path == null:
 		return LocalVillage.rule("No road leads there")
 	var hero_account: Variant = null
@@ -367,7 +369,7 @@ static func dispatch_army(server: LocalServer, world: Dictionary, order: Diction
 		"stance": String(order.stance) if order.get("stance") != null else String(home.state.stance), "engagedUnits": null, "units": units, "status": "marching",
 		"loot": null, "battleId": null, "joinsRound": null, "joinBonus": 0, "path": path, "departsAt": at, "arrivesAt": at + int(path[-1].atMs),
 		"leavesAt": null, "returnsAt": null, "supply": grain, "supplyAt": at, "hungrySince": null, "hungerAt": null, "wagonFortAt": null,
-		"returnHome": bool(order.get("returnHome", false)), "quarteredAt": null, "respond": true, "post": null}
+		"returnHome": bool(order.get("returnHome", false)), "crossIce": cross_ice, "quarteredAt": null, "respond": true, "post": null}
 	world.next.army += 1
 	world.armies.append(army)
 	if hero_account != null:
@@ -382,8 +384,15 @@ static func dispatch_army(server: LocalServer, world: Dictionary, order: Diction
 		general.armyId = army.id
 	home.state = state
 	server.schedule(world, int(army.arrivesAt), "army_arrive", {"armyId": army.id})
+	LocalIce.plan_army_ice(server, world, army, land, at)
 	plan_hunger(server, world, army, at)
 	return army
+
+
+## scheduler/armies.ts armyRoad: the road an army takes, setting out `at`:
+## over frozen lakes when it is told to cross the ice.
+static func army_road(data: Dictionary, land: Dictionary, units: Dictionary, cross_ice: bool, from: Vector2i, to: Vector2i, speed: float, world: Dictionary, at: int) -> Variant:
+	return LocalLogistics.road_route(data, land, from, to, speed, world.speed, terrain_relief(data, units), at if cross_ice else -1)
 
 
 static func _grain_only(grain: float) -> Dictionary:
@@ -729,7 +738,8 @@ static func move(server: LocalServer, world: Dictionary, army: Dictionary, body:
 			arrive_at_site(server, world, army, at, [])
 			return army
 		return LocalVillage.rule("They are already there")
-	var land := LocalEnemyLands.army_land(server.data, world)
+	var cross_ice: bool = bool(body.crossIce) if body.get("crossIce") is bool else bool(army.get("crossIce", false))
+	var land := LocalEnemyLands.army_land(server.data, world, at)
 	var path: Variant
 	var departs_at := at
 	if on_the_road:
@@ -739,13 +749,14 @@ static func move(server: LocalServer, world: Dictionary, army: Dictionary, body:
 		var road: Array = LocalLogistics.reversed_route(army.path) if army.status == "returning" else army.path
 		departs_at = int(army.leavesAt) if army.status == "returning" else int(army.departsAt)
 		path = LocalLogistics.splice_route(road, at - departs_at, func(from: Vector2i) -> Variant:
-			return LocalLogistics.road_route(data, land, from, dest, speed, world.speed, terrain_relief(data, army.units)))
+			return army_road(data, land, army.units, cross_ice, from, dest, speed, world, at))
 	else:
 		_set_off(server, world, army, at)
 		var speed := army_speed(data, army.units, owner_bonuses(server, world, army)) * LocalSupply.speed_factor(data, army if supplied(army) else null, at, world.speed)
-		path = LocalLogistics.road_route(data, land, here, dest, speed, world.speed, terrain_relief(data, army.units))
+		path = army_road(data, land, army.units, cross_ice, here, dest, speed, world, at)
 	if path == null:
 		return LocalVillage.rule("No road leads there")
+	army.crossIce = cross_ice
 	army.orders = orders
 	army.targetVillageId = target_village
 	army.targetQ = dest.x
@@ -759,6 +770,7 @@ static func move(server: LocalServer, world: Dictionary, army: Dictionary, body:
 	army.leavesAt = null
 	army.returnsAt = null
 	server.schedule(world, int(army.arrivesAt), "army_arrive", {"armyId": army.id})
+	LocalIce.plan_army_ice(server, world, army, land, at)
 	return army
 
 
@@ -913,7 +925,8 @@ static func rehome_armies(server: LocalServer, world: Dictionary, ruined: Dictio
 static func _march_to(server: LocalServer, world: Dictionary, army: Dictionary, village: Dictionary, orders: String, at: int) -> Dictionary:
 	var data := server.data
 	var speed := army_speed(data, army.units, owner_bonuses(server, world, army)) * LocalSupply.speed_factor(data, army if supplied(army) else null, at, world.speed)
-	var path: Variant = LocalLogistics.road_route(data, LocalEnemyLands.army_land(server.data, world), Vector2i(army.targetQ, army.targetR), Vector2i(village.q, village.r), speed, world.speed, terrain_relief(data, army.units))
+	var land := LocalEnemyLands.army_land(server.data, world, at)
+	var path: Variant = army_road(data, land, army.units, bool(army.get("crossIce", false)), Vector2i(army.targetQ, army.targetR), Vector2i(village.q, village.r), speed, world, at)
 	if path == null:
 		return {}
 	army.orders = orders
@@ -929,6 +942,7 @@ static func _march_to(server: LocalServer, world: Dictionary, army: Dictionary, 
 	army.leavesAt = null
 	army.returnsAt = null
 	server.schedule(world, int(army.arrivesAt), "army_arrive", {"armyId": army.id})
+	LocalIce.plan_army_ice(server, world, army, land, at)
 	return army
 
 
@@ -969,15 +983,17 @@ static func send_home(server: LocalServer, world: Dictionary, army: Dictionary, 
 	# halts where it waited for a fire on the way out.
 	army.path = LocalLogistics.without_halts(army.path)
 	var home := server.find_village(world, int(army.homeVillageId))
+	var land := LocalEnemyLands.army_land(server.data, world, at)
 	if not home.is_empty() and (int(army.path[0].q) != int(home.q) or int(army.path[0].r) != int(home.r)):
 		var speed := army_speed(server.data, army.units, home.state.bonuses) * LocalSupply.speed_factor(server.data, army if supplied(army) else null, at, world.speed)
-		army.path = LocalLogistics.road_route(server.data, LocalEnemyLands.army_land(server.data, world), Vector2i(home.q, home.r), Vector2i(army.targetQ, army.targetR), speed, world.speed, terrain_relief(server.data, army.units))
+		army.path = army_road(server.data, land, army.units, bool(army.get("crossIce", false)), Vector2i(home.q, home.r), Vector2i(army.targetQ, army.targetR), speed, world, at)
 	army.status = "returning"
 	army.battleId = null
 	army.wagonFortAt = null
 	army.leavesAt = at
 	army.returnsAt = at + int(army.path[-1].atMs)
 	server.schedule(world, int(army.returnsAt), "army_return", {"armyId": army.id})
+	LocalIce.plan_army_ice(server, world, army, land, at)
 	return army
 
 
@@ -1235,7 +1251,7 @@ static func send_army(server: LocalServer, world: Dictionary, village: Dictionar
 	return dispatch_army(server, world, {"homeVillageId": village.id, "targetVillageId": body.get("targetVillageId"),
 		"targetHex": Vector2i(int(target.q), int(target.r)) if target is Dictionary else null, "units": units, "orders": body.orders,
 		"withHero": body.get("withHero", false), "generalId": body.get("generalId"), "stance": body.get("stance"),
-		"returnHome": body.get("returnHome", false) == true, "grain": _whole_or_null(body.get("grain")), "at": now})
+		"returnHome": body.get("returnHome", false) == true, "crossIce": body.get("crossIce", false) == true, "grain": _whole_or_null(body.get("grain")), "at": now})
 
 
 static func _whole_or_null(value: Variant) -> Variant:
@@ -1557,6 +1573,7 @@ static func march_on(server: LocalServer, world: Dictionary, wave: Dictionary, c
 	server.schedule(world, int(late.arrivesAt), "wave_arrive", {"waveId": wave.id})
 	LocalHordes.plan_raids(server, world, wave, since_spawn)
 	plan_intercepts(server, world, wave, since_spawn + 1)
+	LocalIce.plan_wave_ice(server, world, wave, at)
 
 
 # --- Forts, roads and bridges --------------------------------------------------------
@@ -2264,7 +2281,7 @@ static func army_view(a: Dictionary) -> Dictionary:
 		"supply": a.get("supply"), "supplyAt": LocalTime.iso(a.supplyAt) if a.get("supplyAt") != null else null,
 		"hungrySince": LocalTime.iso(a.hungrySince) if a.get("hungrySince") != null else null,
 		"wagonFortAt": LocalTime.iso(a.wagonFortAt) if a.get("wagonFortAt") != null else null,
-		"returnHome": a.get("returnHome", false), "raid": a.get("raid"),
+		"returnHome": a.get("returnHome", false), "crossIce": a.get("crossIce", false), "raid": a.get("raid"),
 		"quarteredAt": LocalTime.iso(a.quarteredAt) if a.get("quarteredAt") != null else null,
 		"respond": a.get("respond", true), "post": a.get("post"), "groupId": a.get("groupId")}
 

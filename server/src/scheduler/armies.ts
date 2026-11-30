@@ -10,7 +10,7 @@ import type { Bonuses } from '../sim/research.js';
 import { combatants } from '../sim/scouting.js';
 import { wagonsIn } from '../sim/field.js';
 import { loadLand } from '../db/rivers.js';
-import type { Land } from '../sim/land.js';
+import { frozenLand, type Land } from '../sim/land.js';
 import { z } from 'zod';
 import type { GameData, Stance, TerrainId } from '../data/index.js';
 import { armiesAt, insertArmy, listArmies, loadArmy, saveArmy, setArmyLeaders, type Army, type ArmyPost } from '../db/armies.js';
@@ -51,6 +51,8 @@ import { fortAt, loadFort, markFortManned, setFortGrain, type Fort } from '../db
 import { listShipyards } from '../db/shipyards.js';
 import { grainCapacity } from '../sim/forts.js';
 import { enemyHexAt, withEnemyLands } from '../sim/enemyLands.js';
+import { iceUntil } from '../sim/ice.js';
+import { planArmyIce } from './ice.js';
 
 export const armyPayload = z.object({ armyId: z.number().int() });
 export type ArmyPayload = z.infer<typeof armyPayload>;
@@ -61,9 +63,17 @@ export async function terrainOf(client: DbClient, worldId: number): Promise<Land
 }
 
 // The land armies (and the leaders who leave them) walk: the world's, and the
-// enemy lands beyond its edge (sim/enemyLands.ts).
-export async function armyLand(client: DbClient, data: GameData, world: World): Promise<Land> {
-  return withEnemyLands(data, await loadLand(client, world.id), world);
+// enemy lands beyond its edge (sim/enemyLands.ts); setting out `at`, with
+// its lakes frozen in winter (sim/ice.ts).
+export async function armyLand(client: DbClient, data: GameData, world: World, at?: Date): Promise<Land> {
+  const land = withEnemyLands(data, await loadLand(client, world.id), world);
+  return at ? frozenLand(land, iceUntil(data, world, at)) : land;
+}
+
+// The road an army takes from `from` to `to` at `speed`, setting out `at`:
+// over frozen lakes when it is told to cross the ice.
+function armyRoad(data: GameData, land: Land, army: { units: Record<string, number>; crossIce: boolean }, from: Hex, to: Hex, speed: number, world: World, at: Date): PathStep[] {
+  return roadRoute(data, land, from, to, speed, world.speed, terrainRelief(data, army.units), army.crossIce ? at.getTime() : undefined);
 }
 
 export interface ArmyOrder {
@@ -82,6 +92,8 @@ export interface ArmyOrder {
   stance?: Stance | undefined;
   // It comes home by itself once its errand is done.
   returnHome?: boolean | undefined;
+  // It walks over frozen lakes in winter (seasons.json ice).
+  crossIce?: boolean | undefined;
   // Grain to take along, the sender's choice: at most what the troops can
   // carry and what the granary holds (absent: all they can carry, down to
   // the village's floor for armies).
@@ -149,7 +161,8 @@ export async function dispatchArmy(client: DbClient, data: GameData, world: Worl
   if (grain > 0) state = { ...state, ledger: spend(state.ledger, input.at, grainOnly(grain)) };
   const supplied: Supplied = { units, supply: grain, supplyAt: input.at, hungrySince: null };
   const speed = armySpeed(data, units, home.state.bonuses) * supplySpeedFactor(data, supplied, input.at, world.speed);
-  const path = roadRoute(data, await armyLand(client, data, world), hex(home.q, home.r), to, speed, world.speed, terrainRelief(data, units));
+  const land = await armyLand(client, data, world, input.at);
+  const path = armyRoad(data, land, { units, crossIce: input.crossIce ?? false }, hex(home.q, home.r), to, speed, world, input.at);
 
   let heroAccountId: number | null = null;
   if (input.withHero) {
@@ -180,6 +193,7 @@ export async function dispatchArmy(client: DbClient, data: GameData, world: Worl
     orders: input.orders,
     stance: input.stance ?? home.state.stance,
     returnHome: input.returnHome ?? false,
+    crossIce: input.crossIce ?? false,
     units,
     path,
     departsAt: input.at,
@@ -198,6 +212,7 @@ export async function dispatchArmy(client: DbClient, data: GameData, world: Worl
   await saveVillageState(client, home.id, state);
   const payload: ArmyPayload = { armyId: army.id };
   await scheduleEvent(client, world.id, army.arrivesAt, 'army_arrive', payload);
+  await planArmyIce(client, world, army, land, input.at);
   const fed = await planHunger(client, data, world, army, input.at);
   await notifyWorld(client, { worldId: world.id, type: 'village', villageId: home.id });
   await notifyWorld(client, { worldId: world.id, type: 'armies' });
@@ -234,7 +249,7 @@ export async function moveArmy(
   // A village of its owner's: it joins the garrison there unless `join` is
   // false (then it stands there as an army). `orders` overrides what it
   // does there (an army answering a battle reinforces).
-  to: { hex?: Hex | undefined; villageId?: number | undefined; join?: boolean | undefined; orders?: ArmyOrders | undefined },
+  to: { hex?: Hex | undefined; villageId?: number | undefined; join?: boolean | undefined; orders?: ArmyOrders | undefined; crossIce?: boolean | undefined },
   at: Date,
 ): Promise<Army> {
   // An army on the road can be turned too (not one in a battle).
@@ -274,7 +289,8 @@ export async function moveArmy(
     }
     throw new RuleError('They are already there');
   }
-  const land = await armyLand(client, data, world);
+  if (to.crossIce !== undefined) army = { ...army, crossIce: to.crossIce };
+  const land = await armyLand(client, data, world, at);
   let path: PathStep[];
   let departsAt = at;
   if (onTheRoad) {
@@ -284,12 +300,12 @@ export async function moveArmy(
     const speed = armySpeed(data, army.units, await ownerBonuses(client, army)) * supplySpeedFactor(data, fed, at, world.speed);
     const road = army.status === 'returning' ? reversedRoute(army.path) : army.path;
     departsAt = army.status === 'returning' ? army.leavesAt! : army.departsAt;
-    path = spliceRoute(road, at.getTime() - departsAt.getTime(), (from) => roadRoute(data, land, from, dest, speed, world.speed, terrainRelief(data, army.units)));
+    path = spliceRoute(road, at.getTime() - departsAt.getTime(), (from) => armyRoad(data, land, army, from, dest, speed, world, at));
   } else {
     army = await setOff(client, data, world, army, at);
     const fed = supplied(army);
     const speed = armySpeed(data, army.units, await ownerBonuses(client, army)) * supplySpeedFactor(data, fed, at, world.speed);
-    path = roadRoute(data, land, here, dest, speed, world.speed, terrainRelief(data, army.units));
+    path = armyRoad(data, land, army, here, dest, speed, world, at);
   }
   const moving: Army = {
     ...army,
@@ -308,6 +324,7 @@ export async function moveArmy(
   };
   await saveArmy(client, moving);
   await scheduleEvent(client, world.id, moving.arrivesAt, 'army_arrive', { armyId: army.id } satisfies ArmyPayload);
+  await planArmyIce(client, world, moving, land, at);
   return moving;
 }
 
@@ -682,10 +699,11 @@ export async function sendHome(client: DbClient, world: World, army: Army, at: D
   // (Without its halts: a wait for a fire on the way out isn't waited again.)
   let path = withoutHalts(army.path);
   const home = await loadVillage(client, army.homeVillageId).catch(() => null);
-  if (home && data && (path[0]!.q !== home.q || path[0]!.r !== home.r)) {
+  const land = data ? await armyLand(client, data, world, at) : null;
+  if (home && data && land && (path[0]!.q !== home.q || path[0]!.r !== home.r)) {
     const fed = supplied(army);
     const speed = armySpeed(data, army.units, home.state.bonuses) * supplySpeedFactor(data, fed, at, world.speed);
-    path = roadRoute(data, await armyLand(client, data, world), hex(home.q, home.r), hex(army.targetQ, army.targetR), speed, world.speed, terrainRelief(data, army.units));
+    path = armyRoad(data, land, army, hex(home.q, home.r), hex(army.targetQ, army.targetR), speed, world, at);
   }
   const back: Army = {
     ...army,
@@ -699,6 +717,7 @@ export async function sendHome(client: DbClient, world: World, army: Army, at: D
   await saveArmy(client, back);
   const payload: ArmyPayload = { armyId: army.id };
   await scheduleEvent(client, world.id, back.returnsAt!, 'army_return', payload);
+  if (land) await planArmyIce(client, world, back, land, at);
   return back;
 }
 
@@ -707,7 +726,8 @@ export async function sendHome(client: DbClient, world: World, army: Army, at: D
 async function marchTo(client: DbClient, data: GameData, world: World, army: Army, village: Village, orders: ArmyOrders, at: Date): Promise<Army> {
   const fed = supplied(army);
   const speed = armySpeed(data, army.units, await ownerBonuses(client, army)) * supplySpeedFactor(data, fed, at, world.speed);
-  const path = roadRoute(data, await armyLand(client, data, world), hex(army.targetQ, army.targetR), hex(village.q, village.r), speed, world.speed, terrainRelief(data, army.units));
+  const land = await armyLand(client, data, world, at);
+  const path = armyRoad(data, land, army, hex(army.targetQ, army.targetR), hex(village.q, village.r), speed, world, at);
   const moving: Army = {
     ...army,
     orders,
@@ -725,6 +745,7 @@ async function marchTo(client: DbClient, data: GameData, world: World, army: Arm
   };
   await saveArmy(client, moving);
   await scheduleEvent(client, world.id, moving.arrivesAt, 'army_arrive', { armyId: army.id } satisfies ArmyPayload);
+  await planArmyIce(client, world, moving, land, at);
   return moving;
 }
 

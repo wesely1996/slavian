@@ -5,6 +5,9 @@
 // always announced ahead.
 import { assignLeader } from './leaders.js';
 import { loadLand } from '../db/rivers.js';
+import { landAt, planWaveIce } from './ice.js';
+import { iceUntil } from '../sim/ice.js';
+import { frozenLand } from '../sim/land.js';
 import { z } from 'zod';
 import type { GameData, TerrainId } from '../data/index.js';
 import type { Front } from '../sim/mapgen.js';
@@ -152,7 +155,7 @@ export async function forecastMarches(client: DbClient, data: GameData, world: W
   for (const wave of scheduled) {
     try {
       const march = planMarch(data, {
-        terrain,
+        terrain: frozenLand(terrain, iceUntil(data, world, wave.spawnAt)),
         radius: world.radius ?? 0,
         wave: asPlanned(wave),
         villages,
@@ -199,7 +202,7 @@ export async function angerFront(client: DbClient, data: GameData, world: World,
 // after. With none to go to, it scatters.
 async function sendBand(client: DbClient, data: GameData, world: World, band: Wave, at: Date): Promise<void> {
   const horde = await loadWave(client, band.bandOf!);
-  const terrain = await loadLand(client, world.id);
+  const terrain = await landAt(client, data, world, at);
   const targets: Target[] = (await listVillages(client, world.id))
     .filter((v) => !v.ruin && v.ownerAccountId !== null && v.id !== horde.targetVillageId)
     .map((v) => ({ id: v.id, cell: hex(v.q, v.r) }));
@@ -214,6 +217,7 @@ async function sendBand(client: DbClient, data: GameData, world: World, band: Wa
       composition: band.composition,
       rng: rngFor(world.seed, band.index, 0x7b),
       startMs: 0,
+      baseAt: band.spawnAt.getTime(),
       worldSpeed: world.speed,
     });
     if (route) march = { spawn: from, targetVillageId: route.targetVillageId, path: route.path, arrivesAt: new Date(at.getTime() + route.arrivesMs) };
@@ -234,6 +238,7 @@ async function sendBand(client: DbClient, data: GameData, world: World, band: Wa
   await scheduleEvent(client, world.id, (await loadWave(client, band.id)).arrivesAt!, 'wave_arrive', payload);
   await planRaids(client, data, world, band.id);
   await planIntercepts(client, world, band.id);
+  await planWaveIce(client, data, world, band.id, at);
   await planWaveWarning(client, data, world, band.id, at);
   await notifyWorld(client, { worldId: world.id, type: 'waves' });
 }
@@ -248,7 +253,7 @@ async function sendErrand(client: DbClient, data: GameData, world: World, wave: 
   const target: Target = village && !village.ruin ? { id: village.id, cell: hex(village.q, village.r) } : { id: null, cell: hex(0, 0) };
   let march: March | null = null;
   try {
-    march = planMarch(data, { terrain: await loadLand(client, world.id), radius: world.radius ?? 0, wave: asPlanned(wave), villages: [], seed: world.seed, departAt: at, worldSpeed: world.speed, targets: [target] });
+    march = planMarch(data, { terrain: await landAt(client, data, world, at), radius: world.radius ?? 0, wave: asPlanned(wave), villages: [], seed: world.seed, departAt: at, worldSpeed: world.speed, targets: [target] });
   } catch {
     march = null;
   }
@@ -262,6 +267,7 @@ async function sendErrand(client: DbClient, data: GameData, world: World, wave: 
   await scheduleEvent(client, world.id, (await loadWave(client, wave.id)).arrivesAt!, 'wave_arrive', { waveId: wave.id } satisfies WavePayload);
   await planRaids(client, data, world, wave.id);
   await planIntercepts(client, world, wave.id);
+  await planWaveIce(client, data, world, wave.id, at);
   await planWaveWarning(client, data, world, wave.id, at);
   await notifyWorld(client, { worldId: world.id, type: 'waves' });
 }
@@ -286,13 +292,14 @@ async function sendFromHex(client: DbClient, data: GameData, world: World, wave:
       : villages.filter((v) => !v.ruin && v.ownerAccountId !== null).map((v) => ({ id: v.id, cell: hex(v.q, v.r) }));
   const route = targets.length
     ? routeFrom(data, {
-        terrain: await loadLand(client, world.id),
+        terrain: await landAt(client, data, world, at),
         from,
         targets,
         front: wave.front,
         composition: wave.composition,
         rng: rngFor(world.seed, wave.index, wave.errand!.kind === 'fled' ? 0xf7 : 0xa7),
         startMs: 0,
+        baseAt: at.getTime(),
         worldSpeed: world.speed,
       })
     : null;
@@ -307,6 +314,7 @@ async function sendFromHex(client: DbClient, data: GameData, world: World, wave:
   await scheduleEvent(client, world.id, (await loadWave(client, wave.id)).arrivesAt!, 'wave_arrive', { waveId: wave.id } satisfies WavePayload);
   await planRaids(client, data, world, wave.id);
   await planIntercepts(client, world, wave.id);
+  await planWaveIce(client, data, world, wave.id, at);
   await planWaveWarning(client, data, world, wave.id, at);
   await notifyWorld(client, { worldId: world.id, type: 'waves' });
 }
@@ -327,7 +335,7 @@ export const waveHandlers: HandlerRegistry = {
 
     // Old memories fade as a new horde sets out.
     await decayFear(client, world.id, data.horde.fear.decayPerWave, data.horde.fear.minimum);
-    const terrain = await loadLand(client, world.id);
+    const terrain = await landAt(client, data, world, event.dueAt);
     const all = await listVillages(client, world.id);
     const villages = all.filter((v) => !v.ruin).map((v) => ({ id: v.id, q: v.q, r: v.r }));
     const march = planMarch(data, {
@@ -346,6 +354,7 @@ export const waveHandlers: HandlerRegistry = {
     await scheduleEvent(client, world.id, (await loadWave(client, wave.id)).arrivesAt!, 'wave_arrive', payload);
     await planRaids(client, data, world, wave.id);
     await planIntercepts(client, world, wave.id);
+    await planWaveIce(client, data, world, wave.id, event.dueAt);
     await planWaveWarning(client, data, world, wave.id, event.dueAt);
 
     // After Ritual Night is called, no more waves are announced.

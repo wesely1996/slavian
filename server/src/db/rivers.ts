@@ -105,7 +105,8 @@ export async function loadLand(client: DbClient, worldId: number): Promise<Land>
   const blocked = rivers.filter((e) => e.crossing !== 'standing').map((e) => edgeKey(e.a, e.b));
   const roads = await standingRoads(client, worldId);
   const damaged = await damagedRoads(client, worldId);
-  const lanes = (await listShipyards(client, worldId)).filter((s) => s.kind === 'boat' && s.status === 'done').flatMap((s) => riverLanes(rivers, s.edge, terrain));
+  const boats = (await listShipyards(client, worldId)).filter((s) => s.kind === 'boat' && s.status === 'done');
+  const lanes = boats.flatMap((s) => riverLanes(rivers, s.edge, terrain));
   const burning = (await listTerraforms(client, worldId)).filter((t) => t.action === 'burn').map((t) => hexKey(t.cell));
   // Forts an army holds (stationed there), or their defenders: their zone of control.
   const held = new Set(
@@ -122,7 +123,10 @@ export async function loadLand(client: DbClient, worldId: number): Promise<Land>
     const key = edgeKey(w.a, w.b);
     walls.set(key, [...(walls.get(key) ?? []), { gate: w.kind === 'gate', tier: w.tier, enemy: w.front !== null }]);
   }
-  const land = withWalls(landOf(terrain, blocked, roads, lanes, burning, damaged, forts), walls);
+  const land = withWalls(Object.assign(landOf(terrain, blocked, roads, lanes, burning, damaged, forts), {
+    // Frozen lakes: each boat on its own river alone.
+    iceLanes: new Set(boats.flatMap((s) => riverLanes(rivers, s.edge))),
+  }), walls);
   // Blessed by the water god: every river's banks are travelled the faster.
   const { rows } = await client.query<{ water: string | null }>("SELECT blessings->>'water' AS water FROM worlds WHERE id = $1", [worldId]);
   return rows[0]?.water ? blessLand(land, riverBanks(rivers)) : land;

@@ -445,7 +445,7 @@ func _route(world: Dictionary, method: String, parts: PackedStringArray, body: D
 			"move":
 				# Only where it goes, and whether it joins a garrison there.
 				var asked := {}
-				for key in ["target", "villageId", "join"]:
+				for key in ["target", "villageId", "join", "crossIce"]:
 					if body is Dictionary and body.has(key):
 						asked[key] = body[key]
 				moved = LocalArmies.move(self, world, found, asked, now)
@@ -1596,7 +1596,7 @@ func _forecasts(world: Dictionary) -> Dictionary:
 			villages.append({"id": v.id, "q": v.q, "r": v.r})
 	var fear := LocalHordes.fear_of(self, world)
 	for w in scheduled:
-		var march := LocalHordes.plan_march(data, land, w, villages, int(world.seed), int(w.spawnAt), world.speed, fear, null, LocalHordes.outpost_sites(world))
+		var march := LocalHordes.plan_march(data, LocalLand.frozen_land(land, LocalIce.ice_until(data, world, int(w.spawnAt))), w, villages, int(world.seed), int(w.spawnAt), world.speed, fear, null, LocalHordes.outpost_sites(world))
 		if not march.is_empty():
 			out[w.id] = LocalHordes.hold_for_quiet(world, int(w.spawnAt), march)
 	return out
@@ -1948,3 +1948,11 @@ static func _decode(value: Variant) -> Variant:
 	if value is float and value == floorf(value) and absf(value) < 9.0e15:
 		return int(value)
 	return value
+
+
+func _on_army_ice(world: Dictionary, event: Dictionary, changed: Array) -> void:
+	LocalIce.on_army_ice(self, world, event, changed)
+
+
+func _on_wave_ice(world: Dictionary, event: Dictionary, changed: Array) -> void:
+	LocalIce.on_wave_ice(self, world, event, changed)
