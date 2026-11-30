@@ -1323,7 +1323,7 @@
       "front": "south",
       "status": "scheduled",
       "threat": "Low",
-      "spawnAt": "2026-06-01T11:20:09.600Z",
+      "spawnAt": "2026-06-01T11:19:48.000Z",
       "spawn": null,
       "targetVillageId": null,
       "path": null,
@@ -1394,7 +1394,77 @@
          187200
         ]
        ],
-       "arrivesAt": "2026-06-01T11:23:16.800Z"
+       "arrivesAt": "2026-06-01T11:22:55.200Z"
+      }
+     },
+     {
+      "id": 4,
+      "index": 3,
+      "front": "south",
+      "status": "scheduled",
+      "threat": "Low",
+      "spawnAt": "2026-06-01T11:45:06.750Z",
+      "spawn": null,
+      "targetVillageId": null,
+      "path": null,
+      "arrivesAt": null,
+      "endsAt": null,
+      "rampageEndsAt": null,
+      "struck": [],
+      "ritual": false,
+      "leaderId": null,
+      "hatred": 0,
+      "bandOf": null,
+      "errand": null,
+      "forecast": {
+       "spawn": {
+        "q": -9,
+        "r": 7
+       },
+       "targetVillageId": 1,
+       "path": [
+        [
+         -9,
+         7,
+         0
+        ],
+        [
+         -8,
+         6,
+         28800
+        ],
+        [
+         -7,
+         6,
+         57600
+        ],
+        [
+         -6,
+         5,
+         86400
+        ],
+        [
+         -5,
+         4,
+         115200
+        ],
+        [
+         -4,
+         3,
+         144000
+        ],
+        [
+         -3,
+         2,
+         158400
+        ],
+        [
+         -2,
+         2,
+         187200
+        ]
+       ],
+       "arrivesAt": "2026-06-01T11:48:13.950Z"
       }
      }
     ],
@@ -4482,7 +4552,7 @@
       "front": "south",
       "status": "scheduled",
       "threat": "Low",
-      "spawnAt": "2026-06-01T11:20:09.600Z",
+      "spawnAt": "2026-06-01T11:19:48.000Z",
       "spawn": null,
       "targetVillageId": null,
       "path": null,
@@ -4553,12 +4623,82 @@
          187200
         ]
        ],
-       "arrivesAt": "2026-06-01T11:23:16.800Z"
+       "arrivesAt": "2026-06-01T11:22:55.200Z"
       }
      },
      {
       "id": 4,
-      "index": 2,
+      "index": 3,
+      "front": "south",
+      "status": "scheduled",
+      "threat": "Low",
+      "spawnAt": "2026-06-01T11:45:06.750Z",
+      "spawn": null,
+      "targetVillageId": null,
+      "path": null,
+      "arrivesAt": null,
+      "endsAt": null,
+      "rampageEndsAt": null,
+      "struck": [],
+      "ritual": false,
+      "leaderId": null,
+      "hatred": 0,
+      "bandOf": null,
+      "errand": null,
+      "forecast": {
+       "spawn": {
+        "q": -9,
+        "r": 7
+       },
+       "targetVillageId": 1,
+       "path": [
+        [
+         -9,
+         7,
+         0
+        ],
+        [
+         -8,
+         6,
+         28800
+        ],
+        [
+         -7,
+         6,
+         57600
+        ],
+        [
+         -6,
+         5,
+         86400
+        ],
+        [
+         -5,
+         4,
+         115200
+        ],
+        [
+         -4,
+         3,
+         144000
+        ],
+        [
+         -3,
+         2,
+         158400
+        ],
+        [
+         -2,
+         2,
+         187200
+        ]
+       ],
+       "arrivesAt": "2026-06-01T11:48:13.950Z"
+      }
+     },
+     {
+      "id": 5,
+      "index": 3,
       "front": "north",
       "status": "scheduled",
       "threat": "Moderate",
@@ -4573,75 +4713,70 @@
       "ritual": false,
       "leaderId": null,
       "hatred": 0,
-      "bandOf": 3,
+      "bandOf": 4,
       "errand": {
        "kind": "bridge",
        "target": 1
       },
       "forecast": {
        "spawn": {
-        "q": 0,
-        "r": -10
+        "q": -1,
+        "r": -8
        },
        "targetVillageId": null,
        "path": [
         [
-         0,
-         -10,
+         -1,
+         -8,
          0
         ],
         [
-         0,
-         -9,
-         43200
-        ],
-        [
-         0,
-         -8,
-         72000
+         -1,
+         -7,
+         14400
         ],
         [
          0,
          -7,
-         86400
+         28800
         ],
         [
          0,
          -6,
-         100800
+         43200
         ],
         [
          0,
          -5,
-         115200
+         57600
         ],
         [
          0,
          -4,
-         129600
+         72000
         ],
         [
          0,
          -3,
-         144000
+         86400
         ],
         [
          0,
          -2,
-         158400
+         100800
         ],
         [
          0,
          -1,
-         172800
+         115200
         ],
         [
          0,
          0,
-         187200
+         129600
         ]
        ],
-       "arrivesAt": "2026-06-01T08:54:19.200Z"
+       "arrivesAt": "2026-06-01T08:53:21.600Z"
       }
      }
     ],
@@ -7666,7 +7801,7 @@
       "front": "south",
       "status": "scheduled",
       "threat": "Low",
-      "spawnAt": "2026-06-01T11:20:09.600Z",
+      "spawnAt": "2026-06-01T11:19:48.000Z",
       "spawn": null,
       "targetVillageId": null,
       "path": null,
@@ -7737,96 +7872,156 @@
          187200
         ]
        ],
-       "arrivesAt": "2026-06-01T11:23:16.800Z"
+       "arrivesAt": "2026-06-01T11:22:55.200Z"
       }
      },
      {
       "id": 4,
-      "index": 2,
+      "index": 3,
+      "front": "south",
+      "status": "scheduled",
+      "threat": "Low",
+      "spawnAt": "2026-06-01T11:45:06.750Z",
+      "spawn": null,
+      "targetVillageId": null,
+      "path": null,
+      "arrivesAt": null,
+      "endsAt": null,
+      "rampageEndsAt": null,
+      "struck": [],
+      "ritual": false,
+      "leaderId": null,
+      "hatred": 0,
+      "bandOf": null,
+      "errand": null,
+      "forecast": {
+       "spawn": {
+        "q": -9,
+        "r": 7
+       },
+       "targetVillageId": 1,
+       "path": [
+        [
+         -9,
+         7,
+         0
+        ],
+        [
+         -8,
+         6,
+         28800
+        ],
+        [
+         -7,
+         6,
+         57600
+        ],
+        [
+         -6,
+         5,
+         86400
+        ],
+        [
+         -5,
+         4,
+         115200
+        ],
+        [
+         -4,
+         3,
+         144000
+        ],
+        [
+         -3,
+         2,
+         158400
+        ],
+        [
+         -2,
+         2,
+         187200
+        ]
+       ],
+       "arrivesAt": "2026-06-01T11:48:13.950Z"
+      }
+     },
+     {
+      "id": 5,
+      "index": 3,
       "front": "north",
       "status": "battling",
       "threat": "Moderate",
       "spawnAt": "2026-06-01T08:51:12.000Z",
       "spawn": {
-       "q": 0,
-       "r": -10
+       "q": -1,
+       "r": -8
       },
       "targetVillageId": 1,
       "path": [
        [
-        0,
-        -10,
+        -1,
+        -8,
         0
        ],
        [
-        0,
-        -9,
+        -1,
+        -7,
+        14400
+       ],
+       [
+        -1,
+        -6,
+        28800
+       ],
+       [
+        -1,
+        -5,
         43200
        ],
        [
-        0,
-        -8,
-        72000
-       ],
-       [
-        0,
-        -7,
-        86400
-       ],
-       [
-        0,
-        -6,
-        100800
-       ],
-       [
-        0,
-        -5,
-        115200
-       ],
-       [
-        0,
+        -1,
         -4,
-        129600
+        57600
        ],
        [
         -1,
         -3,
-        144000
+        72000
        ],
        [
         -1,
         -2,
-        158400
+        86400
        ],
        [
         -2,
         -1,
-        172800
+        100800
        ],
        [
         -2,
         0,
-        187200
+        115200
        ],
        [
         -2,
         1,
-        201600
+        129600
        ],
        [
         -2,
         2,
-        230400
+        158400
        ]
       ],
-      "arrivesAt": "2026-06-01T08:55:02.400Z",
+      "arrivesAt": "2026-06-01T08:53:50.400Z",
       "endsAt": null,
-      "rampageEndsAt": "2026-06-01T09:16:38.400Z",
+      "rampageEndsAt": "2026-06-01T09:15:26.400Z",
       "struck": [],
       "ritual": false,
       "leaderId": null,
       "hatred": 0,
-      "bandOf": 3,
+      "bandOf": 4,
       "errand": {
        "kind": "bridge",
        "target": 1
@@ -7841,7 +8036,7 @@
       "id": 1,
       "front": "north",
       "leaderId": null,
-      "waveId": 4,
+      "waveId": 5,
       "campId": null,
       "siteId": null,
       "villageId": 1,
@@ -7859,13 +8054,13 @@
       "attackerStance": "offensive",
       "attackerInitial": {
        "rusalka": 3,
-       "grey_wolf": 9,
-       "leshy_thrall": 3
+       "grey_wolf": 8,
+       "leshy_thrall": 4
       },
       "attackerNow": {
        "rusalka": 3,
-       "grey_wolf": 9,
-       "leshy_thrall": 3
+       "grey_wolf": 8,
+       "leshy_thrall": 4
       },
       "defenderInitial": {
        "spearman": 4
@@ -7873,7 +8068,7 @@
       "rounds": [],
       "loot": null,
       "decision": null,
-      "startedAt": "2026-06-01T08:55:02.400Z",
+      "startedAt": "2026-06-01T08:53:50.400Z",
       "endedAt": null
      }
     ],
@@ -10754,7 +10949,7 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 992.5,
+        "iron": 987.5,
         "wood": 1000,
         "grain": 1000,
         "stone": 1000
@@ -10771,98 +10966,88 @@
         "grain": 1000,
         "stone": 1000
        },
-       "settledAt": "2026-06-01T09:05:02.400Z"
+       "settledAt": "2026-06-01T09:03:50.400Z"
       }
      }
     ],
     "waves": [
      {
-      "id": 4,
-      "index": 2,
+      "id": 5,
+      "index": 3,
       "front": "north",
       "status": "battling",
       "threat": "Moderate",
       "spawnAt": "2026-06-01T08:51:12.000Z",
       "spawn": {
-       "q": 0,
-       "r": -10
+       "q": -1,
+       "r": -8
       },
       "targetVillageId": 1,
       "path": [
        [
-        0,
-        -10,
+        -1,
+        -8,
         0
        ],
        [
-        0,
-        -9,
+        -1,
+        -7,
+        14400
+       ],
+       [
+        -1,
+        -6,
+        28800
+       ],
+       [
+        -1,
+        -5,
         43200
        ],
        [
-        0,
-        -8,
-        72000
-       ],
-       [
-        0,
-        -7,
-        86400
-       ],
-       [
-        0,
-        -6,
-        100800
-       ],
-       [
-        0,
-        -5,
-        115200
-       ],
-       [
-        0,
+        -1,
         -4,
-        129600
+        57600
        ],
        [
         -1,
         -3,
-        144000
+        72000
        ],
        [
         -1,
         -2,
-        158400
+        86400
        ],
        [
         -2,
         -1,
-        172800
+        100800
        ],
        [
         -2,
         0,
-        187200
+        115200
        ],
        [
         -2,
         1,
-        201600
+        129600
        ],
        [
         -2,
         2,
-        230400
+        158400
        ]
       ],
-      "arrivesAt": "2026-06-01T08:55:02.400Z",
+      "arrivesAt": "2026-06-01T08:53:50.400Z",
       "endsAt": null,
-      "rampageEndsAt": "2026-06-01T09:16:38.400Z",
+      "rampageEndsAt": "2026-06-01T09:15:26.400Z",
       "struck": [],
       "ritual": false,
       "leaderId": null,
       "hatred": 0,
-      "bandOf": 3,
+      "bandOf": 4,
       "errand": {
        "kind": "bridge",
        "target": 1
@@ -10870,8 +11055,8 @@
       "forecast": null
      },
      {
-      "id": 5,
-      "index": 3,
+      "id": 6,
+      "index": 4,
       "front": "north",
       "status": "scheduled",
       "threat": "Moderate",
@@ -10890,68 +11075,73 @@
       "errand": null,
       "forecast": {
        "spawn": {
-        "q": -1,
-        "r": -8
+        "q": 7,
+        "r": -9
        },
        "targetVillageId": null,
        "path": [
         [
-         -1,
-         -8,
+         7,
+         -9,
          0
         ],
         [
-         -1,
-         -7,
+         6,
+         -8,
          14400
         ],
         [
-         0,
-         -7,
+         5,
+         -8,
          28800
         ],
         [
-         0,
-         -6,
+         4,
+         -7,
          43200
         ],
         [
-         0,
-         -5,
+         3,
+         -6,
          57600
         ],
         [
-         0,
-         -4,
+         2,
+         -5,
          72000
         ],
         [
-         0,
-         -3,
+         1,
+         -4,
          86400
         ],
         [
          0,
-         -2,
+         -3,
          100800
         ],
         [
          0,
-         -1,
+         -2,
          115200
         ],
         [
          0,
-         0,
+         -1,
          129600
+        ],
+        [
+         0,
+         0,
+         144000
         ]
        ],
-       "arrivesAt": "2026-06-01T09:13:45.600Z"
+       "arrivesAt": "2026-06-01T09:14:00.000Z"
       }
      },
      {
-      "id": 6,
-      "index": 4,
+      "id": 7,
+      "index": 5,
       "front": "south",
       "status": "scheduled",
       "threat": "Moderate",
@@ -10970,53 +11160,63 @@
       "errand": null,
       "forecast": {
        "spawn": {
-        "q": -2,
-        "r": 9
+        "q": -9,
+        "r": 10
        },
        "targetVillageId": 1,
        "path": [
         [
-         -2,
-         9,
+         -9,
+         10,
          0
         ],
         [
-         -2,
-         8,
-         14400
-        ],
-        [
-         -2,
-         7,
+         -8,
+         9,
          28800
         ],
         [
-         -2,
-         6,
-         43200
-        ],
-        [
-         -2,
-         5,
+         -7,
+         8,
          57600
         ],
         [
-         -2,
+         -6,
+         7,
+         86400
+        ],
+        [
+         -5,
+         7,
+         100800
+        ],
+        [
+         -4,
+         6,
+         115200
+        ],
+        [
+         -3,
+         5,
+         129600
+        ],
+        [
+         -3,
          4,
-         72000
+         144000
         ],
         [
          -2,
          3,
-         86400
+         158400
         ],
         [
          -2,
          2,
-         115200
+         187200
         ]
        ],
-       "arrivesAt": "2026-06-01T09:13:31.200Z"
+       "arrivesAt": "2026-06-01T09:14:43.200Z"
       }
      }
     ],
@@ -11027,7 +11227,7 @@
       "id": 1,
       "front": "north",
       "leaderId": null,
-      "waveId": 4,
+      "waveId": 5,
       "campId": null,
       "siteId": null,
       "villageId": 1,
@@ -11045,20 +11245,20 @@
       "attackerStance": "offensive",
       "attackerInitial": {
        "rusalka": 3,
-       "grey_wolf": 9,
-       "leshy_thrall": 3
+       "grey_wolf": 8,
+       "leshy_thrall": 4
       },
       "attackerNow": {
        "rusalka": 3,
-       "grey_wolf": 9,
-       "leshy_thrall": 3
+       "grey_wolf": 8,
+       "leshy_thrall": 4
       },
       "defenderInitial": {
        "spearman": 4
       },
       "rounds": [
        {
-        "at": "2026-06-01T09:05:02.400Z",
+        "at": "2026-06-01T09:03:50.400Z",
         "round": 1,
         "attackerLeft": 15,
         "defenderLeft": 4,
@@ -11068,7 +11268,7 @@
       ],
       "loot": null,
       "decision": null,
-      "startedAt": "2026-06-01T08:55:02.400Z",
+      "startedAt": "2026-06-01T08:53:50.400Z",
       "endedAt": null
      }
     ],
@@ -13958,7 +14158,7 @@
       "away": {},
       "stance": "balanced",
       "maneuver": "encircle",
-      "besieged": false,
+      "besieged": true,
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
@@ -13974,10 +14174,10 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 700,
-        "wood": 680,
-        "grain": 700,
-        "stone": 740
+        "iron": 940,
+        "wood": 930,
+        "grain": 940,
+        "stone": 960
        },
        "ratesPerHour": {
         "iron": 150,
@@ -13991,7 +14191,7 @@
         "grain": 1000,
         "stone": 1000
        },
-       "settledAt": "2026-06-01T09:15:36.000Z"
+       "settledAt": "2026-06-01T09:14:00.000Z"
       }
      }
     ],
@@ -14002,12 +14202,12 @@
       "front": "north",
       "status": "battling",
       "threat": "Moderate",
-      "spawnAt": "2026-06-01T09:11:36.000Z",
+      "spawnAt": "2026-06-01T08:51:12.000Z",
       "spawn": {
        "q": -1,
        "r": -8
       },
-      "targetVillageId": null,
+      "targetVillageId": 1,
       "path": [
        [
         -1,
@@ -14020,49 +14220,137 @@
         14400
        ],
        [
-        0,
-        -7,
+        -1,
+        -6,
         28800
        ],
        [
-        0,
-        -6,
+        -1,
+        -5,
         43200
        ],
        [
-        0,
-        -5,
+        -1,
+        -4,
         57600
        ],
        [
-        0,
-        -4,
+        -1,
+        -3,
         72000
        ],
        [
+        -1,
+        -2,
+        86400
+       ],
+       [
+        -2,
+        -1,
+        100800
+       ],
+       [
+        -2,
         0,
-        -3,
+        115200
+       ],
+       [
+        -2,
+        1,
+        129600
+       ],
+       [
+        -2,
+        2,
+        158400
+       ]
+      ],
+      "arrivesAt": "2026-06-01T08:53:50.400Z",
+      "endsAt": null,
+      "rampageEndsAt": "2026-06-01T09:15:26.400Z",
+      "struck": [],
+      "ritual": false,
+      "leaderId": null,
+      "hatred": 0,
+      "bandOf": 4,
+      "errand": {
+       "kind": "bridge",
+       "target": 1
+      },
+      "forecast": null
+     },
+     {
+      "id": 6,
+      "index": 4,
+      "front": "north",
+      "status": "battling",
+      "threat": "Moderate",
+      "spawnAt": "2026-06-01T09:11:36.000Z",
+      "spawn": {
+       "q": 7,
+       "r": -9
+      },
+      "targetVillageId": null,
+      "path": [
+       [
+        7,
+        -9,
+        0
+       ],
+       [
+        6,
+        -8,
+        14400
+       ],
+       [
+        5,
+        -8,
+        28800
+       ],
+       [
+        4,
+        -7,
+        43200
+       ],
+       [
+        3,
+        -6,
+        57600
+       ],
+       [
+        2,
+        -5,
+        72000
+       ],
+       [
+        1,
+        -4,
         86400
        ],
        [
         0,
-        -2,
+        -3,
         100800
        ],
        [
         0,
-        -1,
+        -2,
         115200
        ],
        [
         0,
-        0,
+        -1,
         129600
+       ],
+       [
+        0,
+        0,
+        144000
        ]
       ],
-      "arrivesAt": "2026-06-01T09:13:45.600Z",
+      "arrivesAt": "2026-06-01T09:14:00.000Z",
       "endsAt": null,
-      "rampageEndsAt": "2026-06-01T09:35:21.600Z",
+      "rampageEndsAt": "2026-06-01T09:35:36.000Z",
       "struck": [],
       "ritual": true,
       "leaderId": 1,
@@ -14079,7 +14367,7 @@
       "id": 2,
       "front": "north",
       "leaderId": 1,
-      "waveId": 5,
+      "waveId": 6,
       "campId": null,
       "siteId": null,
       "villageId": null,
@@ -14089,49 +14377,43 @@
        "home": {
         "initial": {
          "archer": 12,
-         "spearman": 24
+         "spearman": 25
         }
        },
        "guard": {
         "archer": 12,
-        "spearman": 24
+        "spearman": 25
        },
        "holyCity": true
       },
       "status": "ongoing",
       "round": 0,
-      "attackerStance": "offensive",
+      "attackerStance": "balanced",
       "attackerInitial": {
-       "zealot": 13,
-       "rusalka": 8,
-       "grey_wolf": 19,
-       "crossbowman": 6,
-       "leshy_thrall": 8,
-       "sergeant_rider": 3
+       "rusalka": 5,
+       "grey_wolf": 10,
+       "leshy_thrall": 5
       },
       "attackerNow": {
-       "zealot": 13,
-       "rusalka": 8,
-       "grey_wolf": 19,
-       "crossbowman": 6,
-       "leshy_thrall": 8,
-       "sergeant_rider": 3
+       "rusalka": 5,
+       "grey_wolf": 10,
+       "leshy_thrall": 5
       },
       "defenderInitial": {
        "archer": 12,
-       "spearman": 24
+       "spearman": 25
       },
       "rounds": [],
       "loot": null,
       "decision": null,
-      "startedAt": "2026-06-01T09:13:45.600Z",
+      "startedAt": "2026-06-01T09:14:00.000Z",
       "endedAt": null
      },
      {
       "id": 1,
       "front": "north",
       "leaderId": null,
-      "waveId": 4,
+      "waveId": 5,
       "campId": null,
       "siteId": null,
       "villageId": 1,
@@ -14155,23 +14437,23 @@
         }
        }
       },
-      "status": "raided",
+      "status": "ongoing",
       "round": 2,
       "attackerStance": "offensive",
       "attackerInitial": {
        "zealot": 13,
        "rusalka": 3,
-       "grey_wolf": 9,
+       "grey_wolf": 8,
        "crossbowman": 6,
-       "leshy_thrall": 3,
+       "leshy_thrall": 4,
        "sergeant_rider": 3
       },
       "attackerNow": {
        "zealot": 13,
        "rusalka": 3,
-       "grey_wolf": 9,
+       "grey_wolf": 7,
        "crossbowman": 6,
-       "leshy_thrall": 3,
+       "leshy_thrall": 4,
        "sergeant_rider": 3
       },
       "defenderInitial": {
@@ -14179,7 +14461,7 @@
       },
       "rounds": [
        {
-        "at": "2026-06-01T09:05:02.400Z",
+        "at": "2026-06-01T09:03:50.400Z",
         "round": 1,
         "attackerLeft": 15,
         "defenderLeft": 4,
@@ -14187,34 +14469,26 @@
         "defenderLosses": {}
        },
        {
-        "at": "2026-06-01T09:15:02.400Z",
+        "at": "2026-06-01T09:13:50.400Z",
         "round": 2,
         "maneuver": {
          "by": "attacker",
          "kind": "encircle"
         },
-        "attackerLeft": 37,
-        "defenderLeft": 0,
-        "attackerLosses": {},
+        "attackerLeft": 14,
+        "defenderLeft": 2,
+        "attackerLosses": {
+         "grey_wolf": 1
+        },
         "defenderLosses": {
-         "spearman": 4
+         "spearman": 2
         }
        }
       ],
-      "loot": {
-       "iron": 180,
-       "wood": 180,
-       "grain": 180,
-       "stone": 180
-      },
-      "decision": {
-       "choice": "raid",
-       "reasons": [
-        "an early raiding party"
-       ]
-      },
-      "startedAt": "2026-06-01T08:55:02.400Z",
-      "endedAt": "2026-06-01T09:15:02.400Z"
+      "loot": null,
+      "decision": null,
+      "startedAt": "2026-06-01T08:53:50.400Z",
+      "endedAt": null
      }
     ],
     "raids": [],
@@ -14225,7 +14499,7 @@
       "accountId": 1,
       "kind": "dobrynya",
       "name": "Dobrynya",
-      "status": "wounded",
+      "status": "home",
       "villageId": 1,
       "armyId": null,
       "level": 1,
@@ -14239,7 +14513,7 @@
       "path": null,
       "departsAt": null,
       "arrivesAt": null,
-      "woundedUntil": "2026-06-01T09:24:38.400Z",
+      "woundedUntil": null,
       "quest": null,
       "offers": [
        {
@@ -14281,8 +14555,8 @@
      {
       "id": 1,
       "front": "north",
-      "name": "Vyrgan",
-      "title": "Vyrgan the Hungry",
+      "name": "Likhoman",
+      "title": "Likhoman the Hungry",
       "level": 1,
       "xp": 0,
       "xpToNext": 20,
@@ -14306,8 +14580,8 @@
      {
       "id": 2,
       "front": "south",
-      "name": "Ulrich",
-      "title": "Brother Ulrich",
+      "name": "Siegfried",
+      "title": "Brother Siegfried",
       "level": 1,
       "xp": 0,
       "xpToNext": 20,
@@ -14480,7 +14754,7 @@
      {
       "accountId": 1,
       "achievement": "hordes_united",
-      "earnedAt": "2026-06-01T09:13:31.200Z"
+      "earnedAt": "2026-06-01T09:14:43.200Z"
      }
     ],
     "shipyards": [
@@ -17220,10 +17494,10 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 727.5,
-        "wood": 762.5,
-        "grain": 763.4333333333333,
-        "stone": 795
+        "iron": 682,
+        "wood": 706,
+        "grain": 717.0999999999999,
+        "stone": 760
        },
        "ratesPerHour": {
         "iron": 150,
@@ -17243,72 +17517,77 @@
     ],
     "waves": [
      {
-      "id": 5,
-      "index": 3,
+      "id": 6,
+      "index": 4,
       "front": "north",
       "status": "battling",
       "threat": "Moderate",
       "spawnAt": "2026-06-01T09:11:36.000Z",
       "spawn": {
-       "q": -1,
-       "r": -8
+       "q": 7,
+       "r": -9
       },
       "targetVillageId": null,
       "path": [
        [
-        -1,
-        -8,
+        7,
+        -9,
         0
        ],
        [
-        -1,
-        -7,
+        6,
+        -8,
         14400
        ],
        [
-        0,
-        -7,
+        5,
+        -8,
         28800
        ],
        [
-        0,
-        -6,
+        4,
+        -7,
         43200
        ],
        [
-        0,
-        -5,
+        3,
+        -6,
         57600
        ],
        [
-        0,
-        -4,
+        2,
+        -5,
         72000
        ],
        [
-        0,
-        -3,
+        1,
+        -4,
         86400
        ],
        [
         0,
-        -2,
+        -3,
         100800
        ],
        [
         0,
-        -1,
+        -2,
         115200
        ],
        [
         0,
-        0,
+        -1,
         129600
+       ],
+       [
+        0,
+        0,
+        144000
        ]
       ],
-      "arrivesAt": "2026-06-01T09:13:45.600Z",
+      "arrivesAt": "2026-06-01T09:14:00.000Z",
       "endsAt": null,
-      "rampageEndsAt": "2026-06-01T09:35:21.600Z",
+      "rampageEndsAt": "2026-06-01T09:35:36.000Z",
       "struck": [],
       "ritual": true,
       "leaderId": 1,
@@ -17325,7 +17604,7 @@
       "id": 2,
       "front": "north",
       "leaderId": 1,
-      "waveId": 5,
+      "waveId": 6,
       "campId": null,
       "siteId": null,
       "villageId": null,
@@ -17335,63 +17614,54 @@
        "home": {
         "initial": {
          "archer": 12,
-         "spearman": 24
+         "spearman": 25
         }
        },
        "guard": {
         "archer": 12,
-        "spearman": 23
+        "spearman": 25
        },
        "holyCity": true
       },
       "status": "ongoing",
       "round": 1,
-      "attackerStance": "offensive",
+      "attackerStance": "balanced",
       "attackerInitial": {
-       "zealot": 13,
-       "rusalka": 8,
-       "grey_wolf": 19,
-       "crossbowman": 6,
-       "leshy_thrall": 8,
-       "sergeant_rider": 3
+       "rusalka": 5,
+       "grey_wolf": 10,
+       "leshy_thrall": 5
       },
       "attackerNow": {
-       "zealot": 11,
-       "rusalka": 8,
-       "grey_wolf": 19,
-       "crossbowman": 6,
-       "leshy_thrall": 7,
-       "sergeant_rider": 3
+       "rusalka": 5,
+       "grey_wolf": 10,
+       "leshy_thrall": 4
       },
       "defenderInitial": {
        "archer": 12,
-       "spearman": 24
+       "spearman": 25
       },
       "rounds": [
        {
-        "at": "2026-06-01T09:23:45.600Z",
+        "at": "2026-06-01T09:24:00.000Z",
         "round": 1,
-        "attackerLeft": 54,
-        "defenderLeft": 35,
+        "attackerLeft": 19,
+        "defenderLeft": 37,
         "attackerLosses": {
-         "zealot": 2,
          "leshy_thrall": 1
         },
-        "defenderLosses": {
-         "spearman": 1
-        }
+        "defenderLosses": {}
        }
       ],
       "loot": null,
       "decision": null,
-      "startedAt": "2026-06-01T09:13:45.600Z",
+      "startedAt": "2026-06-01T09:14:00.000Z",
       "endedAt": null
      },
      {
       "id": 1,
       "front": "north",
       "leaderId": null,
-      "waveId": 4,
+      "waveId": 5,
       "campId": null,
       "siteId": null,
       "villageId": 1,
@@ -17416,22 +17686,22 @@
        }
       },
       "status": "raided",
-      "round": 2,
+      "round": 3,
       "attackerStance": "offensive",
       "attackerInitial": {
        "zealot": 13,
        "rusalka": 3,
-       "grey_wolf": 9,
+       "grey_wolf": 8,
        "crossbowman": 6,
-       "leshy_thrall": 3,
+       "leshy_thrall": 4,
        "sergeant_rider": 3
       },
       "attackerNow": {
        "zealot": 13,
        "rusalka": 3,
-       "grey_wolf": 9,
+       "grey_wolf": 7,
        "crossbowman": 6,
-       "leshy_thrall": 3,
+       "leshy_thrall": 4,
        "sergeant_rider": 3
       },
       "defenderInitial": {
@@ -17439,7 +17709,7 @@
       },
       "rounds": [
        {
-        "at": "2026-06-01T09:05:02.400Z",
+        "at": "2026-06-01T09:03:50.400Z",
         "round": 1,
         "attackerLeft": 15,
         "defenderLeft": 4,
@@ -17447,13 +17717,29 @@
         "defenderLosses": {}
        },
        {
-        "at": "2026-06-01T09:15:02.400Z",
+        "at": "2026-06-01T09:13:50.400Z",
         "round": 2,
         "maneuver": {
          "by": "attacker",
          "kind": "encircle"
         },
-        "attackerLeft": 37,
+        "attackerLeft": 14,
+        "defenderLeft": 2,
+        "attackerLosses": {
+         "grey_wolf": 1
+        },
+        "defenderLosses": {
+         "spearman": 2
+        }
+       },
+       {
+        "at": "2026-06-01T09:23:50.400Z",
+        "round": 3,
+        "maneuver": {
+         "by": "attacker",
+         "kind": "encircle"
+        },
+        "attackerLeft": 36,
         "defenderLeft": 0,
         "attackerLosses": {},
         "defenderLosses": {
@@ -17462,10 +17748,10 @@
        }
       ],
       "loot": {
-       "iron": 180,
-       "wood": 180,
-       "grain": 180,
-       "stone": 180
+       "iron": 168,
+       "wood": 174,
+       "grain": 173,
+       "stone": 175
       },
       "decision": {
        "choice": "raid",
@@ -17473,8 +17759,8 @@
         "an early raiding party"
        ]
       },
-      "startedAt": "2026-06-01T08:55:02.400Z",
-      "endedAt": "2026-06-01T09:15:02.400Z"
+      "startedAt": "2026-06-01T08:53:50.400Z",
+      "endedAt": "2026-06-01T09:23:50.400Z"
      }
     ],
     "raids": [],
@@ -17485,11 +17771,11 @@
       "accountId": 1,
       "kind": "dobrynya",
       "name": "Dobrynya",
-      "status": "home",
+      "status": "wounded",
       "villageId": 1,
       "armyId": null,
       "level": 1,
-      "xp": 0,
+      "xp": 1,
       "xpToNext": 30,
       "skillPoints": 0,
       "skills": {},
@@ -17499,7 +17785,7 @@
       "path": null,
       "departsAt": null,
       "arrivesAt": null,
-      "woundedUntil": null,
+      "woundedUntil": "2026-06-01T09:33:26.400Z",
       "quest": null,
       "offers": [
        {
@@ -17541,8 +17827,8 @@
      {
       "id": 1,
       "front": "north",
-      "name": "Vyrgan",
-      "title": "Vyrgan the Hungry",
+      "name": "Likhoman",
+      "title": "Likhoman the Hungry",
       "level": 1,
       "xp": 0,
       "xpToNext": 20,
@@ -17566,8 +17852,8 @@
      {
       "id": 2,
       "front": "south",
-      "name": "Ulrich",
-      "title": "Brother Ulrich",
+      "name": "Siegfried",
+      "title": "Brother Siegfried",
       "level": 1,
       "xp": 0,
       "xpToNext": 20,
@@ -17620,6 +17906,18 @@
       "r": 5,
       "size": 4,
       "waveId": null,
+      "reward": null,
+      "endsAt": null,
+      "quest": null
+     },
+     {
+      "id": 3,
+      "kind": "lair",
+      "front": "north",
+      "q": -3,
+      "r": 3,
+      "size": 36,
+      "waveId": 5,
       "reward": null,
       "endsAt": null,
       "quest": null
@@ -17735,7 +18033,7 @@
      {
       "accountId": 1,
       "achievement": "hordes_united",
-      "earnedAt": "2026-06-01T09:13:31.200Z"
+      "earnedAt": "2026-06-01T09:14:43.200Z"
      }
     ],
     "shipyards": [
@@ -20496,10 +20794,10 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 727.5,
-        "wood": 762.5,
-        "grain": 763.4333333333333,
-        "stone": 795
+        "iron": 682,
+        "wood": 706,
+        "grain": 717.0999999999999,
+        "stone": 760
        },
        "ratesPerHour": {
         "iron": 150,
@@ -20519,72 +20817,77 @@
     ],
     "waves": [
      {
-      "id": 5,
-      "index": 3,
+      "id": 6,
+      "index": 4,
       "front": "north",
       "status": "battling",
       "threat": "Moderate",
       "spawnAt": "2026-06-01T09:11:36.000Z",
       "spawn": {
-       "q": -1,
-       "r": -8
+       "q": 7,
+       "r": -9
       },
       "targetVillageId": null,
       "path": [
        [
-        -1,
-        -8,
+        7,
+        -9,
         0
        ],
        [
-        -1,
-        -7,
+        6,
+        -8,
         14400
        ],
        [
-        0,
-        -7,
+        5,
+        -8,
         28800
        ],
        [
-        0,
-        -6,
+        4,
+        -7,
         43200
        ],
        [
-        0,
-        -5,
+        3,
+        -6,
         57600
        ],
        [
-        0,
-        -4,
+        2,
+        -5,
         72000
        ],
        [
-        0,
-        -3,
+        1,
+        -4,
         86400
        ],
        [
         0,
-        -2,
+        -3,
         100800
        ],
        [
         0,
-        -1,
+        -2,
         115200
        ],
        [
         0,
-        0,
+        -1,
         129600
+       ],
+       [
+        0,
+        0,
+        144000
        ]
       ],
-      "arrivesAt": "2026-06-01T09:13:45.600Z",
+      "arrivesAt": "2026-06-01T09:14:00.000Z",
       "endsAt": null,
-      "rampageEndsAt": "2026-06-01T09:35:21.600Z",
+      "rampageEndsAt": "2026-06-01T09:35:36.000Z",
       "struck": [],
       "ritual": true,
       "leaderId": 1,
@@ -20601,7 +20904,7 @@
       "id": 2,
       "front": "north",
       "leaderId": 1,
-      "waveId": 5,
+      "waveId": 6,
       "campId": null,
       "siteId": null,
       "villageId": null,
@@ -20611,96 +20914,68 @@
        "home": {
         "initial": {
          "archer": 12,
-         "spearman": 24
+         "spearman": 25
         }
        },
        "guard": {
-        "archer": 10,
-        "spearman": 21
-       },
-       "lines": {
-        "active": {
-         "by": "attacker",
-         "kind": "flank",
-         "weak": {
-          "archers": 12,
-          "cavalry": 0,
-          "infantry": 23
-         }
-        }
+        "archer": 11,
+        "spearman": 24
        },
        "holyCity": true
       },
       "status": "ongoing",
       "round": 2,
-      "attackerStance": "offensive",
+      "attackerStance": "balanced",
       "attackerInitial": {
-       "zealot": 13,
-       "rusalka": 8,
-       "grey_wolf": 19,
-       "crossbowman": 6,
-       "leshy_thrall": 8,
-       "sergeant_rider": 3
+       "rusalka": 5,
+       "grey_wolf": 10,
+       "leshy_thrall": 5
       },
       "attackerNow": {
-       "zealot": 10,
-       "rusalka": 7,
-       "grey_wolf": 16,
-       "crossbowman": 5,
-       "leshy_thrall": 6,
-       "sergeant_rider": 2
+       "rusalka": 4,
+       "grey_wolf": 7,
+       "leshy_thrall": 4
       },
       "defenderInitial": {
        "archer": 12,
-       "spearman": 24
+       "spearman": 25
       },
       "rounds": [
        {
-        "at": "2026-06-01T09:23:45.600Z",
+        "at": "2026-06-01T09:24:00.000Z",
         "round": 1,
-        "attackerLeft": 54,
-        "defenderLeft": 35,
+        "attackerLeft": 19,
+        "defenderLeft": 37,
         "attackerLosses": {
-         "zealot": 2,
          "leshy_thrall": 1
         },
-        "defenderLosses": {
-         "spearman": 1
-        }
+        "defenderLosses": {}
        },
        {
-        "at": "2026-06-01T09:33:45.600Z",
+        "at": "2026-06-01T09:34:00.000Z",
         "round": 2,
-        "maneuver": {
-         "by": "attacker",
-         "kind": "flank"
-        },
-        "attackerLeft": 46,
-        "defenderLeft": 31,
+        "attackerLeft": 15,
+        "defenderLeft": 35,
         "attackerLosses": {
-         "zealot": 1,
          "rusalka": 1,
-         "grey_wolf": 3,
-         "crossbowman": 1,
-         "leshy_thrall": 1,
-         "sergeant_rider": 1
+         "grey_wolf": 3
         },
         "defenderLosses": {
-         "archer": 2,
-         "spearman": 2
+         "archer": 1,
+         "spearman": 1
         }
        }
       ],
       "loot": null,
       "decision": null,
-      "startedAt": "2026-06-01T09:13:45.600Z",
+      "startedAt": "2026-06-01T09:14:00.000Z",
       "endedAt": null
      },
      {
       "id": 1,
       "front": "north",
       "leaderId": null,
-      "waveId": 4,
+      "waveId": 5,
       "campId": null,
       "siteId": null,
       "villageId": 1,
@@ -20725,22 +21000,22 @@
        }
       },
       "status": "raided",
-      "round": 2,
+      "round": 3,
       "attackerStance": "offensive",
       "attackerInitial": {
        "zealot": 13,
        "rusalka": 3,
-       "grey_wolf": 9,
+       "grey_wolf": 8,
        "crossbowman": 6,
-       "leshy_thrall": 3,
+       "leshy_thrall": 4,
        "sergeant_rider": 3
       },
       "attackerNow": {
        "zealot": 13,
        "rusalka": 3,
-       "grey_wolf": 9,
+       "grey_wolf": 7,
        "crossbowman": 6,
-       "leshy_thrall": 3,
+       "leshy_thrall": 4,
        "sergeant_rider": 3
       },
       "defenderInitial": {
@@ -20748,7 +21023,7 @@
       },
       "rounds": [
        {
-        "at": "2026-06-01T09:05:02.400Z",
+        "at": "2026-06-01T09:03:50.400Z",
         "round": 1,
         "attackerLeft": 15,
         "defenderLeft": 4,
@@ -20756,13 +21031,29 @@
         "defenderLosses": {}
        },
        {
-        "at": "2026-06-01T09:15:02.400Z",
+        "at": "2026-06-01T09:13:50.400Z",
         "round": 2,
         "maneuver": {
          "by": "attacker",
          "kind": "encircle"
         },
-        "attackerLeft": 37,
+        "attackerLeft": 14,
+        "defenderLeft": 2,
+        "attackerLosses": {
+         "grey_wolf": 1
+        },
+        "defenderLosses": {
+         "spearman": 2
+        }
+       },
+       {
+        "at": "2026-06-01T09:23:50.400Z",
+        "round": 3,
+        "maneuver": {
+         "by": "attacker",
+         "kind": "encircle"
+        },
+        "attackerLeft": 36,
         "defenderLeft": 0,
         "attackerLosses": {},
         "defenderLosses": {
@@ -20771,10 +21062,10 @@
        }
       ],
       "loot": {
-       "iron": 180,
-       "wood": 180,
-       "grain": 180,
-       "stone": 180
+       "iron": 168,
+       "wood": 174,
+       "grain": 173,
+       "stone": 175
       },
       "decision": {
        "choice": "raid",
@@ -20782,8 +21073,8 @@
         "an early raiding party"
        ]
       },
-      "startedAt": "2026-06-01T08:55:02.400Z",
-      "endedAt": "2026-06-01T09:15:02.400Z"
+      "startedAt": "2026-06-01T08:53:50.400Z",
+      "endedAt": "2026-06-01T09:23:50.400Z"
      }
     ],
     "raids": [],
@@ -20798,7 +21089,7 @@
       "villageId": 1,
       "armyId": null,
       "level": 1,
-      "xp": 0,
+      "xp": 1,
       "xpToNext": 30,
       "skillPoints": 0,
       "skills": {},
@@ -20850,8 +21141,8 @@
      {
       "id": 1,
       "front": "north",
-      "name": "Vyrgan",
-      "title": "Vyrgan the Hungry",
+      "name": "Likhoman",
+      "title": "Likhoman the Hungry",
       "level": 1,
       "xp": 0,
       "xpToNext": 20,
@@ -20875,8 +21166,8 @@
      {
       "id": 2,
       "front": "south",
-      "name": "Ulrich",
-      "title": "Brother Ulrich",
+      "name": "Siegfried",
+      "title": "Brother Siegfried",
       "level": 1,
       "xp": 0,
       "xpToNext": 20,
@@ -20929,6 +21220,18 @@
       "r": 5,
       "size": 4,
       "waveId": null,
+      "reward": null,
+      "endsAt": null,
+      "quest": null
+     },
+     {
+      "id": 3,
+      "kind": "lair",
+      "front": "north",
+      "q": -3,
+      "r": 3,
+      "size": 36,
+      "waveId": 5,
       "reward": null,
       "endsAt": null,
       "quest": null
@@ -21044,7 +21347,7 @@
      {
       "accountId": 1,
       "achievement": "hordes_united",
-      "earnedAt": "2026-06-01T09:13:31.200Z"
+      "earnedAt": "2026-06-01T09:14:43.200Z"
      }
     ],
     "shipyards": [
@@ -23826,10 +24129,10 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 727.5,
-        "wood": 762.5,
-        "grain": 763.4333333333333,
-        "stone": 795
+        "iron": 682,
+        "wood": 706,
+        "grain": 717.0999999999999,
+        "stone": 760
        },
        "ratesPerHour": {
         "iron": 150,
@@ -23849,72 +24152,77 @@
     ],
     "waves": [
      {
-      "id": 5,
-      "index": 3,
+      "id": 6,
+      "index": 4,
       "front": "north",
       "status": "battling",
       "threat": "Moderate",
       "spawnAt": "2026-06-01T09:11:36.000Z",
       "spawn": {
-       "q": -1,
-       "r": -8
+       "q": 7,
+       "r": -9
       },
       "targetVillageId": null,
       "path": [
        [
-        -1,
-        -8,
+        7,
+        -9,
         0
        ],
        [
-        -1,
-        -7,
+        6,
+        -8,
         14400
        ],
        [
-        0,
-        -7,
+        5,
+        -8,
         28800
        ],
        [
-        0,
-        -6,
+        4,
+        -7,
         43200
        ],
        [
-        0,
-        -5,
+        3,
+        -6,
         57600
        ],
        [
-        0,
-        -4,
+        2,
+        -5,
         72000
        ],
        [
-        0,
-        -3,
+        1,
+        -4,
         86400
        ],
        [
         0,
-        -2,
+        -3,
         100800
        ],
        [
         0,
-        -1,
+        -2,
         115200
        ],
        [
         0,
-        0,
+        -1,
         129600
+       ],
+       [
+        0,
+        0,
+        144000
        ]
       ],
-      "arrivesAt": "2026-06-01T09:13:45.600Z",
+      "arrivesAt": "2026-06-01T09:14:00.000Z",
       "endsAt": null,
-      "rampageEndsAt": "2026-06-01T09:35:21.600Z",
+      "rampageEndsAt": "2026-06-01T09:35:36.000Z",
       "struck": [],
       "ritual": true,
       "leaderId": 1,
@@ -23931,7 +24239,7 @@
       "id": 2,
       "front": "north",
       "leaderId": 1,
-      "waveId": 5,
+      "waveId": 6,
       "campId": null,
       "siteId": null,
       "villageId": null,
@@ -23941,116 +24249,81 @@
        "home": {
         "initial": {
          "archer": 12,
-         "spearman": 24
+         "spearman": 25
         }
        },
        "guard": {
-        "archer": 8,
-        "spearman": 19
-       },
-       "lines": {
-        "active": {
-         "by": "attacker",
-         "kind": "flank",
-         "weak": {
-          "archers": 12,
-          "cavalry": 0,
-          "infantry": 23
-         }
-        }
+        "archer": 10,
+        "spearman": 24
        },
        "holyCity": true
       },
       "status": "ongoing",
       "round": 3,
-      "attackerStance": "offensive",
+      "attackerStance": "balanced",
       "attackerInitial": {
-       "zealot": 13,
-       "rusalka": 8,
-       "grey_wolf": 19,
-       "crossbowman": 6,
-       "leshy_thrall": 8,
-       "sergeant_rider": 3
+       "rusalka": 5,
+       "grey_wolf": 10,
+       "leshy_thrall": 5
       },
       "attackerNow": {
-       "zealot": 9,
-       "rusalka": 7,
-       "grey_wolf": 13,
-       "crossbowman": 4,
-       "leshy_thrall": 6,
-       "sergeant_rider": 1
+       "rusalka": 3,
+       "grey_wolf": 5,
+       "leshy_thrall": 4
       },
       "defenderInitial": {
        "archer": 12,
-       "spearman": 24
+       "spearman": 25
       },
       "rounds": [
        {
-        "at": "2026-06-01T09:23:45.600Z",
+        "at": "2026-06-01T09:24:00.000Z",
         "round": 1,
-        "attackerLeft": 54,
-        "defenderLeft": 35,
+        "attackerLeft": 19,
+        "defenderLeft": 37,
         "attackerLosses": {
-         "zealot": 2,
          "leshy_thrall": 1
         },
+        "defenderLosses": {}
+       },
+       {
+        "at": "2026-06-01T09:34:00.000Z",
+        "round": 2,
+        "attackerLeft": 15,
+        "defenderLeft": 35,
+        "attackerLosses": {
+         "rusalka": 1,
+         "grey_wolf": 3
+        },
         "defenderLosses": {
+         "archer": 1,
          "spearman": 1
         }
        },
        {
-        "at": "2026-06-01T09:33:45.600Z",
-        "round": 2,
-        "maneuver": {
-         "by": "attacker",
-         "kind": "flank"
-        },
-        "attackerLeft": 46,
-        "defenderLeft": 31,
-        "attackerLosses": {
-         "zealot": 1,
-         "rusalka": 1,
-         "grey_wolf": 3,
-         "crossbowman": 1,
-         "leshy_thrall": 1,
-         "sergeant_rider": 1
-        },
-        "defenderLosses": {
-         "archer": 2,
-         "spearman": 2
-        }
-       },
-       {
-        "at": "2026-06-01T09:43:45.600Z",
+        "at": "2026-06-01T09:44:00.000Z",
         "round": 3,
-        "maneuver": {
-         "by": "attacker",
-         "kind": "flank"
-        },
-        "attackerLeft": 40,
-        "defenderLeft": 27,
+        "attackerLeft": 12,
+        "defenderLeft": 34,
         "attackerLosses": {
-         "zealot": 1,
-         "grey_wolf": 3,
-         "crossbowman": 1,
-         "sergeant_rider": 1
+         "rusalka": 1,
+         "grey_wolf": 2
         },
         "defenderLosses": {
-         "archer": 2,
-         "spearman": 2
+         "archer": 1
         }
        }
       ],
       "loot": null,
       "decision": null,
-      "startedAt": "2026-06-01T09:13:45.600Z",
+      "startedAt": "2026-06-01T09:14:00.000Z",
       "endedAt": null
      },
      {
       "id": 1,
       "front": "north",
       "leaderId": null,
-      "waveId": 4,
+      "waveId": 5,
       "campId": null,
       "siteId": null,
       "villageId": 1,
@@ -24075,22 +24348,22 @@
        }
       },
       "status": "raided",
-      "round": 2,
+      "round": 3,
       "attackerStance": "offensive",
       "attackerInitial": {
        "zealot": 13,
        "rusalka": 3,
-       "grey_wolf": 9,
+       "grey_wolf": 8,
        "crossbowman": 6,
-       "leshy_thrall": 3,
+       "leshy_thrall": 4,
        "sergeant_rider": 3
       },
       "attackerNow": {
        "zealot": 13,
        "rusalka": 3,
-       "grey_wolf": 9,
+       "grey_wolf": 7,
        "crossbowman": 6,
-       "leshy_thrall": 3,
+       "leshy_thrall": 4,
        "sergeant_rider": 3
       },
       "defenderInitial": {
@@ -24098,7 +24371,7 @@
       },
       "rounds": [
        {
-        "at": "2026-06-01T09:05:02.400Z",
+        "at": "2026-06-01T09:03:50.400Z",
         "round": 1,
         "attackerLeft": 15,
         "defenderLeft": 4,
@@ -24106,13 +24379,29 @@
         "defenderLosses": {}
        },
        {
-        "at": "2026-06-01T09:15:02.400Z",
+        "at": "2026-06-01T09:13:50.400Z",
         "round": 2,
         "maneuver": {
          "by": "attacker",
          "kind": "encircle"
         },
-        "attackerLeft": 37,
+        "attackerLeft": 14,
+        "defenderLeft": 2,
+        "attackerLosses": {
+         "grey_wolf": 1
+        },
+        "defenderLosses": {
+         "spearman": 2
+        }
+       },
+       {
+        "at": "2026-06-01T09:23:50.400Z",
+        "round": 3,
+        "maneuver": {
+         "by": "attacker",
+         "kind": "encircle"
+        },
+        "attackerLeft": 36,
         "defenderLeft": 0,
         "attackerLosses": {},
         "defenderLosses": {
@@ -24121,10 +24410,10 @@
        }
       ],
       "loot": {
-       "iron": 180,
-       "wood": 180,
-       "grain": 180,
-       "stone": 180
+       "iron": 168,
+       "wood": 174,
+       "grain": 173,
+       "stone": 175
       },
       "decision": {
        "choice": "raid",
@@ -24132,8 +24421,8 @@
         "an early raiding party"
        ]
       },
-      "startedAt": "2026-06-01T08:55:02.400Z",
-      "endedAt": "2026-06-01T09:15:02.400Z"
+      "startedAt": "2026-06-01T08:53:50.400Z",
+      "endedAt": "2026-06-01T09:23:50.400Z"
      }
     ],
     "raids": [],
@@ -24148,7 +24437,7 @@
       "villageId": 1,
       "armyId": null,
       "level": 1,
-      "xp": 0,
+      "xp": 1,
       "xpToNext": 30,
       "skillPoints": 0,
       "skills": {},
@@ -24200,8 +24489,8 @@
      {
       "id": 1,
       "front": "north",
-      "name": "Vyrgan",
-      "title": "Vyrgan the Hungry",
+      "name": "Likhoman",
+      "title": "Likhoman the Hungry",
       "level": 1,
       "xp": 0,
       "xpToNext": 20,
@@ -24225,8 +24514,8 @@
      {
       "id": 2,
       "front": "south",
-      "name": "Ulrich",
-      "title": "Brother Ulrich",
+      "name": "Siegfried",
+      "title": "Brother Siegfried",
       "level": 1,
       "xp": 0,
       "xpToNext": 20,
@@ -24279,6 +24568,18 @@
       "r": 5,
       "size": 4,
       "waveId": null,
+      "reward": null,
+      "endsAt": null,
+      "quest": null
+     },
+     {
+      "id": 3,
+      "kind": "lair",
+      "front": "north",
+      "q": -3,
+      "r": 3,
+      "size": 36,
+      "waveId": 5,
       "reward": null,
       "endsAt": null,
       "quest": null
@@ -24394,7 +24695,7 @@
      {
       "accountId": 1,
       "achievement": "hordes_united",
-      "earnedAt": "2026-06-01T09:13:31.200Z"
+      "earnedAt": "2026-06-01T09:14:43.200Z"
      }
     ],
     "shipyards": [
@@ -27208,10 +27509,10 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 800,
-        "wood": 980,
-        "grain": 737.3333333333333,
-        "stone": 940
+        "iron": 754.5,
+        "wood": 923.5,
+        "grain": 690.9999999999999,
+        "stone": 905
        },
        "ratesPerHour": {
         "iron": 150,
@@ -27231,72 +27532,77 @@
     ],
     "waves": [
      {
-      "id": 5,
-      "index": 3,
+      "id": 6,
+      "index": 4,
       "front": "north",
       "status": "battling",
       "threat": "Moderate",
       "spawnAt": "2026-06-01T09:11:36.000Z",
       "spawn": {
-       "q": -1,
-       "r": -8
+       "q": 7,
+       "r": -9
       },
       "targetVillageId": null,
       "path": [
        [
-        -1,
-        -8,
+        7,
+        -9,
         0
        ],
        [
-        -1,
-        -7,
+        6,
+        -8,
         14400
        ],
        [
-        0,
-        -7,
+        5,
+        -8,
         28800
        ],
        [
-        0,
-        -6,
+        4,
+        -7,
         43200
        ],
        [
-        0,
-        -5,
+        3,
+        -6,
         57600
        ],
        [
-        0,
-        -4,
+        2,
+        -5,
         72000
        ],
        [
-        0,
-        -3,
+        1,
+        -4,
         86400
        ],
        [
         0,
-        -2,
+        -3,
         100800
        ],
        [
         0,
-        -1,
+        -2,
         115200
        ],
        [
         0,
-        0,
+        -1,
         129600
+       ],
+       [
+        0,
+        0,
+        144000
        ]
       ],
-      "arrivesAt": "2026-06-01T09:13:45.600Z",
+      "arrivesAt": "2026-06-01T09:14:00.000Z",
       "endsAt": null,
-      "rampageEndsAt": "2026-06-01T09:35:21.600Z",
+      "rampageEndsAt": "2026-06-01T09:35:36.000Z",
       "struck": [],
       "ritual": true,
       "leaderId": 1,
@@ -27313,7 +27619,7 @@
       "id": 2,
       "front": "north",
       "leaderId": 1,
-      "waveId": 5,
+      "waveId": 6,
       "campId": null,
       "siteId": null,
       "villageId": null,
@@ -27323,133 +27629,93 @@
        "home": {
         "initial": {
          "archer": 12,
-         "spearman": 24
+         "spearman": 25
         }
        },
        "guard": {
-        "archer": 7,
-        "spearman": 17
-       },
-       "lines": {
-        "active": {
-         "by": "attacker",
-         "kind": "flank",
-         "weak": {
-          "archers": 12,
-          "cavalry": 0,
-          "infantry": 23
-         }
-        }
+        "archer": 10,
+        "spearman": 23
        },
        "holyCity": true
       },
       "status": "ongoing",
       "round": 4,
-      "attackerStance": "offensive",
+      "attackerStance": "balanced",
       "attackerInitial": {
-       "zealot": 13,
-       "rusalka": 8,
-       "grey_wolf": 19,
-       "crossbowman": 6,
-       "leshy_thrall": 8,
-       "sergeant_rider": 3
+       "rusalka": 5,
+       "grey_wolf": 10,
+       "leshy_thrall": 5
       },
       "attackerNow": {
-       "zealot": 9,
-       "rusalka": 7,
-       "grey_wolf": 11,
-       "crossbowman": 4,
-       "leshy_thrall": 6
+       "rusalka": 3,
+       "grey_wolf": 4,
+       "leshy_thrall": 4
       },
       "defenderInitial": {
        "archer": 12,
-       "spearman": 24
+       "spearman": 25
       },
       "rounds": [
        {
-        "at": "2026-06-01T09:23:45.600Z",
+        "at": "2026-06-01T09:24:00.000Z",
         "round": 1,
-        "attackerLeft": 54,
-        "defenderLeft": 35,
+        "attackerLeft": 19,
+        "defenderLeft": 37,
         "attackerLosses": {
-         "zealot": 2,
          "leshy_thrall": 1
         },
+        "defenderLosses": {}
+       },
+       {
+        "at": "2026-06-01T09:34:00.000Z",
+        "round": 2,
+        "attackerLeft": 15,
+        "defenderLeft": 35,
+        "attackerLosses": {
+         "rusalka": 1,
+         "grey_wolf": 3
+        },
         "defenderLosses": {
+         "archer": 1,
          "spearman": 1
         }
        },
        {
-        "at": "2026-06-01T09:33:45.600Z",
-        "round": 2,
-        "maneuver": {
-         "by": "attacker",
-         "kind": "flank"
-        },
-        "attackerLeft": 46,
-        "defenderLeft": 31,
-        "attackerLosses": {
-         "zealot": 1,
-         "rusalka": 1,
-         "grey_wolf": 3,
-         "crossbowman": 1,
-         "leshy_thrall": 1,
-         "sergeant_rider": 1
-        },
-        "defenderLosses": {
-         "archer": 2,
-         "spearman": 2
-        }
-       },
-       {
-        "at": "2026-06-01T09:43:45.600Z",
+        "at": "2026-06-01T09:44:00.000Z",
         "round": 3,
-        "maneuver": {
-         "by": "attacker",
-         "kind": "flank"
-        },
-        "attackerLeft": 40,
-        "defenderLeft": 27,
+        "attackerLeft": 12,
+        "defenderLeft": 34,
         "attackerLosses": {
-         "zealot": 1,
-         "grey_wolf": 3,
-         "crossbowman": 1,
-         "sergeant_rider": 1
+         "rusalka": 1,
+         "grey_wolf": 2
         },
         "defenderLosses": {
-         "archer": 2,
-         "spearman": 2
+         "archer": 1
         }
        },
        {
-        "at": "2026-06-01T09:53:45.600Z",
+        "at": "2026-06-01T09:54:00.000Z",
         "round": 4,
-        "maneuver": {
-         "by": "attacker",
-         "kind": "flank"
-        },
-        "attackerLeft": 37,
-        "defenderLeft": 24,
+        "attackerLeft": 11,
+        "defenderLeft": 33,
         "attackerLosses": {
-         "grey_wolf": 2,
-         "sergeant_rider": 1
+         "grey_wolf": 1
         },
         "defenderLosses": {
-         "archer": 1,
-         "spearman": 2
+         "spearman": 1
         }
        }
       ],
       "loot": null,
       "decision": null,
-      "startedAt": "2026-06-01T09:13:45.600Z",
+      "startedAt": "2026-06-01T09:14:00.000Z",
       "endedAt": null
      },
      {
       "id": 1,
       "front": "north",
       "leaderId": null,
-      "waveId": 4,
+      "waveId": 5,
       "campId": null,
       "siteId": null,
       "villageId": 1,
@@ -27474,22 +27740,22 @@
        }
       },
       "status": "raided",
-      "round": 2,
+      "round": 3,
       "attackerStance": "offensive",
       "attackerInitial": {
        "zealot": 13,
        "rusalka": 3,
-       "grey_wolf": 9,
+       "grey_wolf": 8,
        "crossbowman": 6,
-       "leshy_thrall": 3,
+       "leshy_thrall": 4,
        "sergeant_rider": 3
       },
       "attackerNow": {
        "zealot": 13,
        "rusalka": 3,
-       "grey_wolf": 9,
+       "grey_wolf": 7,
        "crossbowman": 6,
-       "leshy_thrall": 3,
+       "leshy_thrall": 4,
        "sergeant_rider": 3
       },
       "defenderInitial": {
@@ -27497,7 +27763,7 @@
       },
       "rounds": [
        {
-        "at": "2026-06-01T09:05:02.400Z",
+        "at": "2026-06-01T09:03:50.400Z",
         "round": 1,
         "attackerLeft": 15,
         "defenderLeft": 4,
@@ -27505,13 +27771,29 @@
         "defenderLosses": {}
        },
        {
-        "at": "2026-06-01T09:15:02.400Z",
+        "at": "2026-06-01T09:13:50.400Z",
         "round": 2,
         "maneuver": {
          "by": "attacker",
          "kind": "encircle"
         },
-        "attackerLeft": 37,
+        "attackerLeft": 14,
+        "defenderLeft": 2,
+        "attackerLosses": {
+         "grey_wolf": 1
+        },
+        "defenderLosses": {
+         "spearman": 2
+        }
+       },
+       {
+        "at": "2026-06-01T09:23:50.400Z",
+        "round": 3,
+        "maneuver": {
+         "by": "attacker",
+         "kind": "encircle"
+        },
+        "attackerLeft": 36,
         "defenderLeft": 0,
         "attackerLosses": {},
         "defenderLosses": {
@@ -27520,10 +27802,10 @@
        }
       ],
       "loot": {
-       "iron": 180,
-       "wood": 180,
-       "grain": 180,
-       "stone": 180
+       "iron": 168,
+       "wood": 174,
+       "grain": 173,
+       "stone": 175
       },
       "decision": {
        "choice": "raid",
@@ -27531,8 +27813,8 @@
         "an early raiding party"
        ]
       },
-      "startedAt": "2026-06-01T08:55:02.400Z",
-      "endedAt": "2026-06-01T09:15:02.400Z"
+      "startedAt": "2026-06-01T08:53:50.400Z",
+      "endedAt": "2026-06-01T09:23:50.400Z"
      }
     ],
     "raids": [],
@@ -27547,7 +27829,7 @@
       "villageId": 1,
       "armyId": null,
       "level": 1,
-      "xp": 0,
+      "xp": 1,
       "xpToNext": 30,
       "skillPoints": 0,
       "skills": {},
@@ -27599,8 +27881,8 @@
      {
       "id": 1,
       "front": "north",
-      "name": "Vyrgan",
-      "title": "Vyrgan the Hungry",
+      "name": "Likhoman",
+      "title": "Likhoman the Hungry",
       "level": 1,
       "xp": 0,
       "xpToNext": 20,
@@ -27624,8 +27906,8 @@
      {
       "id": 2,
       "front": "south",
-      "name": "Ulrich",
-      "title": "Brother Ulrich",
+      "name": "Siegfried",
+      "title": "Brother Siegfried",
       "level": 1,
       "xp": 0,
       "xpToNext": 20,
@@ -27684,6 +27966,18 @@
      },
      {
       "id": 3,
+      "kind": "lair",
+      "front": "north",
+      "q": -3,
+      "r": 3,
+      "size": 40,
+      "waveId": 5,
+      "reward": null,
+      "endsAt": null,
+      "quest": null
+     },
+     {
+      "id": 4,
       "kind": "cultists",
       "front": "north",
       "q": 1,
@@ -27805,7 +28099,7 @@
      {
       "accountId": 1,
       "achievement": "hordes_united",
-      "earnedAt": "2026-06-01T09:13:31.200Z"
+      "earnedAt": "2026-06-01T09:14:43.200Z"
      }
     ],
     "shipyards": [],
@@ -30615,10 +30909,10 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 800,
-        "wood": 980,
-        "grain": 737.3333333333333,
-        "stone": 940
+        "iron": 754.5,
+        "wood": 923.5,
+        "grain": 690.9999999999999,
+        "stone": 905
        },
        "ratesPerHour": {
         "iron": 150,
@@ -30644,7 +30938,7 @@
       "id": 2,
       "front": "north",
       "leaderId": 1,
-      "waveId": 5,
+      "waveId": 6,
       "campId": null,
       "siteId": null,
       "villageId": null,
@@ -30654,21 +30948,21 @@
        "home": {
         "initial": {
          "archer": 12,
-         "spearman": 24
+         "spearman": 25
         }
        },
        "guard": {
-        "archer": 6,
-        "spearman": 16
+        "archer": 10,
+        "spearman": 23
        },
        "lines": {
         "active": {
-         "by": "attacker",
-         "kind": "flank",
+         "by": "defender",
+         "kind": "encircle",
          "weak": {
-          "archers": 12,
-          "cavalry": 0,
-          "infantry": 23
+          "archers": 3,
+          "cavalry": 4,
+          "infantry": 4
          }
         }
        },
@@ -30676,132 +30970,96 @@
       },
       "status": "defended",
       "round": 5,
-      "attackerStance": "offensive",
+      "attackerStance": "balanced",
       "attackerInitial": {
-       "zealot": 13,
-       "rusalka": 8,
-       "grey_wolf": 19,
-       "crossbowman": 6,
-       "leshy_thrall": 8,
-       "sergeant_rider": 3
+       "rusalka": 5,
+       "grey_wolf": 10,
+       "leshy_thrall": 5
       },
       "attackerNow": {
-       "zealot": 8,
-       "rusalka": 6,
-       "grey_wolf": 8,
-       "crossbowman": 3,
-       "leshy_thrall": 5
+       "leshy_thrall": 1
       },
       "defenderInitial": {
        "archer": 12,
-       "spearman": 24
+       "spearman": 25
       },
       "rounds": [
        {
-        "at": "2026-06-01T09:23:45.600Z",
+        "at": "2026-06-01T09:24:00.000Z",
         "round": 1,
-        "attackerLeft": 54,
+        "attackerLeft": 19,
+        "defenderLeft": 37,
+        "attackerLosses": {
+         "leshy_thrall": 1
+        },
+        "defenderLosses": {}
+       },
+       {
+        "at": "2026-06-01T09:34:00.000Z",
+        "round": 2,
+        "attackerLeft": 15,
         "defenderLeft": 35,
         "attackerLosses": {
-         "zealot": 2,
-         "leshy_thrall": 1
+         "rusalka": 1,
+         "grey_wolf": 3
+        },
+        "defenderLosses": {
+         "archer": 1,
+         "spearman": 1
+        }
+       },
+       {
+        "at": "2026-06-01T09:44:00.000Z",
+        "round": 3,
+        "attackerLeft": 12,
+        "defenderLeft": 34,
+        "attackerLosses": {
+         "rusalka": 1,
+         "grey_wolf": 2
+        },
+        "defenderLosses": {
+         "archer": 1
+        }
+       },
+       {
+        "at": "2026-06-01T09:54:00.000Z",
+        "round": 4,
+        "attackerLeft": 11,
+        "defenderLeft": 33,
+        "attackerLosses": {
+         "grey_wolf": 1
         },
         "defenderLosses": {
          "spearman": 1
         }
        },
        {
-        "at": "2026-06-01T09:33:45.600Z",
-        "round": 2,
-        "maneuver": {
-         "by": "attacker",
-         "kind": "flank"
-        },
-        "attackerLeft": 46,
-        "defenderLeft": 31,
-        "attackerLosses": {
-         "zealot": 1,
-         "rusalka": 1,
-         "grey_wolf": 3,
-         "crossbowman": 1,
-         "leshy_thrall": 1,
-         "sergeant_rider": 1
-        },
-        "defenderLosses": {
-         "archer": 2,
-         "spearman": 2
-        }
-       },
-       {
-        "at": "2026-06-01T09:43:45.600Z",
-        "round": 3,
-        "maneuver": {
-         "by": "attacker",
-         "kind": "flank"
-        },
-        "attackerLeft": 40,
-        "defenderLeft": 27,
-        "attackerLosses": {
-         "zealot": 1,
-         "grey_wolf": 3,
-         "crossbowman": 1,
-         "sergeant_rider": 1
-        },
-        "defenderLosses": {
-         "archer": 2,
-         "spearman": 2
-        }
-       },
-       {
-        "at": "2026-06-01T09:53:45.600Z",
-        "round": 4,
-        "maneuver": {
-         "by": "attacker",
-         "kind": "flank"
-        },
-        "attackerLeft": 37,
-        "defenderLeft": 24,
-        "attackerLosses": {
-         "grey_wolf": 2,
-         "sergeant_rider": 1
-        },
-        "defenderLosses": {
-         "archer": 1,
-         "spearman": 2
-        }
-       },
-       {
-        "at": "2026-06-01T10:03:45.600Z",
+        "at": "2026-06-01T10:04:00.000Z",
         "round": 5,
         "maneuver": {
-         "by": "attacker",
-         "kind": "flank"
+         "by": "defender",
+         "kind": "encircle"
         },
-        "attackerLeft": 30,
-        "defenderLeft": 22,
+        "attackerLeft": 1,
+        "defenderLeft": 33,
         "attackerLosses": {
-         "zealot": 1,
-         "rusalka": 1,
-         "grey_wolf": 3,
-         "crossbowman": 1,
-         "leshy_thrall": 1
+         "rusalka": 3,
+         "grey_wolf": 4,
+         "leshy_thrall": 3
         },
-        "defenderLosses": {
-         "archer": 1,
-         "spearman": 1
-        }
+        "defenderLosses": {}
        }
       ],
       "loot": null,
       "decision": null,
-      "startedAt": "2026-06-01T09:13:45.600Z",
-      "endedAt": "2026-06-01T10:03:45.600Z"
+      "startedAt": "2026-06-01T09:14:00.000Z",
+      "endedAt": "2026-06-01T10:04:00.000Z"
      },
      {
       "id": 1,
       "front": "north",
       "leaderId": null,
-      "waveId": 4,
+      "waveId": 5,
       "campId": null,
       "siteId": null,
       "villageId": 1,
@@ -30826,22 +31084,22 @@
        }
       },
       "status": "raided",
-      "round": 2,
+      "round": 3,
       "attackerStance": "offensive",
       "attackerInitial": {
        "zealot": 13,
        "rusalka": 3,
-       "grey_wolf": 9,
+       "grey_wolf": 8,
        "crossbowman": 6,
-       "leshy_thrall": 3,
+       "leshy_thrall": 4,
        "sergeant_rider": 3
       },
       "attackerNow": {
        "zealot": 13,
        "rusalka": 3,
-       "grey_wolf": 9,
+       "grey_wolf": 7,
        "crossbowman": 6,
-       "leshy_thrall": 3,
+       "leshy_thrall": 4,
        "sergeant_rider": 3
       },
       "defenderInitial": {
@@ -30849,7 +31107,7 @@
       },
       "rounds": [
        {
-        "at": "2026-06-01T09:05:02.400Z",
+        "at": "2026-06-01T09:03:50.400Z",
         "round": 1,
         "attackerLeft": 15,
         "defenderLeft": 4,
@@ -30857,13 +31115,29 @@
         "defenderLosses": {}
        },
        {
-        "at": "2026-06-01T09:15:02.400Z",
+        "at": "2026-06-01T09:13:50.400Z",
         "round": 2,
         "maneuver": {
          "by": "attacker",
          "kind": "encircle"
         },
-        "attackerLeft": 37,
+        "attackerLeft": 14,
+        "defenderLeft": 2,
+        "attackerLosses": {
+         "grey_wolf": 1
+        },
+        "defenderLosses": {
+         "spearman": 2
+        }
+       },
+       {
+        "at": "2026-06-01T09:23:50.400Z",
+        "round": 3,
+        "maneuver": {
+         "by": "attacker",
+         "kind": "encircle"
+        },
+        "attackerLeft": 36,
         "defenderLeft": 0,
         "attackerLosses": {},
         "defenderLosses": {
@@ -30872,10 +31146,10 @@
        }
       ],
       "loot": {
-       "iron": 180,
-       "wood": 180,
-       "grain": 180,
-       "stone": 180
+       "iron": 168,
+       "wood": 174,
+       "grain": 173,
+       "stone": 175
       },
       "decision": {
        "choice": "raid",
@@ -30883,8 +31157,8 @@
         "an early raiding party"
        ]
       },
-      "startedAt": "2026-06-01T08:55:02.400Z",
-      "endedAt": "2026-06-01T09:15:02.400Z"
+      "startedAt": "2026-06-01T08:53:50.400Z",
+      "endedAt": "2026-06-01T09:23:50.400Z"
      }
     ],
     "raids": [],
@@ -30899,7 +31173,7 @@
       "villageId": 1,
       "armyId": null,
       "level": 1,
-      "xp": 0,
+      "xp": 1,
       "xpToNext": 30,
       "skillPoints": 0,
       "skills": {},
@@ -30920,10 +31194,10 @@
      {
       "id": 1,
       "front": "north",
-      "name": "Vyrgan",
-      "title": "Vyrgan the Hungry",
+      "name": "Likhoman",
+      "title": "Likhoman the Hungry",
       "level": 1,
-      "xp": 13,
+      "xp": 11,
       "xpToNext": 20,
       "skills": {},
       "effects": {
@@ -30933,20 +31207,20 @@
        "loot": 0
       },
       "status": "alive",
-      "woundedUntil": "2026-06-01T10:39:45.600Z",
+      "woundedUntil": "2026-06-01T10:40:00.000Z",
       "battles": 1,
       "wins": 0,
       "losses": 1,
       "razed": 0,
-      "kills": 14,
+      "kills": 4,
       "grudgeVillageId": null,
       "diedAt": null
      },
      {
       "id": 2,
       "front": "south",
-      "name": "Ulrich",
-      "title": "Brother Ulrich",
+      "name": "Siegfried",
+      "title": "Brother Siegfried",
       "level": 1,
       "xp": 0,
       "xpToNext": 20,
@@ -31005,6 +31279,18 @@
      },
      {
       "id": 3,
+      "kind": "lair",
+      "front": "north",
+      "q": -3,
+      "r": 3,
+      "size": 40,
+      "waveId": 5,
+      "reward": null,
+      "endsAt": null,
+      "quest": null
+     },
+     {
+      "id": 4,
       "kind": "cultists",
       "front": "north",
       "q": 1,
@@ -31016,13 +31302,13 @@
       "quest": null
      },
      {
-      "id": 4,
+      "id": 5,
       "kind": "lair",
       "front": "north",
-      "q": 0,
-      "r": -6,
+      "q": 6,
+      "r": -7,
       "size": 6,
-      "waveId": 5,
+      "waveId": 6,
       "reward": null,
       "endsAt": null,
       "quest": null
@@ -31138,7 +31424,7 @@
      {
       "accountId": 1,
       "achievement": "hordes_united",
-      "earnedAt": "2026-06-01T09:13:31.200Z"
+      "earnedAt": "2026-06-01T09:14:43.200Z"
      },
      {
       "accountId": 1,
@@ -31171,7 +31457,7 @@
      [
       0,
       0,
-      15.4
+      13.8
      ]
     ],
     "delegations": [],
@@ -33802,7 +34088,7 @@
    "response": {
     "notifications": [
      {
-      "id": 30,
+      "id": 31,
       "kind": "achievement",
       "tier": "push",
       "title": "Achievement: Baron of the Bridge",
@@ -33811,7 +34097,7 @@
       "read": false
      },
      {
-      "id": 29,
+      "id": 30,
       "kind": "achievement",
       "tier": "push",
       "title": "Achievement: Dawn over Prav",
@@ -33820,7 +34106,7 @@
       "read": false
      },
      {
-      "id": 28,
+      "id": 29,
       "kind": "ritual",
       "tier": "push",
       "title": "The Kalinov Bridge holds",
@@ -33829,16 +34115,16 @@
       "read": false
      },
      {
-      "id": 27,
+      "id": 28,
       "kind": "battle_result",
       "tier": "digest",
       "title": "The Holy City held",
       "body": "The horde was beaten at its walls after 5 rounds.",
-      "createdAt": "2026-06-01T10:03:45.600Z",
+      "createdAt": "2026-06-01T10:04:00.000Z",
       "read": false
      },
      {
-      "id": 26,
+      "id": 27,
       "kind": "season",
       "tier": "push",
       "title": "Spring has come",
@@ -33847,7 +34133,7 @@
       "read": false
      },
      {
-      "id": 25,
+      "id": 26,
       "kind": "event",
       "tier": "push",
       "title": "Cultists of Černobog gather at (1, -3)",
@@ -33856,7 +34142,7 @@
       "read": false
      },
      {
-      "id": 24,
+      "id": 25,
       "kind": "event",
       "tier": "push",
       "title": "The boatwrights at (-6, 4) gave up and left",
@@ -33865,7 +34151,7 @@
       "read": false
      },
      {
-      "id": 23,
+      "id": 24,
       "kind": "season",
       "tier": "push",
       "title": "Winter has come",
@@ -33874,7 +34160,7 @@
       "read": false
      },
      {
-      "id": 22,
+      "id": 23,
       "kind": "event",
       "tier": "push",
       "title": "A forbidding ruin rises at (2, 2)",
@@ -33883,7 +34169,7 @@
       "read": false
      },
      {
-      "id": 21,
+      "id": 22,
       "kind": "event",
       "tier": "push",
       "title": "The captives at (2, 0) were taken away",
@@ -33892,12 +34178,21 @@
       "read": false
      },
      {
-      "id": 20,
+      "id": 21,
       "kind": "hero",
       "tier": "digest",
       "title": "Dobrynya is wounded",
       "body": "Back on their feet in a few hours.",
-      "createdAt": "2026-06-01T09:15:02.400Z",
+      "createdAt": "2026-06-01T09:23:50.400Z",
+      "read": false
+     },
+     {
+      "id": 20,
+      "kind": "camp",
+      "tier": "digest",
+      "title": "Monsters made a lair at (-3, 3)",
+      "body": "36 survivors of wave 4 settled there.",
+      "createdAt": "2026-06-01T09:23:50.400Z",
       "read": false
      },
      {
@@ -33905,35 +34200,35 @@
       "kind": "battle_result",
       "tier": "digest",
       "title": "Vruchiy was raided",
-      "body": "The horde carried off 720 resources after 2 rounds.",
-      "createdAt": "2026-06-01T09:15:02.400Z",
+      "body": "The horde carried off 690 resources after 3 rounds.",
+      "createdAt": "2026-06-01T09:23:50.400Z",
       "read": false
      },
      {
       "id": 18,
-      "kind": "under_attack",
-      "tier": "push",
-      "title": "A horde is at the Holy City",
-      "body": "20 of them against its guard of 36.",
-      "createdAt": "2026-06-01T09:13:45.600Z",
-      "read": false
-     },
-     {
-      "id": 17,
       "kind": "achievement",
       "tier": "push",
       "title": "Achievement: Many Banners",
       "body": "Stand against two hordes in one battle.",
-      "createdAt": "2026-06-01T09:13:31.200Z",
+      "createdAt": "2026-06-01T09:14:43.200Z",
+      "read": false
+     },
+     {
+      "id": 17,
+      "kind": "under_attack",
+      "tier": "push",
+      "title": "Another horde joins the battle at (-2, 2)",
+      "body": "22 more from the south fight alongside the horde already there.",
+      "createdAt": "2026-06-01T09:14:43.200Z",
       "read": false
      },
      {
       "id": 16,
       "kind": "under_attack",
       "tier": "push",
-      "title": "Another horde joins the battle at (-2, 2)",
-      "body": "22 more from the south fight alongside the horde already there.",
-      "createdAt": "2026-06-01T09:13:31.200Z",
+      "title": "A horde is at the Holy City",
+      "body": "20 of them against its guard of 37.",
+      "createdAt": "2026-06-01T09:14:00.000Z",
       "read": false
      },
      {
@@ -33996,7 +34291,7 @@
       "tier": "push",
       "title": "Vruchiy is under attack",
       "body": "A horde of 15 is fighting your garrison of 4.",
-      "createdAt": "2026-06-01T08:55:02.400Z",
+      "createdAt": "2026-06-01T08:53:50.400Z",
       "read": false
      },
      {
@@ -34072,7 +34367,7 @@
       "read": false
      }
     ],
-    "unread": 30,
+    "unread": 31,
     "serverTime": "2026-06-01T10:10:00.000Z"
    }
   }

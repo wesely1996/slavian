@@ -332,7 +332,7 @@ The Order is a fictional faction with its own symbols. No real denomination, scr
 ### 7.2 Wave schedule (Q13, Q32, Q33)
 - **First 5 days: grace period.** Only camps, lairs and wandering monsters. Guided quest chain runs during the first 48 h.
 - **From day 6:** one wave **every day** *(tunable)*, fronts drawn by season, escalating by how long they have been coming (1.068× a day, enemy tiers from day 8, 15 and 25 of the hordes, the first 5 waves only raid on Baron).
-- **Rising pressure** (`waves.json` pressure): the gap between hordes shrinks day by day; from day 10 of the hordes two set out together, from day 18 three (each from another front while one is left). Every bridge stage standing turns that clock back 2 days, so building the bridge buys time.
+- **Rising pressure** (`waves.json` pressure): the gap between hordes shrinks day by day; two set out together from the run's day 14, three from day 22, four (the most) from day 28, each from another front while one is left. Every bridge stage standing turns that clock back 4 days, so building the bridge buys time.
 - **Public schedule:** front, ETA and a rough threat level. Shown on the map and in the timeline.
 - **Quiet hours:** no wave arrivals or battle starts inside the group's quiet window. Anything due inside it shifts to its end.
 - **Soft deadline:** waves keep escalating and coming faster, so a slow group faces rising pressure but is never cut off by a timer.
