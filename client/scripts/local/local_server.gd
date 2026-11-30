@@ -310,7 +310,10 @@ func handle(world_id: int, method: String, path: String, body: Variant, now: int
 	# A finished run stays readable, but nothing more can be done in it
 	# (withWorld); the grain kept from armies is set outside it.
 	var answer: Dictionary
-	if world.status in ["won", "lost"] and method != "GET" and not (method == "PUT" and path.split("?")[0].ends_with("/army-floor")):
+	if world.status in ["won", "lost"] and method == "POST" and parts.size() == 4 and parts[1] == "caravans" and LocalLogistics.find_caravan(world, int(parts[2])).is_empty():
+		# The server looks the caravan up before the run (rerouteCaravanCommand).
+		answer = _fail(404, "not_found", "No such caravan")
+	elif world.status in ["won", "lost"] and method != "GET" and not (method == "PUT" and path.split("?")[0].ends_with("/army-floor")):
 		answer = _fail(400, "rule", "This run is over")
 	else:
 		answer = _route(world, method, parts, body if body is Dictionary else {}, now, changed)
