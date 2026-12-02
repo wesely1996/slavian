@@ -150,10 +150,18 @@ export interface Member {
   // improvement being forged (null: none).
   smithing: Smithing;
   smithWork: SmithWork | null;
+  // Mokosh's mercy (sim/mercy.ts): until when, and how strong (null: none).
+  mercyUntil: Date | null;
+  mercyPower: number | null;
 }
 
 export async function setMerchantReadyAt(client: DbClient, worldId: number, accountId: number, at: Date): Promise<void> {
   await client.query('UPDATE world_members SET merchant_ready_at = $3 WHERE world_id = $1 AND account_id = $2', [worldId, accountId, at]);
+}
+
+// Mokosh's mercy on a player: until when and how strong (both null: none).
+export async function setMercy(client: DbClient, worldId: number, accountId: number, until: Date | null, power: number | null): Promise<void> {
+  await client.query('UPDATE world_members SET mercy_until = $3, mercy_power = $4 WHERE world_id = $1 AND account_id = $2', [worldId, accountId, until, power]);
 }
 
 export async function setSmithing(client: DbClient, worldId: number, accountId: number, smithing: Smithing, work: SmithWork | null): Promise<void> {
@@ -172,7 +180,7 @@ export async function listMembers(client: DbClient, worldId: number): Promise<Me
     `SELECT m.account_id AS "accountId", a.display_name AS "displayName", m.joined_at AS "joinedAt", m.clan, m.hero_kind AS "heroKind", m.onboarding, m.onboarding_claimed AS "onboardingClaimed",
             m.research_points AS "researchPoints", m.research_settled_at AS "researchSettledAt", m.bought,
             m.rally_village_id AS "rallyVillageId", m.rally_fort_id AS "rallyFortId", m.embers, m.merchant_ready_at AS "merchantReadyAt",
-            m.smithing, m.smith_work AS "smithWork"
+            m.smithing, m.smith_work AS "smithWork", m.mercy_until AS "mercyUntil", m.mercy_power AS "mercyPower"
      FROM world_members m JOIN accounts a ON a.id = m.account_id
      WHERE m.world_id = $1 AND m.left_at IS NULL
      ORDER BY m.joined_at, m.account_id`,

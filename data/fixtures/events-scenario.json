@@ -455,6 +455,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 6,
@@ -3664,6 +3666,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 4,
@@ -7020,6 +7024,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -10475,6 +10481,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -13989,6 +13997,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": "2026-06-01T11:52:00.000Z",
+      "mercyPower": 0.55,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -14142,10 +14152,13 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.22000000000000003,
+       "trainTime": -0.22000000000000003,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.55,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -14285,10 +14298,10 @@
         "stone": 0
        },
        "ratesPerHour": {
-        "iron": 150,
-        "wood": 450,
-        "grain": 400,
-        "stone": 300
+        "iron": 232.5,
+        "wood": 697.5,
+        "grain": 620,
+        "stone": 465
        },
        "capacity": {
         "iron": 1000,
@@ -14440,10 +14453,13 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.22000000000000003,
+       "trainTime": -0.22000000000000003,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.55,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -14452,16 +14468,16 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 305,
-        "wood": 515,
-        "grain": 513.3333333333334,
-        "stone": 510
+        "iron": 307.75,
+        "wood": 523.25,
+        "grain": 520.6666666666666,
+        "stone": 515.5
        },
        "ratesPerHour": {
-        "iron": 150,
-        "wood": 450,
-        "grain": 400,
-        "stone": 300
+        "iron": 232.5,
+        "wood": 697.5,
+        "grain": 620,
+        "stone": 465
        },
        "capacity": {
         "iron": 1000,
@@ -18371,6 +18387,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": "2026-06-01T11:52:00.000Z",
+      "mercyPower": 0.55,
       "embers": 0,
       "armySlots": {
        "used": 180,
@@ -18527,10 +18545,13 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.22000000000000003,
+       "trainTime": -0.22000000000000003,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.55,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -18670,10 +18691,10 @@
         "stone": 0
        },
        "ratesPerHour": {
-        "iron": 150,
-        "wood": 450,
-        "grain": 400,
-        "stone": 300
+        "iron": 232.5,
+        "wood": 697.5,
+        "grain": 620,
+        "stone": 465
        },
        "capacity": {
         "iron": 1000,
@@ -18825,10 +18846,13 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.22000000000000003,
+       "trainTime": -0.22000000000000003,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.55,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -18837,16 +18861,16 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 305,
-        "wood": 515,
-        "grain": 513.3333333333334,
-        "stone": 510
+        "iron": 307.75,
+        "wood": 523.25,
+        "grain": 520.6666666666666,
+        "stone": 515.5
        },
        "ratesPerHour": {
-        "iron": 150,
-        "wood": 450,
-        "grain": 400,
-        "stone": 300
+        "iron": 232.5,
+        "wood": 697.5,
+        "grain": 620,
+        "stone": 465
        },
        "capacity": {
         "iron": 1000,
@@ -22787,7 +22811,7 @@
      "arrivesAt": "2026-06-01T11:00:40.800Z",
      "leavesAt": null,
      "returnsAt": null,
-     "supply": 33.33333333333333,
+     "supply": 51.666666666666664,
      "supplyAt": "2026-06-01T10:59:00.000Z",
      "hungrySince": null,
      "wagonFortAt": null,
@@ -22851,6 +22875,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": "2026-06-01T11:52:00.000Z",
+      "mercyPower": 0.55,
       "embers": 0,
       "armySlots": {
        "used": 69,
@@ -23007,11 +23033,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.22000000000000003,
+       "trainTime": -0.22000000000000003,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": -1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.55,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -23145,16 +23174,16 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 817.5,
+        "iron": 854.625,
         "wood": 1000,
         "grain": 1000,
         "stone": 1000
        },
        "ratesPerHour": {
-        "iron": 150,
-        "wood": 450,
+        "iron": 232.5,
+        "wood": 697.5,
         "grain": 0,
-        "stone": 300
+        "stone": 465
        },
        "capacity": {
         "iron": 1000,
@@ -23306,11 +23335,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.22000000000000003,
+       "trainTime": -0.22000000000000003,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": -1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.55,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -23319,16 +23351,16 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 2687.5,
-        "wood": 5210,
-        "grain": 5202.666666666667,
-        "stone": 5189
+        "iron": 2727.125,
+        "wood": 5244.25,
+        "grain": 5233.333333333333,
+        "stone": 5212.5
        },
        "ratesPerHour": {
-        "iron": 150,
-        "wood": 450,
+        "iron": 232.5,
+        "wood": 697.5,
         "grain": 0,
-        "stone": 300
+        "stone": 465
        },
        "capacity": {
         "iron": 1000,
@@ -23858,10 +23890,10 @@
        }
       ],
       "loot": {
-       "iron": 140,
-       "wood": 265,
-       "grain": 264,
-       "stone": 261
+       "iron": 143,
+       "wood": 272,
+       "grain": 270,
+       "stone": 265
       },
       "decision": {
        "choice": "raid",
@@ -24394,8 +24426,8 @@
       "leavesAt": null,
       "returnsAt": null,
       "supply": 0,
-      "supplyAt": "2026-06-01T11:26:49.334Z",
-      "hungrySince": "2026-06-01T10:59:13.334Z",
+      "supplyAt": "2026-06-01T11:26:56.667Z",
+      "hungrySince": "2026-06-01T10:59:20.667Z",
       "wagonFortAt": null,
       "returnHome": false,
       "crossIce": false,
@@ -27568,7 +27600,7 @@
    "response": {
     "notifications": [
      {
-      "id": 52,
+      "id": 53,
       "kind": "battle_result",
       "tier": "digest",
       "title": "The Holy City held",
@@ -27577,7 +27609,7 @@
       "read": false
      },
      {
-      "id": 51,
+      "id": 52,
       "kind": "achievement",
       "tier": "push",
       "title": "Achievement: Godslayer",
@@ -27586,7 +27618,7 @@
       "read": false
      },
      {
-      "id": 50,
+      "id": 51,
       "kind": "event",
       "tier": "push",
       "title": "The Avatar of Černobog is slain",
@@ -27595,7 +27627,7 @@
       "read": false
      },
      {
-      "id": 49,
+      "id": 50,
       "kind": "under_attack",
       "tier": "push",
       "title": "You's refuge is under attack",
@@ -27604,7 +27636,7 @@
       "read": false
      },
      {
-      "id": 48,
+      "id": 49,
       "kind": "season",
       "tier": "push",
       "title": "Winter has come",
@@ -27613,7 +27645,7 @@
       "read": false
      },
      {
-      "id": 47,
+      "id": 48,
       "kind": "event",
       "tier": "push",
       "title": "Captives are held at (2, 6)",
@@ -27622,7 +27654,7 @@
       "read": false
      },
      {
-      "id": 46,
+      "id": 47,
       "kind": "event",
       "tier": "push",
       "title": "The boatwrights at (-8, 2) gave up and left",
@@ -27631,7 +27663,7 @@
       "read": false
      },
      {
-      "id": 45,
+      "id": 46,
       "kind": "wave_soon",
       "tier": "push",
       "title": "A horde is coming to You's refuge",
@@ -27640,16 +27672,16 @@
       "read": false
      },
      {
-      "id": 44,
+      "id": 45,
       "kind": "battle_result",
       "tier": "digest",
       "title": "You's refuge was raided",
-      "body": "The horde carried off 930 resources after 1 rounds.",
+      "body": "The horde carried off 950 resources after 1 rounds.",
       "createdAt": "2026-06-01T11:06:24.000Z",
       "read": false
      },
      {
-      "id": 43,
+      "id": 44,
       "kind": "event",
       "tier": "push",
       "title": "You searched the forbidding ruin at (0, -5)",
@@ -27658,7 +27690,7 @@
       "read": false
      },
      {
-      "id": 42,
+      "id": 43,
       "kind": "achievement",
       "tier": "push",
       "title": "Achievement: Grave Goods",
@@ -27667,7 +27699,7 @@
       "read": false
      },
      {
-      "id": 41,
+      "id": 42,
       "kind": "site",
       "tier": "digest",
       "title": "The Kurgan at (0, -5) gave up 4050 resources",
@@ -27676,7 +27708,7 @@
       "read": false
      },
      {
-      "id": 40,
+      "id": 41,
       "kind": "bridge",
       "tier": "digest",
       "title": "Foundation Stones: The Builders' Rune",
@@ -27685,7 +27717,7 @@
       "read": false
      },
      {
-      "id": 39,
+      "id": 40,
       "kind": "under_attack",
       "tier": "push",
       "title": "You's refuge is under attack",
@@ -27694,7 +27726,7 @@
       "read": false
      },
      {
-      "id": 38,
+      "id": 39,
       "kind": "wave_soon",
       "tier": "push",
       "title": "A horde is coming to You's refuge",
@@ -27703,7 +27735,7 @@
       "read": false
      },
      {
-      "id": 37,
+      "id": 38,
       "kind": "under_attack",
       "tier": "push",
       "title": "A horde is at the Holy City",
@@ -27712,11 +27744,20 @@
       "read": false
      },
      {
-      "id": 36,
+      "id": 37,
       "kind": "refuge",
       "tier": "push",
       "title": "A refuge by the Holy City",
       "body": "You's refuge takes in your people at (-1, 2).",
+      "createdAt": "2026-06-01T10:54:24.000Z",
+      "read": false
+     },
+     {
+      "id": 36,
+      "kind": "event",
+      "tier": "push",
+      "title": "Mokosh's mercy",
+      "body": "Your villages are ashes, and Mokosh watches over you: for 48 game hours your villages produce 55% more and build and train 22% faster.",
       "createdAt": "2026-06-01T10:54:24.000Z",
       "read": false
      },
@@ -27917,18 +27958,9 @@
       "body": "Snow on the fields: no grain at all, the stores must last. The Monsters of the North come twice as often.",
       "createdAt": "2026-06-01T09:26:24.000Z",
       "read": false
-     },
-     {
-      "id": 13,
-      "kind": "event",
-      "tier": "push",
-      "title": "A forbidding ruin rises at (2, 2)",
-      "body": "Strong guardians watch it, and rich finds lie within, for a while. Searching it brings a bounty of at least 2100 resources; left alone, it rouses the next horde from the north.",
-      "createdAt": "2026-06-01T09:26:24.000Z",
-      "read": false
      }
     ],
-    "unread": 52,
+    "unread": 53,
     "serverTime": "2026-06-01T11:27:48.000Z"
    }
   },
@@ -27939,7 +27971,7 @@
    "response": {
     "notifications": [
      {
-      "id": 52,
+      "id": 53,
       "kind": "battle_result",
       "tier": "digest",
       "title": "The Holy City held",
@@ -27948,7 +27980,7 @@
       "read": false
      },
      {
-      "id": 51,
+      "id": 52,
       "kind": "achievement",
       "tier": "push",
       "title": "Achievement: Godslayer",
@@ -27957,7 +27989,7 @@
       "read": false
      },
      {
-      "id": 50,
+      "id": 51,
       "kind": "event",
       "tier": "push",
       "title": "The Avatar of Černobog is slain",
@@ -27966,7 +27998,7 @@
       "read": false
      },
      {
-      "id": 49,
+      "id": 50,
       "kind": "under_attack",
       "tier": "push",
       "title": "You's refuge is under attack",
@@ -27975,7 +28007,7 @@
       "read": false
      },
      {
-      "id": 48,
+      "id": 49,
       "kind": "season",
       "tier": "push",
       "title": "Winter has come",
@@ -27984,7 +28016,7 @@
       "read": false
      },
      {
-      "id": 47,
+      "id": 48,
       "kind": "event",
       "tier": "push",
       "title": "Captives are held at (2, 6)",
@@ -27993,7 +28025,7 @@
       "read": false
      },
      {
-      "id": 46,
+      "id": 47,
       "kind": "event",
       "tier": "push",
       "title": "The boatwrights at (-8, 2) gave up and left",
@@ -28002,7 +28034,7 @@
       "read": false
      },
      {
-      "id": 45,
+      "id": 46,
       "kind": "wave_soon",
       "tier": "push",
       "title": "A horde is coming to You's refuge",
@@ -28011,16 +28043,16 @@
       "read": false
      },
      {
-      "id": 44,
+      "id": 45,
       "kind": "battle_result",
       "tier": "digest",
       "title": "You's refuge was raided",
-      "body": "The horde carried off 930 resources after 1 rounds.",
+      "body": "The horde carried off 950 resources after 1 rounds.",
       "createdAt": "2026-06-01T11:06:24.000Z",
       "read": false
      },
      {
-      "id": 43,
+      "id": 44,
       "kind": "event",
       "tier": "push",
       "title": "You searched the forbidding ruin at (0, -5)",
@@ -28029,7 +28061,7 @@
       "read": false
      },
      {
-      "id": 42,
+      "id": 43,
       "kind": "achievement",
       "tier": "push",
       "title": "Achievement: Grave Goods",
@@ -28038,7 +28070,7 @@
       "read": false
      },
      {
-      "id": 41,
+      "id": 42,
       "kind": "site",
       "tier": "digest",
       "title": "The Kurgan at (0, -5) gave up 4050 resources",
@@ -28047,7 +28079,7 @@
       "read": false
      },
      {
-      "id": 40,
+      "id": 41,
       "kind": "bridge",
       "tier": "digest",
       "title": "Foundation Stones: The Builders' Rune",
@@ -28056,7 +28088,7 @@
       "read": false
      },
      {
-      "id": 39,
+      "id": 40,
       "kind": "under_attack",
       "tier": "push",
       "title": "You's refuge is under attack",
@@ -28065,7 +28097,7 @@
       "read": false
      },
      {
-      "id": 38,
+      "id": 39,
       "kind": "wave_soon",
       "tier": "push",
       "title": "A horde is coming to You's refuge",
@@ -28074,7 +28106,7 @@
       "read": false
      },
      {
-      "id": 37,
+      "id": 38,
       "kind": "under_attack",
       "tier": "push",
       "title": "A horde is at the Holy City",
@@ -28083,11 +28115,20 @@
       "read": false
      },
      {
-      "id": 36,
+      "id": 37,
       "kind": "refuge",
       "tier": "push",
       "title": "A refuge by the Holy City",
       "body": "You's refuge takes in your people at (-1, 2).",
+      "createdAt": "2026-06-01T10:54:24.000Z",
+      "read": false
+     },
+     {
+      "id": 36,
+      "kind": "event",
+      "tier": "push",
+      "title": "Mokosh's mercy",
+      "body": "Your villages are ashes, and Mokosh watches over you: for 48 game hours your villages produce 55% more and build and train 22% faster.",
       "createdAt": "2026-06-01T10:54:24.000Z",
       "read": false
      },
@@ -28288,18 +28329,9 @@
       "body": "Snow on the fields: no grain at all, the stores must last. The Monsters of the North come twice as often.",
       "createdAt": "2026-06-01T09:26:24.000Z",
       "read": false
-     },
-     {
-      "id": 13,
-      "kind": "event",
-      "tier": "push",
-      "title": "A forbidding ruin rises at (2, 2)",
-      "body": "Strong guardians watch it, and rich finds lie within, for a while. Searching it brings a bounty of at least 2100 resources; left alone, it rouses the next horde from the north.",
-      "createdAt": "2026-06-01T09:26:24.000Z",
-      "read": false
      }
     ],
-    "unread": 52,
+    "unread": 53,
     "serverTime": "2026-06-01T11:27:48.000Z"
    }
   }

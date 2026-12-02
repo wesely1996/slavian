@@ -202,7 +202,8 @@ A horde that beats a village either **raids** it (plunders) or **razes** it
 Armies whose home is razed turn for another village
 ([page 8](08-armies-and-field.md#armies-and-garrisons)).
 
-**Ruins** rebuild at 40% of what stood, over 6 game hours. A player with
+**Ruins** rebuild at 40% of what stood, over 6 game hours (for free, over 8,
+for a player with no village standing). A player with
 nothing but ruins gets a **refugee camp**, which hordes raid but never raze
 ([page 3](03-villages-and-buildings.md#ruins-and-rebuilding)).
 

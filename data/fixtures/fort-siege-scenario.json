@@ -48,6 +48,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -3284,6 +3286,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": "2026-06-01T23:24:00.000Z",
+      "mercyPower": 0.45,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -3437,11 +3441,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.18000000000000002,
+       "trainTime": -0.18000000000000002,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": 1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.45,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -3575,16 +3582,16 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 18,
-        "wood": 54,
-        "grain": 48,
-        "stone": 36
+        "iron": 26.099999999999998,
+        "wood": 78.3,
+        "grain": 69.6,
+        "stone": 52.199999999999996
        },
        "ratesPerHour": {
-        "iron": 30,
-        "wood": 90,
-        "grain": 160,
-        "stone": 60
+        "iron": 43.5,
+        "wood": 130.5,
+        "grain": 232,
+        "stone": 87
        },
        "capacity": {
         "iron": 1000,
@@ -3736,11 +3743,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.18000000000000002,
+       "trainTime": -0.18000000000000002,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": 1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.45,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -3749,16 +3759,16 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 318,
-        "wood": 554,
-        "grain": 548,
-        "stone": 536
+        "iron": 326.1,
+        "wood": 578.3,
+        "grain": 569.6,
+        "stone": 552.2
        },
        "ratesPerHour": {
-        "iron": 30,
-        "wood": 90,
-        "grain": 160,
-        "stone": 60
+        "iron": 43.5,
+        "wood": 130.5,
+        "grain": 232,
+        "stone": 87
        },
        "capacity": {
         "iron": 1000,
@@ -7651,6 +7661,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": "2026-06-01T23:24:00.000Z",
+      "mercyPower": 0.45,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -7804,11 +7816,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.18000000000000002,
+       "trainTime": -0.18000000000000002,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": 1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.45,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -7948,10 +7963,10 @@
         "stone": 8100
        },
        "ratesPerHour": {
-        "iron": 30,
-        "wood": 90,
-        "grain": 160,
-        "stone": 60
+        "iron": 43.5,
+        "wood": 130.5,
+        "grain": 232,
+        "stone": 87
        },
        "capacity": {
         "iron": 1000,
@@ -8103,11 +8118,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.18000000000000002,
+       "trainTime": -0.18000000000000002,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": 1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.45,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -8116,16 +8134,16 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 318,
-        "wood": 554,
-        "grain": 548,
-        "stone": 536
+        "iron": 326.1,
+        "wood": 578.3,
+        "grain": 569.6,
+        "stone": 552.2
        },
        "ratesPerHour": {
-        "iron": 30,
-        "wood": 90,
-        "grain": 160,
-        "stone": 60
+        "iron": 43.5,
+        "wood": 130.5,
+        "grain": 232,
+        "stone": 87
        },
        "capacity": {
         "iron": 1000,
@@ -12015,6 +12033,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": "2026-06-01T23:24:00.000Z",
+      "mercyPower": 0.45,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -12168,11 +12188,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.18000000000000002,
+       "trainTime": -0.18000000000000002,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": 1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.45,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -12312,10 +12335,10 @@
         "stone": 8100
        },
        "ratesPerHour": {
-        "iron": 30,
-        "wood": 90,
-        "grain": 160,
-        "stone": 60
+        "iron": 43.5,
+        "wood": 130.5,
+        "grain": 232,
+        "stone": 87
        },
        "capacity": {
         "iron": 1000,
@@ -12467,11 +12490,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.18000000000000002,
+       "trainTime": -0.18000000000000002,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": 1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.45,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -12480,16 +12506,16 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 1933,
-        "wood": 3799,
-        "grain": 3828,
-        "stone": 3766
+        "iron": 1947.85,
+        "wood": 3843.55,
+        "grain": 3885.6,
+        "stone": 3795.7
        },
        "ratesPerHour": {
-        "iron": 30,
-        "wood": 90,
-        "grain": 160,
-        "stone": 60
+        "iron": 43.5,
+        "wood": 130.5,
+        "grain": 232,
+        "stone": 87
        },
        "capacity": {
         "iron": 1000,
@@ -16491,6 +16517,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": "2026-06-01T23:24:00.000Z",
+      "mercyPower": 0.45,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -16644,11 +16672,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.18000000000000002,
+       "trainTime": -0.18000000000000002,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": 1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.45,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -16788,10 +16819,10 @@
         "stone": 8100
        },
        "ratesPerHour": {
-        "iron": 30,
-        "wood": 90,
-        "grain": 160,
-        "stone": 60
+        "iron": 43.5,
+        "wood": 130.5,
+        "grain": 232,
+        "stone": 87
        },
        "capacity": {
         "iron": 1000,
@@ -16943,11 +16974,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.18000000000000002,
+       "trainTime": -0.18000000000000002,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": 1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.45,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -16956,16 +16990,16 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 1933,
-        "wood": 3799,
-        "grain": 3828,
-        "stone": 3766
+        "iron": 1947.85,
+        "wood": 3843.55,
+        "grain": 3885.6,
+        "stone": 3795.7
        },
        "ratesPerHour": {
-        "iron": 30,
-        "wood": 90,
-        "grain": 160,
-        "stone": 60
+        "iron": 43.5,
+        "wood": 130.5,
+        "grain": 232,
+        "stone": 87
        },
        "capacity": {
         "iron": 1000,
@@ -21000,6 +21034,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": "2026-06-01T23:24:00.000Z",
+      "mercyPower": 0.45,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -21153,11 +21189,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.18000000000000002,
+       "trainTime": -0.18000000000000002,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": 1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.45,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -21297,10 +21336,10 @@
         "stone": 8100
        },
        "ratesPerHour": {
-        "iron": 30,
-        "wood": 90,
-        "grain": 160,
-        "stone": 60
+        "iron": 43.5,
+        "wood": 130.5,
+        "grain": 232,
+        "stone": 87
        },
        "capacity": {
         "iron": 1000,
@@ -21452,11 +21491,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.18000000000000002,
+       "trainTime": -0.18000000000000002,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": 1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.45,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -21465,16 +21507,16 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 1933,
-        "wood": 3799,
-        "grain": 3828,
-        "stone": 3766
+        "iron": 1947.85,
+        "wood": 3843.55,
+        "grain": 3885.6,
+        "stone": 3795.7
        },
        "ratesPerHour": {
-        "iron": 30,
-        "wood": 90,
-        "grain": 160,
-        "stone": 60
+        "iron": 43.5,
+        "wood": 130.5,
+        "grain": 232,
+        "stone": 87
        },
        "capacity": {
         "iron": 1000,
@@ -25434,6 +25476,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": "2026-06-01T23:24:00.000Z",
+      "mercyPower": 0.45,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -25587,11 +25631,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.18000000000000002,
+       "trainTime": -0.18000000000000002,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": 1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.45,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -25731,10 +25778,10 @@
         "stone": 8100
        },
        "ratesPerHour": {
-        "iron": 30,
-        "wood": 90,
-        "grain": 160,
-        "stone": 60
+        "iron": 43.5,
+        "wood": 130.5,
+        "grain": 232,
+        "stone": 87
        },
        "capacity": {
         "iron": 1000,
@@ -25886,11 +25933,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.18000000000000002,
+       "trainTime": -0.18000000000000002,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": 1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.45,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -25899,16 +25949,16 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 1933,
-        "wood": 3799,
-        "grain": 3828,
-        "stone": 3766
+        "iron": 1947.85,
+        "wood": 3843.55,
+        "grain": 3885.6,
+        "stone": 3795.7
        },
        "ratesPerHour": {
-        "iron": 30,
-        "wood": 90,
-        "grain": 160,
-        "stone": 60
+        "iron": 43.5,
+        "wood": 130.5,
+        "grain": 232,
+        "stone": 87
        },
        "capacity": {
         "iron": 1000,
@@ -29868,6 +29918,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": "2026-06-01T23:24:00.000Z",
+      "mercyPower": 0.45,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -30021,11 +30073,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.18000000000000002,
+       "trainTime": -0.18000000000000002,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": 1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.45,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -30165,10 +30220,10 @@
         "stone": 8100
        },
        "ratesPerHour": {
-        "iron": 30,
-        "wood": 90,
-        "grain": 160,
-        "stone": 60
+        "iron": 43.5,
+        "wood": 130.5,
+        "grain": 232,
+        "stone": 87
        },
        "capacity": {
         "iron": 1000,
@@ -30320,11 +30375,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.18000000000000002,
+       "trainTime": -0.18000000000000002,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": 1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.45,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -30333,16 +30391,16 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 1933,
-        "wood": 3799,
-        "grain": 3828,
-        "stone": 3766
+        "iron": 1947.85,
+        "wood": 3843.55,
+        "grain": 3885.6,
+        "stone": 3795.7
        },
        "ratesPerHour": {
-        "iron": 30,
-        "wood": 90,
-        "grain": 160,
-        "stone": 60
+        "iron": 43.5,
+        "wood": 130.5,
+        "grain": 232,
+        "stone": 87
        },
        "capacity": {
         "iron": 1000,
@@ -34318,6 +34376,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": "2026-06-01T23:24:00.000Z",
+      "mercyPower": 0.45,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -34471,11 +34531,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.18000000000000002,
+       "trainTime": -0.18000000000000002,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": 1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.45,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -34615,10 +34678,10 @@
         "stone": 8100
        },
        "ratesPerHour": {
-        "iron": 30,
-        "wood": 90,
-        "grain": 160,
-        "stone": 60
+        "iron": 43.5,
+        "wood": 130.5,
+        "grain": 232,
+        "stone": 87
        },
        "capacity": {
         "iron": 1000,
@@ -34770,11 +34833,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.18000000000000002,
+       "trainTime": -0.18000000000000002,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": 1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.45,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -34783,16 +34849,16 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 1933,
-        "wood": 3799,
-        "grain": 3828,
-        "stone": 3766
+        "iron": 1947.85,
+        "wood": 3843.55,
+        "grain": 3885.6,
+        "stone": 3795.7
        },
        "ratesPerHour": {
-        "iron": 30,
-        "wood": 90,
-        "grain": 160,
-        "stone": 60
+        "iron": 43.5,
+        "wood": 130.5,
+        "grain": 232,
+        "stone": 87
        },
        "capacity": {
         "iron": 1000,
@@ -38768,6 +38834,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": "2026-06-01T23:24:00.000Z",
+      "mercyPower": 0.45,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -38921,11 +38989,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.18000000000000002,
+       "trainTime": -0.18000000000000002,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": 1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.45,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -39065,10 +39136,10 @@
         "stone": 8100
        },
        "ratesPerHour": {
-        "iron": 30,
-        "wood": 90,
-        "grain": 160,
-        "stone": 60
+        "iron": 43.5,
+        "wood": 130.5,
+        "grain": 232,
+        "stone": 87
        },
        "capacity": {
         "iron": 1000,
@@ -39220,11 +39291,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.18000000000000002,
+       "trainTime": -0.18000000000000002,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": 1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.45,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -39233,16 +39307,16 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 1933,
-        "wood": 3799,
-        "grain": 3828,
-        "stone": 3766
+        "iron": 1947.85,
+        "wood": 3843.55,
+        "grain": 3885.6,
+        "stone": 3795.7
        },
        "ratesPerHour": {
-        "iron": 30,
-        "wood": 90,
-        "grain": 160,
-        "stone": 60
+        "iron": 43.5,
+        "wood": 130.5,
+        "grain": 232,
+        "stone": 87
        },
        "capacity": {
         "iron": 1000,
@@ -43218,6 +43292,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": "2026-06-01T23:24:00.000Z",
+      "mercyPower": 0.45,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -43371,11 +43447,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.18000000000000002,
+       "trainTime": -0.18000000000000002,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": 1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.45,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -43515,10 +43594,10 @@
         "stone": 8100
        },
        "ratesPerHour": {
-        "iron": 30,
-        "wood": 90,
-        "grain": 160,
-        "stone": 60
+        "iron": 43.5,
+        "wood": 130.5,
+        "grain": 232,
+        "stone": 87
        },
        "capacity": {
         "iron": 1000,
@@ -43670,11 +43749,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.18000000000000002,
+       "trainTime": -0.18000000000000002,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": 1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.45,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -43683,16 +43765,16 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 1933,
-        "wood": 3799,
-        "grain": 3828,
-        "stone": 3766
+        "iron": 1947.85,
+        "wood": 3843.55,
+        "grain": 3885.6,
+        "stone": 3795.7
        },
        "ratesPerHour": {
-        "iron": 30,
-        "wood": 90,
-        "grain": 160,
-        "stone": 60
+        "iron": 43.5,
+        "wood": 130.5,
+        "grain": 232,
+        "stone": 87
        },
        "capacity": {
         "iron": 1000,
@@ -47668,6 +47750,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": "2026-06-01T23:24:00.000Z",
+      "mercyPower": 0.45,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -47821,11 +47905,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.18000000000000002,
+       "trainTime": -0.18000000000000002,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": 1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.45,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -47965,10 +48052,10 @@
         "stone": 8100
        },
        "ratesPerHour": {
-        "iron": 30,
-        "wood": 90,
-        "grain": 160,
-        "stone": 60
+        "iron": 43.5,
+        "wood": 130.5,
+        "grain": 232,
+        "stone": 87
        },
        "capacity": {
         "iron": 1000,
@@ -48120,11 +48207,14 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.18000000000000002,
+       "trainTime": -0.18000000000000002,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "season.grain": 1,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.45,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -48133,16 +48223,16 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 1933,
-        "wood": 3799,
-        "grain": 3828,
-        "stone": 3766
+        "iron": 1947.85,
+        "wood": 3843.55,
+        "grain": 3885.6,
+        "stone": 3795.7
        },
        "ratesPerHour": {
-        "iron": 30,
-        "wood": 90,
-        "grain": 160,
-        "stone": 60
+        "iron": 43.5,
+        "wood": 130.5,
+        "grain": 232,
+        "stone": 87
        },
        "capacity": {
         "iron": 1000,
@@ -52096,7 +52186,7 @@
    "response": {
     "notifications": [
      {
-      "id": 30,
+      "id": 31,
       "kind": "battle_result",
       "tier": "digest",
       "title": "Your fort at (1, -2) held",
@@ -52105,7 +52195,7 @@
       "read": false
      },
      {
-      "id": 29,
+      "id": 30,
       "kind": "under_attack",
       "tier": "push",
       "title": "A horde attacks your fort at (1, -2)",
@@ -52114,7 +52204,7 @@
       "read": false
      },
      {
-      "id": 28,
+      "id": 29,
       "kind": "battle_result",
       "tier": "digest",
       "title": "The Holy City held",
@@ -52123,7 +52213,7 @@
       "read": false
      },
      {
-      "id": 27,
+      "id": 28,
       "kind": "achievement",
       "tier": "push",
       "title": "Achievement: Godslayer",
@@ -52132,7 +52222,7 @@
       "read": false
      },
      {
-      "id": 26,
+      "id": 27,
       "kind": "event",
       "tier": "push",
       "title": "The Avatar of Černobog is slain",
@@ -52141,7 +52231,7 @@
       "read": false
      },
      {
-      "id": 25,
+      "id": 26,
       "kind": "achievement",
       "tier": "push",
       "title": "Achievement: Palisade",
@@ -52150,7 +52240,7 @@
       "read": false
      },
      {
-      "id": 24,
+      "id": 25,
       "kind": "build_done",
       "tier": "digest",
       "title": "Fort at (1, -2) finished",
@@ -52159,7 +52249,7 @@
       "read": false
      },
      {
-      "id": 23,
+      "id": 24,
       "kind": "season",
       "tier": "push",
       "title": "Summer has come",
@@ -52168,7 +52258,7 @@
       "read": false
      },
      {
-      "id": 22,
+      "id": 23,
       "kind": "event",
       "tier": "push",
       "title": "Boatwrights wait at (-7, 9)",
@@ -52177,7 +52267,7 @@
       "read": false
      },
      {
-      "id": 21,
+      "id": 22,
       "kind": "under_attack",
       "tier": "push",
       "title": "A horde is at the Holy City",
@@ -52186,11 +52276,20 @@
       "read": false
      },
      {
-      "id": 20,
+      "id": 21,
       "kind": "refuge",
       "tier": "push",
       "title": "A refuge by the Holy City",
       "body": "You's refuge takes in your people at (-1, 2).",
+      "createdAt": "2026-06-01T19:24:00.000Z",
+      "read": false
+     },
+     {
+      "id": 20,
+      "kind": "event",
+      "tier": "push",
+      "title": "Mokosh's mercy",
+      "body": "Your villages are ashes, and Mokosh watches over you: for 40 game hours your villages produce 45% more and build and train 18% faster.",
       "createdAt": "2026-06-01T19:24:00.000Z",
       "read": false
      },
@@ -52366,7 +52465,7 @@
       "read": false
      }
     ],
-    "unread": 30,
+    "unread": 31,
     "serverTime": "2026-06-01T21:52:12.000Z"
    }
   }

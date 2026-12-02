@@ -110,8 +110,15 @@ export function ruinStorage(data: GameData, capacity: Resources, plots: Readonly
   return mapResources((kind) => Math.max(capacity[kind], cost[kind]));
 }
 
-export function rebuildMs(data: GameData, worldSpeed: number): number {
-  return (data.horde.ruins.rebuildHours * MS_PER_HOUR) / worldSpeed;
+export function rebuildMs(data: GameData, worldSpeed: number, free = false): number {
+  return ((free ? data.horde.ruins.homelessRebuildHours : data.horde.ruins.rebuildHours) * MS_PER_HOUR) / worldSpeed;
+}
+
+// Whether a player rebuilds a ruin for free: none of their villages stands
+// (only ruins and a refugee camp), and none of their ruins is being rebuilt.
+export function rebuildsFree(villages: readonly { ownerAccountId: number | null; ruin?: { rebuildingUntil?: string | null | undefined } | null | undefined; refuge?: boolean | undefined }[], accountId: number): boolean {
+  const own = villages.filter((v) => v.ownerAccountId === accountId);
+  return own.every((v) => !!v.ruin || v.refuge === true) && own.every((v) => !v.ruin?.rebuildingUntil);
 }
 
 function passable(data: GameData, terrain: ReadonlyMap<string, TerrainId>, cell: Hex): boolean {

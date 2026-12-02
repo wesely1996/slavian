@@ -931,7 +931,7 @@ const hordeFileSchema = z.object({
     threshold: z.number(),
     weakenedPenalty: z.number().nonnegative(),
   }),
-  ruins: z.object({ rebuildCostShare: z.number().nonnegative(), rebuildHours: z.number().positive() }),
+  ruins: z.object({ rebuildCostShare: z.number().nonnegative(), rebuildHours: z.number().positive(), homelessRebuildHours: z.number().positive() }),
   refugeeCamp: z.object({ minDistance: z.number().int().positive(), name: z.string() }),
   holyCity: z.object({
     sanctity: z.number().int().positive(),
@@ -1211,6 +1211,16 @@ const eventsFileSchema = z.object({
   blessings: z.object({
     water: z.object({ riverLine: z.number().int().positive(), speed: z.number().min(1) }),
     forge: z.object({ costFactor: z.number().positive(), timeFactor: z.number().positive() }),
+    // Mokosh's mercy: a catch-up blessing for one player, for a while.
+    mercy: z.object({
+      basePower: z.number().nonnegative(),
+      powerPerDay: z.number().nonnegative(),
+      maxPower: z.number().nonnegative(),
+      baseHours: z.number().positive(),
+      hoursPerDay: z.number().nonnegative(),
+      maxHours: z.number().positive(),
+      effects: z.record(z.string(), z.number()),
+    }),
     // Each blessing: the North hates this much more, for good.
     northHatred: z.number().nonnegative(),
   }),

@@ -258,9 +258,11 @@ func _ruin_section(village: Dictionary) -> void:
 		var until := TimeUtil.parse_iso(ruin.rebuildingUntil)
 		_tick(line, func() -> String: return tr("Rebuilding · stands again in %s") % TimeUtil.format_duration(until - Game.server_now()))
 		return
-	_panel_body.add_child(UI.with_info(UI.label(tr("Burned down by a horde"), UI.SMALL_SIZE, UI.MUTED), tr("A horde burned it down. Rebuild everything as it stood, at %d%% of what it cost.") % roundi(float(Game.data.horde.ruins.rebuildCostShare) * 100.0)))
-	var cost := HordeText.rebuild_cost(Game.data, ruin.plots)
-	var seconds := float(Game.data.horde.ruins.rebuildHours) * 3600.0 / float(Game.world.speed)
+	# With no village of theirs standing, a player rebuilds one for free.
+	var free := HordeText.rebuilds_free(Game.villages.values(), int(village.get("ownerAccountId", -1)))
+	_panel_body.add_child(UI.with_info(UI.label(tr("Burned down by a horde"), UI.SMALL_SIZE, UI.MUTED), tr("A horde burned it down. Rebuild everything as it stood, at %d%% of what it cost. With no village of yours standing, one is rebuilt for free, over %s game hours.") % [roundi(float(Game.data.horde.ruins.rebuildCostShare) * 100.0), String.num(float(Game.data.horde.ruins.homelessRebuildHours), 1)]))
+	var cost := {"wood": 0, "stone": 0, "grain": 0, "iron": 0} if free else HordeText.rebuild_cost(Game.data, ruin.plots)
+	var seconds := float(Game.data.horde.ruins.homelessRebuildHours if free else Game.data.horde.ruins.rebuildHours) * 3600.0 / float(Game.world.speed)
 	var row := UI.hbox()
 	var cost_line := UI.rich()
 	cost_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -273,6 +275,8 @@ func _ruin_section(village: Dictionary) -> void:
 		var current: Dictionary = Game.villages.get(village_id, village)
 		var have := Ledger.amounts_at(current.resources, Game.server_now())
 		button.disabled = not Ledger.can_afford(have, cost)
+		if free:
+			return tr("Free · %s") % TimeUtil.format_duration(seconds)
 		return tr("%s · %s") % [UI.costs(cost, 30, have), TimeUtil.format_duration(seconds)])
 
 

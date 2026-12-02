@@ -1086,9 +1086,11 @@ static func ruin_village(server: LocalServer, world: Dictionary, village: Dictio
 	LocalInbox.tell(server, world, village.ownerAccountId, {"kind": "razed", "tier": "push", "title": "{village} was razed",
 		"body": "Only ruins are left. Rebuild them, or start over from what remains.", "vars": {"village": village.name}}, at)
 	LocalAchievements.achieve(server, world, village.ownerAccountId, "village_ruined", at)
-	# Nothing left standing: a refugee camp by the Holy City.
+	# Nothing left standing: a refugee camp by the Holy City, and Mokosh's mercy.
 	var owner := int(village.ownerAccountId)
 	var standing: Array = world.villages.filter(func(v: Dictionary) -> bool: return int(v.ownerAccountId) == owner and v.ruin == null and v.id != village.id)
+	if standing.all(func(v: Dictionary) -> bool: return v.get("refuge") == true):
+		LocalMercy.grant(server, world, owner, "homeless", at, [])
 	var site: Variant = LocalHorde.refugee_site(data, world.hexes, taken_hexes(world)) if standing.is_empty() else null
 	if site != null:
 		var member: Dictionary = {}

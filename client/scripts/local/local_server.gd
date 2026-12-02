@@ -45,7 +45,7 @@ func start_world(params: Dictionary, account_id: int, now: int) -> Dictionary:
 		"difficulty": String(params.get("difficulty", "baron")), "seed": seed_value, "maxPlayers": 1,
 		"hostAccountId": account_id, "startedAt": now, "embers": 0, "hatred": {}, "ritualAt": null, "endedAt": null,
 		"members": [{"accountId": account_id, "displayName": String(params.get("displayName", "You")), "clan": params.get("clan"),
-			"heroKind": params.get("heroKind"), "onboarding": {}, "onboardingClaimed": {}, "researchPoints": 0, "researchSettledAt": null, "bought": {}, "rallyVillageId": null, "rallyFortId": null, "merchantReadyAt": null, "smithing": {}, "smithWork": null}],
+			"heroKind": params.get("heroKind"), "onboarding": {}, "onboardingClaimed": {}, "researchPoints": 0, "researchSettledAt": null, "bought": {}, "rallyVillageId": null, "rallyFortId": null, "merchantReadyAt": null, "smithing": {}, "smithWork": null, "mercyUntil": null, "mercyPower": null}],
 		"villages": [], "heroes": [], "generals": [], "waves": [], "sites": [], "rivers": [], "roads": [], "walls": [], "terraforms": [], "events": [], "levelScale": LEVEL_SCALE,
 		"vault": {"level": 1, "amounts": {"wood": 0, "stone": 0, "grain": 0, "iron": 0}, "upgradingTo": null, "upgradeCompletesAt": null},
 		"leaders": [], "fear": {}, "camps": [], "battles": [], "raids": [], "research": [], "lore": [], "caravans": [], "armies": [], "forts": [], "missions": [], "ruinSearches": [], "shipyards": [], "achievements": [], "expeditions": [], "orders": [], "armyGroups": [], "notifications": [], "quietStart": null, "quietEnd": null, "quietUtcOffset": 0,
@@ -189,7 +189,9 @@ func player_bonuses(world: Dictionary, account_id: int) -> Dictionary:
 	var gods := LocalVillage.shrine_bonuses(data, states)
 	# What the player's Blacksmiths forged, for their units.
 	var forged := LocalSmithing.smithing_bonuses(data, member.get("smithing", {}))
-	return LocalHeroes.combine(LocalHeroes.combine(LocalHeroes.combine(LocalHeroes.combine(LocalHeroes.combine(research, lore), blessed), own), gods), forged)
+	# Mokosh's mercy, while it lasts.
+	var mercy := LocalMercy.mercy_bonuses(data, member.get("mercyPower") if member.get("mercyUntil") != null else null)
+	return LocalHeroes.combine(LocalHeroes.combine(LocalHeroes.combine(LocalHeroes.combine(LocalHeroes.combine(LocalHeroes.combine(research, lore), blessed), own), gods), forged), mercy)
 
 
 func _ensure_sites(world: Dictionary) -> void:
@@ -1505,7 +1507,7 @@ func world_view(world: Dictionary, now: int) -> Dictionary:
 		var settled: Variant = m.get("researchSettledAt")
 		members.append({"accountId": m.accountId, "displayName": m.displayName, "clan": m.clan, "heroKind": m.heroKind,
 			"onboarding": m.onboarding, "onboardingClaimed": m.onboardingClaimed, "bought": m.get("bought", {}),
-			"rallyVillageId": m.get("rallyVillageId"), "rallyFortId": m.get("rallyFortId"), "merchantReadyAt": _iso_or_null(m.get("merchantReadyAt")), "smithing": m.get("smithing", {}), "smithWork": m.get("smithWork"), "embers": int(world.embers), "armySlots": LocalSlots.of(data, world, int(m.accountId)), "ruinSearchReadyAt": _iso_or_null(LocalScouting.ruin_search_ready_at(self, world, m.accountId)), "research": {"points": m.get("researchPoints", 0), "perHour": LocalResearch.research_rate(self, world, int(m.accountId)),
+			"rallyVillageId": m.get("rallyVillageId"), "rallyFortId": m.get("rallyFortId"), "merchantReadyAt": _iso_or_null(m.get("merchantReadyAt")), "smithing": m.get("smithing", {}), "smithWork": m.get("smithWork"), "mercyUntil": _iso_or_null(m.get("mercyUntil")), "mercyPower": m.get("mercyPower"), "embers": int(world.embers), "armySlots": LocalSlots.of(data, world, int(m.accountId)), "ruinSearchReadyAt": _iso_or_null(LocalScouting.ruin_search_ready_at(self, world, m.accountId)), "research": {"points": m.get("researchPoints", 0), "perHour": LocalResearch.research_rate(self, world, int(m.accountId)),
 				"settledAt": LocalTime.iso(settled) if settled != null else null}})
 	var villages: Array = []
 	for v in world.villages:
@@ -1817,6 +1819,8 @@ func _load_all() -> void:
 				m.merge({"merchantReadyAt": null})
 				# Worlds saved before the Blacksmith (migration 076).
 				m.merge({"smithing": {}, "smithWork": null})
+				# Worlds saved before Mokosh's mercy (migration 096).
+				m.merge({"mercyUntil": null, "mercyPower": null})
 			# Worlds saved before the difficulty titles (migration 075).
 			world.difficulty = {"story": "baron", "normal": "baron", "hard": "viscount", "nightmare": "count"}.get(String(world.get("difficulty", "baron")), String(world.get("difficulty", "baron")))
 			# Worlds saved before generals.
@@ -1948,6 +1952,10 @@ static func _decode(value: Variant) -> Variant:
 	if value is float and value == floorf(value) and absf(value) < 9.0e15:
 		return int(value)
 	return value
+
+
+func _on_mercy_end(world: Dictionary, event: Dictionary, changed: Array) -> void:
+	LocalMercy.on_mercy_end(self, world, event, changed)
 
 
 func _on_army_ice(world: Dictionary, event: Dictionary, changed: Array) -> void:
