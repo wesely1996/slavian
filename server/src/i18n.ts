@@ -281,6 +281,8 @@ const SERBIAN: Record<string, string> = {
 	'Command them as your own for {days} day. Everything you do is noted for them.':
 		'Upravljaj njima kao svojim {days} dan. Sve što uradiš je zabeleženo za njih.',
 	'Ritual Night': 'Obredna noć',
+	'{god} watches over this run': '{god} bdi nad ovim pohodom',
+	'{blessing}: {story}': '{blessing}: {story}',
 	'The hour of the rite is set': 'Čas obreda je određen',
 	'{player} has set the hour: Ritual Night begins in about {hours} hours.': 'Čas je odredio igrač {player}: Obredna noć počinje za oko {hours} h.',
 	'The Avatar walks again': 'Avatar ponovo hoda',

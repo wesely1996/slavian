@@ -45,6 +45,16 @@ static func last_omen(data: Dictionary, world: Dictionary, now: float) -> Dictio
 	return seen
 
 
+## The run's patron god (data/events.json blessings.patrons): "Perun's
+## thunder: +10% attack" ("" before one is drawn).
+static func patron_line(data: Dictionary, world: Dictionary) -> String:
+	var id: Variant = world.get("patron")
+	var def: Dictionary = data.events.blessings.get("patrons", {}).get(id, {}) if id != null else {}
+	if def.is_empty():
+		return ""
+	return UI.t("Patron of the run: %s (%s)") % [UI.t(def.name), HeroText.effects(def.effects)]
+
+
 ## "Ritual Night · in 5h 12m" until its hordes set out, then the watch it
 ## has reached ("Ritual Night · the midnight watch"), or "Ritual Night".
 static func ritual_line(world: Dictionary, now: float) -> String:

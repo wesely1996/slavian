@@ -639,6 +639,9 @@ func _test_run() -> void:
 	var now := TimeUtil.parse_iso("2026-01-01T00:00:00.000Z")
 	_check(RunText.ritual_line({"status": "running", "ritualAt": null}, now) == "", "no ritual yet")
 	data.bridge.endings.lesser = {"title": "The city holds", "story": "…"}
+	data.events = {"blessings": {"patrons": {"perun": {"god": "Perun", "name": "Perun's thunder", "story": "…", "effects": {"attack.all": 0.1}}}}}
+	_check(RunText.patron_line(data, {"patron": "perun"}) == "Patron of the run: Perun's thunder (+10% attack)", "the run's patron: %s" % RunText.patron_line(data, {"patron": "perun"}))
+	_check(RunText.patron_line(data, {"patron": null}) == "", "no patron yet")
 	data.bridge.blackMoon = {"omens": [{"daysLeft": 42, "title": "A moon foretold"}, {"daysLeft": 7, "title": "Seven nights"}, {"daysLeft": 1, "title": "The last night"}]}
 	_check(RunText.ending(data, {"status": "won", "victory": "lesser"}).title == "The city holds", "the lesser victory")
 	var moon := {"status": "running", "ritualAt": null, "speed": 2.0, "blackMoonAt": "2026-01-03T00:00:00.000Z"}

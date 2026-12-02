@@ -1295,6 +1295,14 @@ const eventsFileSchema = z.object({
     }),
     // Each blessing: the North hates this much more, for good.
     northHatred: z.number().nonnegative(),
+    // The run's patron (sim/patrons.ts): one god drawn when a run starts,
+    // whose effects every member's villages take for the whole run.
+    patrons: z.record(z.string(), z.object({
+      god: z.string(),
+      name: z.string(),
+      story: z.string(),
+      effects: z.record(z.string(), z.number()),
+    })),
   }),
   // The Leshen, the wrath of nature: a forest a player burns may wake him.
   leshen: z.object({

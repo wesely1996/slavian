@@ -1,3 +1,4 @@
+import { patronBonuses } from '../sim/patrons.js';
 import { onboardingStep } from './onboarding.js';
 import { mercyBonuses } from '../sim/mercy.js';
 import { notorietyBonuses } from '../sim/notoriety.js';
@@ -56,7 +57,9 @@ export async function playerBonuses(client: DbClient, data: GameData, worldId: n
   // stronghold's secrets brought home); everything, in runs from before.
   const world = await getWorld(client, worldId);
   const unlocked = world.legacyUnlocks ? allUnlocks(data) : world.elitesUnlockedAt ? { [ELITE_KEY]: 1 } : {};
-  const all = combine(combine(combine(combine(combine(combine(combine(bonusesOf(data, known), loreBonuses(data, scrolls)), blessed), own), gods), forged), mercy), notorious);
+  // The run's patron god, for everyone.
+  const patron = patronBonuses(data, world.patron);
+  const all = combine(combine(combine(combine(combine(combine(combine(combine(bonusesOf(data, known), loreBonuses(data, scrolls)), blessed), own), gods), forged), mercy), notorious), patron);
   // (An unlock counts once, however it came.)
   for (const [key, value] of Object.entries(unlocked)) all[key] = Math.max(all[key] ?? 0, value);
   return all;

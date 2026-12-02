@@ -210,6 +210,28 @@ run (from 0):
   push says when it begins, the digest when it passes.
 - **Numbers** are in `data/events.json` (`blessings.mercy`).
 
+### The run's patron
+
+When a run starts, one god is drawn by the world's seed to watch over it.
+Every member's villages take its blessing for the **whole run**, and it
+makes no front hate the more.
+
+| God | Blessing | What it gives |
+|---|---|---|
+| Perun | Perun's thunder | +10% attack |
+| Veles | Veles' herds | +15% grain, +10% market trades, caravans 15% faster |
+| Mokosh | Mokosh's distaff | +5% of every resource, +20% storage, troops eat 10% less |
+| Svarog | Svarog's anvil | +20% iron, forging 25% faster |
+| Dažbog | Dažbog's sun | +10% of every resource |
+| Stribog | Stribog's winds | Scouts 25%, caravans 20% and heroes 15% faster |
+| Jarilo | Jarilo's spring | Training 15% faster, +10% grain |
+| Svetovid | Svetovid's four faces | +10% defense, +20% scout survival ([page 12](12-scouting-and-expansion.md)) |
+| Rod | Rod's hearth | Building 12% and research 10% faster |
+
+- **Told** with a push when the run starts, and shown in the Threats panel.
+- **Runs under way** when this came in got theirs then.
+- **Numbers** are in `data/events.json` (`blessings.patrons`).
+
 ## Raids beyond the edge
 
 An army can march to the map's edge on a front's side and **raid into the
