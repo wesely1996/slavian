@@ -14,6 +14,8 @@ import { scheduleEvent, type HandlerRegistry } from './events.js';
 import { tell } from './notices.js';
 import { groupPower, waveContext, type WavePayload } from './waves.js';
 import { recordRunEnd } from '../db/telemetry.js';
+import { missingStageFactor } from '../sim/blackMoon.js';
+import { worldStagesStanding } from '../db/bridges.js';
 
 const MS_PER_HOUR = 3_600_000;
 
@@ -23,10 +25,20 @@ async function tellEveryone(client: DbClient, world: World, title: string, body:
   }
 }
 
-// The bridge is whole: the waves still to come are replaced by one horde
-// from every active front, setting out together (after quiet hours).
-export async function callRitualNight(client: DbClient, data: GameData, world: World, at: Date): Promise<void> {
+// The bridge is whole, or the Black Moon has risen (`blackMoon`, with
+// `standing` stages of it up): the waves still to come are replaced by one
+// horde from every active front, setting out together (after quiet hours),
+// bigger for each stage missing. Called once a run.
+export async function callRitualNight(
+  client: DbClient,
+  data: GameData,
+  world: World,
+  at: Date,
+  black: { blackMoon: boolean; standing: number } = { blackMoon: false, standing: data.bridge.stages.length },
+): Promise<void> {
+  if (world.ritualAt) return;
   const rules = data.bridge.ritualNight;
+  const missing = missingStageFactor(data, black.standing);
   const spawnAt = afterQuiet(quietWindow(world), new Date(at.getTime() + (rules.delayHours * MS_PER_HOUR) / world.speed));
   await cancelScheduledWaves(client, world.id);
   await markRitual(client, world.id, spawnAt);
@@ -36,13 +48,14 @@ export async function callRitualNight(client: DbClient, data: GameData, world: W
   // Every front sends one.
   for (let i = 0; i < fronts.length; i++) {
     const index = first + i;
-    const sizeFactor = waveFactor(data, world.difficulty, await groupPower(client, data, world, waveLevel(data, ctx, spawnAt))) * rules.sizeFactor;
+    const sizeFactor = waveFactor(data, world.difficulty, await groupPower(client, data, world, waveLevel(data, ctx, spawnAt))) * rules.sizeFactor * missing;
     const wave = await insertWave(client, world.id, planWave(data, { ...ctx, sizeFactor }, index, null, fronts[i], spawnAt), true);
     const payload: WavePayload = { waveId: wave.id };
     await scheduleEvent(client, world.id, spawnAt, 'wave_spawn', payload);
   }
   await scheduleEvent(client, world.id, new Date(spawnAt.getTime() + (rules.checkHours * MS_PER_HOUR) / world.speed), 'ritual_check', {});
-  await tellEveryone(client, world, 'Ritual Night', rules.story, at);
+  if (black.blackMoon) await tellEveryone(client, world, data.bridge.blackMoon.title, data.bridge.blackMoon.story, at);
+  else await tellEveryone(client, world, 'Ritual Night', rules.story, at);
   await notifyWorld(client, { worldId: world.id, type: 'waves' });
   await notifyWorld(client, { worldId: world.id, type: 'world' });
 }
@@ -65,9 +78,12 @@ export const ritualHandlers: HandlerRegistry = {
       await scheduleEvent(client, world.id, next, 'ritual_check', {});
       return;
     }
-    await markWon(client, world.id, event.dueAt);
+    // With the Arch standing the full victory; without it (the Black Moon
+    // came first) the lesser.
+    const victory = (await worldStagesStanding(client, world.id)) >= data.bridge.stages.length ? 'full' : 'lesser';
+    await markWon(client, world.id, event.dueAt, victory);
     await recordRunEnd(client, world.id, event.dueAt);
-    const { title, story } = data.bridge.endings.won;
+    const { title, story } = victory === 'full' ? data.bridge.endings.won : data.bridge.endings.lesser;
     await tellEveryone(client, world, title, story, event.dueAt);
     await achieveAll(client, data, world, 'victory', event.dueAt);
     // And the run's title: won as a Baron, a Viscount…

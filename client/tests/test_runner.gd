@@ -638,6 +638,14 @@ func _test_run() -> void:
 	_check(RunText.ending(data, {"status": "running"}).is_empty(), "no ending while running")
 	var now := TimeUtil.parse_iso("2026-01-01T00:00:00.000Z")
 	_check(RunText.ritual_line({"status": "running", "ritualAt": null}, now) == "", "no ritual yet")
+	data.bridge.endings.lesser = {"title": "The city holds", "story": "…"}
+	data.bridge.blackMoon = {"omens": [{"daysLeft": 42, "title": "A moon foretold"}, {"daysLeft": 7, "title": "Seven nights"}, {"daysLeft": 1, "title": "The last night"}]}
+	_check(RunText.ending(data, {"status": "won", "victory": "lesser"}).title == "The city holds", "the lesser victory")
+	var moon := {"status": "running", "ritualAt": null, "speed": 2.0, "blackMoonAt": "2026-01-03T00:00:00.000Z"}
+	_check(RunText.black_moon_line(moon, now).begins_with("The Black Moon rises in"), "black moon countdown")
+	_check(is_equal_approx(RunText.black_moon_days(moon, now), 4.0), "black moon in game days: %s" % RunText.black_moon_days(moon, now))
+	_check(RunText.last_omen(data, moon, now).title == "Seven nights", "the latest omen")
+	_check(RunText.black_moon_line({"status": "running", "ritualAt": "2026-01-02T00:00:00.000Z", "blackMoonAt": "2026-01-03T00:00:00.000Z"}, now) == "", "no countdown once the night is called")
 	_check(RunText.ritual_line({"status": "running", "ritualAt": "2026-01-01T02:00:00.000Z"}, now).begins_with("Ritual Night · in"), "ritual countdown: %s" % RunText.ritual_line({"status": "running", "ritualAt": "2026-01-01T02:00:00.000Z"}, now))
 	_check(RunText.ritual_line({"status": "running", "ritualAt": "2025-12-31T23:00:00.000Z"}, now) == "Ritual Night", "ritual under way")
 	var run := {"days": 12.5, "wavesBeaten": 9, "wavesFaced": 11, "battlesWon": 14, "campsCleared": 3, "sitesExplored": 4, "scrolls": 2, "villagesFounded": 5, "villagesLost": 1}

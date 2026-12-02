@@ -1,4 +1,4 @@
-import { newBridge, type BridgeState } from '../sim/bridge.js';
+import { newBridge, stagesStanding, type BridgeState } from '../sim/bridge.js';
 import type { DbClient } from './pool.js';
 
 // The world's bridge, laid down (stage 0) the first time it is asked for.
@@ -16,4 +16,9 @@ export async function findBridge(client: DbClient, worldId: number): Promise<Bri
 
 export async function saveBridge(client: DbClient, worldId: number, state: BridgeState): Promise<void> {
   await client.query('UPDATE bridges SET state = $2 WHERE world_id = $1', [worldId, JSON.stringify(state)]);
+}
+
+// How many of the world's bridge stages stand.
+export async function worldStagesStanding(client: DbClient, worldId: number): Promise<number> {
+  return stagesStanding(await findBridge(client, worldId));
 }

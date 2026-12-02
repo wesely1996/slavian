@@ -1,3 +1,4 @@
+import { ensureBlackMoon } from '../scheduler/blackMoon.js';
 import { grantMercy } from '../scheduler/mercy.js';
 import { watchAbsence } from '../scheduler/caretaker.js';
 import { loadFort } from '../db/forts.js';
@@ -245,6 +246,7 @@ export async function startWorldCommand(
     await ensureDigests(client, started, input.now);
     await ensureMapEvents(client, deps.data, started, input.now);
     await ensureSeasons(client, deps.data, started, input.now);
+    await ensureBlackMoon(client, deps.data, started, input.now);
     await ensureEnemyLands(client, deps.data, started, input.now);
     await ensurePrune(client, started, input.now);
     // Seen now; a caretaker steps in for anyone away too long.

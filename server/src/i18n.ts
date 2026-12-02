@@ -281,6 +281,8 @@ const SERBIAN: Record<string, string> = {
 	'Command them as your own for {days} day. Everything you do is noted for them.':
 		'Upravljaj njima kao svojim {days} dan. Sve što uradiš je zabeleženo za njih.',
 	'Ritual Night': 'Obredna noć',
+	'{omen} The bridge: {standing} of {stages} stages stand.': '{omen} Most: stoji {standing} od {stages} faza.',
+	'The Kalinov Bridge is whole under the Black Moon. Hold the night, and the road from Nav is shut for good.': 'Kalinov most je ceo pod Crnim mesecom. Održi noć, i put iz Navi je zatvoren zauvek.',
 	// Values filled into the templates above.
 	north: 'severa',
 	east: 'istoka',

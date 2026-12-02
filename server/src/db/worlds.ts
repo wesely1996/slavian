@@ -33,6 +33,12 @@ export interface World {
   ritualAt: Date | null;
   // When the run was won or lost.
   endedAt: Date | null;
+  // When the Black Moon rises and Ritual Night begins, finished bridge or
+  // not (bridge.json blackMoon; null: not set yet).
+  blackMoonAt: Date | null;
+  // How the run was won: with the Ritual Arch standing, or without (null:
+  // not won).
+  victory: 'full' | 'lesser' | null;
   // Each front's hatred (horde.json hatred), taken by its next horde to set out.
   hatred: Partial<Record<Front, number>>;
   // Players may attack each other's villages (armies.json pvp).
@@ -97,7 +103,7 @@ const COLUMNS = `id, name, seed, speed, status, invite_code AS "inviteCode", hos
   max_players AS "maxPlayers", radius, active_fronts AS "activeFronts", started_at AS "startedAt", sanctity,
   (SELECT COALESCE(sum(m.embers), 0) FROM world_members m WHERE m.world_id = worlds.id AND m.left_at IS NULL)::int AS embers,
   difficulty, quiet_start AS "quietStart", quiet_end AS "quietEnd", quiet_utc_offset AS "quietUtcOffset",
-  ritual_at AS "ritualAt", ended_at AS "endedAt", hatred, pvp, solo, elites_unlocked_at AS "elitesUnlockedAt", legacy_unlocks AS "legacyUnlocks", blessings, enemy_sight AS "enemySight"`;
+  ritual_at AS "ritualAt", ended_at AS "endedAt", black_moon_at AS "blackMoonAt", victory, hatred, pvp, solo, elites_unlocked_at AS "elitesUnlockedAt", legacy_unlocks AS "legacyUnlocks", blessings, enemy_sight AS "enemySight"`;
 
 export async function createWorld(client: DbClient, world: NewWorld): Promise<World> {
   const { rows } = await client.query<World>(
@@ -358,9 +364,13 @@ export async function markRitual(client: DbClient, worldId: number, at: Date): P
   await client.query('UPDATE worlds SET ritual_at = $2 WHERE id = $1', [worldId, at]);
 }
 
-// The Holy City outlasted Ritual Night.
-export async function markWon(client: DbClient, worldId: number, at: Date): Promise<void> {
-  await client.query("UPDATE worlds SET status = 'won', ended_at = $2 WHERE id = $1 AND status = 'running'", [worldId, at]);
+// The Holy City outlasted Ritual Night, with the Arch standing or without.
+export async function markWon(client: DbClient, worldId: number, at: Date, victory: 'full' | 'lesser' = 'full'): Promise<void> {
+  await client.query("UPDATE worlds SET status = 'won', ended_at = $2, victory = $3 WHERE id = $1 AND status = 'running'", [worldId, at, victory]);
+}
+
+export async function setBlackMoon(client: DbClient, worldId: number, at: Date): Promise<void> {
+  await client.query('UPDATE worlds SET black_moon_at = $2 WHERE id = $1', [worldId, at]);
 }
 
 export function isOver(world: World): boolean {

@@ -81,7 +81,7 @@ The blessings add to every member's bonuses like research.
 
 ## Ritual Night
 
-When the Ritual Arch stands, **Ritual Night** begins:
+When the Ritual Arch stands, or [the Black Moon](#the-black-moon) rises first, **Ritual Night** begins:
 
 - **Every front at once.** The waves still scheduled are cancelled. 6 game
   hours later (after quiet hours), every active front sends one horde
@@ -89,12 +89,60 @@ When the Ritual Arch stands, **Ritual Night** begins:
   any horde does.
 - **Holding.** The rite is checked every game hour until the night is over.
 - **The win.** If the Holy City still stands (Sanctity above 0) when the last
-  horde is beaten, **the group wins**:
+  horde is beaten, **the group wins** (the full victory with the Arch
+  standing; without it, [the lesser](#the-black-moon)):
 
 > *The last horde broke against the walls and the rite was finished. The
 > Kalinov Bridge runs from Nav through Yav to Prav, the gods' light holds it
 > end to end, the road from Nav is shut, and the bells of the Holy City ring
 > for the first time in a generation.*
+
+## The Black Moon
+
+The run's deadline. **42 game days** after the run starts the moon turns
+black, and Ritual Night begins **whether or not the Ritual Arch stands**.
+
+- **Missing stages.** Each stage of the bridge not yet standing makes the
+  night's hordes **15% bigger** (two stages standing: three missing, +45%).
+- **Finished first.** If the Arch stands before then, Ritual Night comes
+  with it, as above, and the Black Moon brings nothing more.
+- **The Arch during the night.** A stage raised while the night's hordes
+  are out still counts: if the Arch stands when the last horde is beaten,
+  the victory is the full one.
+- **The lesser victory.** If the Holy City holds through the night without
+  the Arch, the run is won, but only just:
+
+> *Dawn comes red and thin, and the Holy City still stands. The Black Moon
+> passes, the hordes slink back into Nav, and the volkhvs weep and laugh at
+> once. The bridge to Prav is not finished, and the road from Nav is not
+> shut; but the songs are still sung, and the fires still burn. Another
+> generation will finish what you began.*
+
+- **Runs under way** when the Black Moon came in get theirs at least
+  **14 game days** after that.
+
+### The omens
+
+As the Black Moon nears, every player is told of it, each omen darker and
+more urgent than the last. Each says how many stages of the bridge stand.
+
+| Days left | Omen | How |
+|---|---|---|
+| 42 (the run's start) | A moon foretold | Push |
+| 35 | Dogs howl at the moon | Daily digest |
+| 28 | A dark rim | Daily digest |
+| 21 | Milk turns in the pail | Push |
+| 14 | Nav stirs | Push |
+| 10 | The wolves have their half | Push |
+| 7 | Seven nights | Push |
+| 5 | Blood on the moon | Push |
+| 3 | The birds are gone | Push |
+| 2 | Two nights | Push |
+| 1 | The last night before | Push |
+| ¼ (6 game hours) | The Black Moon is rising | Push |
+
+The threat line counts down to it, and puts it first in its last 3 days.
+Numbers are in `data/bridge.json` (`blackMoon`).
 
 ## Losing
 
