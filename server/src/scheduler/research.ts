@@ -1,4 +1,5 @@
 import { mercyBonuses } from '../sim/mercy.js';
+import { notorietyBonuses } from '../sim/notoriety.js';
 import { ruinStorage } from '../sim/horde.js';
 import { smithingBonuses } from '../sim/smithing.js';
 import { findBridge } from '../db/bridges.js';
@@ -47,7 +48,9 @@ export async function playerBonuses(client: DbClient, data: GameData, worldId: n
   const forged = smithingBonuses(data, member?.smithing ?? {});
   // Mokosh's mercy, while it lasts.
   const mercy = mercyBonuses(data, member?.mercyUntil ? member.mercyPower : null);
-  return combine(combine(combine(combine(combine(combine(bonusesOf(data, known), loreBonuses(data, scrolls)), blessed), own), gods), forged), mercy);
+  // Notoriety (PvP worlds): their Markets give less.
+  const notorious = notorietyBonuses(data, member?.notoriety ?? 0);
+  return combine(combine(combine(combine(combine(combine(combine(bonusesOf(data, known), loreBonuses(data, scrolls)), blessed), own), gods), forged), mercy), notorious);
 }
 
 // Gives every village of `accountIds` its owner's current bonuses.

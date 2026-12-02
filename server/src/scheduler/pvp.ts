@@ -9,8 +9,12 @@ import { generalAt, generalWithArmy } from '../db/generals.js';
 import { heroAt, heroWithArmy } from '../db/heroes.js';
 import { notifyWorld } from '../db/notify.js';
 import type { DbClient } from '../db/pool.js';
-import { loadVillage, saveVillageState } from '../db/villages.js';
-import { listMembers, type World } from '../db/worlds.js';
+import { listVillages, loadVillage, saveVillageState } from '../db/villages.js';
+import { listMembers, setNotoriety, type World } from '../db/worlds.js';
+import { z } from 'zod';
+import { hordeLure } from '../sim/notoriety.js';
+import { scheduleEvent, type HandlerRegistry } from './events.js';
+import { refreshBonuses } from './research.js';
 import { addUnits } from '../sim/armies.js';
 import { playerStats, total, type UnitStats } from '../sim/battle.js';
 import { villageBonuses } from '../sim/clans.js';
@@ -169,4 +173,75 @@ export async function attackVillage(client: DbClient, data: GameData, world: Wor
   }, at);
   await notifyWorld(client, { worldId: world.id, type: 'village', villageId: target.id });
   await notifyWorld(client, { worldId: world.id, type: 'battles' });
+  // Attacking another player makes the attacker notorious, won or lost.
+  if (army.ownerAccountId !== null) {
+    const n = data.armies.pvp.notoriety;
+    await raiseNotoriety(client, data, world, army.ownerAccountId, army.orders === 'raze' ? n.perRaze : n.perAttack, at);
+  }
 }
+
+const notorietyPayload = z.object({ accountId: z.number().int() });
+
+function decayMs(data: GameData, world: World): number {
+  return Math.round((data.armies.pvp.notoriety.decayHours * 3_600_000) / world.speed);
+}
+
+// A player's notoriety grows by `by` (armies.json pvp.notoriety): their
+// Markets give less, merchants are refused, hordes seek out their villages.
+// Everyone hears of it; it fades by 1 every decayHours.
+export async function raiseNotoriety(client: DbClient, data: GameData, world: World, accountId: number, by: number, at: Date): Promise<void> {
+  if (by <= 0) return;
+  const members = await listMembers(client, world.id);
+  const member = members.find((m) => m.accountId === accountId);
+  if (!member) return;
+  const notoriety = member.notoriety + by;
+  await setNotoriety(client, world.id, accountId, notoriety);
+  if (member.notoriety <= 0) await scheduleEvent(client, world.id, new Date(at.getTime() + decayMs(data, world)), 'notoriety_decay', { accountId });
+  await refreshBonuses(client, data, world, [accountId], at);
+  const n = data.armies.pvp.notoriety;
+  await tell(client, world, accountId, {
+    kind: 'notoriety',
+    tier: 'digest',
+    title: 'Your notoriety grows to {notoriety}',
+    body: 'Attacking other players makes you notorious. Your Markets give {market}% less; from {refused}, other players won\'t trade with your merchants; hordes seek out your villages the more. It fades by 1 every {hours} game hours.',
+    vars: { notoriety, market: Math.round(Math.min(n.marketMax, n.marketPerPoint * notoriety) * 100), refused: n.merchantsRefusedAt, hours: n.decayHours },
+  }, at);
+  for (const other of members) {
+    if (other.accountId === accountId) continue;
+    await tell(client, world, other.accountId, {
+      kind: 'notoriety',
+      tier: 'digest',
+      title: "{player}'s notoriety grows to {notoriety}",
+      body: 'Hordes seek out their villages the more, and the Markets deal with them less kindly.',
+      vars: { player: member.displayName, notoriety },
+    }, at);
+  }
+  await notifyWorld(client, { worldId: world.id, type: 'world' });
+}
+
+// What a horde choosing a target makes of each village (road cost off): the
+// notoriety of its owner (PvP worlds).
+export async function notorietyLure(client: DbClient, data: GameData, world: World): Promise<Map<number, number>> {
+  const lure = new Map<number, number>();
+  if (!world.pvp) return lure;
+  const notorious = new Map((await listMembers(client, world.id)).filter((m) => m.notoriety > 0).map((m) => [m.accountId, m.notoriety]));
+  if (notorious.size === 0) return lure;
+  for (const v of await listVillages(client, world.id)) {
+    const n = v.ownerAccountId !== null ? notorious.get(v.ownerAccountId) : undefined;
+    if (n) lure.set(v.id, hordeLure(data, n));
+  }
+  return lure;
+}
+
+export const pvpHandlers: HandlerRegistry = {
+  // Notoriety fades by 1, and again later while any is left.
+  async notoriety_decay({ client, data, world }, event) {
+    const { accountId } = notorietyPayload.parse(event.payload);
+    const member = (await listMembers(client, world.id)).find((m) => m.accountId === accountId);
+    if (!member || member.notoriety <= 0) return;
+    await setNotoriety(client, world.id, accountId, member.notoriety - 1);
+    if (member.notoriety - 1 > 0) await scheduleEvent(client, world.id, new Date(event.dueAt.getTime() + decayMs(data, world)), 'notoriety_decay', { accountId });
+    await refreshBonuses(client, data, world, [accountId], event.dueAt);
+    await notifyWorld(client, { worldId: world.id, type: 'world' });
+  },
+};
