@@ -8,7 +8,7 @@ func _picking_panel() -> void:
 	var row := UI.hbox()
 	var army := _army_moving != 0 or _army_sending != 0
 	var text := UI.label(tr("Tap the hex for the army to march to.") if army else
-		tr("Tap the settlement the merchants trade with: another village or outpost, or the Holy City.") if _merchant_picking else
+		tr("Tap the settlement the merchants trade with: another player's village or outpost, or the Holy City.") if _merchant_picking else
 		tr("Tap where the caravan goes: a village or outpost, the Holy City, a shipyard, or a fort or supply point."), UI.SMALL_SIZE)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1562,10 +1562,11 @@ func _on_map_tapped(world_position: Vector2) -> void:
 	# Holy City's vault, a shipyard or a fort or supply point.
 	if _caravan_picking != 0 and _merchant_picking:
 		var trade := _caravan_target_at(cell, _caravan_picking)
-		# (Nobody trades in ruins.)
-		var ruined: bool = trade.get("kind") == "village" and Game.villages.get(int(trade.id), {}).get("ruin") != null
-		if not trade.get("kind") in ["vault", "village"] or ruined:
-			_status.text = tr("Merchants trade with another village or outpost, or the Holy City.")
+		# (Nobody trades in ruins, nor with themselves.)
+		var there: Dictionary = Game.villages.get(int(trade.get("id", 0)), {}) if trade.get("kind") == "village" else {}
+		var unfit: bool = trade.get("kind") == "village" and (there.get("ruin") != null or there.is_empty() or Game.is_mine(there))
+		if not trade.get("kind") in ["vault", "village"] or unfit:
+			_status.text = tr("Merchants trade with another player's village or outpost, or the Holy City.")
 			return
 		var home := _caravan_picking
 		_caravan_picking = 0

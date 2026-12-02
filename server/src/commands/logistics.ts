@@ -273,10 +273,10 @@ export async function fetchFromVaultCommand(
   return { village, caravan: result };
 }
 
-// Sends a merchant caravan (logistics.json merchant) to another settlement
-// (or the Holy City, null): it trades along the road and brings home
-// perHex of each resource for every hex out and back. One a player, every
-// so often.
+// Sends a merchant caravan (logistics.json merchant) to another player's
+// settlement (or the Holy City, null): it trades along the road and brings
+// home perHex of each resource for every hex out and back; the player it
+// trades with gets as much. One a player, every so often.
 export async function merchantCaravanCommand(
   db: Db,
   deps: SchedulerDeps,
@@ -288,6 +288,9 @@ export async function merchantCaravanCommand(
     if (input.destinationVillageId !== null) {
       const destination = await loadVillage(client, input.destinationVillageId).catch(() => null);
       if (destination?.ruin) throw new RuleError('Pick a settlement that stands');
+      if (destination && destination.worldId === world.id && (destination.ownerAccountId === null || destination.ownerAccountId === village.ownerAccountId)) {
+        throw new RuleError("Merchants trade with another player's settlement or the Holy City");
+      }
     }
     const caravan = await dispatchCaravan(client, deps.data, world, village, 'merchant', { destinationVillageId: input.destinationVillageId, load: emptyResources() }, input.now);
     const hours = merchantCooldownHours(deps.data, village.state.levels[CARAVAN_YARD] ?? 0);

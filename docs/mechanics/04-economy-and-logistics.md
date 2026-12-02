@@ -174,11 +174,15 @@ Caravans:
 ### Merchants
 
 - **The trip.** A **merchant caravan** goes out empty from a village with a
-  Caravan Yard to any other settlement (or the Holy City) by the fastest road
-  and back, trading along the way.
+  Caravan Yard to **another player's settlement or the Holy City** (never one
+  of your own) by the fastest road and back, trading along the way. Solo,
+  that leaves the Holy City.
 - **The pay.** It brings home **20 of each resource for every hex it travels,
   out and back**: 10 hexes away, that is 400 of each. It is paid as it turns
   for home, so a camp can ambush it on the way back.
+- **Both players gain.** Sent to another player's settlement, the merchants
+  leave **as much again** there when they arrive (as far as its stores hold),
+  and its owner hears of it in the digest.
 - **One at a time.** It takes one of the yard's caravans. Afterwards the
   player's merchants rest 11.82 game hours, 0.36 h less for every Caravan
   Yard level above 1 of the sending village, never under 8.5 h.

@@ -819,6 +819,23 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     now = new Date(upgrade.body.vault.upgradeCompletesAt);
     await tick(db, now, scheduler);
     expect((await world()).vault).toMatchObject({ level: 2, upgradingTo: null, capacity: 4500 });
+
+    // Merchants trade with another player's settlement (or the Holy City),
+    // never their own; both players get what they earned.
+    const merchants = (destinationVillageId: number | null) => call('POST', `/v1/villages/${mine.id}/caravans/merchant`, vid.token, { destinationVillageId });
+    expect((await merchants(mine.id)).body.message).toMatch(/another player's settlement or the Holy City/);
+    await db.query(`UPDATE villages SET amounts = '{"wood": 0, "stone": 0, "grain": 0, "iron": 0}', settled_at = $2 WHERE id = $1`, [theirs.id, now]);
+    const trade = await merchants(theirs.id);
+    expect(trade.body.caravan).toMatchObject({ kind: 'merchant', destinationVillageId: theirs.id });
+    const hexes = trade.body.caravan.path.length - 1;
+    const earned = scheduler.data.logistics.merchant.perHex.wood * 2 * hexes;
+    now = new Date(trade.body.caravan.arrivesAt);
+    await tick(db, now, scheduler);
+    w = await world();
+    expect(w.villages.find((v: { id: number }) => v.id === theirs.id).resources.amounts.wood).toBeGreaterThanOrEqual(earned);
+    expect(w.caravans.find((c: { id: number }) => c.id === trade.body.caravan.id)).toMatchObject({ status: 'returning', carriedBack: { wood: earned } });
+    const olaInbox = (await call('GET', `/v1/worlds/${worldId}/notifications`, ola.token)).body;
+    expect(olaInbox.notifications.some((n: { title: string }) => n.title.includes('Merchants from'))).toBe(true);
   });
 
   it('sends settlers to found a second village, which pays upkeep; the settlers bought make the next dearer', async () => {

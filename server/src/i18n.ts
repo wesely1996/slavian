@@ -97,6 +97,8 @@ const SERBIAN: Record<string, string> = {
 	'A horde burned an outpost of {village}': 'Horda je spalila ispostavu sela {village}',
 	'A caravan from {sender} reached {village}': 'Karavan od {sender} je stigao u {village}',
 	'It brought {amount} resources.': 'Doneo je {amount} resursa.',
+	'Merchants from {sender} traded at {village}': 'Trgovci iz {sender} trgovali su u {village}',
+	'Their trade left {amount} resources.': 'Njihova trgovina je ostavila {amount} resursa.',
 	'Settlers turned back from ({q}, {r})': 'Doseljenici su se vratili sa ({q}, {r})',
 	'They are walking home to {home}.': 'Vraćaju se peške kući u {home}.',
 	'{name} founded': '{name} je osnovano',

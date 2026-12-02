@@ -3379,299 +3379,299 @@ msgstr ""
 msgid "On the road"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:35
+#: client/scripts/screens/game_screen_logistics.gd:36
 msgid "Merchant caravan"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:36
-msgid "Merchants carry nothing there: they trade along the fastest road and bring home %d of each resource for every hex out and back. Then your merchants rest %s game hours, %s fewer for every Caravan Yard level above the first, never under %s."
+#: client/scripts/screens/game_screen_logistics.gd:37
+msgid "Merchants carry nothing there: they trade with another player's settlement or the Holy City along the fastest road and bring home %d of each resource for every hex out and back. The player they trade with gets as much. Then your merchants rest %s game hours, %s fewer for every Caravan Yard level above the first, never under %s."
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:39
+#: client/scripts/screens/game_screen_logistics.gd:40
 msgid "Needs a Caravan Yard"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:46
+#: client/scripts/screens/game_screen_logistics.gd:47
 msgid "To %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:48
+#: client/scripts/screens/game_screen_logistics.gd:49
 msgid "Pick on the map"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:53
+#: client/scripts/screens/game_screen_logistics.gd:54
 msgid "Holy City"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:66
+#: client/scripts/screens/game_screen_logistics.gd:67
 msgid "At least %d hex each way"
 msgid_plural "At least %d hexes each way"
 msgstr[0] ""
 msgstr[1] ""
 
-#: client/scripts/screens/game_screen_logistics.gd:68
+#: client/scripts/screens/game_screen_logistics.gd:69
 msgid "Brings home at least %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:70
+#: client/scripts/screens/game_screen_logistics.gd:71
 msgid "Then your merchants rest %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:72
+#: client/scripts/screens/game_screen_logistics.gd:73
 msgid "Send the merchants"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:82
+#: client/scripts/screens/game_screen_logistics.gd:83
 msgid "Your merchants are on the road or resting: ready in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:84
+#: client/scripts/screens/game_screen_logistics.gd:85
 msgid "Every caravan is out on the road"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:85
+#: client/scripts/screens/game_screen_logistics.gd:86
 msgid "Your merchants are ready"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:102
+#: client/scripts/screens/game_screen_logistics.gd:103
 msgid "The merchants are on their way"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:114
+#: client/scripts/screens/game_screen_logistics.gd:115
 msgid "Build a Caravan Yard in the village to send caravans to allies and the Holy City vault."
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:118
+#: client/scripts/screens/game_screen_logistics.gd:119
 msgid "%d of %d caravans at home · %d each"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:124
+#: client/scripts/screens/game_screen_logistics.gd:125
 msgid "Escort (optional)"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:124
+#: client/scripts/screens/game_screen_logistics.gd:125
 msgid "Camps ambush caravans passing close. An escort beats them off."
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:141
+#: client/scripts/screens/game_screen_logistics.gd:142
 msgid "Where"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:141
+#: client/scripts/screens/game_screen_logistics.gd:142
 msgid "What"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:141
+#: client/scripts/screens/game_screen_logistics.gd:142
 msgid "Confirm"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:165
+#: client/scripts/screens/game_screen_logistics.gd:166
 msgid "Holy City vault"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:169
+#: client/scripts/screens/game_screen_logistics.gd:170
 msgid "Next"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:204
+#: client/scripts/screens/game_screen_logistics.gd:205
 msgid "The mountain city trades %s stone for each grain: this load brings back %d stone."
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:206
+#: client/scripts/screens/game_screen_logistics.gd:207
 msgid "A store takes only grain."
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:209
+#: client/scripts/screens/game_screen_logistics.gd:210
 msgid "Bring back"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:210
+#: client/scripts/screens/game_screen_logistics.gd:211
 msgid "On the way home it takes these from %s, as much as there is when it gets there."
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:219
+#: client/scripts/screens/game_screen_logistics.gd:220
 msgid "%d there"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:233
+#: client/scripts/screens/game_screen_logistics.gd:234
 msgid "Back"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:241
+#: client/scripts/screens/game_screen_logistics.gd:242
 msgid "Needs %d caravan"
 msgid_plural "Needs %d caravans"
 msgstr[0] ""
 msgstr[1] ""
 
-#: client/scripts/screens/game_screen_logistics.gd:241
+#: client/scripts/screens/game_screen_logistics.gd:242
 msgid "Type how much of each to carry"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:243
+#: client/scripts/screens/game_screen_logistics.gd:244
 msgid " (only %d at home)"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:262
+#: client/scripts/screens/game_screen_logistics.gd:263
 msgid "Carries %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:262
+#: client/scripts/screens/game_screen_logistics.gd:263
 msgid "Carries nothing there"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:266
+#: client/scripts/screens/game_screen_logistics.gd:267
 msgid "Brings back %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:284
+#: client/scripts/screens/game_screen_logistics.gd:285
 msgid "Fetch from vault"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:285
+#: client/scripts/screens/game_screen_logistics.gd:286
 msgid "Brings this much from the Holy City vault home instead of taking it there."
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:294
+#: client/scripts/screens/game_screen_logistics.gd:295
 msgid "Nothing to carry"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:298
+#: client/scripts/screens/game_screen_logistics.gd:299
 msgid "Not enough in the stores to cover it."
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:325
+#: client/scripts/screens/game_screen_logistics.gd:326
 msgid "No caravans on the road."
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:344
+#: client/scripts/screens/game_screen_logistics.gd:345
 msgid "Turn back"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:450
+#: client/scripts/screens/game_screen_logistics.gd:451
 msgid "The caravan is on its way"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:484
+#: client/scripts/screens/game_screen_logistics.gd:485
 msgid "Last: %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:488
+#: client/scripts/screens/game_screen_logistics.gd:489
 msgid "Stop"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:498
+#: client/scripts/screens/game_screen_logistics.gd:499
 msgid "Standing orders"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:502
+#: client/scripts/screens/game_screen_logistics.gd:503
 msgid "Create order"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:506
+#: client/scripts/screens/game_screen_logistics.gd:507
 msgid "Orders run on their own"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:506
+#: client/scripts/screens/game_screen_logistics.gd:507
 msgid "They run on their own, checked every %s: repeat training, rebuilding raided outposts, surplus to the vault and supply routes."
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:509
+#: client/scripts/screens/game_screen_logistics.gd:510
 msgid "You have no village to give orders from."
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:519
+#: client/scripts/screens/game_screen_logistics.gd:520
 msgid "No standing orders."
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:530
+#: client/scripts/screens/game_screen_logistics.gd:531
 msgid "From %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:537
+#: client/scripts/screens/game_screen_logistics.gd:538
 msgid "Repeat training"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:537
+#: client/scripts/screens/game_screen_logistics.gd:538
 msgid "Surplus to the vault"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:537
+#: client/scripts/screens/game_screen_logistics.gd:538
 msgid "Supply route"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:561
+#: client/scripts/screens/game_screen_logistics.gd:562
 msgid "Keeps a unit topped up: when fewer are ready, it trains more."
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:570
+#: client/scripts/screens/game_screen_logistics.gd:571
 msgid "Keep"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:570
+#: client/scripts/screens/game_screen_logistics.gd:571
 msgid "ready"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:571
+#: client/scripts/screens/game_screen_logistics.gd:572
 msgid "at a time"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:573
+#: client/scripts/screens/game_screen_logistics.gd:574
 msgid "Keep %s topped up"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:583
+#: client/scripts/screens/game_screen_logistics.gd:584
 msgid "Orders %d/%d · +1 every %s Hall levels"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:587
+#: client/scripts/screens/game_screen_logistics.gd:588
 msgid "Rebuilds the village's raided outposts to the best level they had."
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:589
+#: client/scripts/screens/game_screen_logistics.gd:590
 msgid "This village already does."
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:591
+#: client/scripts/screens/game_screen_logistics.gd:592
 msgid "Rebuild raided outposts automatically"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:595
+#: client/scripts/screens/game_screen_logistics.gd:596
 msgid "Caravans take what is above this share of storage to the Holy City vault."
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:601
+#: client/scripts/screens/game_screen_logistics.gd:602
 msgid "Above"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:604
+#: client/scripts/screens/game_screen_logistics.gd:605
 msgid "% of storage"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:608
+#: client/scripts/screens/game_screen_logistics.gd:609
 msgid "Start"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:614
+#: client/scripts/screens/game_screen_logistics.gd:615
 msgid "Keeps a fort or supply point fed"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:614
+#: client/scripts/screens/game_screen_logistics.gd:615
 msgid "Caravans from this village keep a fort or supply point of yours filled with grain up to the amount you set, whenever at least %d is missing."
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:618
+#: client/scripts/screens/game_screen_logistics.gd:619
 msgid "Build a fort or a supply point on the map first."
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:624
+#: client/scripts/screens/game_screen_logistics.gd:625
 msgid "Supply point at (%d, %d)"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:624
+#: client/scripts/screens/game_screen_logistics.gd:625
 msgid "Fort at (%d, %d)"
 msgstr ""
 
-#: client/scripts/screens/game_screen_logistics.gd:634
+#: client/scripts/screens/game_screen_logistics.gd:635
 msgid "grain there"
 msgstr ""
 
@@ -3680,7 +3680,7 @@ msgid "Tap the hex for the army to march to."
 msgstr ""
 
 #: client/scripts/screens/game_screen_map.gd:11
-msgid "Tap the settlement the merchants trade with: another village or outpost, or the Holy City."
+msgid "Tap the settlement the merchants trade with: another player's village or outpost, or the Holy City."
 msgstr ""
 
 #: client/scripts/screens/game_screen_map.gd:12
@@ -4519,11 +4519,11 @@ msgstr ""
 msgid "Enter village"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1568
-msgid "Merchants trade with another village or outpost, or the Holy City."
+#: client/scripts/screens/game_screen_map.gd:1569
+msgid "Merchants trade with another player's village or outpost, or the Holy City."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1583
+#: client/scripts/screens/game_screen_map.gd:1584
 msgid "A caravan can go to a village or outpost, the Holy City, a shipyard, or a fort or supply point."
 msgstr ""
 

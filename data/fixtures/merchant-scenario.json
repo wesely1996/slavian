@@ -49,7 +49,7 @@
    "status": 400,
    "response": {
     "error": "rule",
-    "message": "Send it to another village"
+    "message": "Merchants trade with another player's settlement or the Holy City"
    }
   },
   {
