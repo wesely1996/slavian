@@ -1,11 +1,12 @@
 class_name UiTheme
 extends RefCounted
 ## The game's look (docs/art-style.md, "Interface"): the map is the hero and
-## the chrome sits at its edges, as dark wood (the top band) and unbleached
-## flax (the sheets) with ink lettering, sentence case. Colour carries side:
-## malachite is ours and the main action, madder the hordes and danger,
-## wheat resources and levels. The one ornament is the embroidered band
-## under the top band (Rushnyk). PT Sans for text, Old Standard for
+## the chrome sits at its edges: parchment (the top band, the sheets) with
+## ink lettering, sentence case, walnut plated in gold (the village's plaque,
+## the buttons, the bar along the bottom), carved stone for a sheet's main
+## action and a madder ribbon for the next threat. Colour carries side:
+## malachite is ours, madder the hordes and danger, wheat resources and
+## levels. A gold rail runs under the top band. PT Sans for text, Old Standard for
 ## headings, Ruslan Display for the name of the game alone; all three cover
 ## Serbian Latin and Cyrillic. Vector styles, sharp at any scale; a panel or
 ## button drawn as art ("ui/panel", "ui/button"... in client/art/art.json)
@@ -21,6 +22,8 @@ const MUTED := Color("#6b5f52")
 const MADDER := Color("#a8322b")
 const MALACHITE := Color("#2f6e55")
 const WHEAT := Color("#9a7424")
+## The main action's carved stone.
+const STONE := Color("#76695a")
 ## Lettering on the wood.
 const ON_WOOD := Color("#ece6d8")
 const ON_WOOD_MUTED := Color("#b5a994")
@@ -129,31 +132,33 @@ static func build() -> Theme:
 	focus.set_border_width_all(3)
 	focus.set_corner_radius_all(8)
 	focus.set_expand_margin_all(3)
+	# Buttons on the sheets: walnut with a thin gold rim and small corner
+	# plates, flax lettering (the look of the game screen's mock-up).
 	for type in ["Button", "OptionButton"]:
 		theme.set_font("font", type, _font(STRONG_FONT))
 		theme.set_font_size("font_size", type, int(round(27 * text_scale)))
-		theme.set_stylebox("normal", type, frame("ui/button", 64, 16, 14, _box(FLAX_DEEP, Color(INK, 0.28))))
-		theme.set_stylebox("hover", type, frame("ui/button_hover", 64, 16, 14, _box(FLAX_DEEP.lightened(0.18), Color(INK, 0.55))))
-		theme.set_stylebox("pressed", type, frame("ui/button_pressed", 64, 16, 14, _box(FLAX_DEEP.darkened(0.08), INK)))
-		theme.set_stylebox("hover_pressed", type, frame("ui/button_pressed", 64, 16, 14, _box(FLAX_DEEP.darkened(0.08), INK)))
-		theme.set_stylebox("disabled", type, frame("ui/button_disabled", 64, 16, 14, _box(Color(FLAX_DEEP, 0.35), Color(INK, 0.12))))
+		theme.set_stylebox("normal", type, frame("ui/button", 64, 16, 14, plated_button()))
+		theme.set_stylebox("hover", type, frame("ui/button_hover", 64, 16, 14, plated_button(0.08)))
+		theme.set_stylebox("pressed", type, frame("ui/button_pressed", 64, 16, 14, plated_button(-0.25)))
+		theme.set_stylebox("hover_pressed", type, frame("ui/button_pressed", 64, 16, 14, plated_button(-0.25)))
+		theme.set_stylebox("disabled", type, frame("ui/button_disabled", 64, 16, 14, plated_button(-0.45)))
 		theme.set_stylebox("focus", type, focus)
 		for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
-			theme.set_color(state, type, INK)
-		theme.set_color("font_disabled_color", type, Color(MUTED, 0.75))
+			theme.set_color(state, type, ON_WOOD)
+		theme.set_color("font_disabled_color", type, Color(ON_WOOD_MUTED, 0.6))
 		for state in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color", "icon_hover_pressed_color"]:
-			theme.set_color(state, type, INK)
-		theme.set_color("icon_disabled_color", type, Color(MUTED, 0.6))
+			theme.set_color(state, type, ON_WOOD)
+		theme.set_color("icon_disabled_color", type, Color(ON_WOOD_MUTED, 0.5))
 		theme.set_constant("h_separation", type, 12)
 		theme.set_constant("icon_max_width", type, 36)
 
-	# The main action of a sheet: malachite, flax lettering.
+	# The main action of a sheet: a slab of carved stone, flax lettering.
 	theme.set_type_variation("Primary", "Button")
-	theme.set_stylebox("normal", "Primary", _box(MALACHITE, MALACHITE.darkened(0.25)))
-	theme.set_stylebox("hover", "Primary", _box(MALACHITE.lightened(0.1), MALACHITE.darkened(0.25)))
-	theme.set_stylebox("pressed", "Primary", _box(MALACHITE.darkened(0.15), MALACHITE.darkened(0.4)))
-	theme.set_stylebox("hover_pressed", "Primary", _box(MALACHITE.darkened(0.15), MALACHITE.darkened(0.4)))
-	theme.set_stylebox("disabled", "Primary", _box(Color(MALACHITE, 0.3), Color(0, 0, 0, 0)))
+	theme.set_stylebox("normal", "Primary", _stone(STONE))
+	theme.set_stylebox("hover", "Primary", _stone(STONE.lightened(0.1)))
+	theme.set_stylebox("pressed", "Primary", _stone(STONE.darkened(0.15)))
+	theme.set_stylebox("hover_pressed", "Primary", _stone(STONE.darkened(0.15)))
+	theme.set_stylebox("disabled", "Primary", _stone(Color(STONE, 0.45)))
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		theme.set_color(state, "Primary", PAGE)
 	theme.set_color("font_disabled_color", "Primary", Color(PAGE, 0.7))
@@ -195,16 +200,19 @@ static func build() -> Theme:
 	# Side tabs: pictures down the sheet's side, quiet until open, then lit
 	# with a madder bar along their left.
 	# Little margin, so the picture fills the tab.
+	# Each a framed square, as on the mock-up; the open one lit in wheat
+	# under a madder frame.
 	theme.set_type_variation("SideTab", "Button")
-	var side_normal := _box(Color(INK, 0.03), Color(0, 0, 0, 0))
-	var side_hover := _box(Color(INK, 0.08), Color(0, 0, 0, 0))
-	var side_open := _box(Color(WHEAT, 0.16), MADDER)
-	side_open.set_border_width_all(0)
-	side_open.border_width_left = 5
-	side_open.set_corner_radius_all(0)
+	var side_normal := _box(Color(PAGE, 0.35), Color(INK, 0.5))
+	var side_hover := _box(Color(PAGE, 0.6), Color(INK, 0.7))
+	var side_open := _box(Color(WHEAT, 0.2), MADDER)
 	for style in [side_normal, side_hover, side_open]:
+		style.set_border_width_all(2)
+		style.set_corner_radius_all(3)
 		style.set_content_margin_all(8)
-		style.content_margin_left = 10
+		style.shadow_color = Color(0, 0, 0, 0.12)
+		style.shadow_size = 2
+	side_open.set_border_width_all(3)
 	theme.set_stylebox("normal", "SideTab", side_normal)
 	theme.set_stylebox("hover", "SideTab", side_hover)
 	theme.set_stylebox("pressed", "SideTab", side_hover)
@@ -220,6 +228,11 @@ static func build() -> Theme:
 	theme.set_stylebox("normal", "IconButton", _box(Color(0, 0, 0, 0), Color(0, 0, 0, 0)))
 	theme.set_stylebox("hover", "IconButton", _box(Color(INK, 0.06), Color(0, 0, 0, 0)))
 	theme.set_stylebox("pressed", "IconButton", _box(Color(INK, 0.12), Color(0, 0, 0, 0)))
+	# Ink on the parchment, not the walnut buttons' flax.
+	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		theme.set_color(state, "IconButton", INK)
+	for state in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color", "icon_hover_pressed_color"]:
+		theme.set_color(state, "IconButton", INK)
 
 	# Buttons on the wood: plated wood with flax lettering; icon-only ones
 	# stay bare until touched.
@@ -240,19 +253,21 @@ static func build() -> Theme:
 		for state in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color", "icon_hover_pressed_color"]:
 			theme.set_color(state, type, ON_WOOD)
 
-	# The bar along the bottom of the game: a picture over a word, bare on
-	# the wood; the place you are in is lit in wheat under a bright edge.
+	# The bar along the bottom of the game: each place a round medallion
+	# (NavMedallion draws it) over its name; the place you are in is lit:
+	# a brighter box under a gold frame.
 	for type in ["NavButton", "NavButtonOn"]:
 		var on: bool = type == "NavButtonOn"
 		theme.set_type_variation(type, "Button")
 		for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 			var box := StyleBoxFlat.new()
-			box.bg_color = Color(NAV_LIT, 0.12) if on else Color(ON_WOOD, 0.1 if state in ["pressed", "hover_pressed"] else 0.0)
-			box.border_color = NAV_LIT
-			box.border_width_top = 4 if on else 0
-			box.set_corner_radius_all(4)
-			box.content_margin_top = 8
-			box.content_margin_bottom = 4
+			box.bg_color = Color(NAV_LIT, 0.14) if on else Color(ON_WOOD, 0.1 if state in ["pressed", "hover_pressed"] else 0.0)
+			box.border_color = Color(NAV_LIT, 0.8)
+			box.set_border_width_all(2 if on else 0)
+			box.set_corner_radius_all(6)
+			# The name sits under the medallion.
+			box.content_margin_top = 76
+			box.content_margin_bottom = 6
 			theme.set_stylebox(state, type, box)
 		var ink := NAV_LIT if on else ON_WOOD_MUTED
 		for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
@@ -350,6 +365,18 @@ static func frame(id: String, design: float, margin: float, content: float, flat
 	if texture != null:
 		return FrameStyle.new(texture, Vector2(design, design), margin, content)
 	return flat
+
+
+## Carved stone for the main action: a darker edge, lit from above.
+static func _stone(fill: Color) -> StyleBoxFlat:
+	var style := _box(fill, Color("#3a2e24"))
+	style.set_border_width_all(2)
+	style.border_width_top = 1
+	style.border_width_bottom = 3
+	style.shadow_color = Color(0, 0, 0, 0.3)
+	style.shadow_size = 3
+	style.shadow_offset = Vector2(0, 2)
+	return style
 
 
 static func _box(fill: Color, border: Color) -> StyleBoxFlat:
