@@ -459,6 +459,7 @@ Names are animals in Interslavic. **(to verify: spelling/declension with an Inte
 
 ### 11.5 Onboarding (Q38)
 - **Guided quest chain** in the first 48 h: build → queue → claim an outpost → scout → clear the first camp → gift a teammate.
+- **Later chains**, each opening when the one before is over: *Hold the line* (walls → scout a horde → beat it at home → hold a road → a fortification tech) and *Grow the realm* (a second village → Timber Framing → a raid → the bridge → a forge).
 - **Almanac:** in-game reference for every system, unit, stance matchup and clan.
 
 ### 11.6 Accessibility & languages (Q39)

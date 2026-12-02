@@ -1,6 +1,7 @@
 // Achievements (data/achievements.json): earned once per player per run,
 // where the game's moments happen, and told with a push notice.
-import type { Achievement, GameData } from '../data/index.js';
+import { onboardingStep } from './onboarding.js';
+import type { Achievement, GameData, OnboardingStep } from '../data/index.js';
 import { hasAchievement, insertAchievement } from '../db/achievements.js';
 import { notifyWorld } from '../db/notify.js';
 import type { DbClient } from '../db/pool.js';
@@ -9,8 +10,14 @@ import { tell } from './notices.js';
 
 // Achievements belong to the account: each run it comes up in is recorded,
 // but the player is told only the first time ever.
+// Achievements that are steps of the getting-started quests (onboarding.json chains).
+const QUEST_STEPS: Partial<Record<Achievement, OnboardingStep>> = { first_defense: 'defend', field_victory: 'hold', second_village: 'second_village' };
+
 export async function achieve(client: DbClient, data: GameData, world: World, accountId: number | null, achievement: Achievement, at: Date): Promise<void> {
   if (accountId === null) return;
+  // Some are steps of the getting-started quests too.
+  const step = QUEST_STEPS[achievement];
+  if (step) await onboardingStep(client, data, world, accountId, step, at);
   const before = await hasAchievement(client, accountId, achievement);
   if (!(await insertAchievement(client, world.id, accountId, achievement, at)) || before) return;
   const def = data.achievements.achievements[achievement];

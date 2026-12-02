@@ -269,6 +269,7 @@ export async function sendScoutsCommand(
     const payload: MissionPayload = { missionId: mission.id };
     await scheduleEvent(client, world.id, arrivesAt, 'scout_arrive', payload);
     await notifyWorld(client, { worldId: world.id, type: 'scouting' });
+    await onboardingStep(client, deps.data, world, village.ownerAccountId, 'scout_horde', input.now);
     return { state, result: mission, onboarding: 'scout' };
   });
   return { village, mission: result };

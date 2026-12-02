@@ -259,6 +259,39 @@ Each player has a chain of six getting-started quests for the first days:
   reward then comes at 55% of its value, and a Storehouse is raised to
   level 3 on a free slot of the first village to hold it.
 
+### The later quests
+
+Two more chains follow, each opening once the one before is over (its
+finale claimed, or skipped):
+
+**Hold the line**, on defence:
+
+| Step | Do it once | Reward (wood/stone/grain/iron) |
+|---|---|---|
+| Raise the walls | Finish a level of the walls | 500 / 700 / 300 / 200 |
+| Scout a horde | Send scouts to a horde | 300 / 300 / 400 / 200 |
+| Beat a horde at home | Win a battle against a horde at your village | 600 / 600 / 600 / 400 |
+| Hold a road | Beat a horde in the field with an army holding its road | 600 / 500 / 700 / 500 |
+| Research a fortification | Finish a tech of the Fortification branch | 500 / 700 / 400 / 300 |
+| Finale: "The line holds" | | 1500 / 1500 / 1500 / 1000 |
+
+**Grow the realm**, on growth:
+
+| Step | Do it once | Reward (wood/stone/grain/iron) |
+|---|---|---|
+| Found a second village | Settle a second village | 1000 / 1000 / 1000 / 600 |
+| Research Timber Framing | Finish a tech that opens higher building levels ([page 3](03-villages-and-buildings.md#levels-past-6)) | 800 / 1000 / 600 / 600 |
+| Raid beyond the edge | Win a raid battle in enemy lands | 800 / 600 / 1000 / 800 |
+| Build the bridge | Donate to the bridge | 700 / 900 / 700 / 500 |
+| Forge at the Blacksmith | Finish a unit improvement | 600 / 600 / 600 / 900 |
+| Finale: "A realm, not a village" | | 3000 / 3000 / 3000 / 2000 |
+
+- **Done early.** A step of a later chain done before its chain opens still
+  counts, but its reward can be claimed only once the chain opens.
+- **Skipping** skips the open chain only, as above.
+- **Runs already under way** when these came in have both chains done and
+  claimed.
+
 ## Notifications
 
 - **Push at once.** A horde due within the warning time, a battle at your

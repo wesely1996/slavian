@@ -1703,11 +1703,15 @@ msgstr "%s je pao sa poslednjima."
 msgid "%s fled the field wounded, swearing revenge on %s."
 msgstr "%s je ranjen pobegao s bojišta, zaklinjući se na osvetu protiv %s."
 
-#: client/scripts/game/onboarding_text.gd:50
+#: client/scripts/game/onboarding_text.gd:87
 msgid "Getting started %d of %d"
 msgstr "Prvi koraci %d od %d"
 
-#: client/scripts/game/onboarding_text.gd:59
+#: client/scripts/game/onboarding_text.gd:88
+msgid "%s %d of %d"
+msgstr "%s %d od %d"
+
+#: client/scripts/game/onboarding_text.gd:97
 msgid "Reward: "
 msgstr "Nagrada: "
 
@@ -4649,151 +4653,151 @@ msgstr "Svetovi"
 msgid "The tutorial is for a running world with a village of your own."
 msgstr "Uputstvo je za svet u toku u kome imaš svoje selo."
 
-#: client/scripts/screens/game_screen_messages.gd:154
+#: client/scripts/screens/game_screen_messages.gd:155
 msgid "Onward"
 msgstr "Napred"
 
-#: client/scripts/screens/game_screen_messages.gd:228
+#: client/scripts/screens/game_screen_messages.gd:229
 msgid "No camps on the map yet: they rise where a horde was beaten."
 msgstr "Još nema logora na mapi: nastaju tamo gde je horda poražena."
 
-#: client/scripts/screens/game_screen_messages.gd:287
+#: client/scripts/screens/game_screen_messages.gd:288
 msgid "Hordes will come from the edges of the map, wave after wave. Hold your villages, help your group, and build the Kalinov Bridge in the Holy City before it falls."
 msgstr "Horde će dolaziti sa ivica mape, talas za talasom. Odbrani svoja sela, pomaži svojoj grupi i sagradi Kalinov most u Svetom gradu pre nego što padne."
 
-#: client/scripts/screens/game_screen_messages.gd:288
+#: client/scripts/screens/game_screen_messages.gd:289
 msgid "The quest card at the top of the map shows what to do next, with Show me to point the way and a reward for each step."
 msgstr "Kartica zadataka na vrhu mape pokazuje šta je sledeće, sa dugmetom Pokaži mi koje pokazuje put i nagradom za svaki korak."
 
-#: client/scripts/screens/game_screen_messages.gd:292
+#: client/scripts/screens/game_screen_messages.gd:293
 msgid "Or skip the tutorial: %d%% of its rewards come at once, with a %s (level %d) to hold them."
 msgstr "Ili preskoči uvod: %d%% njegovih nagrada stiže odmah, uz zgradu %s (nivo %d) da ih čuva."
 
-#: client/scripts/screens/game_screen_messages.gd:294
+#: client/scripts/screens/game_screen_messages.gd:295
 msgid "Welcome to %s"
 msgstr "Dobro došao u %s"
 
-#: client/scripts/screens/game_screen_messages.gd:294
+#: client/scripts/screens/game_screen_messages.gd:295
 msgid "Let's begin"
 msgstr "Počnimo"
 
-#: client/scripts/screens/game_screen_messages.gd:294
+#: client/scripts/screens/game_screen_messages.gd:295
 msgid "Skip the tutorial"
 msgstr "Preskoči uputstvo"
 
-#: client/scripts/screens/game_screen_messages.gd:317
+#: client/scripts/screens/game_screen_messages.gd:318
 msgid "Tutorial skipped: %s"
 msgstr "Uvod preskočen: %s"
 
-#: client/scripts/screens/game_screen_messages.gd:365
+#: client/scripts/screens/game_screen_messages.gd:366
 msgid "How to play"
 msgstr "Kako se igra"
 
-#: client/scripts/screens/game_screen_messages.gd:423
+#: client/scripts/screens/game_screen_messages.gd:424
 msgid "What went wrong?"
 msgstr "Šta je pošlo naopako?"
 
-#: client/scripts/screens/game_screen_messages.gd:429
+#: client/scripts/screens/game_screen_messages.gd:430
 msgid "The current game state is attached to the report."
 msgstr "Trenutno stanje igre se prilaže uz prijavu."
 
-#: client/scripts/screens/game_screen_messages.gd:434
+#: client/scripts/screens/game_screen_messages.gd:435
 msgid "Write what went wrong first."
 msgstr "Prvo napiši šta je pošlo naopako."
 
-#: client/scripts/screens/game_screen_messages.gd:465
+#: client/scripts/screens/game_screen_messages.gd:466
 msgid "Sending the report…"
 msgstr "Šaljem prijavu…"
 
-#: client/scripts/screens/game_screen_messages.gd:469
+#: client/scripts/screens/game_screen_messages.gd:470
 msgid "Report sent. Saved to %s"
 msgstr "Prijava poslata. Sačuvana u %s"
 
-#: client/scripts/screens/game_screen_messages.gd:471
+#: client/scripts/screens/game_screen_messages.gd:472
 msgid "Report saved to %s (the server did not take it: %s)"
 msgstr "Prijava sačuvana u %s (server je nije prihvatio: %s)"
 
-#: client/scripts/screens/game_screen_messages.gd:506
+#: client/scripts/screens/game_screen_messages.gd:507
 msgid "Notifications"
 msgstr "Obaveštenja"
 
-#: client/scripts/screens/game_screen_messages.gd:506
+#: client/scripts/screens/game_screen_messages.gd:507
 msgid "Chat"
 msgstr "Ćaskanje"
 
-#: client/scripts/screens/game_screen_messages.gd:521
+#: client/scripts/screens/game_screen_messages.gd:522
 msgid "Achievement: %s"
 msgstr "Dostignuće: %s"
 
-#: client/scripts/screens/game_screen_messages.gd:580
+#: client/scripts/screens/game_screen_messages.gd:581
 msgid "Earlier messages"
 msgstr "Starije poruke"
 
-#: client/scripts/screens/game_screen_messages.gd:582
+#: client/scripts/screens/game_screen_messages.gd:583
 msgid "No messages yet: say hello to your group."
 msgstr "Još nema poruka: pozdravi svoju grupu."
 
-#: client/scripts/screens/game_screen_messages.gd:599
+#: client/scripts/screens/game_screen_messages.gd:600
 msgid "Write to your group"
 msgstr "Piši svojoj grupi"
 
-#: client/scripts/screens/game_screen_messages.gd:668
+#: client/scripts/screens/game_screen_messages.gd:669
 msgid "Danger is pushed to your phone; everything else waits for the daily digest."
 msgstr "Opasnost stiže na telefon; sve ostalo čeka dnevni sažetak."
 
-#: client/scripts/screens/game_screen_messages.gd:674
+#: client/scripts/screens/game_screen_messages.gd:675
 msgid "Messages"
 msgstr "Poruke"
 
-#: client/scripts/screens/game_screen_messages.gd:688
+#: client/scripts/screens/game_screen_messages.gd:689
 msgid "Battles"
 msgstr "Bitke"
 
-#: client/scripts/screens/game_screen_messages.gd:688
+#: client/scripts/screens/game_screen_messages.gd:689
 msgid "Economy"
 msgstr "Privreda"
 
-#: client/scripts/screens/game_screen_messages.gd:688
+#: client/scripts/screens/game_screen_messages.gd:689
 msgid "Other"
 msgstr "Ostalo"
 
-#: client/scripts/screens/game_screen_messages.gd:702
+#: client/scripts/screens/game_screen_messages.gd:703
 msgid "Nothing here."
 msgstr "Ovde nema ničega."
 
-#: client/scripts/screens/game_screen_messages.gd:729
+#: client/scripts/screens/game_screen_messages.gd:730
 msgid "Quiet hours %s–%s"
 msgstr "Tihi sati %s–%s"
 
-#: client/scripts/screens/game_screen_messages.gd:729
+#: client/scripts/screens/game_screen_messages.gd:730
 msgid "No quiet hours"
 msgstr "Nema tihih sati"
 
-#: client/scripts/screens/game_screen_messages.gd:732
+#: client/scripts/screens/game_screen_messages.gd:733
 msgid "Off"
 msgstr "Isključi"
 
-#: client/scripts/screens/game_screen_messages.gd:732
+#: client/scripts/screens/game_screen_messages.gd:733
 msgid "On"
 msgstr "Uključi"
 
-#: client/scripts/screens/game_screen_messages.gd:737
+#: client/scripts/screens/game_screen_messages.gd:738
 msgid "From −1h"
 msgstr "Od −1h"
 
-#: client/scripts/screens/game_screen_messages.gd:737
+#: client/scripts/screens/game_screen_messages.gd:738
 msgid "From +1h"
 msgstr "Od +1h"
 
-#: client/scripts/screens/game_screen_messages.gd:737
+#: client/scripts/screens/game_screen_messages.gd:738
 msgid "Until −1h"
 msgstr "Do −1h"
 
-#: client/scripts/screens/game_screen_messages.gd:737
+#: client/scripts/screens/game_screen_messages.gd:738
 msgid "Until +1h"
 msgstr "Do +1h"
 
-#: client/scripts/screens/game_screen_messages.gd:746
+#: client/scripts/screens/game_screen_messages.gd:747
 msgid "Daily digest at %s"
 msgstr "Dnevni sažetak u %s"
 
@@ -8758,6 +8762,254 @@ msgstr "Spreman za horde"
 #: data/onboarding.json
 msgid "The elder nods at last. \"Now you know the ways of the steppe and the forest. The rest you will learn from the hordes themselves.\""
 msgstr "Starešina konačno klimne glavom. „Sada znaš puteve stepe i šume. Ostalo ćeš naučiti od samih hordi.“"
+
+#: data/onboarding.json
+msgid "Raise the walls"
+msgstr "Podigni zidine"
+
+#: data/onboarding.json
+msgid "Build the walls of a village to level 1 or more."
+msgstr "Sagradi zidine sela do nivoa 1 ili više."
+
+#: data/onboarding.json
+msgid "The elder runs a hand along the stakes. \"A wall does not win a battle. It decides where the battle is fought.\""
+msgstr "Starešina prelazi rukom preko kolja. „Zid ne dobija bitku. On odlučuje gde će se bitka voditi.“"
+
+#: data/onboarding.json
+msgid "Tap the walls around the village."
+msgstr "Dodirni zidine oko sela."
+
+#: data/onboarding.json
+msgid "Scout a horde"
+msgstr "Izvidi hordu"
+
+#: data/onboarding.json
+msgid "Send scouts at a horde on the schedule to learn what it brings."
+msgstr "Pošalji izviđače na hordu iz rasporeda da saznaš šta nosi."
+
+#: data/onboarding.json
+msgid "\"Count their spears before they count your dead.\""
+msgstr "„Prebroj njihova koplja pre nego što oni prebroje tvoje mrtve.“"
+
+#: data/onboarding.json
+msgid "Pick a horde on the schedule."
+msgstr "Izaberi hordu u rasporedu."
+
+#: data/onboarding.json
+msgid "Tap Send scouts."
+msgstr "Dodirni Pošalji izviđače."
+
+#: data/onboarding.json
+msgid "Beat a horde at home"
+msgstr "Pobedi hordu kod kuće"
+
+#: data/onboarding.json
+msgid "Hold one of your villages against a horde."
+msgstr "Odbrani jedno od svojih sela od horde."
+
+#: data/onboarding.json
+msgid "\"They will come to your gate. Let them leave without it.\""
+msgstr "„Doći će do tvoje kapije. Neka odu bez nje.“"
+
+#: data/onboarding.json
+msgid "Keep a garrison in the village a horde is coming for (the threat line says which)."
+msgstr "Drži posadu u selu na koje horda kreće (linija pretnje kaže koje)."
+
+#: data/onboarding.json
+msgid "Pick its stance in the village's Troops tab: Defensive behind walls."
+msgstr "Izaberi njen stav na kartici Trupe u selu: Odbrana iza zidina."
+
+#: data/onboarding.json
+msgid "Wait for the battle; the report tells how it went."
+msgstr "Sačekaj bitku; izveštaj govori kako je prošla."
+
+#: data/onboarding.json
+msgid "Hold a road"
+msgstr "Drži put"
+
+#: data/onboarding.json
+msgid "Beat a horde in the field with an army holding a hex on its road."
+msgstr "Pobedi hordu na polju vojskom koja drži polje na njenom putu."
+
+#: data/onboarding.json
+msgid "\"A ford, a pass, a bridge: one place where few can stop many.\""
+msgstr "„Gaz, prevoj, most: jedno mesto gde malo njih može da zaustavi mnoge.“"
+
+#: data/onboarding.json
+msgid "Tap a hex on a horde's road (its red dots), at a ford or in the woods."
+msgstr "Dodirni polje na putu horde (njene crvene tačke), kod gaza ili u šumi."
+
+#: data/onboarding.json
+msgid "Send an army there with the Hold orders."
+msgstr "Pošalji tamo vojsku s naredbom Drži."
+
+#: data/onboarding.json
+msgid "Let the horde come to you."
+msgstr "Pusti hordu da dođe do tebe."
+
+#: data/onboarding.json
+msgid "Research a fortification"
+msgstr "Istraži utvrđenje"
+
+#: data/onboarding.json
+msgid "Have the group research any tech of the Fortification branch."
+msgstr "Neka grupa istraži bilo koju tehnologiju grane Utvrđenja."
+
+#: data/onboarding.json
+msgid "\"Stakes, cellars, towers: the scholars of the Holy City know more than we do. Ask them.\""
+msgstr "„Kolje, podrumi, kule: učenjaci Svetog grada znaju više od nas. Pitaj ih.“"
+
+#: data/onboarding.json
+msgid "Build an Academy in a village."
+msgstr "Sagradi Akademiju u selu."
+
+#: data/onboarding.json
+msgid "Open Research from its sheet."
+msgstr "Otvori Istraživanje iz njenog lista."
+
+#: data/onboarding.json
+msgid "Start a Fortification tech and send what it needs."
+msgstr "Započni tehnologiju Utvrđenja i pošalji ono što joj treba."
+
+#: data/onboarding.json
+msgid "The line holds"
+msgstr "Linija drži"
+
+#: data/onboarding.json
+msgid "\"Walls, eyes and a sword where it matters. The hordes will learn to fear this place.\""
+msgstr "„Zidine, oči i mač tamo gde je važno. Horde će naučiti da se boje ovog mesta.“"
+
+#: data/onboarding.json
+msgid "Grow the realm"
+msgstr "Proširi kraljevstvo"
+
+#: data/onboarding.json
+msgid "Found a second village"
+msgstr "Osnuj drugo selo"
+
+#: data/onboarding.json
+msgid "Train settlers in a Settlers' Lodge and found a new village."
+msgstr "Obuči doseljenike u Domu doseljenika i osnuj novo selo."
+
+#: data/onboarding.json
+msgid "\"One hearth burns out. Two keep each other warm.\""
+msgstr "„Jedno ognjište se ugasi. Dva greju jedno drugo.“"
+
+#: data/onboarding.json
+msgid "Build a Settlers' Lodge and train settlers there."
+msgstr "Sagradi Dom doseljenika i obuči doseljenike u njemu."
+
+#: data/onboarding.json
+msgid "Tap a free hex to settle (the map marks where you may)."
+msgstr "Dodirni slobodno polje za naseljavanje (mapa označava gde smeš)."
+
+#: data/onboarding.json
+msgid "Tap Found a village and send the settlers."
+msgstr "Dodirni Osnuj selo i pošalji doseljenike."
+
+#: data/onboarding.json
+msgid "Research Timber Framing"
+msgstr "Istraži Drvenu konstrukciju"
+
+#: data/onboarding.json
+msgid "Have the group research Timber Framing, so buildings can rise past level 6."
+msgstr "Neka grupa istraži Drvenu konstrukciju, da bi zgrade mogle da rastu preko nivoa 6."
+
+#: data/onboarding.json
+msgid "\"Our builders have reached the end of what they know. The Academy can teach them more.\""
+msgstr "„Naši graditelji su stigli do kraja onoga što znaju. Akademija može da ih nauči više.“"
+
+#: data/onboarding.json
+msgid "Open Research from a village's Academy (level 3)."
+msgstr "Otvori Istraživanje iz Akademije u selu (nivo 3)."
+
+#: data/onboarding.json
+msgid "Start Timber Framing (after Master Builders)."
+msgstr "Započni Drvenu konstrukciju (posle Majstora graditelja)."
+
+#: data/onboarding.json
+msgid "Send what it needs."
+msgstr "Pošalji ono što joj treba."
+
+#: data/onboarding.json
+msgid "Raid beyond the edge"
+msgstr "Napadni preko ivice"
+
+#: data/onboarding.json
+msgid "Win a raid into the enemy's lands."
+msgstr "Dobij pohod u neprijateljske zemlje."
+
+#: data/onboarding.json
+msgid "\"Every horde is fed by the land it comes from. Burn the granary, and the horde goes hungry.\""
+msgstr "„Svaku hordu hrani zemlja iz koje dolazi. Spali žitnicu, i horda gladuje.“"
+
+#: data/onboarding.json
+msgid "Tap the red threat line at the top and open a front."
+msgstr "Dodirni crvenu liniju pretnje na vrhu i otvori front."
+
+#: data/onboarding.json
+msgid "Tap Raid its lands and pick how deep."
+msgstr "Dodirni Napadni njene zemlje i izaberi koliko duboko."
+
+#: data/onboarding.json
+msgid "Send an army strong enough to win."
+msgstr "Pošalji vojsku dovoljno jaku da pobedi."
+
+#: data/onboarding.json
+msgid "Build the bridge"
+msgstr "Gradi most"
+
+#: data/onboarding.json
+msgid "Send resources to the Kalinov Bridge's open stage."
+msgstr "Pošalji resurse otvorenoj fazi Kalinovog mosta."
+
+#: data/onboarding.json
+msgid "\"The bridge is why we are here. Every stone on it is a step toward Prav.\""
+msgstr "„Most je razlog zašto smo ovde. Svaki kamen na njemu je korak ka Pravu.“"
+
+#: data/onboarding.json
+msgid "Send resources to the Holy City's vault by caravan."
+msgstr "Pošalji resurse u riznicu Svetog grada karavanom."
+
+#: data/onboarding.json
+msgid "Open the bridge from the Holy City."
+msgstr "Otvori most iz Svetog grada."
+
+#: data/onboarding.json
+msgid "Donate to its open stage."
+msgstr "Doniraj njegovoj otvorenoj fazi."
+
+#: data/onboarding.json
+msgid "Forge at the Blacksmith"
+msgstr "Kuj u Kovačnici"
+
+#: data/onboarding.json
+msgid "Forge any improvement for a unit at a Blacksmith."
+msgstr "Iskuj bilo koje poboljšanje za jedinicu u Kovačnici."
+
+#: data/onboarding.json
+msgid "\"A better blade in a tired hand still cuts deeper.\""
+msgstr "„Bolje sečivo u umornoj ruci i dalje seče dublje.“"
+
+#: data/onboarding.json
+msgid "Build a Blacksmith in a village."
+msgstr "Sagradi Kovačnicu u selu."
+
+#: data/onboarding.json
+msgid "Open its sheet and pick a unit."
+msgstr "Otvori njen list i izaberi jedinicu."
+
+#: data/onboarding.json
+msgid "Forge one of its improvements."
+msgstr "Iskuj jedno od njenih poboljšanja."
+
+#: data/onboarding.json
+msgid "A realm, not a village"
+msgstr "Kraljevstvo, ne selo"
+
+#: data/onboarding.json
+msgid "\"Fields, roads, blades and a bridge half built. Now we are a people again.\""
+msgstr "„Polja, putevi, sečiva i napola sagrađen most. Sada smo ponovo narod.“"
 
 #: data/quests.json
 msgid "Ambush the horde's road"

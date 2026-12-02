@@ -1695,11 +1695,15 @@ msgstr ""
 msgid "%s fled the field wounded, swearing revenge on %s."
 msgstr ""
 
-#: client/scripts/game/onboarding_text.gd:50
+#: client/scripts/game/onboarding_text.gd:87
 msgid "Getting started %d of %d"
 msgstr ""
 
-#: client/scripts/game/onboarding_text.gd:59
+#: client/scripts/game/onboarding_text.gd:88
+msgid "%s %d of %d"
+msgstr ""
+
+#: client/scripts/game/onboarding_text.gd:97
 msgid "Reward: "
 msgstr ""
 
@@ -4627,151 +4631,151 @@ msgstr ""
 msgid "The tutorial is for a running world with a village of your own."
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:154
+#: client/scripts/screens/game_screen_messages.gd:155
 msgid "Onward"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:228
+#: client/scripts/screens/game_screen_messages.gd:229
 msgid "No camps on the map yet: they rise where a horde was beaten."
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:287
+#: client/scripts/screens/game_screen_messages.gd:288
 msgid "Hordes will come from the edges of the map, wave after wave. Hold your villages, help your group, and build the Kalinov Bridge in the Holy City before it falls."
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:288
+#: client/scripts/screens/game_screen_messages.gd:289
 msgid "The quest card at the top of the map shows what to do next, with Show me to point the way and a reward for each step."
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:292
+#: client/scripts/screens/game_screen_messages.gd:293
 msgid "Or skip the tutorial: %d%% of its rewards come at once, with a %s (level %d) to hold them."
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:294
+#: client/scripts/screens/game_screen_messages.gd:295
 msgid "Welcome to %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:294
+#: client/scripts/screens/game_screen_messages.gd:295
 msgid "Let's begin"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:294
+#: client/scripts/screens/game_screen_messages.gd:295
 msgid "Skip the tutorial"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:317
+#: client/scripts/screens/game_screen_messages.gd:318
 msgid "Tutorial skipped: %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:365
+#: client/scripts/screens/game_screen_messages.gd:366
 msgid "How to play"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:423
+#: client/scripts/screens/game_screen_messages.gd:424
 msgid "What went wrong?"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:429
+#: client/scripts/screens/game_screen_messages.gd:430
 msgid "The current game state is attached to the report."
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:434
+#: client/scripts/screens/game_screen_messages.gd:435
 msgid "Write what went wrong first."
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:465
+#: client/scripts/screens/game_screen_messages.gd:466
 msgid "Sending the report…"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:469
+#: client/scripts/screens/game_screen_messages.gd:470
 msgid "Report sent. Saved to %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:471
+#: client/scripts/screens/game_screen_messages.gd:472
 msgid "Report saved to %s (the server did not take it: %s)"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:506
+#: client/scripts/screens/game_screen_messages.gd:507
 msgid "Notifications"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:506
+#: client/scripts/screens/game_screen_messages.gd:507
 msgid "Chat"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:521
+#: client/scripts/screens/game_screen_messages.gd:522
 msgid "Achievement: %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:580
+#: client/scripts/screens/game_screen_messages.gd:581
 msgid "Earlier messages"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:582
+#: client/scripts/screens/game_screen_messages.gd:583
 msgid "No messages yet: say hello to your group."
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:599
+#: client/scripts/screens/game_screen_messages.gd:600
 msgid "Write to your group"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:668
+#: client/scripts/screens/game_screen_messages.gd:669
 msgid "Danger is pushed to your phone; everything else waits for the daily digest."
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:674
+#: client/scripts/screens/game_screen_messages.gd:675
 msgid "Messages"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:688
+#: client/scripts/screens/game_screen_messages.gd:689
 msgid "Battles"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:688
+#: client/scripts/screens/game_screen_messages.gd:689
 msgid "Economy"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:688
+#: client/scripts/screens/game_screen_messages.gd:689
 msgid "Other"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:702
+#: client/scripts/screens/game_screen_messages.gd:703
 msgid "Nothing here."
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:729
+#: client/scripts/screens/game_screen_messages.gd:730
 msgid "Quiet hours %s–%s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:729
+#: client/scripts/screens/game_screen_messages.gd:730
 msgid "No quiet hours"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:732
+#: client/scripts/screens/game_screen_messages.gd:733
 msgid "Off"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:732
+#: client/scripts/screens/game_screen_messages.gd:733
 msgid "On"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:737
+#: client/scripts/screens/game_screen_messages.gd:738
 msgid "From −1h"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:737
+#: client/scripts/screens/game_screen_messages.gd:738
 msgid "From +1h"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:737
+#: client/scripts/screens/game_screen_messages.gd:738
 msgid "Until −1h"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:737
+#: client/scripts/screens/game_screen_messages.gd:738
 msgid "Until +1h"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:746
+#: client/scripts/screens/game_screen_messages.gd:747
 msgid "Daily digest at %s"
 msgstr ""
 
@@ -8733,6 +8737,254 @@ msgstr ""
 
 #: data/onboarding.json
 msgid "The elder nods at last. \"Now you know the ways of the steppe and the forest. The rest you will learn from the hordes themselves.\""
+msgstr ""
+
+#: data/onboarding.json
+msgid "Raise the walls"
+msgstr ""
+
+#: data/onboarding.json
+msgid "Build the walls of a village to level 1 or more."
+msgstr ""
+
+#: data/onboarding.json
+msgid "The elder runs a hand along the stakes. \"A wall does not win a battle. It decides where the battle is fought.\""
+msgstr ""
+
+#: data/onboarding.json
+msgid "Tap the walls around the village."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Scout a horde"
+msgstr ""
+
+#: data/onboarding.json
+msgid "Send scouts at a horde on the schedule to learn what it brings."
+msgstr ""
+
+#: data/onboarding.json
+msgid "\"Count their spears before they count your dead.\""
+msgstr ""
+
+#: data/onboarding.json
+msgid "Pick a horde on the schedule."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Tap Send scouts."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Beat a horde at home"
+msgstr ""
+
+#: data/onboarding.json
+msgid "Hold one of your villages against a horde."
+msgstr ""
+
+#: data/onboarding.json
+msgid "\"They will come to your gate. Let them leave without it.\""
+msgstr ""
+
+#: data/onboarding.json
+msgid "Keep a garrison in the village a horde is coming for (the threat line says which)."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Pick its stance in the village's Troops tab: Defensive behind walls."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Wait for the battle; the report tells how it went."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Hold a road"
+msgstr ""
+
+#: data/onboarding.json
+msgid "Beat a horde in the field with an army holding a hex on its road."
+msgstr ""
+
+#: data/onboarding.json
+msgid "\"A ford, a pass, a bridge: one place where few can stop many.\""
+msgstr ""
+
+#: data/onboarding.json
+msgid "Tap a hex on a horde's road (its red dots), at a ford or in the woods."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Send an army there with the Hold orders."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Let the horde come to you."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Research a fortification"
+msgstr ""
+
+#: data/onboarding.json
+msgid "Have the group research any tech of the Fortification branch."
+msgstr ""
+
+#: data/onboarding.json
+msgid "\"Stakes, cellars, towers: the scholars of the Holy City know more than we do. Ask them.\""
+msgstr ""
+
+#: data/onboarding.json
+msgid "Build an Academy in a village."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Open Research from its sheet."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Start a Fortification tech and send what it needs."
+msgstr ""
+
+#: data/onboarding.json
+msgid "The line holds"
+msgstr ""
+
+#: data/onboarding.json
+msgid "\"Walls, eyes and a sword where it matters. The hordes will learn to fear this place.\""
+msgstr ""
+
+#: data/onboarding.json
+msgid "Grow the realm"
+msgstr ""
+
+#: data/onboarding.json
+msgid "Found a second village"
+msgstr ""
+
+#: data/onboarding.json
+msgid "Train settlers in a Settlers' Lodge and found a new village."
+msgstr ""
+
+#: data/onboarding.json
+msgid "\"One hearth burns out. Two keep each other warm.\""
+msgstr ""
+
+#: data/onboarding.json
+msgid "Build a Settlers' Lodge and train settlers there."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Tap a free hex to settle (the map marks where you may)."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Tap Found a village and send the settlers."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Research Timber Framing"
+msgstr ""
+
+#: data/onboarding.json
+msgid "Have the group research Timber Framing, so buildings can rise past level 6."
+msgstr ""
+
+#: data/onboarding.json
+msgid "\"Our builders have reached the end of what they know. The Academy can teach them more.\""
+msgstr ""
+
+#: data/onboarding.json
+msgid "Open Research from a village's Academy (level 3)."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Start Timber Framing (after Master Builders)."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Send what it needs."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Raid beyond the edge"
+msgstr ""
+
+#: data/onboarding.json
+msgid "Win a raid into the enemy's lands."
+msgstr ""
+
+#: data/onboarding.json
+msgid "\"Every horde is fed by the land it comes from. Burn the granary, and the horde goes hungry.\""
+msgstr ""
+
+#: data/onboarding.json
+msgid "Tap the red threat line at the top and open a front."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Tap Raid its lands and pick how deep."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Send an army strong enough to win."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Build the bridge"
+msgstr ""
+
+#: data/onboarding.json
+msgid "Send resources to the Kalinov Bridge's open stage."
+msgstr ""
+
+#: data/onboarding.json
+msgid "\"The bridge is why we are here. Every stone on it is a step toward Prav.\""
+msgstr ""
+
+#: data/onboarding.json
+msgid "Send resources to the Holy City's vault by caravan."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Open the bridge from the Holy City."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Donate to its open stage."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Forge at the Blacksmith"
+msgstr ""
+
+#: data/onboarding.json
+msgid "Forge any improvement for a unit at a Blacksmith."
+msgstr ""
+
+#: data/onboarding.json
+msgid "\"A better blade in a tired hand still cuts deeper.\""
+msgstr ""
+
+#: data/onboarding.json
+msgid "Build a Blacksmith in a village."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Open its sheet and pick a unit."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Forge one of its improvements."
+msgstr ""
+
+#: data/onboarding.json
+msgid "A realm, not a village"
+msgstr ""
+
+#: data/onboarding.json
+msgid "\"Fields, roads, blades and a bridge half built. Now we are a people again.\""
 msgstr ""
 
 #: data/quests.json

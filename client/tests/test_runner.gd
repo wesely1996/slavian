@@ -773,6 +773,14 @@ func _test_onboarding_almanac() -> void:
 	_check(OnboardingText.current(data, {"onboarding": {"train": "x"}, "onboardingClaimed": {"train": "x"}}).id == "build", "back to the next step")
 	_check(OnboardingText.how(data.onboarding.steps[0]) == PackedStringArray(["1. Tap Village.", "2. Tap a plot."]), "how-to lines")
 	_check(OnboardingText.reward(data.onboarding.steps[0]) == "Reward: Wood 150, Grain 100", "reward")
+	data.onboarding.chains = [{"id": "defence", "title": "Hold the line", "steps": [{"id": "walls", "title": "Raise the walls"}], "finale": {}}]
+	var early := {"onboarding": {"build": "x", "walls": "x"}, "onboardingClaimed": {"build": "x"}}
+	_check(OnboardingText.current(data, early).id == "train", "a later chain's step waits for its chain")
+	var opened := {"onboarding": {"build": "x", "train": "x", "walls": "x"}, "onboardingClaimed": {"build": "x", "train": "x", "finale": "x"}}
+	_check(OnboardingText.current(data, opened).id == "walls" and OnboardingText.progress(data, opened) == "Hold the line 0 of 1", "the next chain opens: %s" % OnboardingText.progress(data, opened))
+	_check(OnboardingText.chain_of(data, "walls").finaleKey == "finale:defence", "a chain's finale key")
+	opened.onboardingClaimed["finale:defence"] = "x"
+	_check(OnboardingText.current(data, opened).is_empty(), "every chain over")
 	var full := {
 		"units": {"units": {"spearman": {"name": "Spearman", "family": "infantry", "building": "barracks", "requiresLevel": 1, "attack": 20, "defense": 40, "health": 285, "speed": 5, "carry": 40, "upkeepPerHour": 1}}},
 		"buildings": {"buildings": {"barracks": {"name": "Barracks", "kind": "center", "maxLevel": 10}}},

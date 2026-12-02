@@ -1,5 +1,6 @@
 // The Blacksmith's work done (data/smithing.json): the unit's line is a
 // level better, for all the player's villages and armies.
+import { onboardingStep } from './onboarding.js';
 import { z } from 'zod';
 import { notifyWorld } from '../db/notify.js';
 import { listMembers, setSmithing } from '../db/worlds.js';
@@ -20,6 +21,7 @@ export const smithingHandlers: HandlerRegistry = {
     const smithing = { ...member.smithing, [work.unit]: { ...(member.smithing[work.unit] ?? {}), [work.line]: work.level } };
     await setSmithing(client, world.id, accountId, smithing, null);
     await refreshBonuses(client, data, world, [accountId], event.dueAt);
+    await onboardingStep(client, data, world, accountId, 'forge', event.dueAt);
     // Forged to the last level of every line: the forge god's blessing.
     if (smithedOut(data, smithing, work.unit)) await unitSmithedOut(client, data, world.id, event.dueAt);
     await tell(client, world, accountId, {

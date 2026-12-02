@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_comment": "The getting-started chain for each player's first days (M4 step 6, M5 step 23). Each step is done by doing it once, in any order; its reward then waits to be claimed from the quest card and goes to the player's first village. `how` says what to tap, step by step; `show` is what the quest card's Show me points at. The `story` is the elder's reason for asking. `finale` is the reward for claiming every step. A step's `solo` replaces its words in a solo world, where there are no teammates. `skip`: a player may skip the chain at once: every reward not yet claimed (the finale's too) comes now, `share` of it, and a `building` is raised at `level` on a free slot of their first village to hold it (with no slot free, one that already stands there is raised to that level).",
+  "_comment": "The getting-started chain for each player's first days (M4 step 6, M5 step 23). Each step is done by doing it once, in any order; its reward then waits to be claimed from the quest card and goes to the player's first village. `how` says what to tap, step by step; `show` is what the quest card's Show me points at. The `story` is the elder's reason for asking. `finale` is the reward for claiming every step. A step's `solo` replaces its words in a solo world, where there are no teammates. `skip`: a player may skip the chain at once: every reward not yet claimed (the finale's too) comes now, `share` of it, and a `building` is raised at `level` on a free slot of their first village to hold it (with no slot free, one that already stands there is raised to that level). After the first chain come the others in `chains`, in order: each opens once the one before is over (its finale claimed, or skipped), and is played the same way, with a finale of its own. A step done before its chain opens counts as done and waits. Skipping skips the open chain. Runs under way when the later chains came have them marked done and claimed.",
   "steps": [
     {
       "id": "build",
@@ -134,5 +134,219 @@
     "share": 0.55,
     "building": "storehouse",
     "level": 3
-  }
+  },
+  "chains": [
+    {
+      "id": "defence",
+      "title": "Hold the line",
+      "steps": [
+        {
+          "id": "walls",
+          "title": "Raise the walls",
+          "hint": "Build the walls of a village to level 1 or more.",
+          "story": "The elder runs a hand along the stakes. \"A wall does not win a battle. It decides where the battle is fought.\"",
+          "reward": {
+            "wood": 500,
+            "stone": 700,
+            "grain": 300,
+            "iron": 200
+          },
+          "how": [
+            "Tap Village on the bottom bar.",
+            "Tap the walls around the village.",
+            "Tap Build or Upgrade in the sheet."
+          ],
+          "show": "village"
+        },
+        {
+          "id": "scout_horde",
+          "title": "Scout a horde",
+          "hint": "Send scouts at a horde on the schedule to learn what it brings.",
+          "story": "\"Count their spears before they count your dead.\"",
+          "reward": {
+            "wood": 300,
+            "stone": 300,
+            "grain": 400,
+            "iron": 200
+          },
+          "how": [
+            "Tap the red threat line at the top.",
+            "Pick a horde on the schedule.",
+            "Tap Send scouts."
+          ],
+          "show": "threats"
+        },
+        {
+          "id": "defend",
+          "title": "Beat a horde at home",
+          "hint": "Hold one of your villages against a horde.",
+          "story": "\"They will come to your gate. Let them leave without it.\"",
+          "reward": {
+            "wood": 600,
+            "stone": 600,
+            "grain": 600,
+            "iron": 400
+          },
+          "how": [
+            "Keep a garrison in the village a horde is coming for (the threat line says which).",
+            "Pick its stance in the village's Troops tab: Defensive behind walls.",
+            "Wait for the battle; the report tells how it went."
+          ],
+          "show": "troops"
+        },
+        {
+          "id": "hold",
+          "title": "Hold a road",
+          "hint": "Beat a horde in the field with an army holding a hex on its road.",
+          "story": "\"A ford, a pass, a bridge: one place where few can stop many.\"",
+          "reward": {
+            "wood": 600,
+            "stone": 500,
+            "grain": 700,
+            "iron": 500
+          },
+          "how": [
+            "Tap a hex on a horde's road (its red dots), at a ford or in the woods.",
+            "Send an army there with the Hold orders.",
+            "Let the horde come to you."
+          ],
+          "show": "threats"
+        },
+        {
+          "id": "fortify",
+          "title": "Research a fortification",
+          "hint": "Have the group research any tech of the Fortification branch.",
+          "story": "\"Stakes, cellars, towers: the scholars of the Holy City know more than we do. Ask them.\"",
+          "reward": {
+            "wood": 500,
+            "stone": 700,
+            "grain": 400,
+            "iron": 300
+          },
+          "how": [
+            "Build an Academy in a village.",
+            "Open Research from its sheet.",
+            "Start a Fortification tech and send what it needs."
+          ],
+          "show": "village"
+        }
+      ],
+      "finale": {
+        "title": "The line holds",
+        "story": "\"Walls, eyes and a sword where it matters. The hordes will learn to fear this place.\"",
+        "reward": {
+          "wood": 1500,
+          "stone": 1500,
+          "grain": 1500,
+          "iron": 1000
+        }
+      }
+    },
+    {
+      "id": "growth",
+      "title": "Grow the realm",
+      "steps": [
+        {
+          "id": "second_village",
+          "title": "Found a second village",
+          "hint": "Train settlers in a Settlers' Lodge and found a new village.",
+          "story": "\"One hearth burns out. Two keep each other warm.\"",
+          "reward": {
+            "wood": 1000,
+            "stone": 1000,
+            "grain": 1000,
+            "iron": 600
+          },
+          "how": [
+            "Build a Settlers' Lodge and train settlers there.",
+            "Tap a free hex to settle (the map marks where you may).",
+            "Tap Found a village and send the settlers."
+          ],
+          "show": "village"
+        },
+        {
+          "id": "unlock",
+          "title": "Research Timber Framing",
+          "hint": "Have the group research Timber Framing, so buildings can rise past level 6.",
+          "story": "\"Our builders have reached the end of what they know. The Academy can teach them more.\"",
+          "reward": {
+            "wood": 800,
+            "stone": 1000,
+            "grain": 600,
+            "iron": 600
+          },
+          "how": [
+            "Open Research from a village's Academy (level 3).",
+            "Start Timber Framing (after Master Builders).",
+            "Send what it needs."
+          ],
+          "show": "village"
+        },
+        {
+          "id": "raid",
+          "title": "Raid beyond the edge",
+          "hint": "Win a raid into the enemy's lands.",
+          "story": "\"Every horde is fed by the land it comes from. Burn the granary, and the horde goes hungry.\"",
+          "reward": {
+            "wood": 800,
+            "stone": 600,
+            "grain": 1000,
+            "iron": 800
+          },
+          "how": [
+            "Tap the red threat line at the top and open a front.",
+            "Tap Raid its lands and pick how deep.",
+            "Send an army strong enough to win."
+          ],
+          "show": "threats"
+        },
+        {
+          "id": "bridge",
+          "title": "Build the bridge",
+          "hint": "Send resources to the Kalinov Bridge's open stage.",
+          "story": "\"The bridge is why we are here. Every stone on it is a step toward Prav.\"",
+          "reward": {
+            "wood": 700,
+            "stone": 900,
+            "grain": 700,
+            "iron": 500
+          },
+          "how": [
+            "Send resources to the Holy City's vault by caravan.",
+            "Open the bridge from the Holy City.",
+            "Donate to its open stage."
+          ],
+          "show": "caravans"
+        },
+        {
+          "id": "forge",
+          "title": "Forge at the Blacksmith",
+          "hint": "Forge any improvement for a unit at a Blacksmith.",
+          "story": "\"A better blade in a tired hand still cuts deeper.\"",
+          "reward": {
+            "wood": 600,
+            "stone": 600,
+            "grain": 600,
+            "iron": 900
+          },
+          "how": [
+            "Build a Blacksmith in a village.",
+            "Open its sheet and pick a unit.",
+            "Forge one of its improvements."
+          ],
+          "show": "village"
+        }
+      ],
+      "finale": {
+        "title": "A realm, not a village",
+        "story": "\"Fields, roads, blades and a bridge half built. Now we are a people again.\"",
+        "reward": {
+          "wood": 3000,
+          "stone": 3000,
+          "grain": 3000,
+          "iron": 2000
+        }
+      }
+    }
+  ]
 }

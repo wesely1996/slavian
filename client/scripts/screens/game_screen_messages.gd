@@ -136,7 +136,8 @@ func _place_quest_card() -> void:
 func _claim_onboarding(step_id: String) -> void:
 	_status.text = ""
 	var step: Dictionary = {}
-	for s in Game.data.onboarding.steps:
+	var chain := OnboardingText.chain_of(Game.data, step_id)
+	for s in chain.get("steps", []):
 		if s.id == step_id:
 			step = s
 	var from := _quest_card.get_global_rect().get_center()
@@ -148,8 +149,8 @@ func _claim_onboarding(step_id: String) -> void:
 	Sound.effect("done")
 	_fly_reward(from, step.get("reward", {}))
 	Game.set_world(response.data)
-	if response.data.get("claimed", {}).get("finale", false):
-		var finale: Dictionary = Game.data.onboarding.finale
+	if response.data.get("claimed", {}).get("finale", false) and not chain.is_empty():
+		var finale: Dictionary = chain.finale
 		_fly_reward(from, finale.reward)
 		_show_note(tr(finale.title), "%s\n\n%s" % [tr(finale.story), OnboardingText.reward(finale)], tr("Onward"))
 
