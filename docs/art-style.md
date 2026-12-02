@@ -25,7 +25,10 @@ In the manner of modern grand strategy games ([`art/map-sample.png`](art/map-sam
 - **Rivers and roads wind.** A river runs along a hex edge and a road from
   centre to centre, but each is drawn as a gentle meander either side of
   that line (`HexMap._meander`: an arch, an S-bend and a ripple, seeded by its
-  two ends), meeting the line exactly at its ends so stretches join up. Only
+  two ends), meeting the line exactly at its ends so stretches join up. They are drawn
+  in layers (every road's edge before any surface; every river's banks on
+  one see-through layer, `HexMap.RiverBanks`, then the water), so where two
+  stretches meet they run into each other with no edge between them. Only
   the drawing bends; the rules still use the edge and the centres.
 - **Hordes' roads** are red dots, with a target ring where they will strike:
   bold for a horde on the march, fainter for the next ones, whose road is a
