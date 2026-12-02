@@ -978,6 +978,7 @@ func _test_local_waves() -> void:
 	_replay_scenario("walls-scenario.json", "local walls: tiers, gatehouse, tear-down and a horde breaking through")
 	_replay_scenario("pressure-scenario.json", "local horde pressure: two, three and four at once, the bridge turning it back")
 	_replay_scenario("ice-scenario.json", "local frozen lakes: armies over the ice or not, drowning, a horde in parties")
+	_replay_scenario("oneshot-orders-scenario.json", "local one-shot orders: build when affordable, an army that sets out at a set time")
 	_replay_scenario("gatehouse-fort-scenario.json", "local fort with a gatehouse as its outermost ring")
 	_replay_scenario("enemy-settlements-scenario.json", "local enemy settlements: founding, walls, roads, moats, rivers, growth")
 	_replay_scenario("enemy-forces-scenario.json", "local enemy forces: scouts spot an army, sallies and patrols fight it")

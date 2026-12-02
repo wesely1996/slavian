@@ -41,6 +41,11 @@ its errand is finished.
 
 More things you can do with an army:
 
+- **Send it later:** tick **Set out later** and pick a time on your clock
+  (at most 168 hours ahead): the army sets out then, from the troops at home
+  then, as if you had sent it at that moment. Until then it is an order in
+  the orders list ([page 4](04-economy-and-logistics.md#one-shot-orders)).
+
 - **Turn it on the road:** an army marching or coming home can be given a
   new hex or village, or (marching) be called home. It finishes the hex it is
   crossing, then takes the new road, at no cost. One in a battle can't be

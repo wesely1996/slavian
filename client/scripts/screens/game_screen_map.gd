@@ -565,6 +565,7 @@ func _hold_panel(terrain_id: String) -> void:
 	_grain_row(func() -> Dictionary: return _picked_units(at_home), home)
 	_panel_body.add_child(_return_check(_army_return, ArmyText.return_text(orders, Game.shipyard_at(cell)), func(on: bool) -> void: _army_return = on))
 	_panel_body.add_child(_ice_check(_army_ice, func(on: bool) -> void: _army_ice = on))
+	_panel_body.add_child(_later_row())
 	var go := UI.button({"explore": tr("Explore"), "hold": tr("Hold this hex"), "clear": tr("Storm it")}[orders], func() -> void:
 		var order := {"target": {"q": cell.x, "r": cell.y}, "units": _picked_units(at_home), "orders": orders, "withHero": _army_hero and hero_ready, "stance": _army_stance, "returnHome": _army_return,
 			"crossIce": _army_ice, "grain": _grain_to_take(_picked_units(at_home), home)}

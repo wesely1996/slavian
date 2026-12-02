@@ -1256,6 +1256,53 @@ func _ice_check(on: bool, changed: Callable) -> Control:
 	return UI.with_info(box, tr("In winter the lakes freeze, and the march may go over them. Every lake hex it enters is a risk: %d%% for each soldier in the army that the ice gives way and all of them drown. Off: it goes round the lakes.") % per)
 
 
+## Set out later: the army leaves at the next time the player's clock shows
+## this (a march order, orders.json), not now.
+var _army_later := false
+var _army_later_hour := 6
+var _army_later_minute := 0
+
+
+func _later_row() -> Control:
+	var box := UI.vbox(4)
+	var check := CheckBox.new()
+	check.text = tr("Set out later")
+	check.button_pressed = _army_later
+	check.add_theme_font_size_override("font_size", UI.SMALL_SIZE)
+	box.add_child(UI.with_info(check, tr("The army sets out at the time you pick (your clock), as if you sent it then: from the troops at home then. If it can't, you are told why.")))
+	if _army_later:
+		var row := UI.hbox(6)
+		var hours: Array = range(24).map(func(h: int) -> String: return "%02d" % h)
+		var minutes: Array = range(0, 60, 5).map(func(m: int) -> String: return "%02d" % m)
+		var hour := UI.options(hours, _army_later_hour)
+		hour.item_selected.connect(func(i: int) -> void:
+			_army_later_hour = i
+			_rebuild_panel())
+		var minute := UI.options(minutes, floori(_army_later_minute / 5.0))
+		minute.item_selected.connect(func(i: int) -> void:
+			_army_later_minute = i * 5
+			_rebuild_panel())
+		row.add_child(UI.label(tr("At"), UI.SMALL_SIZE))
+		row.add_child(hour)
+		row.add_child(UI.label(":", UI.SMALL_SIZE))
+		row.add_child(minute)
+		var when := _later_at()
+		row.add_child(UI.label(tr("in %s") % TimeUtil.format_real(when - Time.get_unix_time_from_system()), UI.SMALL_SIZE, UI.MUTED))
+		box.add_child(row)
+	check.toggled.connect(func(pressed: bool) -> void:
+		_army_later = pressed
+		_rebuild_panel())
+	return box
+
+
+## When a later army sets out: unix seconds of the server's clock.
+func _later_at() -> float:
+	var now := Time.get_unix_time_from_system()
+	var local := TimeUtil.next_local(now, _army_later_hour, _army_later_minute)
+	# The player's clock, moved onto the server's.
+	return local - now + Game.server_now()
+
+
 ## A move order for an army, with its choice to cross the ice if changed on its sheet.
 func _with_ice(army_id: int, body: Dictionary) -> Dictionary:
 	if _army_ice_for.has(army_id):

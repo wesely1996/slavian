@@ -215,3 +215,15 @@ Rules that run by themselves every 20 game minutes, for villages that have any:
 | Supply route | Keeps one of the owner's forts or supply points stocked to N grain from the village, sending at least 50 at a time (counting grain already on the way) |
 
 A village keeps up to 3 standing orders, plus 1 every 3 Elder's Hall levels.
+
+### One-shot orders
+
+Orders carried out **once**, then done. A village keeps up to **5** of them,
+besides its standing orders:
+
+| Order | What it does |
+|---|---|
+| Build when affordable | Queues a building on an empty slot (or a plot's next level) as soon as the village can pay for it and its build queue has room; checked with the standing orders. Offered on a build that can't be paid for yet. One per plot. |
+| Set out later | An army sets out at a time you pick (your clock), at most 168 hours ahead, as if you sent it then: from the troops at home then ([page 8](08-armies-and-field.md#orders)). If it can't (too few troops, a target gone), a push says why. |
+
+Both show in the orders list until carried out, and can be stopped there.
