@@ -672,6 +672,8 @@ export function worldSummary(world: World) {
     difficulty: world.difficulty,
     // Players may attack each other's villages (armies.json pvp).
     pvp: world.pvp,
+    // A solo world: one player, nobody joins.
+    solo: world.solo,
     // Hordes don't arrive in the group's quiet hours (minutes after local midnight).
     quietHours: quietWindow(world),
     // When Ritual Night's hordes set out, and when the run ended.

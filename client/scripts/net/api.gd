@@ -20,26 +20,16 @@ func get_json(path: String) -> Response:
 signal command_done
 
 
-func post_json(path: String, body: Dictionary = {}, remote := false) -> Response:
-	return await request(HTTPClient.METHOD_POST, path, body, remote)
+func post_json(path: String, body: Dictionary = {}) -> Response:
+	return await request(HTTPClient.METHOD_POST, path, body)
 
 
 func patch_json(path: String, body: Dictionary) -> Response:
 	return await request(HTTPClient.METHOD_PATCH, path, body)
 
 
-## `remote`: to the server even while a solo world is open (bug reports).
-func request(method: HTTPClient.Method, path: String, body: Variant = null, remote := false) -> Response:
+func request(method: HTTPClient.Method, path: String, body: Variant = null) -> Response:
 	var response := Response.new()
-	# A solo world plays on the device (docs/local-engine.md).
-	if Local.is_active() and not remote:
-		var answer := Local.respond(method, path, body)
-		response.status = answer.status
-		response.data = answer.data
-		response.ok = response.status >= 200 and response.status < 300
-		if not response.ok:
-			response.error = error_text(answer.data, response.status)
-		return response
 	var http := HTTPRequest.new()
 	http.timeout = 15.0
 	add_child(http)

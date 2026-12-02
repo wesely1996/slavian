@@ -1,9 +1,10 @@
 extends Control
 ## The main menu (docs/art-style.md, "The main menu"): four doors, Play,
 ## Settings, Credits and Quit, each opening its own pages one step at a time.
-## Play leads to Continue, solo worlds on this device (no sign-in or
-## connection needed) and co-op worlds (sign in as a guest, create or join one
-## and wait in its lobby until the host starts it). Every page has Back; the
+## Play leads to Continue, solo worlds and co-op worlds (sign in as a guest;
+## a solo world starts at once, a co-op one is created or joined and waits
+## in its lobby until the host starts it). All of them play on the server;
+## a player keeps at most MAX_WORLDS of each under way. Every page has Back; the
 ## Android back key and Esc go one step up too.
 
 const GAME_SCENE := "res://scenes/game.tscn"
@@ -19,6 +20,9 @@ const TEXT_SIZE_LABELS := ["Small", "Normal", "Large"]  # tr
 ## Each page's heading (the home page has none: the logo is its heading).
 ## World lists show this many at a time, and turn pages for the rest.
 const WORLDS_PER_PAGE := 4
+## Worlds under way a player may keep, solo and with friends each
+## (server commands/worlds.ts MAX_ACTIVE_WORLDS).
+const MAX_WORLDS := 3
 
 ## Page headings, each on a line of its own for the string extractor (# tr).
 const PAGE_TITLES := {
@@ -334,8 +338,7 @@ func _home_page() -> void:
 	play.custom_minimum_size.y *= 1.35
 	play.add_theme_font_size_override("font_size", UI.scaled(UI.HEADING_SIZE))
 	_content.add_child(play)
-	# Signed in: solo achievements go to the account (the page opens on what
-	# came back, the menu being the way to it).
+	# Signed in: the account's achievements, from every run.
 	_sync_achievements()
 	# Help opens on how a run goes, Support us on the server costs.
 	for entry in [[tr("Achievements"), "achievements", "achievement/victory", ""], [tr("Settings"), "settings", "icon/settings", ""], [tr("Help"), "help", "icon/help", "run"], [tr("Support us"), "help", "icon/coin", "support"]]:
@@ -387,15 +390,14 @@ func _achievements_page() -> void:
 		_content.add_child(row)
 
 
-## Signed in: sends the achievements of solo runs to the account and takes
-## back what the account holds from every run (once at a time).
+## Signed in: what the account holds from every run (once at a time).
 var _syncing_achievements := false
 
 func _sync_achievements() -> void:
 	if not Session.is_logged_in() or _syncing_achievements:
 		return
 	_syncing_achievements = true
-	var response := await Api.request(HTTPClient.METHOD_POST, "/v1/me/achievements", {"achievements": Session.solo_achievements()}, true)
+	var response := await Api.get_json("/v1/me/achievements")
 	_syncing_achievements = false
 	if response.ok:
 		Session.remember_achievements(response.data.get("achievements", []))
@@ -408,7 +410,7 @@ func _sync_achievements() -> void:
 ## Continue the world played last, or choose how to play.
 func _play_page() -> void:
 	_continue_button()
-	_door(tr("Play solo"), tr("On this device, alone against the hordes. No connection needed."), "solo", "icon/village")
+	_door(tr("Play solo"), tr("Alone against the hordes. Up to three solo worlds at once."), "solo", "icon/village")
 	_door(tr("Play with friends"), tr("Defend a world together, each from their own phone."), "friends", "icon/troops")
 	# The picture book from the first Play, again whenever wanted.
 	var tutorial := UI.button(tr("Tutorial"), _picture_book.bind(Callable()), "icon/help")
@@ -423,51 +425,77 @@ func _continue_button() -> void:
 	if last.is_empty():
 		return
 	var id := int(last.get("id", 0))
-	var solo := id < 0
-	if solo and not Local.server.worlds.has(id):
+	# (Solo worlds from before they played on the server are gone.)
+	if id <= 0 or not Session.is_logged_in():
 		return
-	if not solo and not Session.is_logged_in():
-		return
-	var resume := UI.primary(tr("Continue: %s") % String(last.get("name", "")), func() -> void:
-		if solo:
-			_open_solo(id)
-		else:
-			_open_world(id), "icon/play")
+	var resume := UI.primary(tr("Continue: %s") % String(last.get("name", "")), func() -> void: _open_world(id), "icon/play")
 	resume.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_content.add_child(resume)
 
 
-## Solo worlds on this device: continue one or delete one, or start another.
-## They need neither an account nor a connection (docs/local-engine.md).
+## Your solo worlds (on the server, like a group's): continue one or end
+## one, or start another while fewer than MAX_WORLDS are under way.
 func _solo_page() -> void:
-	var worlds := Local.list_worlds()
+	if not Session.is_logged_in():
+		_guest_step(tr("Pick your name. You play as a guest; no email or password."))
+		return
+	var box := UI.vbox(14)
+	_content.add_child(box)
+	var waiting := UI.label(tr("Loading…"), UI.SMALL_SIZE, UI.MUTED)
+	box.add_child(waiting)
+	var response := await Api.get_json("/v1/me")
+	if not is_instance_valid(box) or _page != "solo":
+		return
+	waiting.queue_free()
+	if response.status == 401:
+		Session.log_out()
+		_render("solo")
+		return
+	if not response.ok:
+		box.add_child(UI.label(tr("The server can't be reached."), UI.SMALL_SIZE, UI.MUTED))
+		box.add_child(UI.button(tr("Retry"), func() -> void: _render("solo")))
+		return
+	var worlds: Array = response.data.worlds.filter(func(w: Dictionary) -> bool: return w.get("solo", false))
+	var active := _under_way(worlds)
+	box.add_child(UI.label(tr("Solo worlds under way: %d of %d") % [active, MAX_WORLDS], UI.SMALL_SIZE, UI.MUTED))
 	if worlds.is_empty():
-		_content.add_child(UI.label(tr("No solo worlds yet. Start one; it plays on this device."), UI.SMALL_SIZE, UI.MUTED))
+		box.add_child(UI.label(tr("No solo worlds yet. Start one."), UI.SMALL_SIZE, UI.MUTED))
 	var paged := UI.paged(worlds, _list_page.solo, WORLDS_PER_PAGE, func(page: int) -> void:
 		_list_page.solo = page
 		_render("solo"))
 	for world in paged[0]:
 		var row := UI.hbox()
 		var id := int(world.id)
-		var open := UI.button(world.name, func() -> void: _open_solo(id))
+		var open := UI.button(world.name, func() -> void: _open_world(id))
 		open.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(open)
 		var about := UI.label("%s\n%s" % [tr(String(world.status).capitalize()), tr(GroupText.DIFFICULTY_LABELS[maxi(0, GroupText.DIFFICULTIES.find(world.difficulty))])], UI.SMALL_SIZE, UI.MUTED)
 		about.autowrap_mode = TextServer.AUTOWRAP_OFF
 		row.add_child(about)
 		var armed := _delete_solo == id
-		row.add_child(UI.button(tr("Sure? Delete") if armed else tr("Delete"), func() -> void:
+		row.add_child(UI.button(tr("Sure? End it") if armed else tr("End"), func() -> void:
 			if _delete_solo == id:
-				Local.delete_world(id)
 				_delete_solo = 0
+				await Api.post_json("/v1/worlds/%d/leave" % id)
+				if int(Session.last_world.get("id", 0)) == id:
+					Session.last_world = {}
+					Session.save()
 			else:
 				_delete_solo = id
 			_render("solo")))
-		_content.add_child(row)
-	_content.add_child(paged[1])
+		box.add_child(row)
+	box.add_child(paged[1])
 	var new := UI.primary(tr("New solo world"), func() -> void: _open("solo_new")) if worlds.is_empty() else UI.button(tr("New solo world"), func() -> void: _open("solo_new"))
 	new.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_content.add_child(new)
+	new.disabled = active >= MAX_WORLDS
+	box.add_child(new)
+	if active >= MAX_WORLDS:
+		box.add_child(UI.label(tr("End one to start another."), UI.SMALL_SIZE, UI.MUTED))
+
+
+## How many of `worlds` are under way (in the lobby or running).
+static func _under_way(worlds: Array) -> int:
+	return worlds.filter(func(w: Dictionary) -> bool: return w.status in ["lobby", "running"]).size()
 
 
 func _solo_form() -> void:
@@ -476,14 +504,13 @@ func _solo_form() -> void:
 	var row := UI.hbox()
 	row.add_child(_form_options("speed", SPEED_LABELS.map(tr), 0))
 	row.add_child(_form_options("difficulty", GroupText.DIFFICULTY_LABELS.map(tr), 0))
-	row.add_child(UI.info(GroupText.difficulty_info(LocalData.load_data())))
+	row.add_child(UI.info(GroupText.difficulty_info(BundledData.load_data())))
 	_content.add_child(row)
-	_choice_buttons(LocalData.load_data())
+	_choice_buttons(BundledData.load_data())
 	var start := UI.primary(tr("Start a solo world"), func() -> void:
-		var who := String(Session.account.get("displayName", "")) if Session.is_logged_in() else ""
 		_start_solo({"name": world_name.text.strip_edges() if world_name.text.strip_edges() != "" else tr("A solo world"),
-			"displayName": who if who != "" else tr("You"), "speed": SPEEDS[int(_form.get("speed", 0))],
-			"difficulty": GroupText.DIFFICULTIES[int(_form.get("difficulty", 0))], "heroKind": _choice.hero, "clan": _choice.clan}), "icon/play")
+			"solo": true, "speed": SPEEDS[int(_form.get("speed", 0))],
+			"difficulty": GroupText.DIFFICULTIES[int(_form.get("difficulty", 0))], "hero": _choice.hero, "clan": _choice.clan}), "icon/play")
 	_needs_choices(start)
 	_content.add_child(start)
 
@@ -514,24 +541,11 @@ func _needs_choices(button: Button) -> void:
 	button.text = tr("Choose a hero and a clan first")
 
 
+## Creates a solo world on the server; it starts at once.
 func _start_solo(params: Dictionary) -> void:
 	_set_status("")
-	Live.stop()
-	var view := Local.start(params)
-	# The game's data comes from the app from here on, not the server.
-	Local.world_id = int(view.id)
-	_enter_game(view)
-
-
-func _open_solo(id: int) -> void:
-	_set_status("")
-	Live.stop()
-	var view := Local.open(id)
-	if view.is_empty():
-		_set_status(tr("That solo world is gone."))
-		return
-	Local.world_id = id
-	_enter_game(view)
+	var response := await Api.post_json("/v1/worlds", params)
+	_handle_world_response(response)
 
 
 ## Co-op: first a name to play as a guest, then the worlds you play with
@@ -553,15 +567,17 @@ func _friends_page() -> void:
 		_render("friends")
 		return
 	if not response.ok:
-		box.add_child(UI.label(tr("The server can't be reached. Solo worlds play on all the same."), UI.SMALL_SIZE, UI.MUTED))
+		box.add_child(UI.label(tr("The server can't be reached."), UI.SMALL_SIZE, UI.MUTED))
 		box.add_child(UI.button(tr("Retry"), func() -> void: _render("friends")))
 		return
 	Session.account = response.data.account
 	Session.save()
-	box.add_child(UI.label(tr("Your worlds"), UI.SMALL_SIZE, UI.MUTED))
-	if response.data.worlds.is_empty():
+	var worlds: Array = response.data.worlds.filter(func(w: Dictionary) -> bool: return not w.get("solo", false))
+	var active := _under_way(worlds)
+	box.add_child(UI.label(tr("Your worlds") + "  ·  " + tr("%d of %d under way") % [active, MAX_WORLDS], UI.SMALL_SIZE, UI.MUTED))
+	if worlds.is_empty():
 		box.add_child(UI.label(tr("None yet. Create one or join with a code."), UI.SMALL_SIZE, UI.MUTED))
-	var paged := UI.paged(response.data.worlds, _list_page.friends, WORLDS_PER_PAGE, func(page: int) -> void:
+	var paged := UI.paged(worlds, _list_page.friends, WORLDS_PER_PAGE, func(page: int) -> void:
 		_list_page.friends = page
 		_render("friends"))
 	for world in paged[0]:
@@ -575,13 +591,18 @@ func _friends_page() -> void:
 		row.add_child(state)
 		box.add_child(row)
 	box.add_child(paged[1])
-	var none: bool = response.data.worlds.is_empty()
+	var none: bool = worlds.is_empty()
 	var create := UI.primary(tr("Create a world"), func() -> void: _open("friends_new")) if none else UI.button(tr("Create a world"), func() -> void: _open("friends_new"))
 	create.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_child(create)
 	var join := UI.button(tr("Join with a code"), func() -> void: _open("join"))
 	join.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_child(join)
+	# As many under way as one may keep: one must end before another starts.
+	if active >= MAX_WORLDS:
+		create.disabled = true
+		join.disabled = true
+		box.add_child(UI.label(tr("Finish or leave one to start or join another."), UI.SMALL_SIZE, UI.MUTED))
 
 
 ## Signing in as a guest, then on to the page that asked for it.
@@ -608,12 +629,12 @@ func _friends_form() -> void:
 	row.add_child(_form_options("players", range(1, 7).map(func(n: int) -> String: return tr_n("%d player", "%d players", n) % n), 1))
 	row.add_child(_form_options("speed", SPEED_LABELS.map(tr), 0))
 	row.add_child(_form_options("difficulty", GroupText.DIFFICULTY_LABELS.map(tr), 0))
-	row.add_child(UI.info(GroupText.difficulty_info(LocalData.load_data())))
+	row.add_child(UI.info(GroupText.difficulty_info(BundledData.load_data())))
 	_content.add_child(row)
 	# Player against player (armies.json pvp).
 	var pvp_row := UI.hbox()
 	pvp_row.add_child(_form_options("pvp", [tr("Co-op: no attacks between players"), tr("PvP: players may attack each other")], 0))
-	pvp_row.add_child(UI.info(tr("In a PvP world any player may send an army to plunder or raze another player's village. A village is safe for %d game hours after it is founded. Armies help only their own player's villages; caravans still go anywhere.") % int(LocalData.load_data().armies.pvp.protectionHours)))
+	pvp_row.add_child(UI.info(tr("In a PvP world any player may send an army to plunder or raze another player's village. A village is safe for %d game hours after it is founded. Armies help only their own player's villages; caravans still go anywhere.") % int(BundledData.load_data().armies.pvp.protectionHours)))
 	_content.add_child(pvp_row)
 	if not await _choices_with_data():
 		return
@@ -879,7 +900,7 @@ func _notifications_page() -> void:
 		var allow := UI.primary(tr("Allow notifications"), Push.ask, "icon/inbox")
 		allow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_content.add_child(allow)
-	_content.add_child(UI.label(tr("Only worlds played with friends send them; a solo world sends none."), UI.SMALL_SIZE, UI.MUTED))
+	_content.add_child(UI.label(tr("Every world you play sends them, solo ones too."), UI.SMALL_SIZE, UI.MUTED))
 	var topics := {
 		"hordes": [tr("Hordes on the way"), tr("A horde will reach your village within hours.")],
 		"battles": [tr("Battles at your villages"), tr("Under attack, burning or razed.")],
@@ -1062,7 +1083,7 @@ func _help_page() -> void:
 			box.add_child(UI.label(tab[2], UI.HEADING_SIZE))
 	match _side.help:
 		"run":
-			for entry in AlmanacText.entries(LocalData.load_data(), "The run"):
+			for entry in AlmanacText.entries(BundledData.load_data(), "The run"):
 				box.add_child(UI.with_info(UI.label(entry[0]), entry[1]))
 			box.add_child(UI.label(tr("In a world, the quest card shows the way, and the almanac explains the rest."), UI.SMALL_SIZE, UI.MUTED))
 			box.add_child(UI.button(tr("Open the picture book"), _picture_book.bind(Callable()), "icon/research"))
@@ -1299,7 +1320,7 @@ func _choice_button(what: String, text: String, icon_id: String, missing: bool, 
 ## The game's data for the pickers: the app's own for a solo world, the
 ## server's for co-op (loaded with the form).
 func _pick_data() -> Dictionary:
-	return LocalData.load_data() if Game.data.is_empty() else Game.data
+	return BundledData.load_data() if Game.data.is_empty() else Game.data
 
 
 ## Every hero as a portrait tile; the one tapped is shown below with its story,

@@ -363,8 +363,6 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	# Back to the start screen: the real server answers again.
-	Local.world_id = 0
 	Live.village_updated.disconnect(Game.update_village)
 	Live.world_updated.disconnect(Game.set_world)
 	Live.connection_changed.disconnect(_on_live_connection)
@@ -579,7 +577,7 @@ func _build_ui() -> void:
 	# something new (the chat first), and the sheet switches between them.
 	_inbox_button = UI.button("", _show_messages, "icon/inbox")
 	_inbox_button.theme_type_variation = "WoodIconButton"
-	_inbox_button.tooltip_text = tr("Inbox") if Local.is_active() else tr("Inbox and chat")
+	_inbox_button.tooltip_text = tr("Inbox") if Game.is_solo() else tr("Inbox and chat")
 	bar.add_child(_inbox_button)
 	# The next threat: madder on the wood, opens the threats sheet.
 	_threat_button = UI.button("", _show_threats, "icon/threat")
@@ -1851,8 +1849,6 @@ func _update_embers() -> void:
 
 
 func _sync_after_command() -> void:
-	if Local.is_active():
-		return
 	# Several commands in a row are answered by one read.
 	if _sync_timer == null:
 		_sync_timer = Timer.new()

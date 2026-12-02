@@ -11,7 +11,7 @@ const HOUR = (60 * MINUTE) / 50;
 
 type View = Record<string, any>;
 
-scenario('smithing-scenario.json', START, async ({ started, play }) => {
+scenario('smithing-scenario', START, async ({ started, play }) => {
   const world = '/v1/worlds/-1';
   const view = async (): Promise<View> => (await play({ method: 'GET', path: world })).body;
   const smith = (unit: string, line: string) => play({ method: 'POST', path: '/v1/villages/1/smith', body: { unit, line } });

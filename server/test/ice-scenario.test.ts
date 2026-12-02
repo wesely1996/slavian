@@ -9,7 +9,7 @@ import { MINUTE, scenario, scheduler } from './scenario.js';
 
 const START = { seed: 9191, at: '2026-06-01T08:00:00.000Z', name: 'Ice', displayName: 'You', speed: 50, difficulty: 'baron' };
 
-scenario('ice-scenario.json', START, async ({ started, now, play }) => {
+scenario('ice-scenario', START, async ({ started, now, play }) => {
   const world = '/v1/worlds/-1';
   const data = scheduler.data;
   const home = started.villages[0] as { q: number; r: number };

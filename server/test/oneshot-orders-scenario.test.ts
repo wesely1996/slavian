@@ -9,7 +9,7 @@ import { MINUTE, scenario, scheduler } from './scenario.js';
 
 const START = { seed: 4242, at: '2026-06-01T08:00:00.000Z', name: 'Orders', displayName: 'You', speed: 50, difficulty: 'baron' };
 
-scenario('oneshot-orders-scenario.json', START, async ({ started, now, play }) => {
+scenario('oneshot-orders-scenario', START, async ({ started, now, play }) => {
   const home = started.villages[0] as { q: number; r: number };
   const terrain = new Map<string, string>((started.map.hexes as [number, number, string][]).map(([q, r, t]) => [`${q},${r}`, t]));
   const passable = (q: number, r: number) => {

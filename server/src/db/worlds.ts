@@ -37,6 +37,8 @@ export interface World {
   hatred: Partial<Record<Front, number>>;
   // Players may attack each other's villages (armies.json pvp).
   pvp: boolean;
+  // A solo world: one player, started at once, nobody can join.
+  solo: boolean;
   // The gods' blessings (events.json blessings): when each came (ISO), and
   // the longest river line the players have dug.
   blessings: Blessings;
@@ -83,19 +85,20 @@ export interface NewWorld {
   inviteCode?: string;
   difficulty?: Difficulty;
   pvp?: boolean;
+  solo?: boolean;
 }
 
 const COLUMNS = `id, name, seed, speed, status, invite_code AS "inviteCode", host_account_id AS "hostAccountId",
   max_players AS "maxPlayers", radius, active_fronts AS "activeFronts", started_at AS "startedAt", sanctity,
   (SELECT COALESCE(sum(m.embers), 0) FROM world_members m WHERE m.world_id = worlds.id AND m.left_at IS NULL)::int AS embers,
   difficulty, quiet_start AS "quietStart", quiet_end AS "quietEnd", quiet_utc_offset AS "quietUtcOffset",
-  ritual_at AS "ritualAt", ended_at AS "endedAt", hatred, pvp, blessings, enemy_sight AS "enemySight"`;
+  ritual_at AS "ritualAt", ended_at AS "endedAt", hatred, pvp, solo, blessings, enemy_sight AS "enemySight"`;
 
 export async function createWorld(client: DbClient, world: NewWorld): Promise<World> {
   const { rows } = await client.query<World>(
-    `INSERT INTO worlds (name, seed, speed, host_account_id, max_players, invite_code, difficulty, pvp)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ${COLUMNS}`,
-    [world.name, world.seed, world.speed, world.hostAccountId ?? null, world.maxPlayers ?? 6, world.inviteCode ?? null, world.difficulty ?? 'baron', world.pvp ?? false],
+    `INSERT INTO worlds (name, seed, speed, host_account_id, max_players, invite_code, difficulty, pvp, solo)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING ${COLUMNS}`,
+    [world.name, world.seed, world.speed, world.hostAccountId ?? null, world.maxPlayers ?? 6, world.inviteCode ?? null, world.difficulty ?? 'baron', world.pvp ?? false, world.solo ?? false],
   );
   return rows[0]!;
 }
@@ -119,6 +122,18 @@ export async function listWorldsForAccount(client: DbClient, accountId: number):
     [accountId],
   );
   return rows;
+}
+
+// The worlds a player has under way (in the lobby or running), solo and in
+// a group.
+export async function activeWorldCounts(client: DbClient, accountId: number): Promise<{ solo: number; group: number }> {
+  const { rows } = await client.query<{ solo: boolean; n: string }>(
+    `SELECT w.solo, count(*) AS n FROM worlds w JOIN world_members m ON m.world_id = w.id
+     WHERE m.account_id = $1 AND m.left_at IS NULL AND w.status IN ('lobby', 'running')
+     GROUP BY w.solo`,
+    [accountId],
+  );
+  return { solo: Number(rows.find((r) => r.solo)?.n ?? 0), group: Number(rows.find((r) => !r.solo)?.n ?? 0) };
 }
 
 export interface Member {

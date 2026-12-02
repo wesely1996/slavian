@@ -1231,7 +1231,7 @@ msgstr "Ovde nijedna utvrda ne može stajati."
 msgid "Something already stands here."
 msgstr "Ovde već nešto stoji."
 
-#: client/scripts/game/game.gd:572
+#: client/scripts/game/game.gd:560
 msgid "a village"
 msgstr "selo"
 
@@ -2198,15 +2198,15 @@ msgstr "J"
 msgid "W"
 msgstr "Z"
 
-#: client/scripts/net/api.gd:79
+#: client/scripts/net/api.gd:69
 msgid "Server error %d"
 msgstr "Greška servera %d"
 
-#: client/scripts/net/api.gd:85
+#: client/scripts/net/api.gd:75
 msgid "%d more %s"
 msgstr "još %d: %s"
 
-#: client/scripts/net/api.gd:86
+#: client/scripts/net/api.gd:76
 msgid "Not enough resources: %s."
 msgstr "Nema dovoljno resursa: %s."
 
@@ -3162,91 +3162,91 @@ msgstr "Dok se njena vojska ne formira, trupe se okupljaju ovde."
 msgid "Save"
 msgstr "Sačuvaj"
 
-#: client/scripts/screens/game_screen_base.gd:411
+#: client/scripts/screens/game_screen_base.gd:409
 msgid "The stores of %s: each village keeps its own."
 msgstr "Zalihe sela %s: svako selo čuva svoje."
 
-#: client/scripts/screens/game_screen_base.gd:421
+#: client/scripts/screens/game_screen_base.gd:419
 msgid "%s: %s an hour, credited every minute (next in %s)"
 msgstr "%s: %s na sat, pripisuje se svakog minuta (sledeće za %s)"
 
-#: client/scripts/screens/game_screen_base.gd:422
+#: client/scripts/screens/game_screen_base.gd:420
 msgid "%s/min"
 msgstr "%s/min"
 
-#: client/scripts/screens/game_screen_base.gd:455
+#: client/scripts/screens/game_screen_base.gd:453
 msgid "Mokosh's mercy %s"
 msgstr "Mokošina milost %s"
 
-#: client/scripts/screens/game_screen_base.gd:517
+#: client/scripts/screens/game_screen_base.gd:515
 msgid "Your Svarog's Embers: found in ancient sites and lairs, spent on the bridge, the Shrine and the mightiest research."
 msgstr "Tvoj Svarogov žar: nalazi se u drevnim mestima i jazbinama, troši se na most, svetilište i najmoćnija istraživanja."
 
-#: client/scripts/screens/game_screen_base.gd:582
+#: client/scripts/screens/game_screen_base.gd:580
 msgid "Inbox"
 msgstr "Prijemno sanduče"
 
-#: client/scripts/screens/game_screen_base.gd:582
+#: client/scripts/screens/game_screen_base.gd:580
 msgid "Inbox and chat"
 msgstr "Obaveštenja i ćaskanje"
 
-#: client/scripts/screens/game_screen_base.gd:670
+#: client/scripts/screens/game_screen_base.gd:668
 msgid "Tutorial hidden. More → Tutorial brings it back."
 msgstr "Uputstvo je sakriveno. Više → Uputstvo ga vraća."
 
-#: client/scripts/screens/game_screen_base.gd:709
+#: client/scripts/screens/game_screen_base.gd:707
 msgid "Map"
 msgstr "Mapa"
 
-#: client/scripts/screens/game_screen_base.gd:709
+#: client/scripts/screens/game_screen_base.gd:707
 msgid "Village"
 msgstr "Selo"
 
-#: client/scripts/screens/game_screen_base.gd:709
+#: client/scripts/screens/game_screen_base.gd:707
 msgid "More"
 msgstr "Više"
 
-#: client/scripts/screens/game_screen_base.gd:923
+#: client/scripts/screens/game_screen_base.gd:921
 msgid "Show the sheet"
 msgstr "Prikaži list"
 
-#: client/scripts/screens/game_screen_base.gd:923
+#: client/scripts/screens/game_screen_base.gd:921
 msgid "Fold the sheet away"
 msgstr "Skloni list"
 
-#: client/scripts/screens/game_screen_base.gd:1240
+#: client/scripts/screens/game_screen_base.gd:1238
 msgid "Come home when done"
 msgstr "Vrati se kad završi"
 
-#: client/scripts/screens/game_screen_base.gd:1251
+#: client/scripts/screens/game_screen_base.gd:1249
 msgid "Cross frozen lakes (winter)"
 msgstr "Preko zaleđenih jezera (zimi)"
 
-#: client/scripts/screens/game_screen_base.gd:1256
+#: client/scripts/screens/game_screen_base.gd:1254
 msgid "In winter the lakes freeze, and the march may go over them. Every lake hex it enters is a risk: %d%% for each soldier in the army that the ice gives way and all of them drown. Off: it goes round the lakes."
 msgstr "Zimi se jezera zalede i vojska može da pređe preko njih. Svako polje jezera na koje stupi je rizik: %d%% za svakog vojnika u vojsci da led popusti i da se svi udave. Isključeno: obilazi jezera."
 
-#: client/scripts/screens/game_screen_base.gd:1269
+#: client/scripts/screens/game_screen_base.gd:1267
 msgid "Set out later"
 msgstr "Kreni kasnije"
 
-#: client/scripts/screens/game_screen_base.gd:1272
+#: client/scripts/screens/game_screen_base.gd:1270
 msgid "The army sets out at the time you pick (your clock), as if you sent it then: from the troops at home then. If it can't, you are told why."
 msgstr "Vojska kreće u vreme koje izabereš (po tvom satu), kao da si je tada poslao: od trupa koje su tada kod kuće. Ako ne može, saznaćeš zašto."
 
-#: client/scripts/screens/game_screen_base.gd:1285
+#: client/scripts/screens/game_screen_base.gd:1283
 msgid "At"
 msgstr "U"
 
-#: client/scripts/screens/game_screen_base.gd:1290
+#: client/scripts/screens/game_screen_base.gd:1288
 msgid "in %s"
 msgstr "za %s"
 
-#: client/scripts/screens/game_screen_base.gd:1517
+#: client/scripts/screens/game_screen_base.gd:1515
 msgid "No troops"
 msgstr "Nema trupa"
 
-#: client/scripts/screens/game_screen_base.gd:1546
+#: client/scripts/screens/game_screen_base.gd:1544
 msgid "No troops yet."
 msgstr "Još nema trupa."
 
@@ -4729,63 +4729,63 @@ msgstr "Još nema poruka: pozdravi svoju grupu."
 msgid "Write to your group"
 msgstr "Piši svojoj grupi"
 
-#: client/scripts/screens/game_screen_messages.gd:671
+#: client/scripts/screens/game_screen_messages.gd:668
 msgid "Danger is pushed to your phone; everything else waits for the daily digest."
 msgstr "Opasnost stiže na telefon; sve ostalo čeka dnevni sažetak."
 
-#: client/scripts/screens/game_screen_messages.gd:677
+#: client/scripts/screens/game_screen_messages.gd:674
 msgid "Messages"
 msgstr "Poruke"
 
-#: client/scripts/screens/game_screen_messages.gd:691
+#: client/scripts/screens/game_screen_messages.gd:688
 msgid "Battles"
 msgstr "Bitke"
 
-#: client/scripts/screens/game_screen_messages.gd:691
+#: client/scripts/screens/game_screen_messages.gd:688
 msgid "Economy"
 msgstr "Privreda"
 
-#: client/scripts/screens/game_screen_messages.gd:691
+#: client/scripts/screens/game_screen_messages.gd:688
 msgid "Other"
 msgstr "Ostalo"
 
-#: client/scripts/screens/game_screen_messages.gd:705
+#: client/scripts/screens/game_screen_messages.gd:702
 msgid "Nothing here."
 msgstr "Ovde nema ničega."
 
-#: client/scripts/screens/game_screen_messages.gd:732
+#: client/scripts/screens/game_screen_messages.gd:729
 msgid "Quiet hours %s–%s"
 msgstr "Tihi sati %s–%s"
 
-#: client/scripts/screens/game_screen_messages.gd:732
+#: client/scripts/screens/game_screen_messages.gd:729
 msgid "No quiet hours"
 msgstr "Nema tihih sati"
 
-#: client/scripts/screens/game_screen_messages.gd:735
+#: client/scripts/screens/game_screen_messages.gd:732
 msgid "Off"
 msgstr "Isključi"
 
-#: client/scripts/screens/game_screen_messages.gd:735
+#: client/scripts/screens/game_screen_messages.gd:732
 msgid "On"
 msgstr "Uključi"
 
-#: client/scripts/screens/game_screen_messages.gd:740
+#: client/scripts/screens/game_screen_messages.gd:737
 msgid "From −1h"
 msgstr "Od −1h"
 
-#: client/scripts/screens/game_screen_messages.gd:740
+#: client/scripts/screens/game_screen_messages.gd:737
 msgid "From +1h"
 msgstr "Od +1h"
 
-#: client/scripts/screens/game_screen_messages.gd:740
+#: client/scripts/screens/game_screen_messages.gd:737
 msgid "Until −1h"
 msgstr "Do −1h"
 
-#: client/scripts/screens/game_screen_messages.gd:740
+#: client/scripts/screens/game_screen_messages.gd:737
 msgid "Until +1h"
 msgstr "Do +1h"
 
-#: client/scripts/screens/game_screen_messages.gd:749
+#: client/scripts/screens/game_screen_messages.gd:746
 msgid "Daily digest at %s"
 msgstr "Dnevni sažetak u %s"
 
@@ -5054,158 +5054,146 @@ msgid "%s difficulty"
 msgstr "Težina: %s"
 
 #: client/scripts/screens/game_screen_threats.gd:427
-msgid "Game speed"
-msgstr "Brzina igre"
-
-#: client/scripts/screens/game_screen_threats.gd:428
-msgid "Everything in the world runs at this speed, the hordes too: an hour of the game passes in an hour divided by it. Speed up when you have time to play, slow down before you sleep."
-msgstr "Sve u svetu ide ovom brzinom, i horde: sat igre prođe za sat podeljen njome. Ubrzaj kad imaš vremena za igru, uspori pre spavanja."
-
-#: client/scripts/screens/game_screen_threats.gd:430
-msgid "Now %s×"
-msgstr "Sada %s×"
-
-#: client/scripts/screens/game_screen_threats.gd:449
 msgid "Peaceful hours"
 msgstr "Mirni sati"
 
-#: client/scripts/screens/game_screen_threats.gd:450
+#: client/scripts/screens/game_screen_threats.gd:428
 msgid "No horde arrives in these hours: one that would waits outside until they end. Set them to when you sleep."
 msgstr "U ovim satima ne stiže nijedna horda: ona koja bi stigla čeka napolju dok ne prođu. Postavi ih na vreme kad spavaš."
 
-#: client/scripts/screens/game_screen_threats.gd:455
+#: client/scripts/screens/game_screen_threats.gd:433
 msgid "The host sets them."
 msgstr "Postavlja ih domaćin."
 
-#: client/scripts/screens/game_screen_threats.gd:487
+#: client/scripts/screens/game_screen_threats.gd:461
 msgid "Leave"
 msgstr "Napusti"
 
-#: client/scripts/screens/game_screen_threats.gd:489
+#: client/scripts/screens/game_screen_threats.gd:463
 msgid "Back to the menu"
 msgstr "Nazad u meni"
 
-#: client/scripts/screens/game_screen_threats.gd:492
+#: client/scripts/screens/game_screen_threats.gd:466
 msgid "Sure? Quit this world"
 msgstr "Sigurno? Napusti ovaj svet"
 
-#: client/scripts/screens/game_screen_threats.gd:492
+#: client/scripts/screens/game_screen_threats.gd:466
 msgid "Quit this world"
 msgstr "Napusti ovaj svet"
 
-#: client/scripts/screens/game_screen_threats.gd:500
+#: client/scripts/screens/game_screen_threats.gd:474
 msgid "Tap again to delete this solo world."
 msgstr "Dodirni ponovo da obrišeš ovaj solo svet."
 
-#: client/scripts/screens/game_screen_threats.gd:501
+#: client/scripts/screens/game_screen_threats.gd:475
 msgid "Tap again to quit. You're the last one here, so the world closes."
 msgstr "Dodirni ponovo da odeš. Poslednji si ovde, pa se svet zatvara."
 
-#: client/scripts/screens/game_screen_threats.gd:502
+#: client/scripts/screens/game_screen_threats.gd:476
 msgid "Tap again to quit. Your villages go to your teammates, and you can't come back."
 msgstr "Dodirni ponovo da odeš. Tvoja sela pripadaju saigračima, a nazad ne možeš."
 
-#: client/scripts/screens/game_screen_threats.gd:540
+#: client/scripts/screens/game_screen_threats.gd:511
 msgid "%s · %s front"
 msgstr "%s · strana %s"
 
-#: client/scripts/screens/game_screen_threats.gd:550
+#: client/scripts/screens/game_screen_threats.gd:521
 msgid "Fallen: %s"
 msgstr "Pali: %s"
 
-#: client/scripts/screens/game_screen_threats.gd:566
+#: client/scripts/screens/game_screen_threats.gd:537
 msgid "The Avatar of Černobog"
 msgstr "Avatar Černoboga"
 
-#: client/scripts/screens/game_screen_threats.gd:568
+#: client/scripts/screens/game_screen_threats.gd:539
 msgid "The Leshen, the wrath of nature"
 msgstr "Lešen, gnev prirode"
 
-#: client/scripts/screens/game_screen_threats.gd:569
+#: client/scripts/screens/game_screen_threats.gd:540
 msgid "Woken by a burnt forest, he marches with beasts of the North on the nearest village, razes every village he beats and turns on the Holy City only when none is left. Fell his whole host for a great bounty and a Svarog's Ember, though the North will hate you for it."
 msgstr "Probuđen spaljenom šumom, kreće sa zverima Severa na najbliže selo, sravnjuje sa zemljom svako selo koje porazi i okreće se na Sveti grad tek kada nijedno ne ostane. Uništi celu njegovu vojsku za veliku nagradu i Svarogov žar, ali će te Sever zbog toga mrzeti."
 
-#: client/scripts/screens/game_screen_threats.gd:575
+#: client/scripts/screens/game_screen_threats.gd:546
 msgid "Raiders of the bridge · %s"
 msgstr "Napadači na most · %s"
 
-#: client/scripts/screens/game_screen_threats.gd:578
+#: client/scripts/screens/game_screen_threats.gd:549
 msgid "A band of horde %d · %s"
 msgstr "Odred horde %d · %s"
 
-#: client/scripts/screens/game_screen_threats.gd:580
+#: client/scripts/screens/game_screen_threats.gd:551
 msgid "Wave %d · %s"
 msgstr "Talas %d · %s"
 
-#: client/scripts/screens/game_screen_threats.gd:582
+#: client/scripts/screens/game_screen_threats.gd:553
 msgid " · composition unknown"
 msgstr " · sastav nepoznat"
 
-#: client/scripts/screens/game_screen_threats.gd:587
+#: client/scripts/screens/game_screen_threats.gd:558
 msgid "%s front · %s threat%s"
 msgstr "Strana %s · pretnja: %s%s"
 
-#: client/scripts/screens/game_screen_threats.gd:596
+#: client/scripts/screens/game_screen_threats.gd:567
 msgid "Hatred of the %s front: +%d%% attack and defense"
 msgstr "Mržnja strane %s: +%d%% napada i odbrane"
 
-#: client/scripts/screens/game_screen_threats.gd:597
+#: client/scripts/screens/game_screen_threats.gd:568
 msgid "The front's hatred grows with every ambush, harassing strike, raid and strike against its hordes, and every map event left undone. Its next horde to set out takes all of it, and the front's hatred starts again from nothing. Each time it passes another 100%%, the front's next horde sends a band of %d%% of its troops against the nearest village. A horde that took it leaves %s more camps behind when it is over (the whole part surely, the rest by chance). Ambushes on the front are riskier, and worth more."
 msgstr "Mržnja strane raste sa svakom zasedom, svakim napadom uznemiravanja, pohodom i udarom na njene horde, i sa svakim događajem na mapi koji ostane nedovršen. Sledeća horda te strane koja krene uzima je svu, i mržnja strane kreće ispočetka. Svaki put kad pređe još 100%%, sledeća horda te strane šalje odred od %d%% svojih trupa na najbliže selo. Horda koja ju je uzela ostavlja za sobom još %s logora kad se završi (ceo deo sigurno, ostatak slučajno). Zasede na toj strani su rizičnije, i vrede više."
 
-#: client/scripts/screens/game_screen_threats.gd:602
+#: client/scripts/screens/game_screen_threats.gd:573
 msgid "Hatred: +%d%% attack and defense"
 msgstr "Mržnja: +%d%% napada i odbrane"
 
-#: client/scripts/screens/game_screen_threats.gd:603
+#: client/scripts/screens/game_screen_threats.gd:574
 msgid "It took all of its front's hatred as it set out. When it is over, it leaves %s more camps behind (the whole part surely, the rest by chance)."
 msgstr "Uzela je svu mržnju svoje strane kad je krenula. Kad se završi, ostavlja za sobom još %s logora (ceo deo sigurno, ostatak slučajno)."
 
-#: client/scripts/screens/game_screen_threats.gd:610
+#: client/scripts/screens/game_screen_threats.gd:581
 msgid "Appears in %s"
 msgstr "Pojavljuje se za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:613
+#: client/scripts/screens/game_screen_threats.gd:584
 msgid " → %s in %s"
 msgstr " → %s za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:616
+#: client/scripts/screens/game_screen_threats.gd:587
 msgid "Marching on %s · arrives in %s"
 msgstr "Maršira na %s · stiže za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:618
+#: client/scripts/screens/game_screen_threats.gd:589
 msgid "At the gates of %s · leaves in %s"
 msgstr "Pred kapijama %s · odlazi za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:620
+#: client/scripts/screens/game_screen_threats.gd:591
 msgid "Burning %s · done in %s"
 msgstr "Spaljuje %s · gotovo za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:623
+#: client/scripts/screens/game_screen_threats.gd:594
 msgid "Fighting at %s · round %d of %d · %d of them left"
 msgstr "Borba kod %s · runda %d od %d · preostalo %d"
 
-#: client/scripts/screens/game_screen_threats.gd:645
+#: client/scripts/screens/game_screen_threats.gd:616
 msgid "Scouts from %s: %s"
 msgstr "Izviđači iz %s: %s"
 
-#: client/scripts/screens/game_screen_threats.gd:658
+#: client/scripts/screens/game_screen_threats.gd:629
 msgid "%d scouts en route · report in %s"
 msgstr "%d izviđača na putu · izveštaj za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:659
+#: client/scripts/screens/game_screen_threats.gd:630
 msgid "Scouts heading home · back in %s"
 msgstr "Izviđači se vraćaju kući · nazad za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:671
+#: client/scripts/screens/game_screen_threats.gd:642
 msgid "No scouts at home."
 msgstr "Nema izviđača kod kuće."
 
-#: client/scripts/screens/game_screen_threats.gd:684
+#: client/scripts/screens/game_screen_threats.gd:655
 msgid "%s · %d home"
 msgstr "%s · %d kod kuće"
 
-#: client/scripts/screens/game_screen_threats.gd:688
+#: client/scripts/screens/game_screen_threats.gd:659
 msgid "Send scouts"
 msgstr "Pošalji izviđače"
 
@@ -5728,163 +5716,163 @@ msgstr "%s u redu"
 msgid "Queued"
 msgstr "U redu"
 
-#: client/scripts/screens/start_screen.gd:11
+#: client/scripts/screens/start_screen.gd:12
 msgid "Normal (1×)"
 msgstr "Normalna (1×)"
 
-#: client/scripts/screens/start_screen.gd:11
+#: client/scripts/screens/start_screen.gd:12
 msgid "Fast (2×)"
 msgstr "Brza (2×)"
 
-#: client/scripts/screens/start_screen.gd:11
+#: client/scripts/screens/start_screen.gd:12
 msgid "Test (10×)"
 msgstr "Test (10×)"
 
-#: client/scripts/screens/start_screen.gd:12
+#: client/scripts/screens/start_screen.gd:13
 msgid "Running"
 msgstr "U toku"
 
-#: client/scripts/screens/start_screen.gd:12
+#: client/scripts/screens/start_screen.gd:13
 msgid "Won"
 msgstr "Pobeda"
 
-#: client/scripts/screens/start_screen.gd:12
+#: client/scripts/screens/start_screen.gd:13
 msgid "Lost"
 msgstr "Poraz"
 
-#: client/scripts/screens/start_screen.gd:12
+#: client/scripts/screens/start_screen.gd:13
 msgid "Abandoned"
 msgstr "Napušten"
 
-#: client/scripts/screens/start_screen.gd:17
+#: client/scripts/screens/start_screen.gd:18
 msgid "Small"
 msgstr "Malo"
 
-#: client/scripts/screens/start_screen.gd:17
+#: client/scripts/screens/start_screen.gd:18
 msgid "Normal"
 msgstr "Normalno"
 
-#: client/scripts/screens/start_screen.gd:17
+#: client/scripts/screens/start_screen.gd:18
 msgid "Large"
 msgstr "Veliko"
 
-#: client/scripts/screens/start_screen.gd:26
+#: client/scripts/screens/start_screen.gd:30
 msgid "Achievements"
 msgstr "Dostignuća"
 
-#: client/scripts/screens/start_screen.gd:30
+#: client/scripts/screens/start_screen.gd:34
 msgid "Play solo"
 msgstr "Igraj sam"
 
-#: client/scripts/screens/start_screen.gd:32
+#: client/scripts/screens/start_screen.gd:36
 msgid "New solo world"
 msgstr "Novi svet za jednog"
 
-#: client/scripts/screens/start_screen.gd:34
+#: client/scripts/screens/start_screen.gd:38
 msgid "Play with friends"
 msgstr "Igraj sa prijateljima"
 
-#: client/scripts/screens/start_screen.gd:36
+#: client/scripts/screens/start_screen.gd:40
 msgid "New co-op world"
 msgstr "Novi zajednički svet"
 
-#: client/scripts/screens/start_screen.gd:38
+#: client/scripts/screens/start_screen.gd:42
 msgid "Join with a code"
 msgstr "Pridruži se kodom"
 
-#: client/scripts/screens/start_screen.gd:40
+#: client/scripts/screens/start_screen.gd:44
 msgid "Choose your hero"
 msgstr "Izaberi junaka"
 
-#: client/scripts/screens/start_screen.gd:42
+#: client/scripts/screens/start_screen.gd:46
 msgid "Choose your clan"
 msgstr "Izaberi rod"
 
-#: client/scripts/screens/start_screen.gd:46
+#: client/scripts/screens/start_screen.gd:50
 msgid "Language"
 msgstr "Jezik"
 
-#: client/scripts/screens/start_screen.gd:48
+#: client/scripts/screens/start_screen.gd:52
 msgid "Text size"
 msgstr "Veličina teksta"
 
-#: client/scripts/screens/start_screen.gd:50
+#: client/scripts/screens/start_screen.gd:54
 msgid "Screen"
 msgstr "Ekran"
 
-#: client/scripts/screens/start_screen.gd:52
+#: client/scripts/screens/start_screen.gd:56
 msgid "Sound"
 msgstr "Zvuk"
 
-#: client/scripts/screens/start_screen.gd:56
+#: client/scripts/screens/start_screen.gd:60
 msgid "Account"
 msgstr "Nalog"
 
-#: client/scripts/screens/start_screen.gd:58
+#: client/scripts/screens/start_screen.gd:62
 msgid "Help and support"
 msgstr "Pomoć i podrška"
 
-#: client/scripts/screens/start_screen.gd:60
+#: client/scripts/screens/start_screen.gd:64
 msgid "Credits"
 msgstr "Zasluge"
 
-#: client/scripts/screens/start_screen.gd:125
+#: client/scripts/screens/start_screen.gd:129
 msgid "Version %s"
 msgstr "Verzija %s"
 
-#: client/scripts/screens/start_screen.gd:167
+#: client/scripts/screens/start_screen.gd:171
 msgid "Defend the Holy City. Build the Kalinov Bridge."
 msgstr "Odbrani Sveti grad. Sagradi Kalinov most."
 
-#: client/scripts/screens/start_screen.gd:341
+#: client/scripts/screens/start_screen.gd:344
 msgid "Help"
 msgstr "Pomoć"
 
-#: client/scripts/screens/start_screen.gd:341
+#: client/scripts/screens/start_screen.gd:344
 msgid "Support us"
 msgstr "Podrži nas"
 
-#: client/scripts/screens/start_screen.gd:353
+#: client/scripts/screens/start_screen.gd:356
 msgid "Quit"
 msgstr "Izlaz"
 
-#: client/scripts/screens/start_screen.gd:365
+#: client/scripts/screens/start_screen.gd:368
 msgid "%d of %d earned"
 msgstr "Osvojeno %d od %d"
 
-#: client/scripts/screens/start_screen.gd:367
+#: client/scripts/screens/start_screen.gd:370
 msgid "Kept on this device. Sign in to keep them on your account, from every device."
 msgstr "Čuvaju se na ovom uređaju. Prijavi se da ih čuvaš na svom nalogu, sa svakog uređaja."
 
-#: client/scripts/screens/start_screen.gd:379
+#: client/scripts/screens/start_screen.gd:382
 msgid "Hidden achievement"
 msgstr "Skriveno dostignuće"
 
-#: client/scripts/screens/start_screen.gd:380
+#: client/scripts/screens/start_screen.gd:383
 msgid "Keep playing to find out."
 msgstr "Igraj dalje da saznaš."
 
-#: client/scripts/screens/start_screen.gd:385
+#: client/scripts/screens/start_screen.gd:388
 msgid "First earned %s"
 msgstr "Prvi put osvojeno %s"
 
-#: client/scripts/screens/start_screen.gd:385
+#: client/scripts/screens/start_screen.gd:388
 msgid "Earned"
 msgstr "Osvojeno"
 
-#: client/scripts/screens/start_screen.gd:385
+#: client/scripts/screens/start_screen.gd:388
 msgid "in %d runs"
 msgstr "u %d pohoda"
 
-#: client/scripts/screens/start_screen.gd:411
-msgid "On this device, alone against the hordes. No connection needed."
-msgstr "Na ovom uređaju, sam protiv hordi. Veza nije potrebna."
+#: client/scripts/screens/start_screen.gd:413
+msgid "Alone against the hordes. Up to three solo worlds at once."
+msgstr "Sam protiv hordi. Do tri solo sveta odjednom."
 
-#: client/scripts/screens/start_screen.gd:412
+#: client/scripts/screens/start_screen.gd:414
 msgid "Defend a world together, each from their own phone."
 msgstr "Branite svet zajedno, svako sa svog telefona."
 
-#: client/scripts/screens/start_screen.gd:417
+#: client/scripts/screens/start_screen.gd:419
 msgid "The picture book shown before your first game: what a run is and how to win it."
 msgstr "Slikovnica prikazana pre prve igre: šta je pohod i kako se dobija."
 
@@ -5892,550 +5880,566 @@ msgstr "Slikovnica prikazana pre prve igre: šta je pohod i kako se dobija."
 msgid "Continue: %s"
 msgstr "Nastavi: %s"
 
-#: client/scripts/screens/start_screen.gd:445
-msgid "No solo worlds yet. Start one; it plays on this device."
-msgstr "Još nema solo svetova. Započni jedan; igra se na ovom uređaju."
+#: client/scripts/screens/start_screen.gd:440
+msgid "Pick your name. You play as a guest; no email or password."
+msgstr "Izaberi ime. Igraš kao gost; bez e-pošte i lozinke."
 
-#: client/scripts/screens/start_screen.gd:459
-msgid "Sure? Delete"
-msgstr "Sigurno? Obriši"
-
-#: client/scripts/screens/start_screen.gd:459
-msgid "Delete"
-msgstr "Obriši"
-
-#: client/scripts/screens/start_screen.gd:474
-msgid "World name"
-msgstr "Ime sveta"
-
-#: client/scripts/screens/start_screen.gd:474
-msgid "A solo world"
-msgstr "Svet za jednog"
-
-#: client/scripts/screens/start_screen.gd:475
-msgid "Speed and difficulty"
-msgstr "Brzina i težina"
-
-#: client/scripts/screens/start_screen.gd:482
-msgid "Start a solo world"
-msgstr "Započni svet za jednog"
-
-#: client/scripts/screens/start_screen.gd:514
-msgid "Choose a hero and a clan first"
-msgstr "Prvo izaberi junaka i rod"
-
-#: client/scripts/screens/start_screen.gd:531
-msgid "That solo world is gone."
-msgstr "Tog sveta za jednog više nema."
-
-#: client/scripts/screens/start_screen.gd:541
-msgid "Pick the name your group will see. You play as a guest; no email or password."
-msgstr "Izaberi ime koje će tvoja družina videti. Igraš kao gost, bez mejla i lozinke."
-
-#: client/scripts/screens/start_screen.gd:545
+#: client/scripts/screens/start_screen.gd:444
 msgid "Loading…"
 msgstr "Učitavanje…"
 
-#: client/scripts/screens/start_screen.gd:556
-msgid "The server can't be reached. Solo worlds play on all the same."
-msgstr "Server nije dostupan. Svetovi za jednog rade i dalje."
+#: client/scripts/screens/start_screen.gd:455
+msgid "The server can't be reached."
+msgstr "Server nije dostupan."
 
-#: client/scripts/screens/start_screen.gd:557
+#: client/scripts/screens/start_screen.gd:456
 msgid "Retry"
 msgstr "Pokušaj ponovo"
 
-#: client/scripts/screens/start_screen.gd:561
+#: client/scripts/screens/start_screen.gd:460
+msgid "Solo worlds under way: %d of %d"
+msgstr "Solo svetova u toku: %d od %d"
+
+#: client/scripts/screens/start_screen.gd:462
+msgid "No solo worlds yet. Start one."
+msgstr "Još nema solo svetova. Započni jedan."
+
+#: client/scripts/screens/start_screen.gd:476
+msgid "Sure? End it"
+msgstr "Sigurno? Završi ga"
+
+#: client/scripts/screens/start_screen.gd:476
+msgid "End"
+msgstr "Završi"
+
+#: client/scripts/screens/start_screen.gd:493
+msgid "End one to start another."
+msgstr "Završi jedan da bi započeo drugi."
+
+#: client/scripts/screens/start_screen.gd:502
+msgid "World name"
+msgstr "Ime sveta"
+
+#: client/scripts/screens/start_screen.gd:502
+msgid "A solo world"
+msgstr "Svet za jednog"
+
+#: client/scripts/screens/start_screen.gd:503
+msgid "Speed and difficulty"
+msgstr "Brzina i težina"
+
+#: client/scripts/screens/start_screen.gd:510
+msgid "Start a solo world"
+msgstr "Započni svet za jednog"
+
+#: client/scripts/screens/start_screen.gd:541
+msgid "Choose a hero and a clan first"
+msgstr "Prvo izaberi junaka i rod"
+
+#: client/scripts/screens/start_screen.gd:555
+msgid "Pick the name your group will see. You play as a guest; no email or password."
+msgstr "Izaberi ime koje će tvoja družina videti. Igraš kao gost, bez mejla i lozinke."
+
+#: client/scripts/screens/start_screen.gd:577
 msgid "Your worlds"
 msgstr "Tvoji svetovi"
 
-#: client/scripts/screens/start_screen.gd:563
+#: client/scripts/screens/start_screen.gd:577
+msgid "%d of %d under way"
+msgstr "%d od %d u toku"
+
+#: client/scripts/screens/start_screen.gd:579
 msgid "None yet. Create one or join with a code."
 msgstr "Još nijedan. Napravi svet ili se pridruži kodom."
 
-#: client/scripts/screens/start_screen.gd:573
+#: client/scripts/screens/start_screen.gd:589
 msgid "In the lobby"
 msgstr "U predvorju"
 
-#: client/scripts/screens/start_screen.gd:579
+#: client/scripts/screens/start_screen.gd:595
 msgid "Create a world"
 msgstr "Napravi svet"
 
-#: client/scripts/screens/start_screen.gd:589
+#: client/scripts/screens/start_screen.gd:605
+msgid "Finish or leave one to start or join another."
+msgstr "Završi ili napusti jedan da bi napravio ili se pridružio drugom."
+
+#: client/scripts/screens/start_screen.gd:610
 msgid "Your name"
 msgstr "Tvoje ime"
 
-#: client/scripts/screens/start_screen.gd:590
+#: client/scripts/screens/start_screen.gd:611
 msgid "e.g. Vesna"
 msgstr "npr. Vesna"
 
-#: client/scripts/screens/start_screen.gd:592
+#: client/scripts/screens/start_screen.gd:613
 msgid "Play as guest"
 msgstr "Igraj kao gost"
 
-#: client/scripts/screens/start_screen.gd:594
+#: client/scripts/screens/start_screen.gd:615
 msgid "Already playing on another device?"
 msgstr "Već igraš na drugom uređaju?"
 
-#: client/scripts/screens/start_screen.gd:595
+#: client/scripts/screens/start_screen.gd:616
 msgid "On the device you play on, open Settings, Account and tap Show a sign-in code. Type the code here within 10 minutes to play on the same account here too."
 msgstr "Na uređaju na kom igraš otvori Podešavanja, Nalog i dodirni Prikaži kod za prijavu. Upiši kod ovde u roku od 10 minuta da bi i ovde igrao na istom nalogu."
 
-#: client/scripts/screens/start_screen.gd:597
+#: client/scripts/screens/start_screen.gd:618
 msgid "Sign-in code, e.g. ABCDE-FGHJK"
 msgstr "Kod za prijavu, npr. ABCDE-FGHJK"
 
-#: client/scripts/screens/start_screen.gd:600
+#: client/scripts/screens/start_screen.gd:621
 msgid "Sign in"
 msgstr "Prijavi se"
 
-#: client/scripts/screens/start_screen.gd:605
+#: client/scripts/screens/start_screen.gd:626
 msgid "%s's world"
 msgstr "Svet: %s"
 
-#: client/scripts/screens/start_screen.gd:606
+#: client/scripts/screens/start_screen.gd:627
 msgid "Players, speed and difficulty"
 msgstr "Igrači, brzina i težina"
 
-#: client/scripts/screens/start_screen.gd:608
+#: client/scripts/screens/start_screen.gd:629
 msgid "%d player"
 msgid_plural "%d players"
 msgstr[0] "%d igrač"
 msgstr[1] "%d igrača"
 msgstr[2] "%d igrača"
 
-#: client/scripts/screens/start_screen.gd:615
+#: client/scripts/screens/start_screen.gd:636
 msgid "Co-op: no attacks between players"
 msgstr "Saradnja: bez napada među igračima"
 
-#: client/scripts/screens/start_screen.gd:615
+#: client/scripts/screens/start_screen.gd:636
 msgid "PvP: players may attack each other"
 msgstr "PvP: igrači mogu da napadaju jedni druge"
 
-#: client/scripts/screens/start_screen.gd:616
+#: client/scripts/screens/start_screen.gd:637
 msgid "In a PvP world any player may send an army to plunder or raze another player's village. A village is safe for %d game hours after it is founded. Armies help only their own player's villages; caravans still go anywhere."
 msgstr "U PvP svetu svaki igrač može da pošalje vojsku da opljačka ili razori selo drugog igrača. Selo je bezbedno %d sati igre nakon osnivanja. Vojske pomažu samo selima svog igrača; karavani i dalje idu svuda."
 
-#: client/scripts/screens/start_screen.gd:620
+#: client/scripts/screens/start_screen.gd:641
 msgid "Create world"
 msgstr "Napravi svet"
 
-#: client/scripts/screens/start_screen.gd:628
+#: client/scripts/screens/start_screen.gd:649
 msgid "Invite code"
 msgstr "Kod pozivnice"
 
-#: client/scripts/screens/start_screen.gd:628
+#: client/scripts/screens/start_screen.gd:649
 msgid "Ask the host for the six-character code"
 msgstr "Zatraži od domaćina šifru od šest znakova"
 
-#: client/scripts/screens/start_screen.gd:631
+#: client/scripts/screens/start_screen.gd:652
 msgid "Join"
 msgstr "Pridruži se"
 
-#: client/scripts/screens/start_screen.gd:672
+#: client/scripts/screens/start_screen.gd:693
 msgid "Type the code the other device shows."
 msgstr "Upiši kod koji prikazuje drugi uređaj."
 
-#: client/scripts/screens/start_screen.gd:771
+#: client/scripts/screens/start_screen.gd:792
 msgid "Account: not signed in"
 msgstr "Nalog: nisi prijavljen"
 
-#: client/scripts/screens/start_screen.gd:773
+#: client/scripts/screens/start_screen.gd:794
 msgid "Account: %s"
 msgstr "Nalog: %s"
 
-#: client/scripts/screens/start_screen.gd:773
+#: client/scripts/screens/start_screen.gd:794
 msgid "Account: signed in"
 msgstr "Nalog: prijavljen"
 
-#: client/scripts/screens/start_screen.gd:775
+#: client/scripts/screens/start_screen.gd:796
 msgid "Language: %s"
 msgstr "Jezik: %s"
 
-#: client/scripts/screens/start_screen.gd:776
+#: client/scripts/screens/start_screen.gd:797
 msgid "Text size: %s"
 msgstr "Veličina teksta: %s"
 
-#: client/scripts/screens/start_screen.gd:777
+#: client/scripts/screens/start_screen.gd:798
 msgid "Screen: locked upright"
 msgstr "Ekran: zaključan uspravno"
 
-#: client/scripts/screens/start_screen.gd:777
+#: client/scripts/screens/start_screen.gd:798
 msgid "Screen: turns with the phone"
 msgstr "Ekran: okreće se s telefonom"
 
-#: client/scripts/screens/start_screen.gd:778
+#: client/scripts/screens/start_screen.gd:799
 msgid "Sound: music %d%%, effects %d%%"
 msgstr "Zvuk: muzika %d%%, efekti %d%%"
 
-#: client/scripts/screens/start_screen.gd:780
+#: client/scripts/screens/start_screen.gd:801
 msgid "Notifications: all on"
 msgstr "Obaveštenja: sva uključena"
 
-#: client/scripts/screens/start_screen.gd:780
+#: client/scripts/screens/start_screen.gd:801
 msgid "Notifications: all off"
 msgstr "Obaveštenja: sva isključena"
 
-#: client/scripts/screens/start_screen.gd:780
+#: client/scripts/screens/start_screen.gd:801
 msgid "Notifications: %d of %d on"
 msgstr "Obaveštenja: uključeno %d od %d"
 
-#: client/scripts/screens/start_screen.gd:817
+#: client/scripts/screens/start_screen.gd:838
 msgid "Lock upright"
 msgstr "Zaključaj uspravno"
 
-#: client/scripts/screens/start_screen.gd:817
+#: client/scripts/screens/start_screen.gd:838
 msgid "Turn with the phone"
 msgstr "Okreći s telefonom"
 
-#: client/scripts/screens/start_screen.gd:826
+#: client/scripts/screens/start_screen.gd:847
 msgid "Turned on its side, the game lays itself out in landscape: the map wide, the details beside it."
 msgstr "Okrenuta na bok, igra se slaže položeno: mapa široko, pojedinosti pored nje."
 
-#: client/scripts/screens/start_screen.gd:828
+#: client/scripts/screens/start_screen.gd:849
 msgid "Night mode"
 msgstr "Noćni režim"
 
-#: client/scripts/screens/start_screen.gd:830
+#: client/scripts/screens/start_screen.gd:851
 msgid "As the phone"
 msgstr "Kao telefon"
 
-#: client/scripts/screens/start_screen.gd:841
+#: client/scripts/screens/start_screen.gd:862
 msgid "Brightness"
 msgstr "Osvetljenost"
 
-#: client/scripts/screens/start_screen.gd:850
+#: client/scripts/screens/start_screen.gd:871
 msgid "%d%%"
 msgstr "%d%%"
 
-#: client/scripts/screens/start_screen.gd:857
+#: client/scripts/screens/start_screen.gd:878
 msgid "As drawn (100%)"
 msgstr "Kako je nacrtano (100%)"
 
-#: client/scripts/screens/start_screen.gd:865
+#: client/scripts/screens/start_screen.gd:886
 msgid "Music"
 msgstr "Muzika"
 
-#: client/scripts/screens/start_screen.gd:866
+#: client/scripts/screens/start_screen.gd:887
 msgid "Sound effects"
 msgstr "Zvučni efekti"
 
-#: client/scripts/screens/start_screen.gd:876
+#: client/scripts/screens/start_screen.gd:897
 msgid "Notifications come to the Android app."
 msgstr "Obaveštenja stižu u Android aplikaciju."
 
-#: client/scripts/screens/start_screen.gd:878
+#: client/scripts/screens/start_screen.gd:899
 msgid "Notifications aren't allowed for Slavian on this phone."
 msgstr "Slavian na ovom telefonu nema dozvolu za obaveštenja."
 
-#: client/scripts/screens/start_screen.gd:879
+#: client/scripts/screens/start_screen.gd:900
 msgid "Allow notifications"
 msgstr "Dozvoli obaveštenja"
 
-#: client/scripts/screens/start_screen.gd:882
-msgid "Only worlds played with friends send them; a solo world sends none."
-msgstr "Šalju ih samo svetovi u kojima igraš sa prijateljima; svet za jednog igrača ih ne šalje."
+#: client/scripts/screens/start_screen.gd:903
+msgid "Every world you play sends them, solo ones too."
+msgstr "Šalje ih svaki svet koji igraš, i solo."
 
-#: client/scripts/screens/start_screen.gd:884
+#: client/scripts/screens/start_screen.gd:905
 msgid "Hordes on the way"
 msgstr "Horde na putu"
 
-#: client/scripts/screens/start_screen.gd:884
+#: client/scripts/screens/start_screen.gd:905
 msgid "A horde will reach your village within hours."
 msgstr "Horda će za nekoliko sati stići do tvog sela."
 
-#: client/scripts/screens/start_screen.gd:885
+#: client/scripts/screens/start_screen.gd:906
 msgid "Battles at your villages"
 msgstr "Bitke kod tvojih sela"
 
-#: client/scripts/screens/start_screen.gd:885
+#: client/scripts/screens/start_screen.gd:906
 msgid "Under attack, burning or razed."
 msgstr "Napadnuto, gori ili je spaljeno."
 
-#: client/scripts/screens/start_screen.gd:886
+#: client/scripts/screens/start_screen.gd:907
 msgid "Raided outposts"
 msgstr "Opljačkane ispostave"
 
-#: client/scripts/screens/start_screen.gd:886
+#: client/scripts/screens/start_screen.gd:907
 msgid "A horde took what an outpost held."
 msgstr "Horda je odnela ono što je ispostava imala."
 
-#: client/scripts/screens/start_screen.gd:887
+#: client/scripts/screens/start_screen.gd:908
 msgid "Big buildings finished"
 msgstr "Završene velike građevine"
 
-#: client/scripts/screens/start_screen.gd:887
+#: client/scripts/screens/start_screen.gd:908
 msgid "Elder's Hall levels and buildings reaching a high level."
 msgstr "Nivoi Starešinske kuće i građevine koje dostignu visok nivo."
 
-#: client/scripts/screens/start_screen.gd:888
+#: client/scripts/screens/start_screen.gd:909
 msgid "The bridge and the wilds"
 msgstr "Most i divljina"
 
-#: client/scripts/screens/start_screen.gd:888
+#: client/scripts/screens/start_screen.gd:909
 msgid "Bridge stages, Ritual Night, camps and bandits."
 msgstr "Delovi mosta, Obredna noć, logori i razbojnici."
 
-#: client/scripts/screens/start_screen.gd:889
+#: client/scripts/screens/start_screen.gd:910
 msgid "Daily digest"
 msgstr "Dnevni sažetak"
 
-#: client/scripts/screens/start_screen.gd:889
+#: client/scripts/screens/start_screen.gd:910
 msgid "Everything else, summed up once a day."
 msgstr "Sve ostalo, sažeto jednom dnevno."
 
-#: client/scripts/screens/start_screen.gd:937
+#: client/scripts/screens/start_screen.gd:958
 msgid "%s: %d%%"
 msgstr "%s: %d%%"
 
-#: client/scripts/screens/start_screen.gd:954
+#: client/scripts/screens/start_screen.gd:975
 msgid "Slavian keeps as little as it can: the name you choose (or a guest name), your sign-in sessions, and the state of the worlds you play in. There is no advertising, no tracking and no sharing with third parties. Push notifications use your device token only to reach you. You can download what is kept about you and delete your account at any time from this screen. Deletion removes the account, its sessions, memberships and device tokens."
 msgstr "Slavian čuva što je manje moguće: ime koje izabereš (ili gostujuće ime), tvoje prijavne sesije i stanje svetova u kojima igraš. Nema oglašavanja, praćenja ni deljenja sa trećim stranama. Push obaveštenja koriste token tvog uređaja samo da bi te dosegla. Ono što se čuva o tebi možeš preuzeti i obrisati nalog u svakom trenutku sa ovog ekrana. Brisanje uklanja nalog, njegove sesije, članstva i tokene uređaja."
 
-#: client/scripts/screens/start_screen.gd:963
+#: client/scripts/screens/start_screen.gd:984
 msgid "Solo worlds need no account. To play with friends, pick a name and play as a guest."
 msgstr "Svetovima za jednog nije potreban nalog. Da igraš sa prijateljima, izaberi ime i igraj kao gost."
 
-#: client/scripts/screens/start_screen.gd:967
+#: client/scripts/screens/start_screen.gd:988
 msgid "Signed in as"
 msgstr "Prijavljen kao"
 
-#: client/scripts/screens/start_screen.gd:975
+#: client/scripts/screens/start_screen.gd:996
 msgid "Sign out"
 msgstr "Odjavi se"
 
-#: client/scripts/screens/start_screen.gd:978
+#: client/scripts/screens/start_screen.gd:999
 msgid "Play on another device"
 msgstr "Igraj na drugom uređaju"
 
-#: client/scripts/screens/start_screen.gd:979
+#: client/scripts/screens/start_screen.gd:1000
 msgid "Show a code here, then type it on the other device (a phone, or the Windows game) under Settings, Account. It works once, within 10 minutes, and both devices stay signed in."
 msgstr "Prikaži kod ovde, pa ga upiši na drugom uređaju (telefonu ili igri na Windowsu) pod Podešavanja, Nalog. Važi jednom, u roku od 10 minuta, a oba uređaja ostaju prijavljena."
 
-#: client/scripts/screens/start_screen.gd:981
+#: client/scripts/screens/start_screen.gd:1002
 msgid "Show a sign-in code"
 msgstr "Prikaži kod za prijavu"
 
-#: client/scripts/screens/start_screen.gd:983
+#: client/scripts/screens/start_screen.gd:1004
 msgid "Your data"
 msgstr "Tvoji podaci"
 
-#: client/scripts/screens/start_screen.gd:984
+#: client/scripts/screens/start_screen.gd:1005
 msgid "Export my data"
 msgstr "Izvezi moje podatke"
 
-#: client/scripts/screens/start_screen.gd:988
+#: client/scripts/screens/start_screen.gd:1009
 msgid "Delete my account"
 msgstr "Obriši moj nalog"
 
-#: client/scripts/screens/start_screen.gd:1005
+#: client/scripts/screens/start_screen.gd:1026
 msgid "Good for 10 minutes, for one sign-in. A new code replaces this one."
 msgstr "Važi 10 minuta, za jednu prijavu. Novi kod zamenjuje ovaj."
 
-#: client/scripts/screens/start_screen.gd:1027
+#: client/scripts/screens/start_screen.gd:1048
 msgid "Could not write the export file."
 msgstr "Nije moguće upisati datoteku izvoza."
 
-#: client/scripts/screens/start_screen.gd:1031
+#: client/scripts/screens/start_screen.gd:1052
 msgid "Your data is saved to %s"
 msgstr "Tvoji podaci su sačuvani u %s"
 
-#: client/scripts/screens/start_screen.gd:1037
+#: client/scripts/screens/start_screen.gd:1058
 msgid "Tap again to delete your account and all its data."
 msgstr "Dodirni ponovo da obrišeš nalog i sve njegove podatke."
 
-#: client/scripts/screens/start_screen.gd:1053
+#: client/scripts/screens/start_screen.gd:1074
 msgid "How a run goes"
 msgstr "Kako teče igra"
 
-#: client/scripts/screens/start_screen.gd:1053
+#: client/scripts/screens/start_screen.gd:1074
 msgid "Report a problem"
 msgstr "Prijavi problem"
 
-#: client/scripts/screens/start_screen.gd:1054
+#: client/scripts/screens/start_screen.gd:1075
 msgid "Support the game"
 msgstr "Podrži igru"
 
-#: client/scripts/screens/start_screen.gd:1054
+#: client/scripts/screens/start_screen.gd:1075
 msgid "Privacy policy"
 msgstr "Politika privatnosti"
 
-#: client/scripts/screens/start_screen.gd:1067
+#: client/scripts/screens/start_screen.gd:1088
 msgid "In a world, the quest card shows the way, and the almanac explains the rest."
 msgstr "U svetu, kartica zadatka pokazuje put, a almanah objašnjava ostalo."
 
-#: client/scripts/screens/start_screen.gd:1068
+#: client/scripts/screens/start_screen.gd:1089
 msgid "Open the picture book"
 msgstr "Otvori slikovnicu"
 
-#: client/scripts/screens/start_screen.gd:1071
+#: client/scripts/screens/start_screen.gd:1092
 msgid "Sign in as a guest (Settings, Account) to send a report."
 msgstr "Prijavi se kao gost (Podešavanja, Nalog) da pošalješ prijavu."
 
-#: client/scripts/screens/start_screen.gd:1107
+#: client/scripts/screens/start_screen.gd:1128
 msgid "Could not load the server costs."
 msgstr "Nije moguće učitati troškove servera."
 
-#: client/scripts/screens/start_screen.gd:1113
+#: client/scripts/screens/start_screen.gd:1134
 msgid "This month (%s): server costs %s, donations %s."
 msgstr "Ovaj mesec (%s): troškovi servera %s, donacije %s."
 
-#: client/scripts/screens/start_screen.gd:1118
+#: client/scripts/screens/start_screen.gd:1139
 msgid "Carried to next month: %s"
 msgstr "Preneto u sledeći mesec: %s"
 
-#: client/scripts/screens/start_screen.gd:1121
+#: client/scripts/screens/start_screen.gd:1142
 msgid "Buy me a coffee"
 msgstr "Časti me kafom"
 
-#: client/scripts/screens/start_screen.gd:1128
+#: client/scripts/screens/start_screen.gd:1149
 msgid "Thank you; the report is sent."
 msgstr "Hvala; prijava je poslata."
 
-#: client/scripts/screens/start_screen.gd:1136
+#: client/scripts/screens/start_screen.gd:1157
 msgid "Music for the map and the menu, the village, battles, victory and defeat"
 msgstr "Muzika za mapu i meni, selo, bitke, pobedu i poraz"
 
-#: client/scripts/screens/start_screen.gd:1137
+#: client/scripts/screens/start_screen.gd:1158
 msgid "Music when a horde is near"
 msgstr "Muzika kad je horda blizu"
 
-#: client/scripts/screens/start_screen.gd:1138
+#: client/scripts/screens/start_screen.gd:1159
 msgid "The war horn"
 msgstr "Ratni rog"
 
-#: client/scripts/screens/start_screen.gd:1146
+#: client/scripts/screens/start_screen.gd:1167
 msgid "Music and sound"
 msgstr "Muzika i zvuk"
 
-#: client/scripts/screens/start_screen.gd:1146
+#: client/scripts/screens/start_screen.gd:1167
 msgid "Built with"
 msgstr "Napravljeno pomoću"
 
-#: client/scripts/screens/start_screen.gd:1165
+#: client/scripts/screens/start_screen.gd:1186
 msgid "Made by"
 msgstr "Napravio"
 
-#: client/scripts/screens/start_screen.gd:1171
+#: client/scripts/screens/start_screen.gd:1192
 msgid "All under CC0, given freely. Thank you."
 msgstr "Sve pod CC0, dato besplatno. Hvala."
 
-#: client/scripts/screens/start_screen.gd:1201
+#: client/scripts/screens/start_screen.gd:1222
 msgid "Copy"
 msgstr "Kopiraj"
 
-#: client/scripts/screens/start_screen.gd:1203
+#: client/scripts/screens/start_screen.gd:1224
 msgid "Invite code copied."
 msgstr "Kod za poziv je kopiran."
 
-#: client/scripts/screens/start_screen.gd:1204
+#: client/scripts/screens/start_screen.gd:1225
 msgid "Share"
 msgstr "Podeli"
 
-#: client/scripts/screens/start_screen.gd:1205
+#: client/scripts/screens/start_screen.gd:1226
 msgid "Join my world in Slavian with the invite code %s (Play with friends, Join with a code)."
 msgstr "Pridruži se mom svetu u igri Slavian kodom %s (Igraj sa prijateljima, Pridruži se kodom)."
 
-#: client/scripts/screens/start_screen.gd:1206
+#: client/scripts/screens/start_screen.gd:1227
 msgid "Share the invite code"
 msgstr "Podeli kod za poziv"
 
-#: client/scripts/screens/start_screen.gd:1207
+#: client/scripts/screens/start_screen.gd:1228
 msgid "Invite copied: paste it in a message to your group."
 msgstr "Poziv je kopiran: nalepi ga u poruku svojoj grupi."
 
-#: client/scripts/screens/start_screen.gd:1209
+#: client/scripts/screens/start_screen.gd:1230
 msgid "%d of %d players joined"
 msgstr "Pridružilo se %d od %d igrača"
 
-#: client/scripts/screens/start_screen.gd:1210
+#: client/scripts/screens/start_screen.gd:1231
 msgid "Share the code with your group: they join with it from Play with friends."
 msgstr "Podeli šifru sa grupom: pridružuju se njome iz Igraj sa prijateljima."
 
-#: client/scripts/screens/start_screen.gd:1212
+#: client/scripts/screens/start_screen.gd:1233
 msgid " (host)"
 msgstr " (domaćin)"
 
-#: client/scripts/screens/start_screen.gd:1217
+#: client/scripts/screens/start_screen.gd:1238
 msgid "Start the world"
 msgstr "Pokreni svet"
 
-#: client/scripts/screens/start_screen.gd:1219
+#: client/scripts/screens/start_screen.gd:1240
 msgid "Waiting for the host to start…"
 msgstr "Čeka se da domaćin pokrene…"
 
-#: client/scripts/screens/start_screen.gd:1224
+#: client/scripts/screens/start_screen.gd:1245
 msgid "Sure? Leave this world"
 msgstr "Sigurno? Napusti ovaj svet"
 
-#: client/scripts/screens/start_screen.gd:1224
+#: client/scripts/screens/start_screen.gd:1245
 msgid "Leave this world"
 msgstr "Napusti ovaj svet"
 
-#: client/scripts/screens/start_screen.gd:1232
+#: client/scripts/screens/start_screen.gd:1253
 msgid "Tap again to leave. If you host it, the next player in the lobby will."
 msgstr "Dodirni ponovo da odeš. Ako si domaćin, domaćin postaje sledeći igrač u predvorju."
 
-#: client/scripts/screens/start_screen.gd:1279
+#: client/scripts/screens/start_screen.gd:1300
 msgid "Clan"
 msgstr "Rod"
 
-#: client/scripts/screens/start_screen.gd:1318
+#: client/scripts/screens/start_screen.gd:1339
 msgid "Tap a hero to read about them."
 msgstr "Dodirni junaka da pročitaš o njemu."
 
-#: client/scripts/screens/start_screen.gd:1328
+#: client/scripts/screens/start_screen.gd:1349
 msgid "Rides with %s"
 msgstr "Jaše sa igračem %s"
 
-#: client/scripts/screens/start_screen.gd:1345
+#: client/scripts/screens/start_screen.gd:1366
 msgid "Tap a clan to read about it."
 msgstr "Dodirni rod da pročitaš o njemu."
 
-#: client/scripts/screens/start_screen.gd:1450
+#: client/scripts/screens/start_screen.gd:1471
 msgid "Version %s is out: update now"
 msgstr "Izašla je verzija %s: ažuriraj sada"
 
-#: client/scripts/screens/start_screen.gd:1450
+#: client/scripts/screens/start_screen.gd:1471
 msgid "Version %s is out: download it"
 msgstr "Izašla je verzija %s: preuzmi je"
 
-#: client/scripts/screens/start_screen.gd:1480
+#: client/scripts/screens/start_screen.gd:1501
 msgid "Downloading… %d%%"
 msgstr "Preuzimanje… %d%%"
 
-#: client/scripts/screens/start_screen.gd:1480
+#: client/scripts/screens/start_screen.gd:1501
 msgid "Downloading… %.1f MB"
 msgstr "Preuzimanje… %.1f MB"
 
-#: client/scripts/screens/start_screen.gd:1491
+#: client/scripts/screens/start_screen.gd:1512
 msgid "Download it instead"
 msgstr "Preuzmi je ručno"
 
-#: client/scripts/screens/start_screen.gd:1493
+#: client/scripts/screens/start_screen.gd:1514
 msgid "Tap Install, then Open: Slavian starts on the new version."
 msgstr "Dodirni Instaliraj, pa Otvori: Slavian se pokreće u novoj verziji."
 
-#: client/scripts/screens/start_screen.gd:1493
+#: client/scripts/screens/start_screen.gd:1514
 msgid "Restarting on the new version…"
 msgstr "Ponovno pokretanje u novoj verziji…"
 
-#: client/scripts/screens/start_screen.gd:1515
+#: client/scripts/screens/start_screen.gd:1536
 msgid "A new version is out"
 msgstr "Izašla je nova verzija"
 
-#: client/scripts/screens/start_screen.gd:1516
+#: client/scripts/screens/start_screen.gd:1537
 msgid "Slavian %s is ready; you have %s. Update to keep playing with everyone."
 msgstr "Slavian %s je spreman; ti imaš %s. Ažuriraj da bi nastavio da igraš sa svima."
 
-#: client/scripts/screens/start_screen.gd:1520
+#: client/scripts/screens/start_screen.gd:1541
 msgid "Later"
 msgstr "Kasnije"
 
-#: client/scripts/screens/start_screen.gd:1522
+#: client/scripts/screens/start_screen.gd:1543
 msgid "Update now"
 msgstr "Ažuriraj sada"
 
-#: client/scripts/screens/start_screen.gd:1522
+#: client/scripts/screens/start_screen.gd:1543
 msgid "Download"
 msgstr "Preuzmi"
 

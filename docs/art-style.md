@@ -205,13 +205,15 @@ PLAN step 25. What we looked at first, then the design.
   name on top; the Android back key and Esc go one step up.
 - **Play**: Continue the world played last (when there is one), then two
   doors, **Play solo** and **Play with friends**.
-  - **Solo**: the solo worlds on this device (open or delete), and **New
-    solo world**, a form on its own page. No account or connection needed.
+  - **Solo**: your solo worlds (open or end; how many of 3 are under way),
+    and **New solo world**, a form on its own page. Signed in as a guest
+    first, as for friends; solo worlds play on the server.
   - **With friends**: first a name to play as a guest (when not signed
     in); then your worlds, **Create a world** and **Join with a code**,
-    each on its own page; then the lobby, where you can also leave the
-    world (asked twice; the next player hosts it). When the server can't be
-    reached it says so, with Retry, and solo still works.
+    each on its own page (how many of 3 are under way: at 3, one must end
+    before another is created or joined); then the lobby, where you can also
+    leave the world (asked twice; the next player hosts it). When the server
+    can't be reached it says so, with Retry.
 - **Settings**: one door per setting, each showing what it is set to:
   language, text size, sound, **Account** (rename, sign out, export your
   data; deleting the account apart and asked twice) and **Help and

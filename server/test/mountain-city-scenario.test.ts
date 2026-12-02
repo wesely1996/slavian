@@ -21,7 +21,7 @@ const HOUR = DAY / 24;
 
 type View = Record<string, any>;
 
-scenario('mountain-city-scenario.json', START, async ({ started, play }) => {
+scenario('mountain-city-scenario', START, async ({ started, play }) => {
   const data = loadGameData();
   const world = '/v1/worlds/-1';
   const view = async (): Promise<View> => (await play({ method: 'GET', path: world })).body;

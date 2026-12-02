@@ -669,7 +669,7 @@ func _draw_river(edge: Array, layer: int) -> void:
 	var steps := course.size() - 1
 	draw_polyline(course.slice(roundi(steps * 0.15), roundi(steps * 0.85) + 1), RIVER_GLINT, hex_size * 0.03 * wide, true)
 	# A river a finished boat sails: a golden thread down it.
-	if Game.lanes.has(LocalLand.edge_key(a, b)):
+	if Game.lanes.has(LandRules.edge_key(a, b)):
 		_dashed_polyline(course, LANE_COLOR, hex_size * 0.05 * wide, hex_size * 0.12)
 	if String(edge[4]) == "none":
 		return
@@ -925,7 +925,7 @@ func _draw_army(army: Dictionary, now: float) -> void:
 	var side := MINE_COLOR if int(army.get("ownerAccountId", -1)) == Game.my_account_id() else ALLY_COLOR
 	# Its banner on the map: the army's symbol, and on the flag beside it
 	# how many troops march under it.
-	_draw_army_flag(pos + Vector2(hex_size * 0.22, -hex_size * 0.12), hex_size * 0.5, side, LocalBattle.total(army.get("units", {})))
+	_draw_army_flag(pos + Vector2(hex_size * 0.22, -hex_size * 0.12), hex_size * 0.5, side, BattleRules.total(army.get("units", {})))
 	if Art.has("unit/" + ArmyText.main_unit(army)):
 		draw_circle(pos, hex_size * 0.27, side)
 		_draw_art("unit/" + ArmyText.main_unit(army), pos, hex_size * 0.46)
@@ -1055,9 +1055,9 @@ func _draw_influence(village: Dictionary) -> void:
 	for c in HexMath.spiral(home, reach):
 		cells[c] = true
 	for f in forts:
-		for c in HexMath.spiral(Vector2i(int(f.q), int(f.r)), LocalForts.zone_radius(Game.data, f.get("plots", {}))):
+		for c in HexMath.spiral(Vector2i(int(f.q), int(f.r)), FortRules.zone_radius(Game.data, f.get("plots", {}))):
 			cells[c] = true
-	var within := func(c: Vector2i, radius: int) -> bool: return HexMath.distance(c, home) <= radius or LocalForts.in_zone(Game.data, Game.forts, id, c)
+	var within := func(c: Vector2i, radius: int) -> bool: return HexMath.distance(c, home) <= radius or FortRules.in_zone(Game.data, Game.forts, id, c)
 	var color := Color(1.0, 0.96, 0.82, 0.55)
 	for c in cells:
 		var corners := HexMath.corners(HexMath.to_pixel(c, hex_size), hex_size)

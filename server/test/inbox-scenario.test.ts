@@ -5,7 +5,7 @@ import { MINUTE, scenario } from './scenario.js';
 
 const START = { seed: 4242, at: '2026-06-01T17:50:00.000Z', name: 'Letters', displayName: 'You', speed: 1, difficulty: 'baron' };
 
-scenario('inbox-scenario.json', START, async ({ play }) => {
+scenario('inbox-scenario', START, async ({ play }) => {
   await play({ method: 'POST', path: '/v1/villages/1/build', body: { plot: 'f6' } });
   await play({ method: 'POST', path: '/v1/villages/1/build', body: { plot: 'f0' } });
   await play({ advance: 9 * MINUTE });

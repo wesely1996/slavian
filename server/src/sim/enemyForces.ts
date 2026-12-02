@@ -1,7 +1,6 @@
 // The enemy's forces in its lands (data/enemy-lands.json forces): each
 // settlement's garrison and scouts, the war bands it sends out, the chance
-// its scouts spot an army, and a horde's scouts finding an ambush. The solo
-// engine (client/scripts/local/enemy_forces.gd) reckons it the same.
+// its scouts spot an army, and a horde's scouts finding an ambush.
 import type { GameData } from '../data/index.js';
 import { hex, type Hex } from './hex.js';
 import type { Land, LandWall } from './land.js';
@@ -11,7 +10,7 @@ import { composeWave, type PathStep } from './waves.js';
 
 const TWO_32 = 4294967296;
 
-// A seed from a few whole numbers (the same in the solo engine).
+// A seed from a few whole numbers.
 export function forceSeed(...parts: number[]): number {
   return parts.reduce((sum, p, i) => (sum + p * (i === 0 ? 1 : 7919 * i)) % TWO_32, 0);
 }

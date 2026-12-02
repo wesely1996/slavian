@@ -10,7 +10,7 @@ import { MINUTE, scenario, scheduler } from './scenario.js';
 const START = { seed: 4242, at: '2026-06-01T08:00:00.000Z', name: 'Forces', displayName: 'You', speed: 50, difficulty: 'baron' };
 const HOUR = (60 * MINUTE) / START.speed;
 
-scenario('enemy-forces-scenario.json', START, async ({ started, play }) => {
+scenario('enemy-forces-scenario', START, async ({ started, play }) => {
   const world = '/v1/worlds/-1';
   for (const front of started.map.activeFronts as string[]) await play({ set: { enemySight: { front, bands: 4 } } });
   await play({ method: 'POST', path: '/v1/villages/1/build', body: { plot: 'c2', building: 'barracks' } });

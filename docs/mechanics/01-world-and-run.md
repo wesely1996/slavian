@@ -200,7 +200,12 @@ turn of the season is pushed to every player.
   are no public lobbies. A run already under way can still be joined: the
   newcomer founds a village near the starting ring and is blessed with
   [Mokosh's mercy](13-events-and-raids.md#mokoshs-mercy) to catch up.
-- **Solo worlds** run on the phone with no server at all, with the same rules.
+- **Solo worlds** run on the server too, by the same rules: a world for one
+  player, with the clan and hero picked when it is made, started at once.
+  Nobody can join it. It needs a connection, like a group's.
+- **Save slots.** A player keeps at most **3 solo** and **3 group** worlds
+  under way (in the lobby or running). Ending one (leaving a solo world ends
+  it) frees its slot.
 - **What only co-op has.** The Market's bounty board, chat and gifting
   between players.
 - **Solo instead.** The "gift a teammate" quest becomes "fill the Holy City's

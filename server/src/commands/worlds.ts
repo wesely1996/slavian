@@ -18,6 +18,7 @@ import { ensurePrune } from '../scheduler/prune.js';
 import { insertVillage, listVillages, loadVillage } from '../db/villages.js';
 import { placeStarterCamps } from '../scheduler/camps.js';
 import {
+  activeWorldCounts,
   addMember,
   createWorld,
   findWorldByInviteCode,
@@ -70,24 +71,43 @@ export function normalizeInviteCode(code: string): string {
   return code.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
 
+// How many worlds a player may have under way at once: solo, and in a group.
+export const MAX_ACTIVE_WORLDS = { solo: 3, group: 3 };
+
+// Refuses a new world (solo or in a group) to a player who has as many under
+// way as they may.
+async function checkWorldSlots(client: DbClient, accountId: number, solo: boolean): Promise<void> {
+  const counts = await activeWorldCounts(client, accountId);
+  if (solo && counts.solo >= MAX_ACTIVE_WORLDS.solo) throw new RuleError(`You already have ${MAX_ACTIVE_WORLDS.solo} solo worlds under way; finish or leave one first`);
+  if (!solo && counts.group >= MAX_ACTIVE_WORLDS.group) throw new RuleError(`You already play in ${MAX_ACTIVE_WORLDS.group} group worlds; finish or leave one first`);
+}
+
+// A new world, in the lobby (or, solo, for one player who picks their clan
+// and hero now: the caller starts it at once).
 export async function createWorldCommand(
   db: Db,
-  input: { account: Account; name: string; maxPlayers: number; speed: number; difficulty?: Difficulty; pvp?: boolean },
+  input: { account: Account; name: string; maxPlayers: number; speed: number; difficulty?: Difficulty; pvp?: boolean; solo?: boolean; clan?: string | undefined; hero?: string | undefined },
 ): Promise<World> {
+  const solo = input.solo ?? false;
   for (let attempt = 0; ; attempt++) {
     try {
       return await inTransaction(db, async (client) => {
+        await checkWorldSlots(client, input.account.id, solo);
         const world = await createWorld(client, {
           name: input.name,
           seed: randomInt(2 ** 31),
           speed: input.speed,
           hostAccountId: input.account.id,
-          maxPlayers: input.maxPlayers,
-          inviteCode: newInviteCode(),
+          maxPlayers: solo ? 1 : input.maxPlayers,
+          // Nobody joins a solo world.
+          ...(solo ? {} : { inviteCode: newInviteCode() }),
           difficulty: input.difficulty ?? 'baron',
-          pvp: input.pvp ?? false,
+          pvp: solo ? false : (input.pvp ?? false),
+          solo,
         });
         await addMember(client, world.id, input.account.id);
+        if (input.clan) await setClan(client, world.id, input.account.id, input.clan);
+        if (input.hero) await setHeroKind(client, world.id, input.account.id, input.hero);
         return world;
       });
     } catch (error) {
@@ -111,7 +131,9 @@ export async function joinWorldCommand(
     await lockWorld(client, found.id);
     const world = await getWorld(client, found.id);
     if (await isMember(client, world.id, input.account.id)) return world;
+    if (world.solo) throw new RuleError('A solo world is for one player');
     if (world.status !== 'lobby' && world.status !== 'running') throw new RuleError('This run is over');
+    await checkWorldSlots(client, input.account.id, false);
     const members = await listMembers(client, world.id);
     if (members.length >= world.maxPlayers) throw new RuleError('This world is full');
     if (world.status === 'running') {

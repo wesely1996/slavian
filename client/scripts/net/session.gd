@@ -18,8 +18,7 @@ var language := ""
 var text_size := "normal"
 ## The tutorial on this device, per world: {world id: {"welcomed": bool, "hidden": bool}}.
 var tutorial: Dictionary = {}
-## The world played last, for the menu's Continue: {"id", "name"} (solo ids
-## are negative).
+## The world played last, for the menu's Continue: {"id", "name"}.
 var last_world: Dictionary = {}
 ## Music and effects volumes, 0 to 1 (M5 26).
 var music_volume := 0.6
@@ -46,9 +45,9 @@ var _night_veil: CanvasLayer
 var brightness := 1.0
 var _brightness_layer: CanvasLayer
 var _brightness_shader: ShaderMaterial
-## Achievements earned on this device or this account (data/achievements.json):
-## id -> {at: when first earned (ISO time), worlds: the runs it came up in
-## on this device (solo ones negative), times: runs the account counts}.
+## Achievements earned on this account (data/achievements.json), kept on the
+## device too: id -> {at: when first earned (ISO time), worlds: the runs it
+## came up in here, times: runs the account counts}.
 var achievements: Dictionary = {}
 
 
@@ -190,17 +189,6 @@ func achievement_entry(id: String) -> Dictionary:
 		entry = {"at": entry, "worlds": [], "times": 0}
 		achievements[id] = entry
 	return entry if entry is Dictionary else {}
-
-
-## Achievements from solo runs, as the account takes them: [{id, earnedAt, runs}].
-func solo_achievements() -> Array:
-	var out: Array = []
-	for id in achievements.keys():
-		var entry := achievement_entry(id)
-		var solo: int = entry.get("worlds", []).filter(func(w: Variant) -> bool: return int(w) < 0).size()
-		if solo > 0 and String(entry.get("at", "")) != "":
-			out.append({"id": id, "earnedAt": entry.at, "runs": solo})
-	return out
 
 
 func set_text_size(size: String) -> void:

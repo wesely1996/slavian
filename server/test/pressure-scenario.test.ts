@@ -6,7 +6,7 @@ import { MINUTE, scenario, scheduler } from './scenario.js';
 
 const START = { seed: 8181, at: '2026-06-01T08:00:00.000Z', name: 'Pressure', displayName: 'You', speed: 50, difficulty: 'baron' };
 
-scenario('pressure-scenario.json', START, async ({ now, play }) => {
+scenario('pressure-scenario', START, async ({ now, play }) => {
   const world = '/v1/worlds/-1';
   const data = scheduler.data;
   const dayMs = (24 * 60 * MINUTE) / START.speed;

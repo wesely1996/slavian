@@ -310,7 +310,7 @@ func _raid_tab(village: Dictionary) -> void:
 			last = maxf(last, set_out)
 	if last >= 0.0 and Game.world.get("startedAt") != null:
 		var start := TimeUtil.parse_iso(String(Game.world.startedAt))
-		waves_so_far = LocalWaves.wave_level(data, roundi(start * 1000.0), float(Game.world.speed), roundi(last * 1000.0)) + 1
+		waves_so_far = WaveRules.wave_level(data, roundi(start * 1000.0), float(Game.world.speed), roundi(last * 1000.0)) + 1
 	_panel_body.add_child(UI.label(tr("How deep"), UI.SMALL_SIZE, UI.MUTED))
 	var depth_choices: Array = []
 	for depth in range(1, max_depth + 1):
@@ -348,9 +348,9 @@ func _raid_tab(village: Dictionary) -> void:
 		var eats := RaidText.upkeep(data, picked)
 		var current: Dictionary = Game.villages.get(int(village.id), village)
 		var spare := FieldRules.village_spare(data, current, float(Ledger.amounts_at(current.resources, Game.server_now()).grain))
-		var grain := minf(LocalSupply.full_supply(data, picked), spare)
+		var grain := minf(SupplyRules.full_supply(data, picked), spare)
 		var lasts := grain / eats if eats > 0.0 else INF
-		var expected := LocalLogistics.total(RaidText.loot_estimate(data, front_now, depth_now, waves_so_far, _front_hatred(front_now)))
+		var expected := LogisticsRules.total(RaidText.loot_estimate(data, front_now, depth_now, waves_so_far, _front_hatred(front_now)))
 		return tr("Carries up to %d loot · grain for about %s · %s of battles beyond the edge, besides the march there and back") % [
 			RaidText.capacity(data, picked), TimeUtil.format_duration(lasts * 3600.0 / float(Game.world.speed)) if lasts < INF else tr("ever"),
 			TimeUtil.format_duration(RaidText.stage_hours(data, depth_now) * 3600.0 / float(Game.world.speed))] \
@@ -694,7 +694,7 @@ func _army_tab_orders(army: Dictionary) -> void:
 			_panel_body.add_child(UI.label(line, UI.SMALL_SIZE))
 		if not raid.get("finds", []).is_empty():
 			_panel_body.add_child(UI.label(tr("Found: %s") % ", ".join(raid.finds), UI.SMALL_SIZE, UI.GOOD))
-		var carried := int(LocalLogistics.total(army.loot)) if army.get("loot") is Dictionary else 0
+		var carried := int(LogisticsRules.total(army.loot)) if army.get("loot") is Dictionary else 0
 		_panel_body.add_child(UI.label(tr("Carries %d of %d loot") % [carried, RaidText.capacity(Game.data, army.units)], UI.SMALL_SIZE, UI.MUTED))
 	# Its stance: yours can be changed while it is out, not in a battle.
 	var own: bool = army.get("ownerAccountId") != null and int(army.ownerAccountId) == Game.my_account_id()
@@ -941,7 +941,7 @@ func _army_leaders(army: Dictionary) -> void:
 		var other_id := int(other.id)
 		_panel_body.add_child(UI.button(tr("Merge in: %s") % ArmyText.units_text(other.units, Game.data.units.units), func() -> void: _army_command(army_id, "merge", {"armyId": other_id})))
 	# Splitting: the troops picked become an army of their own here.
-	if LocalBattle.total(army.units) > 1:
+	if BattleRules.total(army.units) > 1:
 		_panel_body.add_child(UI.label(tr("Split off"), UI.HEADING_SIZE))
 		_unit_pickers(army.units, true, "split")
 		var split := UI.button(tr("Split them off"), func() -> void:
@@ -1334,7 +1334,7 @@ func _train_tab(village: Dictionary) -> void:
 		if one:
 			train.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(train)
-		var seconds := float(def.trainSeconds) * LocalVillage.training_speed_factor(Game.data, String(def.building), building_level) \
+		var seconds := float(def.trainSeconds) * VillageRules.training_speed_factor(Game.data, String(def.building), building_level) \
 			* ResearchRules.time_factor(village.get("bonuses", {}), "trainTime") / float(Game.world.speed)
 		var owned := Game.villages_owned(int(village.ownerAccountId))
 		_tick(cost_line, func() -> String:
@@ -1379,7 +1379,7 @@ func _maneuver_grid(current: String, pick: Callable) -> void:
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	_panel_body.add_child(grid)
-	for kind in LocalLines.ORDER:
+	for kind in LineRules.ORDER:
 		var button := UI.button(_maneuver_name(kind), func() -> void: pick.call(kind))
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.disabled = kind == current
@@ -1522,7 +1522,7 @@ func _cancel_training(village_id: int, index: int) -> void:
 
 ## A hero's or general's own battle stats: it fights in the ranks.
 func _champion_line(id: String, level: int) -> Control:
-	var c := LocalBattle.champion_of(Game.data, id, level)
+	var c := BattleRules.champion_of(Game.data, id, level)
 	var line := UI.stats([["icon/attack", str(roundi(float(c.attack)))], ["icon/defense", str(roundi(float(c.defense)))], ["icon/health", str(roundi(float(c.health)))]], UI.SMALL_SIZE, UiTheme.GOLD)
 	line.tooltip_text = tr("In battle: attack · defense · health")
 	var why := tr("The hero fights in the ranks as a champion, striking like a band of soldiers. It commands the troops it stands with; struck down, it is carried home wounded and a general with it takes command.") if id == "hero" \
@@ -1717,7 +1717,7 @@ func _forces_hero() -> void:
 ## A front's hatred as raid loot counts it: what waits for its next horde,
 ## and for the North what the gods' blessings set for good.
 func _front_hatred(front: String) -> float:
-	return float(Game.world.get("hatred", {}).get(front, 0.0)) + LocalBlessings.lasting_hatred(Game.data, Game.world, front)
+	return float(Game.world.get("hatred", {}).get(front, 0.0)) + BlessingRules.lasting_hatred(Game.data, Game.world, front)
 
 
 # --- Army groups (data/armies.json groups; scheduler/armyGroups.ts) -------

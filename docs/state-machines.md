@@ -3,8 +3,7 @@
 Documented for version: 0.26.0
 
 Most things in a world move through a lifecycle kept in a `status` column
-(server `src/db/*.ts`, mirrored by the solo engine in
-`client/scripts/local/`). No single module owns these machines: each
+(server `src/db/*.ts`). No single module owns these machines: each
 transition happens in a command (`src/commands/`, a player's request) or a
 scheduled event (`src/scheduler/`, the handler named on the arrow). This page
 draws them all in one place.

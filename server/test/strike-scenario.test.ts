@@ -9,7 +9,7 @@ const START = { seed: 4242, at: '2026-06-01T08:00:00.000Z', name: 'Strike', disp
 // A game hour at speed 50.
 const HOUR = (60 * MINUTE) / 50;
 
-scenario('strike-scenario.json', START, async ({ play }) => {
+scenario('strike-scenario', START, async ({ play }) => {
   const world = '/v1/worlds/-1';
   const strike = (body: object) => play({ method: 'POST', path: '/v1/villages/1/strike', body });
   await play({ method: 'POST', path: '/v1/villages/1/build', body: { plot: 'c2', building: 'barracks' } });

@@ -464,7 +464,7 @@ func _send_report(message: String) -> void:
 		file.close()
 	_status.text = tr("Sending the report…")
 	# Reports go to the server even from a solo world (they need a sign-in).
-	var response := await Api.post_json("/v1/reports", report, true)
+	var response := await Api.post_json("/v1/reports", report)
 	if response.ok:
 		_status.text = tr("Report sent. Saved to %s") % ProjectSettings.globalize_path(path)
 	else:
@@ -482,16 +482,16 @@ func _refetch_inbox() -> void:
 func _update_messages_badge() -> void:
 	if _inbox_button == null:
 		return
-	var unread := Game.unread + (0 if Local.is_active() else Game.chat_unread)
+	var unread := Game.unread + (0 if Game.is_solo() else Game.chat_unread)
 	_inbox_button.text = str(unread) if unread > 0 else ""
 
 
 ## Opens the inbox or the chat: the one with something new (the chat first),
 ## else the one open last.
 func _show_messages() -> void:
-	if not Local.is_active() and Game.chat_unread > 0:
+	if not Game.is_solo() and Game.chat_unread > 0:
 		_show_chat()
-	elif Game.unread > 0 or Local.is_active() or _messages_tab != "chat":
+	elif Game.unread > 0 or Game.is_solo() or _messages_tab != "chat":
 		_show_inbox()
 	else:
 		_show_chat()
@@ -500,7 +500,7 @@ func _show_messages() -> void:
 ## At the foot of the inbox and the chat: switch to the other (a group's
 ## worlds only), each with its count of what is new.
 func _messages_switch(open: String) -> void:
-	if Local.is_active():
+	if Game.is_solo():
 		return
 	var row := UI.hbox(8)
 	for tab in [["inbox", "icon/inbox", tr("Notifications"), Game.unread, _show_inbox], ["chat", "icon/chat", tr("Chat"), Game.chat_unread, _show_chat]]:
@@ -540,7 +540,7 @@ func _pop_events() -> void:
 
 
 func _refetch_chat() -> void:
-	if Local.is_active():
+	if Game.is_solo():
 		return
 	var world_id := Game.world_id()
 	var response := await Api.get_json("/v1/worlds/%d/chat" % world_id)
@@ -652,9 +652,7 @@ func _show_inbox() -> void:
 	_rebuild_panel()
 	if Game.unread > 0:
 		await Api.post_json("/v1/worlds/%d/notifications/read" % Game.world_id(), {})
-	# Push settings belong to the account; a solo world sends no pushes.
-	if Local.is_active():
-		return
+	# Push settings belong to the account.
 	var response := await Api.get_json("/v1/me/notifications")
 	if response.ok:
 		_prefs = response.data.prefs
@@ -667,10 +665,9 @@ func _inbox_panel() -> void:
 	var title := UI.label(tr("Inbox"), UI.HEADING_SIZE)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title)
-	if not Local.is_active():
-		top.add_child(UI.info(tr("Danger is pushed to your phone; everything else waits for the daily digest.")))
+	top.add_child(UI.info(tr("Danger is pushed to your phone; everything else waits for the daily digest.")))
 	_panel_body.add_child(top)
-	# Push settings are for a group's worlds (a solo world sends none).
+	# Push settings (a solo world's pushes too).
 	if _prefs.is_empty():
 		_inbox_messages()
 	else:

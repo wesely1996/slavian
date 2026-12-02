@@ -6,8 +6,8 @@ and links to the others where they meet.
 
 The numbers come from the game data in [`data/`](../../data) (each file's
 `_comment` states its rules) and from the server's simulation in
-[`server/src/sim/`](../../server/src/sim). The solo engine on the phone plays
-by the same rules. When a number here and the data disagree, the data wins:
+[`server/src/sim/`](../../server/src/sim), which runs every world, solo
+ones too. When a number here and the data disagree, the data wins:
 balance changes land there first.
 
 ## Pages

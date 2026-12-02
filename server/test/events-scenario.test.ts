@@ -9,7 +9,7 @@ const START = { seed: 4242, at: '2026-06-01T08:00:00.000Z', name: 'Events', disp
 // A game day at speed 50.
 const DAY = (24 * 60 * MINUTE) / 50;
 
-scenario('events-scenario.json', START, async ({ play }) => {
+scenario('events-scenario', START, async ({ play }) => {
   const world = '/v1/worlds/-1';
   await play({ method: 'POST', path: '/v1/villages/1/build', body: { plot: 'c2', building: 'barracks' } });
   // A Barracks costs most of the starting stores: enough again to train.

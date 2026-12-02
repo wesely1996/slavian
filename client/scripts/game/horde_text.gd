@@ -92,4 +92,4 @@ static func assault(battle: Dictionary, lost: Dictionary) -> String:
 ## Whether the player rebuilds a ruin for free (sim/horde.ts rebuildsFree):
 ## none of their villages stands, and none of their ruins is being rebuilt.
 static func rebuilds_free(villages: Array, account_id: int) -> bool:
-	return LocalHorde.rebuilds_free(villages, account_id)
+	return HordeRules.rebuilds_free(villages, account_id)

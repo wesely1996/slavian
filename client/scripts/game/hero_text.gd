@@ -31,8 +31,8 @@ static func effect_name(key: String) -> String:
 ## travel speed (hexes per game hour), time wounded after a lost fight,
 ## gear slots worn and skill points to spend.
 static func base_stats(data: Dictionary, hero: Dictionary, world_speed: float) -> PackedStringArray:
-	var speed := float(data.heroes.speed) * LocalHeroes.hero_factor(data, hero.kind, "heroSpeed")
-	var wound_seconds := float(LocalHeroes.wound_ms(data, world_speed, hero.kind)) / 1000.0
+	var speed := float(data.heroes.speed) * HeroRules.hero_factor(data, hero.kind, "heroSpeed")
+	var wound_seconds := float(HeroRules.wound_ms(data, world_speed, hero.kind)) / 1000.0
 	var worn := 0
 	for slot in data.heroes.slots:
 		if hero.get("gear", {}).get(slot) != null:

@@ -1,10 +1,9 @@
-// Scripted solo sessions recorded on the real server for the local engine
-// (docs/local-engine.md): every request's answer, with the local engine's
-// ids, and the clock moved on between them. The client test replays each
-// script against a solo world started in the app and must get the same
-// answers. UPDATE_FIXTURES=1 rewrites a fixture after a rule change.
-import { readFileSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+// Scripted one-player sessions played on the real server: requests, the
+// clock moved on between them (running what fell due), and the world set
+// ahead where play would take too long. Every request must be answered
+// without a server error; a script checks what matters to it from the
+// answers. Paths name the player's first village "/v1/villages/1" and the
+// world "/v1/worlds/-1"; answers come back with those short ids too.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/api/app.js';
 import { insertRivers } from '../src/db/rivers.js';
@@ -37,11 +36,10 @@ export interface ScenarioStart {
   difficulty: string;
 }
 
-// Requests use the local engine's ids ("/v1/villages/1/build"); `advance`
+// Requests use short ids ("/v1/villages/1/build", local-ids.ts); `advance`
 // moves the clock on and runs what fell due; `set` jumps the world ahead
 // where play would take too long (the bridge's state, the group's Ember,
-// the vault's stock, a horde's hatred), and the client test makes the same
-// change.
+// the vault's stock, a horde's hatred).
 export type WorldSet = {
   bridge?: Record<string, unknown>;
   embers?: number;
@@ -105,9 +103,8 @@ export interface Session {
 
 // `timeoutMs`: for a long script. The default leaves room for the enemy's
 // hourly watch and works on a slow runner.
-export function scenario(fixture: string, start: ScenarioStart, script: (session: Session) => Promise<void>, timeoutMs = 30_000): void {
-  const path = fileURLToPath(new URL(`../../data/fixtures/${fixture}`, import.meta.url));
-  describe.skipIf(!TEST_DATABASE_URL)(`${fixture} for the local engine (postgres)`, () => {
+export function scenario(name: string, start: ScenarioStart, script: (session: Session) => Promise<void>, timeoutMs = 30_000): void {
+  describe.skipIf(!TEST_DATABASE_URL)(`${name} (postgres)`, () => {
     let db: Db;
     let cleanup: () => Promise<void>;
     let now = new Date(start.at);
@@ -121,7 +118,7 @@ export function scenario(fixture: string, start: ScenarioStart, script: (session
       await cleanup?.();
     });
 
-    it('answers as recorded', async () => {
+    it('plays through without a server error', async () => {
       const call = async (method: string, url: string, token?: string, body?: unknown) => {
         const res = await app.inject({ method: method as 'GET', url, headers: token ? { authorization: `Bearer ${token}` } : {}, ...(body === undefined ? {} : { payload: body as object }) });
         return { status: res.statusCode, body: res.json() };
@@ -134,7 +131,6 @@ export function scenario(fixture: string, start: ScenarioStart, script: (session
       const maps = idMapsFrom(started);
       const realVillage = [...maps.village.keys()][0]!;
 
-      const recorded: unknown[] = [];
       await script({
         started,
         maps,
@@ -274,28 +270,21 @@ export function scenario(fixture: string, start: ScenarioStart, script: (session
                 [world.id, JSON.stringify(step.set.amounts)],
               );
             }
-            recorded.push({ set: step.set });
             return { status: 200, body: null };
           }
           if (step.advance) {
             now = new Date(now.getTime() + step.advance);
             await tick(db, now, scheduler);
-            recorded.push({ advance: step.advance });
             return { status: 200, body: null };
           }
           const real = step.path!.replace('/v1/villages/1/', `/v1/villages/${realVillage}/`).replace('/v1/worlds/-1', `/v1/worlds/${world.id}`);
           const answer = await call(step.method!, real, token, step.body);
-          const body = toLocalIds(answer.body, maps);
-          recorded.push({ ...step, status: answer.status, response: body });
-          return { status: answer.status, body };
+          expect(answer.status, `${step.method} ${step.path}: ${JSON.stringify(answer.body).slice(0, 300)}`).toBeLessThan(500);
+          return { status: answer.status, body: toLocalIds(answer.body, maps) };
         },
       });
-      // Everything the player was told along the way.
-      const inbox = await call('GET', `/v1/worlds/${world.id}/notifications`, token);
-      recorded.push({ method: 'GET', path: '/v1/worlds/-1/notifications', status: inbox.status, response: toLocalIds(inbox.body, maps) });
-      const fixture = { start, steps: recorded };
-      if (process.env.UPDATE_FIXTURES) writeFileSync(path, JSON.stringify(fixture, null, 1) + '\n');
-      expect(fixture).toEqual(JSON.parse(readFileSync(path, 'utf8')));
+      // Everything the player was told along the way can be read.
+      expect((await call('GET', `/v1/worlds/${world.id}/notifications`, token)).status).toBe(200);
     }, timeoutMs);
   });
 }

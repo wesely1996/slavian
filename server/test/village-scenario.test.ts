@@ -11,7 +11,7 @@ import { MINUTE, scenario, scheduler, type Step } from './scenario.js';
 
 const START = { seed: 777, at: '2026-06-01T08:00:00.000Z', name: 'Villages', displayName: 'You', speed: 10, difficulty: 'baron' };
 
-scenario('village-scenario.json', START, async ({ started, play }) => {
+scenario('village-scenario', START, async ({ started, play }) => {
   // An outpost hex: the first neighbour of the village (in hex order)
   // with something to gather and no site on it.
   const home = started.villages[0];

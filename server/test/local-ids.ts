@@ -1,7 +1,6 @@
-// The local engine's ids (docs/local-engine.md): fixtures recorded on the
-// server swap the database's ids for the ones a solo world uses on the
-// device: the world -1, the player 1, villages, waves and sites numbered
-// from 1 in the order they were made.
+// Short ids for scripted sessions (scenario.ts): the database's ids swapped
+// for the world -1, the player 1, and villages, waves and sites numbered
+// from 1 in the order they were made, so scripts can name them.
 export interface LocalIdMaps {
   world: Map<number, number>;
   account: Map<number, number>;

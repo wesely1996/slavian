@@ -11,7 +11,7 @@ const START = { seed: 4242, at: '2026-06-01T08:00:00.000Z', name: 'Expeditions',
 // A game hour at speed 50.
 const HOUR = (60 * MINUTE) / 50;
 
-scenario('expedition-scenario.json', START, async ({ started, play }) => {
+scenario('expedition-scenario', START, async ({ started, play }) => {
   const world = '/v1/worlds/-1';
   const home = started.villages[0] as { q: number; r: number };
   const terrain = new Map<string, string>((started.map.hexes as [number, number, string][]).map(([q, r, t]) => [`${q},${r}`, t]));

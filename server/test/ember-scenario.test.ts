@@ -7,7 +7,7 @@ import { MINUTE, scenario, scheduler } from './scenario.js';
 
 const START = { seed: 4245, at: '2026-06-01T08:00:00.000Z', name: 'Embers', displayName: 'You', speed: 50, difficulty: 'baron' };
 
-scenario('ember-scenario.json', START, async ({ started, now, play }) => {
+scenario('ember-scenario', START, async ({ started, now, play }) => {
   const world = '/v1/worlds/-1';
   const data = scheduler.data;
   await play({ method: 'POST', path: '/v1/villages/1/build', body: { plot: 'c2', building: 'barracks' } });

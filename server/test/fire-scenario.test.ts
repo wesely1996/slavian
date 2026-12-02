@@ -12,7 +12,7 @@ const START = { seed: 4242, at: '2026-06-01T08:00:00.000Z', name: 'Fires', displ
 type Step = { q: number; r: number };
 const steps = (path: unknown): Step[] => ((path ?? []) as unknown[]).map((s) => (Array.isArray(s) ? { q: s[0] as number, r: s[1] as number } : (s as Step)));
 
-scenario('fire-scenario.json', START, async ({ started, play }) => {
+scenario('fire-scenario', START, async ({ started, play }) => {
   const world = '/v1/worlds/-1';
   const home = hex(started.villages[0].q, started.villages[0].r);
   const terrain = new Map<string, string>((started.map.hexes as [number, number, string][]).map(([q, r, t]) => [`${q},${r}`, t]));

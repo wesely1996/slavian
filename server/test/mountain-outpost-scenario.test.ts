@@ -8,7 +8,7 @@ import { MINUTE, scenario } from './scenario.js';
 
 const START = { seed: 4201, at: '2026-06-01T08:00:00.000Z', name: 'Pass outpost', displayName: 'You', speed: 50, difficulty: 'baron' };
 
-scenario('mountain-outpost-scenario.json', START, async ({ started, play }) => {
+scenario('mountain-outpost-scenario', START, async ({ started, play }) => {
   const world = '/v1/worlds/-1';
   const home = hex(started.villages[0].q, started.villages[0].r);
   const terrain = new Map<string, string>((started.map.hexes as [number, number, string][]).map(([q, r, t]) => [`${q},${r}`, t]));

@@ -124,7 +124,7 @@ func _movement_line(id: String) -> void:
 		var other: Vector2i = _selected + HexMath.DIRECTIONS[i]
 		if roads.get(other, "") != "" and roads[other] != "building":
 			standing.append(int(levels.get(other, 1)))
-		if Game.lanes.has(LocalLand.edge_key(_selected, other)):
+		if Game.lanes.has(LandRules.edge_key(_selected, other)):
 			lane = true
 	var text := RiverText.movement_line(Game.data, id, standing, lane)
 	var work: Dictionary = Game.terraforms.get(_selected, {})
@@ -644,9 +644,9 @@ func _stronghold_panel(fort_id: int) -> void:
 		_tick(built, func() -> String: return tr("Being built: ready in %s") % TimeUtil.format_duration(maxf(0.0, done_at - Game.server_now())))
 	else:
 		var grain := floori(float(fort.get("grain", 0)))
-		var line := tr("Grain: %d of %d") % [grain, int(LocalForts.grain_capacity(Game.data, fort))]
+		var line := tr("Grain: %d of %d") % [grain, int(FortRules.grain_capacity(Game.data, fort))]
 		if not supply:
-			var eats := LocalForts.upkeep(Game.data, fort.get("plots", {}))
+			var eats := FortRules.upkeep(Game.data, fort.get("plots", {}))
 			_panel_body.add_child(UI.with_info(UI.label(tr("%s · eats %s a game hour") % [line, String.num(eats, 1)], UI.SMALL_SIZE),
 				tr("A fort eats grain every hour, more with a bigger Keep. Armies and caravans fill its Storage. With no grain and no army holding it for %d game hours, bandits take it.") % int(Game.data.forts.takeoverHours)))
 			var held := Game.armies.any(func(a: Dictionary) -> bool: return ArmyText.held_hex(a) == Vector2i(int(fort.q), int(fort.r)) and a.status in ["stationed", "engaged"])
@@ -655,7 +655,7 @@ func _stronghold_panel(fort_id: int) -> void:
 				var warn := UI.label("", UI.SMALL_SIZE, UI.ERROR)
 				_panel_body.add_child(warn)
 				_tick(warn, func() -> String: return tr("No grain and nobody holds it: bandits take it in %s") % TimeUtil.format_duration(maxf(0.0, falls - Game.server_now())))
-			var wanted := LocalForts.defenders_wanted(Game.data, fort.get("plots", {}))
+			var wanted := FortRules.defenders_wanted(Game.data, fort.get("plots", {}))
 			if not wanted.is_empty():
 				var have: Dictionary = fort.get("defenders", {})
 				var parts := PackedStringArray()
@@ -663,7 +663,7 @@ func _stronghold_panel(fort_id: int) -> void:
 					parts.append("%s %d/%d" % [tr(String(Game.data.units.units.get(unit, {}).get("name", unit))), int(have.get(unit, 0)), int(wanted[unit])])
 				_panel_body.add_child(UI.with_info(UI.label(tr("Defenders: %s") % " · ".join(parts), UI.SMALL_SIZE),
 					tr("The Fort Garrison's own defenders never leave the fort and fight in its battles, even with no army there. While the fort has grain, one fallen defender comes back every %s game hours; with no grain they desert.") % String.num(float(Game.data.forts.garrison.musterHours), 1)))
-			var zone := LocalForts.zone_radius(Game.data, fort.get("plots", {}))
+			var zone := FortRules.zone_radius(Game.data, fort.get("plots", {}))
 			_panel_body.add_child(UI.with_info(UI.label(tr("Zone of influence: %d hexes") % zone, UI.SMALL_SIZE, UI.MUTED),
 				tr("Its village can reshape the land and build roads anywhere within this many hexes of the fort, as near its own walls. The Keep widens it.")))
 		else:
@@ -702,7 +702,7 @@ func _fort_buildings(fort: Dictionary) -> void:
 	# Merged with a gatehouse on its hex's edge: the outermost ring.
 	var gate := EdgeWallText.fort_gatehouse(Game.walls, fort)
 	if not gate.is_empty():
-		var level := LocalEdgeWalls.gate_ring_level(Game.data, int(gate.tier))
+		var level := EdgeWallRules.gate_ring_level(Game.data, int(gate.tier))
 		_panel_body.add_child(UI.with_info(UI.label(tr("Gatehouse: the outermost ring, a level %d wall (%s)") % [level, EdgeWallText.tier_name(Game.data, int(gate.tier)).to_lower()], UI.SMALL_SIZE, UI.GOOD),
 			tr("A horde attacking the fort batters the gatehouse first, as a wall of level %d, %d to batter down. Battered down, it loses a tier, and the last tier is gone. Raise it at the edge's Walls tab.") % [level, WallText.integrity(Game.data, level)]))
 	var plots: Dictionary = fort.get("plots", {})
@@ -710,11 +710,11 @@ func _fort_buildings(fort: Dictionary) -> void:
 	if work != null:
 		var rising := UI.label("", UI.SMALL_SIZE, UI.ACCENT)
 		_panel_body.add_child(rising)
-		var def := LocalForts.building_def(Game.data, String(work.plot), String(work.kind))
+		var def := FortRules.building_def(Game.data, String(work.plot), String(work.kind))
 		var done_at := TimeUtil.parse_iso(String(work.completesAt))
 		_tick(rising, func() -> String: return tr("Rising: %s %d, done in %s") % [tr(String(def.get("name", work.kind))), int(work.level), TimeUtil.format_duration(maxf(0.0, done_at - Game.server_now()))])
 	var plot := _fort_plot
-	var ring := LocalForts.ring_of(plot)
+	var ring := FortRules.ring_of(plot)
 	var kinds: Array = []
 	if plot == "keep" or plot == "storage" or plot == "garrison":
 		kinds = [plot]
@@ -728,23 +728,23 @@ func _fort_buildings(fort: Dictionary) -> void:
 		_panel_body.add_child(UI.label(tr(String(Game.data.forts.rings[ring].name)), UI.SMALL_SIZE, UI.MUTED))
 	var village: Dictionary = Game.villages.get(int(fort.villageId), {}) if fort.get("villageId") != null else {}
 	for kind in kinds:
-		var def := LocalForts.building_def(Game.data, plot, kind)
+		var def := FortRules.building_def(Game.data, plot, kind)
 		if def.is_empty():
 			continue
-		var level := LocalForts.level_of(plots, plot)
+		var level := FortRules.level_of(plots, plot)
 		var row := UI.hbox()
 		var info := UI.vbox(2)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var title := tr(String(def.name)) if level == 0 else tr("%s, level %d") % [tr(String(def.name)), level]
 		var about: String = Game.data.forts.buildings[kind].description if Game.data.forts.buildings.has(kind) else String(Game.data.buildings.buildings.get(kind, {}).get("description", ""))
 		info.add_child(UI.with_info(UI.label(title), tr(about)))
-		var problem := LocalForts.build_problem(Game.data, plots, null, plot, kind)
+		var problem := FortRules.build_problem(Game.data, plots, null, plot, kind)
 		if problem != "":
 			info.add_child(UI.label(tr(problem), UI.SMALL_SIZE, UI.MUTED))
 			row.add_child(info)
 			_panel_body.add_child(row)
 			continue
-		var cost := LocalForts.level_cost(def, level + 1)
+		var cost := FortRules.level_cost(def, level + 1)
 		var cost_line := UI.rich()
 		info.add_child(cost_line)
 		row.add_child(info)
@@ -753,7 +753,7 @@ func _fort_buildings(fort: Dictionary) -> void:
 		button.custom_minimum_size.x = 120
 		row.add_child(button)
 		_panel_body.add_child(row)
-		var seconds := float(LocalForts.build_ms(def, level + 1, float(Game.world.speed))) / 1000.0
+		var seconds := float(FortRules.build_ms(def, level + 1, float(Game.world.speed))) / 1000.0
 		_tick(cost_line, func() -> String:
 			var have: Dictionary = Ledger.amounts_at(Game.villages.get(int(village.get("id", 0)), village).get("resources", {}), Game.server_now()) if not village.is_empty() else {}
 			button.disabled = work != null or village.is_empty() or not Ledger.can_afford(have, cost)
@@ -859,7 +859,7 @@ func _road_section(cell: Vector2i) -> void:
 	for i in 6:
 		var other: Vector2i = cell + HexMath.DIRECTIONS[i]
 		var buildable: bool = not home.is_empty() and RiverText.road_problem(Game.data, Game.terrain, Game.rivers, Vector2i(int(home.q), int(home.r)), cell, other,
-			LocalForts.in_zone(Game.data, Game.forts, int(home.id), cell) or LocalForts.in_zone(Game.data, Game.forts, int(home.id), other)) == ""
+			FortRules.in_zone(Game.data, Game.forts, int(home.id), cell) or FortRules.in_zone(Game.data, Game.forts, int(home.id), other)) == ""
 		if roads.has(other):
 			var state: String = {"building": tr(" (being built)"), "upgrading": tr(" (being improved)"), "repairing": tr(" (being repaired)")}.get(roads[other], "")
 			if damaged.has(other) and roads[other] != "repairing":
@@ -885,7 +885,7 @@ func _road_section(cell: Vector2i) -> void:
 		var next := int(levels[other]) + 1
 		var repair: bool = damaged.has(other)
 		var mountain_pass := RiverText.is_pass(Game.data, Game.terrain, cell, other)
-		var step := LocalLand.road_repair_cost(Game.data, int(levels[other]), mountain_pass) if repair else LocalLand.road_level_cost(Game.data, next, mountain_pass)
+		var step := LandRules.road_repair_cost(Game.data, int(levels[other]), mountain_pass) if repair else LandRules.road_level_cost(Game.data, next, mountain_pass)
 		var row := UI.hbox()
 		var line := UI.rich("", UI.SMALL_SIZE, UiTheme.TEXT)
 		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -909,12 +909,12 @@ func _road_section(cell: Vector2i) -> void:
 	# One button; then the hex the road goes to is tapped on the map.
 	var targets: Array = open.map(func(i: int) -> Vector2i: return cell + HexMath.DIRECTIONS[i])
 	var plain := targets.filter(func(t: Vector2i) -> bool: return not RiverText.is_pass(Game.data, Game.terrain, cell, t))
-	var first := LocalLand.road_level_cost(Game.data, 1, plain.is_empty())
+	var first := LandRules.road_level_cost(Game.data, 1, plain.is_empty())
 	var cost: Dictionary = first.cost
 	var info := UI.rich("", UI.SMALL_SIZE, UiTheme.TEXT)
 	_panel_body.add_child(info)
 	if plain.size() < targets.size():
-		var pass_cost := LocalLand.road_level_cost(Game.data, 1, true)
+		var pass_cost := LandRules.road_level_cost(Game.data, 1, true)
 		# (Rich text: the costs are icons.)
 		var pass_line := UI.rich(tr("A mountain pass: %s · %s") % [UI.costs(pass_cost.cost, 30, Ledger.amounts_at(home.resources, Game.server_now())), TimeUtil.format_duration(float(pass_cost.buildSeconds) / float(Game.world.speed))], UI.SMALL_SIZE, UI.MUTED)
 		_panel_body.add_child(UI.with_info(pass_line,
@@ -944,7 +944,7 @@ func _settlement_panel(s: Dictionary) -> void:
 	if not kind.get("builds", false):
 		_panel_body.add_child(UI.label(tr("Monsters build nothing: the lair only grows."), UI.SMALL_SIZE))
 	else:
-		var cap := LocalEnemySettlements.wall_tier_cap(Game.data, String(s.kind), level)
+		var cap := SettlementRules.wall_tier_cap(Game.data, String(s.kind), level)
 		_panel_body.add_child(UI.label(tr("It walls its hex, runs a road to the nearest older settlement of its front, bridging rivers on the way%s, and raises its walls to a %s (a %s at most).") % [
 			tr(", and digs a moat round it") if kind.get("moat", false) else "", EdgeWallText.tier_name(Game.data, cap).to_lower(), EdgeWallText.tier_name(Game.data, int(kind.wallTier)).to_lower()], UI.SMALL_SIZE))
 	if level < int(rules.maxLevel):
@@ -967,7 +967,7 @@ func _wall_section(cell: Vector2i) -> void:
 	for i in 6:
 		var other: Vector2i = cell + HexMath.DIRECTIONS[i]
 		var buildable: bool = not home.is_empty() and EdgeWallText.problem(Game.data, Game.terrain, Game.rivers, Vector2i(int(home.q), int(home.r)), cell, other,
-			LocalForts.in_zone(Game.data, Game.forts, int(home.id), cell) or LocalForts.in_zone(Game.data, Game.forts, int(home.id), other)) == ""
+			FortRules.in_zone(Game.data, Game.forts, int(home.id), cell) or FortRules.in_zone(Game.data, Game.forts, int(home.id), other)) == ""
 		var river := EdgeWallText.river_edge(Game.rivers, cell, other)
 		var here: Array = walls.get(other, [])
 		for w in here:
@@ -1025,7 +1025,7 @@ func _wall_section(cell: Vector2i) -> void:
 		# A wall may be made a gatehouse, at its tier, so your own walls never
 		# shut you in.
 		if w.kind == "wall" and w.status == "standing" and village_id != 0:
-			var change := LocalEdgeWalls.gate_conversion(Game.data, int(w.tier))
+			var change := EdgeWallRules.gate_conversion(Game.data, int(w.tier))
 			var gate_row := UI.hbox()
 			var gate_line := UI.rich("", UI.SMALL_SIZE, UiTheme.TEXT)
 			gate_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1113,7 +1113,7 @@ func _build_crossing(village_id: int, a: Vector2i, b: Vector2i) -> void:
 func _grain_most(units: Dictionary, village: Dictionary) -> int:
 	var home: Dictionary = Game.villages.get(int(village.id), village)
 	var held := floori(float(Ledger.amounts_at(home.resources, Game.server_now()).get("grain", 0.0)))
-	return maxi(0, mini(floori(LocalSupply.full_supply(Game.data, units)), held))
+	return maxi(0, mini(floori(SupplyRules.full_supply(Game.data, units)), held))
 
 
 ## The grain an army of `units` leaving `village` takes: the amount typed,
@@ -1151,7 +1151,7 @@ func _grain_row(units_now: Callable, village: Dictionary) -> void:
 		# Until an amount is typed the field follows the troops picked.
 		if field != null and _army_grain < 0 and not field.has_focus() and not _drafts.has("army grain"):
 			field.text = str(most)
-		var eats := LocalSupply.army_upkeep(Game.data, units, float(Game.world.speed))
+		var eats := SupplyRules.army_upkeep(Game.data, units, float(Game.world.speed))
 		if units.is_empty() or eats <= 0.0:
 			return tr("Grain for the march: pick the troops first.")
 		return tr("Takes %d grain · lasts %s · they can carry %d") % [taken, TimeUtil.format_duration(float(taken) / eats * 3600.0), most])
@@ -1196,7 +1196,7 @@ func _danger_line(cell: Vector2i, units_now: Callable, village: Dictionary, stan
 		tr("A guess from %d fights played out with what you know: the enemy's numbers (who exactly is among them is guessed from their front), your troops, their stance and your bonuses. Heroes and generals are not counted.") % Danger.TRIALS))
 	_tick(line, func() -> String:
 		var units: Dictionary = units_now.call()
-		if LocalBattle.total(LocalScouting.combatants(Game.data, units)) == 0:
+		if BattleRules.total(ScoutingRules.combatants(Game.data, units)) == 0:
 			line.add_theme_color_override("font_color", UI.MUTED)
 			return tr("%d enemies there.") % int(foe.size)
 		var guess := Danger.estimate(Game.data, units, village.get("bonuses", {}), String(stance_now.call()), int(foe.size), String(foe.front), int(foe.wave))
@@ -1292,7 +1292,7 @@ func _terraform_panel(terrain: String) -> void:
 	# Or a village whose fort's zone of influence reaches here.
 	if home.is_empty():
 		for v in Game.my_villages():
-			if LocalForts.in_zone(Game.data, Game.forts, int(v.id), cell):
+			if FortRules.in_zone(Game.data, Game.forts, int(v.id), cell):
 				home = v
 				break
 	_panel_body.add_child(UI.with_info(UI.label(tr("Reshape the land"), UI.HEADING_SIZE),
@@ -1312,8 +1312,8 @@ func _terraform_panel(terrain: String) -> void:
 	for action in options:
 		var def: Dictionary = rules.actions[action]
 		var burns_camp: bool = def.has("fire") and burnable_camp
-		var problem := LocalTerraform.problem(Game.data, action, terrain, HexMath.distance(cell, Vector2i(int(home.q), int(home.r))), taken and not burns_camp, false, held,
-			LocalForts.in_zone(Game.data, Game.forts, village_id, cell))
+		var problem := TerraformRules.problem(Game.data, action, terrain, HexMath.distance(cell, Vector2i(int(home.q), int(home.r))), taken and not burns_camp, false, held,
+			FortRules.in_zone(Game.data, Game.forts, village_id, cell))
 		var into := Terrain.display_name(String(def.from.get(terrain, terrain)), Game.data)
 		var row := UI.hbox()
 		var info := UI.vbox(2)
@@ -1343,7 +1343,7 @@ func _terraform_panel(terrain: String) -> void:
 				var label := tr("Toward (%d, %d) with a bridge") % [toward.x, toward.y] if bridged else tr("Toward (%d, %d)") % [toward.x, toward.y]
 				var dig := UI.wide_button(label, func() -> void: _terraform(village_id, cell, action, toward))
 				if bridged:
-					_panel_body.add_child(UI.rich(tr("A road crosses there: a bridge is built with the river. All in: %s") % UI.costs(LocalTerraform.cost(Game.data, action, true), 26,
+					_panel_body.add_child(UI.rich(tr("A road crosses there: a bridge is built with the river. All in: %s") % UI.costs(TerraformRules.cost(Game.data, action, true), 26,
 						Ledger.amounts_at(home.resources, Game.server_now())), UI.SMALL_SIZE, UI.MUTED))
 				dig.disabled = problem != ""
 				_panel_body.add_child(dig)
@@ -1392,9 +1392,9 @@ func _river_ways(cell: Vector2i, def: Dictionary) -> Array:
 		for e in Game.rivers:
 			var a := Vector2i(int(e[0]), int(e[1]))
 			var b := Vector2i(int(e[2]), int(e[3]))
-			if LocalLand.edge_key(a, b) == LocalLand.edge_key(cell, n):
+			if LandRules.edge_key(a, b) == LandRules.edge_key(cell, n):
 				here = true
-			elif LocalLand.edges_meet(a, b, cell, n):
+			elif LandRules.edges_meet(a, b, cell, n):
 				meets = true
 		for m in HexMath.neighbors(cell):
 			if HexMath.distance(m, n) == 1 and Game.terrain.get(m) == "lake":

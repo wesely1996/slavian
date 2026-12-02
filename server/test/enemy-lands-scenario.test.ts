@@ -9,7 +9,7 @@ import { MINUTE, scenario } from './scenario.js';
 
 const START = { seed: 4242, at: '2026-06-01T08:00:00.000Z', name: 'Beyond the edge', displayName: 'You', speed: 50, difficulty: 'baron' };
 
-scenario('enemy-lands-scenario.json', START, async ({ started, play, now }) => {
+scenario('enemy-lands-scenario', START, async ({ started, play, now }) => {
   const world = '/v1/worlds/-1';
   const home = hex(started.villages[0].q, started.villages[0].r);
   const enemy = enemyLands(loadGameData(), started.map.enemy.seed, started.map.radius, started.map.activeFronts);

@@ -10,7 +10,7 @@ import { MINUTE, scenario, scheduler } from './scenario.js';
 const START = { seed: 4242, at: '2026-06-01T08:00:00.000Z', name: 'Enemy', displayName: 'You', speed: 50, difficulty: 'baron' };
 const HOUR = (60 * MINUTE) / START.speed;
 
-scenario('enemy-settlements-scenario.json', START, async ({ started, play }) => {
+scenario('enemy-settlements-scenario', START, async ({ started, play }) => {
   const world = '/v1/worlds/-1';
   const rules = scheduler.data.enemyLands.settlements;
   // Only the first band is seen: no settlement shows yet.
