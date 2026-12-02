@@ -362,16 +362,81 @@ func _road_points(from: Vector2i, to: Vector2i, w: float, bends: Array) -> Packe
 	var a := HexMath.to_pixel(from, hex_size)
 	var b := HexMath.to_pixel(to, hex_size)
 	var mid := (a + b) / 2.0
+	if not _mountain(from) and not _mountain(to):
+		return _meander(a, b, hex_size * ROAD_MEANDER)
 	var points := PackedVector2Array([a])
 	if _mountain(from):
 		points.append_array(_switchbacks(a, mid, w, bends, from))
-	points.append(mid)
+		points.append(mid)
+	else:
+		points = _meander(a, mid, hex_size * ROAD_MEANDER * 0.5)
 	if _mountain(to):
 		var climb := _switchbacks(b, mid, w, bends, to)
 		climb.reverse()
 		points.append_array(climb)
-	points.append(b)
+		points.append(b)
+	else:
+		var rest := _meander(mid, b, hex_size * ROAD_MEANDER * 0.5)
+		rest.remove_at(0)
+		points.append_array(rest)
 	return points
+
+
+## How far roads and rivers wander off the straight line, in hexes (only
+## the drawing: they still run centre to centre and along hex edges).
+const ROAD_MEANDER := 0.13
+const RIVER_MEANDER := 0.16
+const MEANDER_STEPS := 12
+
+
+## A line from `a` to `b` that winds a little either side, the same way
+## every time and from either end (seeded by its two ends), and meets them
+## exactly, so the stretches before and after join up: an arch, an S-bend
+## and a ripple of seeded sizes, all nothing at the ends.
+func _meander(a: Vector2, b: Vector2, amplitude: float) -> PackedVector2Array:
+	var first := a
+	var last := b
+	var flipped := a.x > b.x or (is_equal_approx(a.x, b.x) and a.y > b.y)
+	if flipped:
+		first = b
+		last = a
+	var h := hash(Vector4i(roundi(first.x), roundi(first.y), roundi(last.x), roundi(last.y)))
+	var arch := float(h % 201 - 100) / 100.0
+	var bend := float((h >> 8) % 201 - 100) / 100.0
+	var ripple := float((h >> 16) % 201 - 100) / 100.0
+	var along := last - first
+	var across := Vector2(-along.y, along.x).normalized()
+	var points := PackedVector2Array()
+	for i in MEANDER_STEPS + 1:
+		var t := float(i) / MEANDER_STEPS
+		var off := amplitude * (0.7 * arch * sin(PI * t) + 0.5 * bend * sin(TAU * t) + 0.2 * ripple * sin(3.0 * PI * t))
+		points.append(first + along * t + across * off)
+	if flipped:
+		points.reverse()
+	return points
+
+
+## A dashed line along a line of points: `dash` on, `dash` off, carried on
+## across the bends.
+func _dashed_polyline(points: PackedVector2Array, color: Color, width: float, dash: float) -> void:
+	var on := true
+	var left := dash
+	for i in range(1, points.size()):
+		var a: Vector2 = points[i - 1]
+		var b: Vector2 = points[i]
+		var length := a.distance_to(b)
+		var done := 0.0
+		while done < length:
+			var step := minf(left, length - done)
+			var p := a.lerp(b, done / length)
+			var q := a.lerp(b, (done + step) / length)
+			if on:
+				draw_line(p, q, color, width, true)
+			done += step
+			left -= step
+			if left <= 0.0:
+				on = not on
+				left = dash
 
 
 ## Land a road climbs into (terrain.json roadMoveCost: a mountain pass).
@@ -469,9 +534,8 @@ func _draw_road_scorch(points: PackedVector2Array, w: float, seed_cell: Vector2i
 
 ## A road being built: its line dashed and faded.
 func _draw_road_dashed(points: PackedVector2Array, look: Dictionary, w: float) -> void:
-	for i in range(1, points.size()):
-		draw_dashed_line(points[i - 1], points[i], Color(look.edge, 0.45), w * 1.3, w * 1.4, true)
-		draw_dashed_line(points[i - 1], points[i], Color(look.surface, 0.55), w, w * 1.4, true)
+	_dashed_polyline(points, Color(look.edge, 0.45), w * 1.3, w * 1.4)
+	_dashed_polyline(points, Color(look.surface, 0.55), w, w * 1.4)
 
 
 ## A low dry-stone wall on the outer side of a mountain bend.
@@ -573,17 +637,22 @@ func _draw_river(edge: Array) -> void:
 	var ends := _edge(HexMath.corners(HexMath.to_pixel(a, hex_size), hex_size), dir)
 	# Wider below where rivers meet (edge[5], the size: 1 from the source).
 	var wide := 1.0 + 0.4 * (RiverText.size_of(edge) - 1)
-	draw_line(ends[0], ends[1], RIVER_BANK, hex_size * 0.2 * wide, true)
-	draw_line(ends[0], ends[1], RIVER_COLOR, hex_size * 0.13 * wide, true)
-	draw_line(ends[0].lerp(ends[1], 0.15), ends[0].lerp(ends[1], 0.85), RIVER_GLINT, hex_size * 0.03 * wide, true)
-	draw_circle(ends[0], hex_size * 0.065 * wide, RIVER_COLOR)
-	draw_circle(ends[1], hex_size * 0.065 * wide, RIVER_COLOR)
+	# It winds along the edge (only the drawing: it is still that edge).
+	var course := _meander(ends[0], ends[1], hex_size * RIVER_MEANDER)
+	draw_polyline(course, RIVER_BANK, hex_size * 0.2 * wide, true)
+	for p in course:
+		draw_circle(p, hex_size * 0.1 * wide, RIVER_BANK)
+	draw_polyline(course, RIVER_COLOR, hex_size * 0.13 * wide, true)
+	for p in course:
+		draw_circle(p, hex_size * 0.065 * wide, RIVER_COLOR)
+	var steps := course.size() - 1
+	draw_polyline(course.slice(roundi(steps * 0.15), roundi(steps * 0.85) + 1), RIVER_GLINT, hex_size * 0.03 * wide, true)
 	# A river a finished boat sails: a golden thread down it.
 	if Game.lanes.has(LocalLand.edge_key(a, b)):
-		draw_dashed_line(ends[0], ends[1], LANE_COLOR, hex_size * 0.05 * wide, hex_size * 0.12, true)
+		_dashed_polyline(course, LANE_COLOR, hex_size * 0.05 * wide, hex_size * 0.12)
 	if String(edge[4]) == "none":
 		return
-	var mid: Vector2 = (ends[0] + ends[1]) / 2.0
+	var mid: Vector2 = course[steps / 2]
 	var across := (HexMath.to_pixel(b, hex_size) - HexMath.to_pixel(a, hex_size)).normalized()
 	var tint := Color.WHITE if String(edge[4]) == "standing" else Color(1, 1, 1, 0.5)
 	draw_line(mid - across * hex_size * 0.3, mid + across * hex_size * 0.3, VILLAGE_OUTLINE_COLOR * tint, hex_size * 0.3)
