@@ -425,7 +425,7 @@ func _process(delta: float) -> void:
 		_fit_resources()
 	_threat_button.text = _threat_summary()
 	# Nothing threatening: no line at all.
-	_threat_button.visible = not Game.waves.is_empty() or RunText.is_over(Game.world) or Game.world.get("ritualAt") != null
+	_threat_button.visible = not Game.waves.is_empty() or RunText.is_over(Game.world) or Game.world.get("ritualAt") != null or Game.world.get("blackMoonAt") != null
 	# What the game has to say (a refusal, a hint) pops up over the bar at
 	# the bottom, where the thumb is, and fades.
 	_status.visible = false

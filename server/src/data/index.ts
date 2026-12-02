@@ -1209,7 +1209,28 @@ const bridgeFileSchema = z.object({
   }),
   endings: z.object({
     won: z.object({ title: z.string(), story: z.string() }),
+    // The city held through a Ritual Night the Black Moon brought, the
+    // Arch not standing.
+    lesser: z.object({ title: z.string(), story: z.string() }),
     lost: z.object({ title: z.string(), story: z.string() }),
+  }),
+  // The deadline (sim/blackMoon.ts): days game days after the run starts
+  // Ritual Night begins whether or not the Arch stands, each stage missing
+  // making its hordes perMissingStage bigger. Runs under way when it came
+  // get at least runningGraceDays. The omens warn of it, each daysLeft
+  // before, at its tier.
+  blackMoon: z.object({
+    days: z.number().positive(),
+    perMissingStage: z.number().nonnegative(),
+    runningGraceDays: z.number().nonnegative(),
+    title: z.string(),
+    story: z.string(),
+    omens: z.array(z.object({
+      daysLeft: z.number().nonnegative(),
+      tier: z.enum(['push', 'digest']),
+      title: z.string(),
+      body: z.string(),
+    })).min(1),
   }),
 });
 export type BridgeData = z.infer<typeof bridgeFileSchema>;

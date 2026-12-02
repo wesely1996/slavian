@@ -11,11 +11,14 @@ faith, and holds off hordes that come from the edges of the map every day.
 - **The group wins** by raising all five stages of the **Kalinov Bridge** in
   the Holy City and then surviving **Ritual Night**, when every front attacks
   at once ([page 14](14-bridge-and-endgame.md)).
+- **The deadline.** On the run's **42nd day** the **Black Moon** rises and
+  Ritual Night begins, bridge finished or not. Holding the city without the
+  Arch is the **lesser victory** ([page 14](14-bridge-and-endgame.md#the-black-moon)).
 - **The group loses** when the Holy City's **Sanctity** falls to 0.
 
 A world is one **run**: one map, one seed, one group, one difficulty. It ends
-in a win or a loss, and the next run is a new world. A run is meant to last
-about six weeks at speed 1.
+in a win or a loss, and the next run is a new world. A run lasts at most
+six weeks at speed 1, the Black Moon's 42 days and its night.
 
 A player is never knocked out. Villages can burn, but a player left with only
 ruins gets a **refugee camp** near the Holy City ([page 9](09-hordes-and-threats.md#raid-or-raze)).

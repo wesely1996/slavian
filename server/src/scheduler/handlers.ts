@@ -9,6 +9,7 @@ import { groupHandlers, groupTrained, joinGroup } from './armyGroups.js';
 import { seasonHandlers } from './seasons.js';
 import { iceHandlers } from './ice.js';
 import { mercyHandlers } from './mercy.js';
+import { blackMoonHandlers } from './blackMoon.js';
 import { caretakerHandlers } from './caretaker.js';
 import { pvpHandlers } from './pvp.js';
 import { loadArmy } from '../db/armies.js';
@@ -131,6 +132,7 @@ export const handlers: HandlerRegistry = {
   ...seasonHandlers,
   ...iceHandlers,
   ...mercyHandlers,
+  ...blackMoonHandlers,
   ...caretakerHandlers,
   ...pvpHandlers,
   ...fieldHandlers,

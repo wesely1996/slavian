@@ -204,5 +204,7 @@ static func _run(data: Dictionary) -> Array:
 		[UI.t("The Kalinov Bridge"), UI.t(data.bridge.story)],
 		[UI.t("Ritual Night"), UI.t(data.bridge.ritualNight.story)],
 		[UI.t("Winning"), UI.t("%s: the Holy City still stands when Ritual Night's last horde is done.") % UI.t(data.bridge.endings.won.title)],
+		[UI.t("The Black Moon"), UI.t("%d days into the run Ritual Night begins, whether or not the Ritual Arch stands. Each stage still missing makes its hordes %d%% bigger.") % [int(data.bridge.blackMoon.days), roundi(float(data.bridge.blackMoon.perMissingStage) * 100.0)]],
+		[UI.t("The lesser victory"), UI.t("%s: the city holds through the night, but the Arch does not stand.") % UI.t(data.bridge.endings.lesser.title)],
 		[UI.t("Losing"), UI.t("%s: its Sanctity reaches 0.") % UI.t(data.bridge.endings.lost.title)],
 	]

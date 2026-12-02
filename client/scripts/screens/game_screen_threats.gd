@@ -268,8 +268,9 @@ func _threat_summary() -> String:
 	var ritual_at: Variant = Game.world.get("ritualAt")
 	if ritual_at != null and TimeUtil.parse_iso(ritual_at) > Game.server_now():
 		return RunText.ritual_line(Game.world, Game.server_now())
+	var moon := RunText.black_moon_line(Game.world, Game.server_now())
 	if Game.waves.is_empty():
-		return tr("No threats known")
+		return moon if moon != "" else tr("No threats known")
 	var now := Game.server_now()
 	for wave in Game.waves:
 		if wave.status == "razing":
@@ -285,6 +286,9 @@ func _threat_summary() -> String:
 	for wave in Game.waves:
 		if wave.status == "arrived":
 			return tr("Horde at %s") % Game.village_name(wave.targetVillageId)
+	# The last days before the Black Moon: it comes first.
+	if moon != "" and RunText.black_moon_days(Game.world, now) <= 3.0:
+		return moon
 	var next: Dictionary = Game.waves[0]
 	var line := tr("Horde from the %s (%s) · sets out in %s") % [String(next.front).to_lower(), tr(String(next.threat)).to_lower(), TimeUtil.format_duration(TimeUtil.parse_iso(next.spawnAt) - now)]
 	if next.get("forecast") is Dictionary:
@@ -324,6 +328,13 @@ func _hordes_tab() -> void:
 	if ritual != "":
 		_panel_body.add_child(UI.label(ritual, 0, UI.ERROR))
 		_panel_body.add_child(UI.label(tr(Game.data.bridge.ritualNight.story), UI.SMALL_SIZE, UI.MUTED))
+	var moon := RunText.black_moon_line(Game.world, Game.server_now())
+	if moon != "":
+		var omen := RunText.last_omen(Game.data, Game.world, Game.server_now())
+		var line := UI.label(moon, 0, UI.ERROR if RunText.black_moon_days(Game.world, Game.server_now()) <= 7.0 else UI.MUTED)
+		_panel_body.add_child(UI.with_info(line, tr("Ritual Night begins when the Black Moon rises, whether or not the Ritual Arch stands. Each stage still missing makes its hordes %d%% bigger, and a city that holds without the Arch wins only the lesser victory.") % roundi(float(Game.data.bridge.blackMoon.perMissingStage) * 100.0)))
+		if not omen.is_empty():
+			_panel_body.add_child(UI.label("%s: %s" % [tr(omen.title), tr(omen.body)], UI.SMALL_SIZE, UI.MUTED))
 	_panel_body.add_child(UI.label(tr("The Holy City: %s") % HordeText.sanctity(Game.world, Game.data), UI.SMALL_SIZE, UI.MUTED))
 	if Game.waves.is_empty():
 		_panel_body.add_child(UI.label(tr("No waves announced."), UI.SMALL_SIZE, UI.MUTED))

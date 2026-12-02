@@ -11,7 +11,38 @@ static func is_over(world: Dictionary) -> bool:
 static func ending(data: Dictionary, world: Dictionary) -> Dictionary:
 	if not is_over(world):
 		return {}
+	# Won without the Ritual Arch: the lesser victory (the Black Moon came first).
+	if world.status == "won" and world.get("victory") == "lesser":
+		return data.bridge.endings.lesser
 	return data.bridge.endings[world.status]
+
+
+## "The Black Moon rises in 12d 4h" until it does or Ritual Night is called
+## ("" then, and when the run is over or has no Black Moon).
+static func black_moon_line(world: Dictionary, now: float) -> String:
+	var at: Variant = world.get("blackMoonAt")
+	if at == null or world.get("ritualAt") != null or is_over(world):
+		return ""
+	return UI.t("The Black Moon rises in %s") % TimeUtil.format_duration(maxf(0.0, TimeUtil.parse_iso(at) - now))
+
+
+## Game days until the Black Moon (INF without one).
+static func black_moon_days(world: Dictionary, now: float) -> float:
+	var at: Variant = world.get("blackMoonAt")
+	if at == null:
+		return INF
+	return (TimeUtil.parse_iso(at) - now) * float(world.get("speed", 1.0)) / 86400.0
+
+
+## The latest omen of the Black Moon to have come (data/bridge.json
+## blackMoon.omens), or {} before the first.
+static func last_omen(data: Dictionary, world: Dictionary, now: float) -> Dictionary:
+	var left := black_moon_days(world, now)
+	var seen := {}
+	for omen in data.bridge.get("blackMoon", {}).get("omens", []):
+		if left <= float(omen.daysLeft):
+			seen = omen
+	return seen
 
 
 ## "Ritual Night · in 5h 12m" until its hordes set out, then "Ritual Night".

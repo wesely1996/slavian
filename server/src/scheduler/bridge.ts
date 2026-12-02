@@ -140,7 +140,9 @@ export const bridgeHandlers: HandlerRegistry = {
         title: '{name} stands',
         body:
           next.status === 'complete'
-            ? 'The Kalinov Bridge is whole. Ritual Night is coming.'
+            ? world.ritualAt
+              ? 'The Kalinov Bridge is whole under the Black Moon. Hold the night, and the road from Nav is shut for good.'
+              : 'The Kalinov Bridge is whole. Ritual Night is coming.'
             : blessing
               ? 'The builders send {wood} wood, {stone} stone, {grain} grain and {iron} iron, and the {blessing} is on every village of the group. Next: {stage}.'
               : 'Next: {stage}.',
@@ -149,7 +151,9 @@ export const bridgeHandlers: HandlerRegistry = {
     }
     await achieveAll(client, data, world, 'bridge_stage', event.dueAt);
     await notifyWorld(client, { worldId: world.id, type: 'world' });
-    if (next.status === 'complete') await callRitualNight(client, data, world, event.dueAt);
+    // The Arch: Ritual Night, unless the Black Moon has called it already
+    // (then the night is fought for the full victory).
+    if (next.status === 'complete') await callRitualNight(client, data, await getWorld(client, world.id), event.dueAt);
     // The next stage's quests raise their places and host.
     else await openStage(client, data, world, next.stage, event.dueAt);
     // A lair is wanted (for the quest, or for the Embers the group lacks) and

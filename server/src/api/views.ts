@@ -679,6 +679,10 @@ export function worldSummary(world: World) {
     // When Ritual Night's hordes set out, and when the run ended.
     ritualAt: world.ritualAt?.toISOString() ?? null,
     endedAt: world.endedAt?.toISOString() ?? null,
+    // When the Black Moon rises (bridge.json blackMoon), and how the run
+    // was won: 'full' with the Arch, 'lesser' without (null: not won).
+    blackMoonAt: world.blackMoonAt?.toISOString() ?? null,
+    victory: world.victory,
   };
 }
 

@@ -1,5 +1,6 @@
 // Data upgrades that need game rules, run on server start after the SQL
 // migrations. Each is idempotent.
+import { ensureBlackMoon } from '../scheduler/blackMoon.js';
 import type { GameData } from '../data/index.js';
 import { HALL_PLOT, levelsOf, plotsFromLegacyLevels, withBonuses, withWallPlots, type Plot } from '../sim/village.js';
 import { loadVillage, saveVillageState } from './villages.js';
@@ -102,6 +103,8 @@ export async function upgradeMapEvents(db: Db, data: GameData, now: Date): Promi
       await ensureMapEvents(client, data, world, now);
       // And the seasons.
       await ensureSeasons(client, data, world, now);
+      // And the Black Moon.
+      await ensureBlackMoon(client, data, world, now);
       // And the enemy's settlements.
       await ensureEnemyLands(client, data, world, now);
       // And daily pruning.
