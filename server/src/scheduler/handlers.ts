@@ -8,6 +8,7 @@ import { groupHandlers, groupTrained, joinGroup } from './armyGroups.js';
 import { seasonHandlers } from './seasons.js';
 import { iceHandlers } from './ice.js';
 import { mercyHandlers } from './mercy.js';
+import { caretakerHandlers } from './caretaker.js';
 import { loadArmy } from '../db/armies.js';
 import { batchCompletesAt } from '../sim/training.js';
 import { battleHandlers } from './battles.js';
@@ -126,6 +127,7 @@ export const handlers: HandlerRegistry = {
   ...seasonHandlers,
   ...iceHandlers,
   ...mercyHandlers,
+  ...caretakerHandlers,
   ...fieldHandlers,
   ...terraformHandlers,
   ...fortHandlers,

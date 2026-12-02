@@ -50,6 +50,7 @@
       "smithWork": null,
       "mercyUntil": null,
       "mercyPower": null,
+      "caretakerSince": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -3288,6 +3289,7 @@
       "smithWork": null,
       "mercyUntil": "2026-06-01T23:24:00.000Z",
       "mercyPower": 0.45,
+      "caretakerSince": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -7663,6 +7665,7 @@
       "smithWork": null,
       "mercyUntil": "2026-06-01T23:24:00.000Z",
       "mercyPower": 0.45,
+      "caretakerSince": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -12035,6 +12038,7 @@
       "smithWork": null,
       "mercyUntil": "2026-06-01T23:24:00.000Z",
       "mercyPower": 0.45,
+      "caretakerSince": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -16519,6 +16523,7 @@
       "smithWork": null,
       "mercyUntil": "2026-06-01T23:24:00.000Z",
       "mercyPower": 0.45,
+      "caretakerSince": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -21036,6 +21041,7 @@
       "smithWork": null,
       "mercyUntil": "2026-06-01T23:24:00.000Z",
       "mercyPower": 0.45,
+      "caretakerSince": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -25478,6 +25484,7 @@
       "smithWork": null,
       "mercyUntil": "2026-06-01T23:24:00.000Z",
       "mercyPower": 0.45,
+      "caretakerSince": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -29920,6 +29927,7 @@
       "smithWork": null,
       "mercyUntil": "2026-06-01T23:24:00.000Z",
       "mercyPower": 0.45,
+      "caretakerSince": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -34378,6 +34386,7 @@
       "smithWork": null,
       "mercyUntil": "2026-06-01T23:24:00.000Z",
       "mercyPower": 0.45,
+      "caretakerSince": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -38836,6 +38845,7 @@
       "smithWork": null,
       "mercyUntil": "2026-06-01T23:24:00.000Z",
       "mercyPower": 0.45,
+      "caretakerSince": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -43294,6 +43304,7 @@
       "smithWork": null,
       "mercyUntil": "2026-06-01T23:24:00.000Z",
       "mercyPower": 0.45,
+      "caretakerSince": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -47752,6 +47763,7 @@
       "smithWork": null,
       "mercyUntil": "2026-06-01T23:24:00.000Z",
       "mercyPower": 0.45,
+      "caretakerSince": null,
       "embers": 0,
       "armySlots": {
        "used": 0,

@@ -1,3 +1,5 @@
+import { markSeen } from '../scheduler/caretaker.js';
+import { withWorld } from '../scheduler/world.js';
 import { startSmithingCommand } from '../commands/smithing.js';
 import { releaseFromEnv } from '../push/announce.js';
 import { cancelBountyCommand, postBountyCommand, takeBountyCommand } from '../commands/bounties.js';
@@ -641,6 +643,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     const account = await authenticate(db, request);
     const { id } = idParams.parse(request.params);
     await requireMember(account, id);
+    // Opening a run under way: seen now (scheduler/caretaker.ts).
+    await withWorld(db, id, clock(), scheduler, async (client, world) => {
+      if (world.status === 'running') await markSeen(client, scheduler.data, world, account.id, clock());
+    }).catch((error: unknown) => {
+      if (!(error instanceof RuleError)) throw error;
+    });
     return fullWorldView(id);
   });
 

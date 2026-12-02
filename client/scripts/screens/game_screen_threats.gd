@@ -182,6 +182,9 @@ func _clan_section() -> void:
 		if clan != null:
 			row.add_child(UI.icon("clan/%s" % clan, 44))
 		var line := UI.label(tr("%s: %s") % [member.displayName, ClanText.title(Game.data, clan)], UI.SMALL_SIZE, UI.MUTED)
+		# Away: a caretaker runs their villages.
+		if member.get("caretakerSince") != null:
+			line.text += "  · " + tr("away; a caretaker runs their villages")
 		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(line)
 		if clan != null:

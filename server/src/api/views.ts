@@ -821,6 +821,8 @@ export async function worldView(base: DbClient, data: GameData, world: World, at
       // Mokosh's mercy on them (sim/mercy.ts): until when and how strong (null: none).
       mercyUntil: m.mercyUntil?.toISOString() ?? null,
       mercyPower: m.mercyPower,
+      // Since when a caretaker runs their villages while they are away (null: none).
+      caretakerSince: m.caretakerSince?.toISOString() ?? null,
       // Their own Svarog's Embers (the world's `embers` is everyone's together).
       embers: m.embers,
       // Their army slots (units.json armySlots): {used, cap}.

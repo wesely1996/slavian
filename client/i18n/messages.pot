@@ -4891,295 +4891,299 @@ msgstr ""
 msgid "%s · %s ago"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:192
+#: client/scripts/screens/game_screen_threats.gd:187
+msgid "away; a caretaker runs their villages"
+msgstr ""
+
+#: client/scripts/screens/game_screen_threats.gd:195
 msgid "Pick your clan"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:192
+#: client/scripts/screens/game_screen_threats.gd:195
 msgid "Its perks go to all your villages, for the rest of this run."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:211
+#: client/scripts/screens/game_screen_threats.gd:214
 msgid "Choose %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:235
+#: client/scripts/screens/game_screen_threats.gd:238
 msgid "The group"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:239
+#: client/scripts/screens/game_screen_threats.gd:242
 msgid "The world stays open to look around, but nothing more can be done in it."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:240
+#: client/scripts/screens/game_screen_threats.gd:243
 msgid "Look at the map"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:245
+#: client/scripts/screens/game_screen_threats.gd:248
 msgid "Back to worlds"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:254
+#: client/scripts/screens/game_screen_threats.gd:257
 msgid "%s · see how the run went"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:259
+#: client/scripts/screens/game_screen_threats.gd:262
 msgid "No threats known"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:263
+#: client/scripts/screens/game_screen_threats.gd:266
 msgid "%s is burning, %s left"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:266
+#: client/scripts/screens/game_screen_threats.gd:269
 msgid "A horde reaches %s in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:271
+#: client/scripts/screens/game_screen_threats.gd:274
 msgid "Battle at %s, round %d"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:274
+#: client/scripts/screens/game_screen_threats.gd:277
 msgid "Horde at %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:276
+#: client/scripts/screens/game_screen_threats.gd:279
 msgid "Horde from the %s (%s) · sets out in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:278
+#: client/scripts/screens/game_screen_threats.gd:281
 msgid " → %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:292
+#: client/scripts/screens/game_screen_threats.gd:295
 msgid "Events"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:296
+#: client/scripts/screens/game_screen_threats.gd:299
 msgid "Enemy leaders"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:297
+#: client/scripts/screens/game_screen_threats.gd:300
 msgid "Battle reports"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:298
+#: client/scripts/screens/game_screen_threats.gd:301
 msgid "Camps and fronts"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:300
+#: client/scripts/screens/game_screen_threats.gd:303
 msgid "Your group"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:304
+#: client/scripts/screens/game_screen_threats.gd:307
 msgid "World settings"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:314
+#: client/scripts/screens/game_screen_threats.gd:317
 msgid "The Holy City: %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:316
+#: client/scripts/screens/game_screen_threats.gd:319
 msgid "No waves announced."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:326
+#: client/scripts/screens/game_screen_threats.gd:329
 msgid "Every day something rises on the map near a village: captives to free, a forbidding ruin to search, a shipyard to pay for and defend. Each brings a bounty; one left undone makes the next horde hate you more."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:329
+#: client/scripts/screens/game_screen_threats.gd:332
 msgid "No events on the map now."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:353
+#: client/scripts/screens/game_screen_threats.gd:356
 msgid "Show on map"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:366
+#: client/scripts/screens/game_screen_threats.gd:369
 msgid "No battles fought yet."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:375
+#: client/scripts/screens/game_screen_threats.gd:378
 msgid "%s horde, %d rounds"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:385
+#: client/scripts/screens/game_screen_threats.gd:388
 msgid "Help came from %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:395
+#: client/scripts/screens/game_screen_threats.gd:398
 msgid "Fronts"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:405
+#: client/scripts/screens/game_screen_threats.gd:408
 msgid "Camps and lairs"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:407
+#: client/scripts/screens/game_screen_threats.gd:410
 msgid "%s at (%d, %d)"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:409
+#: client/scripts/screens/game_screen_threats.gd:412
 msgid "Outposts burned"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:417
+#: client/scripts/screens/game_screen_threats.gd:420
 msgid "%s difficulty"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:424
+#: client/scripts/screens/game_screen_threats.gd:427
 msgid "Game speed"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:425
+#: client/scripts/screens/game_screen_threats.gd:428
 msgid "Everything in the world runs at this speed, the hordes too: an hour of the game passes in an hour divided by it. Speed up when you have time to play, slow down before you sleep."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:427
+#: client/scripts/screens/game_screen_threats.gd:430
 msgid "Now %s×"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:446
+#: client/scripts/screens/game_screen_threats.gd:449
 msgid "Peaceful hours"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:447
+#: client/scripts/screens/game_screen_threats.gd:450
 msgid "No horde arrives in these hours: one that would waits outside until they end. Set them to when you sleep."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:452
+#: client/scripts/screens/game_screen_threats.gd:455
 msgid "The host sets them."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:484
+#: client/scripts/screens/game_screen_threats.gd:487
 msgid "Leave"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:486
+#: client/scripts/screens/game_screen_threats.gd:489
 msgid "Back to the menu"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:489
+#: client/scripts/screens/game_screen_threats.gd:492
 msgid "Sure? Quit this world"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:489
+#: client/scripts/screens/game_screen_threats.gd:492
 msgid "Quit this world"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:497
+#: client/scripts/screens/game_screen_threats.gd:500
 msgid "Tap again to delete this solo world."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:498
+#: client/scripts/screens/game_screen_threats.gd:501
 msgid "Tap again to quit. You're the last one here, so the world closes."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:499
+#: client/scripts/screens/game_screen_threats.gd:502
 msgid "Tap again to quit. Your villages go to your teammates, and you can't come back."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:537
+#: client/scripts/screens/game_screen_threats.gd:540
 msgid "%s · %s front"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:547
+#: client/scripts/screens/game_screen_threats.gd:550
 msgid "Fallen: %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:563
+#: client/scripts/screens/game_screen_threats.gd:566
 msgid "The Avatar of Černobog"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:565
+#: client/scripts/screens/game_screen_threats.gd:568
 msgid "The Leshen, the wrath of nature"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:566
+#: client/scripts/screens/game_screen_threats.gd:569
 msgid "Woken by a burnt forest, he marches with beasts of the North on the nearest village, razes every village he beats and turns on the Holy City only when none is left. Fell his whole host for a great bounty and a Svarog's Ember, though the North will hate you for it."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:572
+#: client/scripts/screens/game_screen_threats.gd:575
 msgid "Raiders of the bridge · %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:575
+#: client/scripts/screens/game_screen_threats.gd:578
 msgid "A band of horde %d · %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:577
+#: client/scripts/screens/game_screen_threats.gd:580
 msgid "Wave %d · %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:579
+#: client/scripts/screens/game_screen_threats.gd:582
 msgid " · composition unknown"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:584
+#: client/scripts/screens/game_screen_threats.gd:587
 msgid "%s front · %s threat%s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:593
+#: client/scripts/screens/game_screen_threats.gd:596
 msgid "Hatred of the %s front: +%d%% attack and defense"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:594
+#: client/scripts/screens/game_screen_threats.gd:597
 msgid "The front's hatred grows with every ambush, harassing strike, raid and strike against its hordes, and every map event left undone. Its next horde to set out takes all of it, and the front's hatred starts again from nothing. Each time it passes another 100%%, the front's next horde sends a band of %d%% of its troops against the nearest village. A horde that took it leaves %s more camps behind when it is over (the whole part surely, the rest by chance). Ambushes on the front are riskier, and worth more."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:599
+#: client/scripts/screens/game_screen_threats.gd:602
 msgid "Hatred: +%d%% attack and defense"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:600
+#: client/scripts/screens/game_screen_threats.gd:603
 msgid "It took all of its front's hatred as it set out. When it is over, it leaves %s more camps behind (the whole part surely, the rest by chance)."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:607
+#: client/scripts/screens/game_screen_threats.gd:610
 msgid "Appears in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:610
+#: client/scripts/screens/game_screen_threats.gd:613
 msgid " → %s in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:613
+#: client/scripts/screens/game_screen_threats.gd:616
 msgid "Marching on %s · arrives in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:615
+#: client/scripts/screens/game_screen_threats.gd:618
 msgid "At the gates of %s · leaves in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:617
+#: client/scripts/screens/game_screen_threats.gd:620
 msgid "Burning %s · done in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:620
+#: client/scripts/screens/game_screen_threats.gd:623
 msgid "Fighting at %s · round %d of %d · %d of them left"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:642
+#: client/scripts/screens/game_screen_threats.gd:645
 msgid "Scouts from %s: %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:655
+#: client/scripts/screens/game_screen_threats.gd:658
 msgid "%d scouts en route · report in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:656
+#: client/scripts/screens/game_screen_threats.gd:659
 msgid "Scouts heading home · back in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:668
+#: client/scripts/screens/game_screen_threats.gd:671
 msgid "No scouts at home."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:681
+#: client/scripts/screens/game_screen_threats.gd:684
 msgid "%s · %d home"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:685
+#: client/scripts/screens/game_screen_threats.gd:688
 msgid "Send scouts"
 msgstr ""
 

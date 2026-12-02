@@ -492,6 +492,7 @@
       "smithWork": null,
       "mercyUntil": null,
       "mercyPower": null,
+      "caretakerSince": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -3585,6 +3586,7 @@
       "smithWork": null,
       "mercyUntil": null,
       "mercyPower": null,
+      "caretakerSince": null,
       "embers": 0,
       "armySlots": {
        "used": 30,
@@ -7174,6 +7176,7 @@
       "smithWork": null,
       "mercyUntil": null,
       "mercyPower": null,
+      "caretakerSince": null,
       "embers": 0,
       "armySlots": {
        "used": 30,
@@ -10810,6 +10813,7 @@
       "smithWork": null,
       "mercyUntil": null,
       "mercyPower": null,
+      "caretakerSince": null,
       "embers": 0,
       "armySlots": {
        "used": 30,
@@ -14478,6 +14482,7 @@
       "smithWork": null,
       "mercyUntil": null,
       "mercyPower": null,
+      "caretakerSince": null,
       "embers": 0,
       "armySlots": {
        "used": 30,
@@ -18235,6 +18240,7 @@
       "smithWork": null,
       "mercyUntil": null,
       "mercyPower": null,
+      "caretakerSince": null,
       "embers": 0,
       "armySlots": {
        "used": 30,
@@ -22197,6 +22203,7 @@
       "smithWork": null,
       "mercyUntil": null,
       "mercyPower": null,
+      "caretakerSince": null,
       "embers": 0,
       "armySlots": {
        "used": 42,
@@ -26218,6 +26225,7 @@
       "smithWork": null,
       "mercyUntil": "2026-06-01T12:02:00.000Z",
       "mercyPower": 0.55,
+      "caretakerSince": null,
       "embers": 1,
       "armySlots": {
        "used": 36,
@@ -30916,6 +30924,7 @@
       "smithWork": null,
       "mercyUntil": "2026-06-01T12:02:00.000Z",
       "mercyPower": 0.55,
+      "caretakerSince": null,
       "embers": 1,
       "armySlots": {
        "used": 36,
@@ -35682,6 +35691,7 @@
       "smithWork": null,
       "mercyUntil": "2026-06-01T12:02:00.000Z",
       "mercyPower": 0.55,
+      "caretakerSince": null,
       "embers": 1,
       "armySlots": {
        "used": 36,
@@ -40448,6 +40458,7 @@
       "smithWork": null,
       "mercyUntil": "2026-06-01T12:02:00.000Z",
       "mercyPower": 0.55,
+      "caretakerSince": null,
       "embers": 1,
       "armySlots": {
        "used": 36,
