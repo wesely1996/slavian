@@ -646,6 +646,15 @@ func _test_run() -> void:
 	_check(is_equal_approx(RunText.black_moon_days(moon, now), 4.0), "black moon in game days: %s" % RunText.black_moon_days(moon, now))
 	_check(RunText.last_omen(data, moon, now).title == "Seven nights", "the latest omen")
 	_check(RunText.black_moon_line({"status": "running", "ritualAt": "2026-01-02T00:00:00.000Z", "blackMoonAt": "2026-01-03T00:00:00.000Z"}, now) == "", "no countdown once the night is called")
+	data.bridge.ritualNight = {"chooseHours": 24, "minLeadHours": 1, "watches": {"dusk": {"atHours": 0}, "midnight": {"atHours": 8}, "dawn": {"atHours": 16}}}
+	var night := {"status": "running", "speed": 2.0, "ritualAt": "2026-01-01T03:00:00.000Z", "ritualCalledAt": "2026-01-01T00:00:00.000Z", "ritualWatch": "called"}
+	var times := RunText.watch_times(data, night)
+	_check(times.size() == 3 and times[1][0] == "midnight" and is_equal_approx(times[1][1] - times[0][1], 4.0 * 3600.0), "the watches at world speed")
+	var hours := RunText.ritual_hours(data, night, now)
+	_check(not hours.is_empty() and hours[0] >= now + 1800.0 and hours[-1] <= now + 12.0 * 3600.0 and hours.size() <= 24, "hours to choose: %d" % hours.size())
+	night.ritualWatch = "midnight"
+	_check(RunText.ritual_hours(data, night, now).is_empty(), "no hour to choose once it has begun")
+	_check(RunText.ritual_line(night, now + 5.0 * 3600.0) == "Ritual Night · the midnight watch", "the watch it has reached")
 	_check(RunText.ritual_line({"status": "running", "ritualAt": "2026-01-01T02:00:00.000Z"}, now).begins_with("Ritual Night · in"), "ritual countdown: %s" % RunText.ritual_line({"status": "running", "ritualAt": "2026-01-01T02:00:00.000Z"}, now))
 	_check(RunText.ritual_line({"status": "running", "ritualAt": "2025-12-31T23:00:00.000Z"}, now) == "Ritual Night", "ritual under way")
 	var run := {"days": 12.5, "wavesBeaten": 9, "wavesFaced": 11, "battlesWon": 14, "campsCleared": 3, "sitesExplored": 4, "scrolls": 2, "villagesFounded": 5, "villagesLost": 1}

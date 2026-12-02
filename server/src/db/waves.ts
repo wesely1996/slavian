@@ -3,6 +3,7 @@ import type { Stance } from '../data/index.js';
 import type { Front } from '../sim/mapgen.js';
 import type { Composition, March, PathStep, PlannedWave } from '../sim/waves.js';
 import type { DbClient } from './pool.js';
+import type { Watch } from './worlds.js';
 
 export type WaveStatus = 'scheduled' | 'marching' | 'arrived' | 'battling' | 'razing' | 'defeated' | 'dispersed' | 'settled';
 
@@ -41,6 +42,8 @@ export interface Wave {
   // a bridge stage is raised, or a bridge quest's army; where it goes (a
   // village id, or null for the Holy City).
   errand: WaveErrand | null;
+  // Which of Ritual Night's watches it came in (null: not one of them).
+  watch: Watch | null;
 }
 
 export interface WaveErrand {
@@ -82,6 +85,7 @@ interface WaveRow {
   hatred: number | null;
   band_of: number | string | null;
   errand: WaveErrand | null;
+  watch: Watch | null;
 }
 
 function fromRow(row: WaveRow): Wave {
@@ -108,6 +112,7 @@ function fromRow(row: WaveRow): Wave {
     hatred: Number(row.hatred ?? 0),
     bandOf: row.band_of === null || row.band_of === undefined ? null : Number(row.band_of),
     errand: row.errand ?? null,
+    watch: row.watch ?? null,
   };
 }
 
@@ -118,11 +123,12 @@ export async function insertWave(
   ritual = false,
   bandOf: number | null = null,
   errand: WaveErrand | null = null,
+  watch: Watch | null = null,
 ): Promise<Wave> {
   const { rows } = await client.query<WaveRow>(
-    `INSERT INTO waves (world_id, index, front, threat, stance, composition, spawn_at, initial, ritual, band_of, errand)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $6, $8, $9, $10) RETURNING *`,
-    [worldId, wave.index, wave.front, wave.threat, wave.stance, JSON.stringify(wave.composition), wave.spawnAt, ritual, bandOf, errand ? JSON.stringify(errand) : null],
+    `INSERT INTO waves (world_id, index, front, threat, stance, composition, spawn_at, initial, ritual, band_of, errand, watch)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $6, $8, $9, $10, $11) RETURNING *`,
+    [worldId, wave.index, wave.front, wave.threat, wave.stance, JSON.stringify(wave.composition), wave.spawnAt, ritual, bandOf, errand ? JSON.stringify(errand) : null, watch],
   );
   return fromRow(rows[0]!);
 }

@@ -22,8 +22,10 @@ export async function assignLeader(client: DbClient, data: GameData, world: Worl
     const state = newLeader(data, wave.front, world.seed + wave.index, all.map((l) => l.name), fallen ? riseLevel(data, fallen.level) : 1);
     leader = await insertLeader(client, world.id, wave.front, state, at);
   }
-  if (leader.woundedUntil && leader.woundedUntil > at) return null;
-  if (await leadingNow(client, leader.id)) return null;
+  // At Ritual Night's midnight the leader comes in person, wounded or not.
+  const inPerson = wave.watch === 'midnight';
+  if (!inPerson && leader.woundedUntil && leader.woundedUntil > at) return null;
+  if (!inPerson && (await leadingNow(client, leader.id))) return null;
   await setWaveLeader(client, wave.id, leader.id);
   return leader;
 }

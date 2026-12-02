@@ -9,8 +9,8 @@ players founds villages around the **Holy City**, the last bastion of the old
 faith, and holds off hordes that come from the edges of the map every day.
 
 - **The group wins** by raising all five stages of the **Kalinov Bridge** in
-  the Holy City and then surviving **Ritual Night**, when every front attacks
-  at once ([page 14](14-bridge-and-endgame.md)).
+  the Holy City and then surviving **Ritual Night**, three watches of hordes
+  from every front, their leaders among them ([page 14](14-bridge-and-endgame.md#ritual-night)).
 - **The deadline.** On the run's **42nd day** the **Black Moon** rises and
   Ritual Night begins, bridge finished or not. Holding the city without the
   Arch is the **lesser victory** ([page 14](14-bridge-and-endgame.md#the-black-moon)).
@@ -183,7 +183,7 @@ turn of the season is pushed to every player.
 - **Hordes.** Each horde's front is drawn at random among the active fronts,
   weighted by the season it sets out in (a front not named counts ×1). With
   only fronts weighted 0 active, they take turns. Ritual Night's hordes come
-  one from every front whatever the season.
+  from every front whatever the season.
 - **Frozen lakes.** In winter the lakes freeze: armies told to, and
   hordes, may walk over them at a risk, and boats can't cross them
   ([page 2](02-map-and-movement.md#frozen-lakes)).

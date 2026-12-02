@@ -1163,6 +1163,13 @@ const onboardingFileSchema = z.object({
 });
 export type OnboardingData = z.infer<typeof onboardingFileSchema>;
 
+const ritualWatchSchema = z.object({
+  atHours: z.number().nonnegative(),
+  sizeFactor: z.number().positive(),
+  title: z.string(),
+  story: z.string(),
+});
+
 export const BRIDGE_QUESTS = ['relic', 'grove', 'defense', 'artifact', 'site', 'lair', 'unscathed', 'choke', 'ritual'] as const;
 export type BridgeQuest = (typeof BRIDGE_QUESTS)[number];
 const bridgeFileSchema = z.object({
@@ -1203,9 +1210,18 @@ const bridgeFileSchema = z.object({
   // delayHours (game hours), sizeFactor times its usual strength.
   ritualNight: z.object({
     delayHours: z.number().nonnegative(),
-    sizeFactor: z.number().positive(),
+    // The group may move its start: at least minLeadHours from now, at
+    // most chooseHours after it was called.
+    chooseHours: z.number().nonnegative(),
+    minLeadHours: z.number().nonnegative(),
     checkHours: z.number().positive(),
     story: z.string(),
+    // The three watches (scheduler/ritual.ts), atHours after it begins.
+    watches: z.object({
+      dusk: ritualWatchSchema,
+      midnight: ritualWatchSchema,
+      dawn: ritualWatchSchema,
+    }),
   }),
   endings: z.object({
     won: z.object({ title: z.string(), story: z.string() }),

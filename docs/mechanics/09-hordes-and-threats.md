@@ -230,6 +230,8 @@ Every front has one named **leader** at a time, who leads its hordes.
   **grudge** against the village that beat it: +15% attack there.
 - **Killed** (its horde wiped out, or by assassins), it is replaced by a
   rival who starts at level 1 + a third of the fallen leader's level.
+- **Ritual Night.** At its midnight watch every front's leader leads its
+  great host in person, wounded or not ([page 14](14-bridge-and-endgame.md#the-three-watches)).
 
 ## Hatred
 

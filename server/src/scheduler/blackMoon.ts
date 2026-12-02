@@ -55,6 +55,6 @@ export const blackMoonHandlers: HandlerRegistry = {
   async black_moon_rise({ client, data }, event) {
     const world = await getWorld(client, event.worldId);
     if (world.status !== 'running' || world.ritualAt) return;
-    await callRitualNight(client, data, world, event.dueAt, { blackMoon: true, standing: await worldStagesStanding(client, world.id) });
+    await callRitualNight(client, data, world, event.dueAt, { blackMoon: true });
   },
 };

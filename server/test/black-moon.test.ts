@@ -83,19 +83,23 @@ describe.skipIf(!TEST_DATABASE_URL)('the Black Moon (postgres)', () => {
     expect(await titled(world.id, 'Milk turns in the pail')).toMatch(/The bridge: 0 of 5 stages stand\./);
     expect(await titled(world.id, 'Nav stirs')).toBeNull();
 
-    // It rises: Ritual Night, the hordes half again bigger... and more.
+    // It rises: Ritual Night is called, its dusk six hours on.
     await db.query("UPDATE waves SET status = 'dispersed' WHERE world_id = $1", [world.id]);
     now = new Date(world.blackMoonAt!.getTime() + 1000);
     await tick(db, now, scheduler);
     const risen = await inTransaction(db, (c) => getWorld(c, world.id));
     expect(risen.ritualAt).not.toBeNull();
-    const { rows: ritual } = await db.query('SELECT id FROM waves WHERE world_id = $1 AND ritual', [world.id]);
-    expect(ritual.length).toBe(risen.activeFronts.length);
+    expect(risen.ritualWatch).toBe('called');
     expect(await titled(world.id, 'The Black Moon')).toMatch(/moon is gone/);
 
-    // The hordes beaten: the lesser victory.
-    await db.query("UPDATE waves SET status = 'defeated' WHERE world_id = $1 AND ritual", [world.id]);
-    now = new Date(risen.ritualAt!.getTime() + (2 * 3_600_000) / 50);
+    // Its three watches come and go, every horde beaten: the lesser victory.
+    const watches = scheduler.data.bridge.ritualNight.watches;
+    for (const watch of ['dusk', 'midnight', 'dawn'] as const) {
+      now = new Date(risen.ritualAt!.getTime() + (watches[watch].atHours * 3_600_000) / 50 + 1000);
+      await tick(db, now, scheduler);
+      await db.query("UPDATE waves SET status = 'defeated' WHERE world_id = $1 AND ritual", [world.id]);
+    }
+    now = new Date(now.getTime() + (2 * 3_600_000) / 50);
     await tick(db, now, scheduler);
     const won = await inTransaction(db, (c) => getWorld(c, world.id));
     expect(won.status).toBe('won');

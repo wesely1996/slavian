@@ -81,16 +81,42 @@ The blessings add to every member's bonuses like research.
 
 ## Ritual Night
 
-When the Ritual Arch stands, or [the Black Moon](#the-black-moon) rises first, **Ritual Night** begins:
+When the Ritual Arch stands, or [the Black Moon](#the-black-moon) rises
+first, **Ritual Night** is called. The waves still scheduled are cancelled.
 
-- **Every front at once.** The waves still scheduled are cancelled. 6 game
-  hours later (after quiet hours), every active front sends one horde
-  **1.5×** the usual size, all setting out together. Each picks its target as
-  any horde does.
-- **Holding.** The rite is checked every game hour until the night is over.
-- **The win.** If the Holy City still stands (Sanctity above 0) when the last
-  horde is beaten, **the group wins** (the full victory with the Arch
-  standing; without it, [the lesser](#the-black-moon)):
+### Choosing the hour
+
+The night begins **6 game hours** later (after quiet hours), unless the
+group chooses another hour, so it can fall when they can be there:
+
+- **Who.** Any member, from the Threats panel. Everyone is told.
+- **When.** At least **1 game hour** from now, and at most **24 game
+  hours** after the night was called. It can be changed until it begins.
+
+### The three watches
+
+| Watch | When | What comes |
+|---|---|---|
+| Dusk | As the night begins | A horde from every active front, **1.5×** the usual size |
+| Midnight | 8 game hours later | Each front's **leader in person**, wounded or not, at the head of its **great host**, **2×** the usual size |
+| Dawn | 16 game hours after dusk | A horde, the usual size, from every front whose great host **has not been beaten** |
+
+- **Targets.** Each horde picks its target as any horde does
+  ([page 9](09-hordes-and-threats.md#choosing-a-target)).
+- **Missing stages.** Under the Black Moon, every watch is bigger for the
+  stages of the bridge still missing when it comes.
+- **Break the great hosts.** A front whose great host is beaten (defeated
+  or scattered) before dawn sends nothing at dawn. Meeting them in the
+  field before they reach the city pays twice.
+- **The Avatar's last walk.** If the cultists' ritual ever ended in the run
+  and the Avatar of Černobog rose ([page 13](13-events-and-raids.md#the-cultist-ritual)),
+  it walks again at the head of its front's great host. Slaying it brings
+  its great bounty, as before.
+- **Holding.** From dusk the rite is checked every game hour. It can't be
+  over before the dawn watch has come.
+- **The win.** If the Holy City still stands (Sanctity above 0) when the
+  dawn's hordes, and all before them, are beaten, **the group wins** (the
+  full victory with the Arch standing; without it, [the lesser](#the-black-moon)):
 
 > *The last horde broke against the walls and the rite was finished. The
 > Kalinov Bridge runs from Nav through Yav to Prav, the gods' light holds it

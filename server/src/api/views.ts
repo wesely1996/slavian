@@ -164,6 +164,8 @@ export function waveView(wave: Wave, forecast: March | null = null) {
     rampageEndsAt: wave.rampageEndsAt?.toISOString() ?? null,
     struck: wave.struck,
     ritual: wave.ritual,
+    // Which of Ritual Night's watches it came in (dusk, midnight, dawn; null: none).
+    watch: wave.watch,
     // The enemy leader at its head (see leaders), if any.
     leaderId: wave.leaderId,
     // Added to its attack and defense: its front's hatred, taken as it set out.
@@ -682,6 +684,11 @@ export function worldSummary(world: World) {
     // When the Black Moon rises (bridge.json blackMoon), and how the run
     // was won: 'full' with the Arch, 'lesser' without (null: not won).
     blackMoonAt: world.blackMoonAt?.toISOString() ?? null,
+    // Ritual Night's watch ('called' until dusk, then dusk, midnight, dawn;
+    // null: not called, or a night from before the watches), and when it
+    // was called (the group may set its hour until chooseHours after).
+    ritualWatch: world.ritualWatch,
+    ritualCalledAt: world.ritualCalledAt?.toISOString() ?? null,
     victory: world.victory,
   };
 }

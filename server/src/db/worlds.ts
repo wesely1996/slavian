@@ -5,6 +5,9 @@ import type { Front, WorldMap } from '../sim/mapgen.js';
 import { NotFoundError } from '../errors.js';
 import type { Db, DbClient } from './pool.js';
 
+export type Watch = 'dusk' | 'midnight' | 'dawn';
+export type RitualWatch = 'called' | Watch;
+
 // abandoned: everyone left (migration 037).
 export type WorldStatus = 'lobby' | 'running' | 'won' | 'lost' | 'abandoned';
 
@@ -29,8 +32,12 @@ export interface World {
   quietStart: number | null;
   quietEnd: number | null;
   quietUtcOffset: number;
-  // When Ritual Night's hordes set out (null: not called yet).
+  // When Ritual Night's hordes set out (null: not called yet), when it was
+  // called, and which of its watches it has reached ('called' until dusk;
+  // null for a night from before the watches, fought as one volley).
   ritualAt: Date | null;
+  ritualCalledAt: Date | null;
+  ritualWatch: RitualWatch | null;
   // When the run was won or lost.
   endedAt: Date | null;
   // When the Black Moon rises and Ritual Night begins, finished bridge or
@@ -103,7 +110,7 @@ const COLUMNS = `id, name, seed, speed, status, invite_code AS "inviteCode", hos
   max_players AS "maxPlayers", radius, active_fronts AS "activeFronts", started_at AS "startedAt", sanctity,
   (SELECT COALESCE(sum(m.embers), 0) FROM world_members m WHERE m.world_id = worlds.id AND m.left_at IS NULL)::int AS embers,
   difficulty, quiet_start AS "quietStart", quiet_end AS "quietEnd", quiet_utc_offset AS "quietUtcOffset",
-  ritual_at AS "ritualAt", ended_at AS "endedAt", black_moon_at AS "blackMoonAt", victory, hatred, pvp, solo, elites_unlocked_at AS "elitesUnlockedAt", legacy_unlocks AS "legacyUnlocks", blessings, enemy_sight AS "enemySight"`;
+  ritual_at AS "ritualAt", ritual_called_at AS "ritualCalledAt", ritual_watch AS "ritualWatch", ended_at AS "endedAt", black_moon_at AS "blackMoonAt", victory, hatred, pvp, solo, elites_unlocked_at AS "elitesUnlockedAt", legacy_unlocks AS "legacyUnlocks", blessings, enemy_sight AS "enemySight"`;
 
 export async function createWorld(client: DbClient, world: NewWorld): Promise<World> {
   const { rows } = await client.query<World>(
@@ -360,8 +367,18 @@ export async function damageSanctity(client: DbClient, worldId: number, damage: 
   return rows[0]!.sanctity;
 }
 
-export async function markRitual(client: DbClient, worldId: number, at: Date): Promise<void> {
-  await client.query('UPDATE worlds SET ritual_at = $2 WHERE id = $1', [worldId, at]);
+// Ritual Night is called at `calledAt`, to begin at `at`.
+export async function markRitual(client: DbClient, worldId: number, at: Date, calledAt: Date): Promise<void> {
+  await client.query("UPDATE worlds SET ritual_at = $2, ritual_called_at = $3, ritual_watch = 'called' WHERE id = $1", [worldId, at, calledAt]);
+}
+
+// The group chose another hour for Ritual Night to begin.
+export async function moveRitual(client: DbClient, worldId: number, at: Date): Promise<void> {
+  await client.query("UPDATE worlds SET ritual_at = $2 WHERE id = $1 AND ritual_watch = 'called'", [worldId, at]);
+}
+
+export async function setRitualWatch(client: DbClient, worldId: number, watch: Watch): Promise<void> {
+  await client.query('UPDATE worlds SET ritual_watch = $2 WHERE id = $1', [worldId, watch]);
 }
 
 // The Holy City outlasted Ritual Night, with the Arch standing or without.

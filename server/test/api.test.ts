@@ -1019,10 +1019,11 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     expect(world.battles[0].status).toBe('defended');
     // The horde's leader, named for its front, fled wounded with a grudge,
     // or fell with the last of the horde.
-    // (Battles last long enough that the next front's horde may have set out
-    // with its own leader meanwhile.)
+    // (Battles last long enough that the next horde may have set out with
+    // its own leader meanwhile: a rival of the same front if this one fell,
+    // the front being drawn by the world's seed. Only one has fought.)
     const front = world.battles[0].front;
-    expect(world.leaders.filter((l: { front: string }) => l.front === front)).toHaveLength(1);
+    expect(world.leaders.filter((l: { front: string; battles: number }) => l.front === front && l.battles > 0)).toHaveLength(1);
     const chief = world.leaders.find((l: { id: number }) => l.id === world.battles[0].leaderId);
     expect(chief).toMatchObject({ front, battles: 1, wins: 0, losses: 1 });
     expect(scheduler.data.leaders.fronts[front]!.names).toContain(chief.name);
@@ -1945,34 +1946,42 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     const scheduled = started.body.waves.filter((x: { status: string }) => x.status === 'scheduled').length;
     expect(scheduled).toBeGreaterThan(0);
 
-    // Raised: every active front sends a horde at once; the waves to come are called off.
+    // Raised: Ritual Night is called; the waves to come are called off.
     now = new Date(w.bridge.raisedAt);
     await tick(db, now, scheduler);
     w = (await call('GET', `/v1/worlds/${worldId}`, rusa.token)).body;
     expect(w.bridge.status).toBe('complete');
+    expect(w.ritualWatch).toBe('called');
     const ritualAt = new Date(w.ritualAt).getTime();
     expect(ritualAt).toBeGreaterThanOrEqual(now.getTime() + (scheduler.data.bridge.ritualNight.delayHours * 3_600_000) / 10);
-    const ritual = w.waves.filter((x: { ritual: boolean }) => x.ritual);
-    expect(ritual.map((x: { front: string }) => x.front).sort()).toEqual([...w.map.activeFronts].sort());
-    expect(w.waves.every((x: { ritual: boolean }) => x.ritual)).toBe(true);
-    expect(ritual.every((x: { spawnAt: string }) => new Date(x.spawnAt).getTime() === ritualAt)).toBe(true);
+    expect(w.waves.every((x: { status: string }) => x.status !== 'scheduled')).toBe(true);
     expect(w.run).toBeNull();
 
-    // They set out; no new wave is announced behind them.
-    now = new Date(ritualAt);
-    await tick(db, now, scheduler);
-    w = (await call('GET', `/v1/worlds/${worldId}`, rusa.token)).body;
-    expect(w.status).toBe('running');
-    expect(w.waves.every((x: { ritual: boolean; status: string }) => x.ritual && x.status !== 'scheduled')).toBe(true);
-
-    // The last horde is beaten and the city stands: the run is won.
-    await db.query("UPDATE waves SET status = 'defeated' WHERE world_id = $1 AND ritual", [worldId]);
-    now = new Date(ritualAt + (2 * scheduler.data.bridge.ritualNight.checkHours * 3_600_000) / 10);
+    // Its three watches: at dusk every active front sends a horde at once,
+    // then the great hosts, then the dawn. All beaten, the city stands: won.
+    const watches = scheduler.data.bridge.ritualNight.watches;
+    for (const watch of ['dusk', 'midnight', 'dawn'] as const) {
+      now = new Date(ritualAt + (watches[watch].atHours * 3_600_000) / 10);
+      await tick(db, now, scheduler);
+      w = (await call('GET', `/v1/worlds/${worldId}`, rusa.token)).body;
+      expect(w.status).toBe('running');
+      const these = w.waves.filter((x: { watch: string | null }) => x.watch === watch);
+      expect(these.map((x: { front: string }) => x.front).sort()).toEqual([...w.map.activeFronts].sort());
+      expect(these.every((x: { spawnAt: string; status: string }) => new Date(x.spawnAt).getTime() === now.getTime() && x.status !== 'scheduled')).toBe(true);
+      // No new wave is announced behind them.
+      expect(w.waves.every((x: { ritual: boolean }) => x.ritual)).toBe(true);
+      // (The great hosts win somewhere, unbeaten: the dawn comes from every front.)
+      await db.query("UPDATE waves SET status = $2 WHERE world_id = $1 AND ritual AND watch = $3", [worldId, watch === 'midnight' ? 'settled' : 'defeated', watch]);
+    }
+    const ritual = (await db.query('SELECT id FROM waves WHERE world_id = $1 AND ritual', [worldId])).rows;
+    expect(ritual).toHaveLength(3 * w.map.activeFronts.length);
+    now = new Date(now.getTime() + (2 * scheduler.data.bridge.ritualNight.checkHours * 3_600_000) / 10);
     await tick(db, now, scheduler);
     w = (await call('GET', `/v1/worlds/${worldId}`, rusa.token)).body;
     expect(w.status).toBe('won');
+    expect(w.victory).toBe('full');
     expect(w.endedAt).not.toBeNull();
-    expect(w.run).toMatchObject({ outcome: 'won', wavesBeaten: ritual.length, villagesFounded: 1, villagesLost: 0 });
+    expect(w.run).toMatchObject({ outcome: 'won', wavesBeaten: 2 * w.map.activeFronts.length, villagesFounded: 1, villagesLost: 0 });
     expect(w.run.members).toEqual([{ accountId: rusa.accountId, displayName: 'Rusa', villages: 1, villagesLost: 0 }]);
     // Telemetry kept the run's start and end, without names.
     const { rows: telemetry } = await db.query<{ kind: string; data: Record<string, unknown> }>(
@@ -1980,7 +1989,7 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
       [worldId],
     );
     expect(telemetry.map((t) => t.kind)).toEqual(['run_start', 'run_end']);
-    expect(telemetry[1]!.data).toMatchObject({ outcome: 'won', players: 1, wavesBeaten: ritual.length });
+    expect(telemetry[1]!.data).toMatchObject({ outcome: 'won', players: 1, wavesBeaten: 2 * w.map.activeFronts.length });
     expect(JSON.stringify(telemetry)).not.toContain('Rusa');
 
     // A finished run stays readable, but nothing more can be done in it.
