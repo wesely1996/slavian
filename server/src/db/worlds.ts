@@ -173,6 +173,8 @@ export interface Member {
   lastSeenAt: Date | null;
   caretakerSince: Date | null;
   caretakerLog: CaretakerLog;
+  // How notorious they are for attacking other players (PvP worlds).
+  notoriety: number;
 }
 
 // What a caretaker did while its player was away.
@@ -185,6 +187,11 @@ export interface CaretakerLog {
 
 export async function setMerchantReadyAt(client: DbClient, worldId: number, accountId: number, at: Date): Promise<void> {
   await client.query('UPDATE world_members SET merchant_ready_at = $3 WHERE world_id = $1 AND account_id = $2', [worldId, accountId, at]);
+}
+
+// A player's notoriety (PvP worlds).
+export async function setNotoriety(client: DbClient, worldId: number, accountId: number, notoriety: number): Promise<void> {
+  await client.query('UPDATE world_members SET notoriety = $3 WHERE world_id = $1 AND account_id = $2', [worldId, accountId, notoriety]);
 }
 
 // When a player last opened the world.
@@ -219,7 +226,8 @@ export async function listMembers(client: DbClient, worldId: number): Promise<Me
             m.research_points AS "researchPoints", m.research_settled_at AS "researchSettledAt", m.bought,
             m.rally_village_id AS "rallyVillageId", m.rally_fort_id AS "rallyFortId", m.embers, m.merchant_ready_at AS "merchantReadyAt",
             m.smithing, m.smith_work AS "smithWork", m.mercy_until AS "mercyUntil", m.mercy_power AS "mercyPower",
-            m.last_seen_at AS "lastSeenAt", m.caretaker_since AS "caretakerSince", m.caretaker_log AS "caretakerLog"
+            m.last_seen_at AS "lastSeenAt", m.caretaker_since AS "caretakerSince", m.caretaker_log AS "caretakerLog",
+            m.notoriety
      FROM world_members m JOIN accounts a ON a.id = m.account_id
      WHERE m.world_id = $1 AND m.left_at IS NULL
      ORDER BY m.joined_at, m.account_id`,

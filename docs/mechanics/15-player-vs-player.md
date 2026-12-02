@@ -59,3 +59,28 @@ In a PvP world every other player is a rival:
 - **Caravans still go anywhere,** to trade or to pay a rival off.
 - **Shared things stay shared:** the Holy City and its vault, research and
   the Kalinov Bridge. The run is still won or lost together.
+
+## Notoriety
+
+Attacking other players makes a player **notorious**:
+
+| | |
+|---|---|
+| Each attack on another player's village | **+1**, won or lost |
+| Each raze | **+2** instead |
+| Fading | **−1** every 24 game hours |
+
+While it lasts:
+
+- **The Market** gives **5% less a point** (at most 50% less): it counts as
+  a `marketRate` bonus on every village of theirs
+  ([page 4](04-economy-and-logistics.md#the-market)).
+- **Merchants:** from **3**, other players' settlements won't trade with
+  their merchants; the Holy City still does
+  ([page 4](04-economy-and-logistics.md#merchants)).
+- **Hordes** count each of their villages **1 hex nearer a point** when
+  choosing a target ([page 9](09-hordes-and-threats.md#choosing-a-target)).
+- **Everyone hears** of it in the digest, and the group panel shows each
+  player's notoriety.
+- **Numbers** are in `data/armies.json` (`pvp.notoriety`).
+

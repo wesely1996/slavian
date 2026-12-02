@@ -1,3 +1,4 @@
+import { merchantsRefused } from '../sim/notoriety.js';
 import type { GameData, TerrainId } from '../data/index.js';
 import { loadLand } from '../db/rivers.js';
 import { caravansOut, insertCaravan, loadCaravan, saveCaravanRoute, type Caravan } from '../db/caravans.js';
@@ -290,6 +291,10 @@ export async function merchantCaravanCommand(
       if (destination?.ruin) throw new RuleError('Pick a settlement that stands');
       if (destination && destination.worldId === world.id && (destination.ownerAccountId === null || destination.ownerAccountId === village.ownerAccountId)) {
         throw new RuleError("Merchants trade with another player's settlement or the Holy City");
+      }
+      // Too notorious (PvP worlds): other players' settlements won't trade.
+      if (destination && member && merchantsRefused(deps.data, member.notoriety)) {
+        throw new RuleError(`${destination.name} won't trade with you: your notoriety is too great (the Holy City still will)`);
       }
     }
     const caravan = await dispatchCaravan(client, deps.data, world, village, 'merchant', { destinationVillageId: input.destinationVillageId, load: emptyResources() }, input.now);

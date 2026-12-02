@@ -174,6 +174,13 @@ func _clan_section() -> void:
 	# Your clan in full; the others' a line each, their card behind a mark.
 	if me.get("clan") != null:
 		_panel_body.add_child(ClanText.card(Game.data, String(me.clan)))
+	# Your notoriety (PvP worlds), and what it costs you.
+	var notoriety := int(me.get("notoriety", 0))
+	if notoriety > 0:
+		var n: Dictionary = Game.data.armies.pvp.notoriety
+		_panel_body.add_child(UI.with_info(UI.label(tr("Your notoriety: %d") % notoriety, UI.SMALL_SIZE, UI.ERROR),
+			tr("Attacking other players makes you notorious (+%d an attack, +%d a raze; it fades by 1 every %s game hours). Your Markets give %d%% less; from %d, other players' settlements won't trade with your merchants; hordes count your villages %s hexes nearer a point.") % [
+				int(n.perAttack), int(n.perRaze), String.num(float(n.decayHours)), roundi(minf(float(n.marketMax), float(n.marketPerPoint) * notoriety) * 100.0), int(n.merchantsRefusedAt), String.num(float(n.hordeLurePerPoint))]))
 	for member in Game.world.get("members", []):
 		if int(member.accountId) == Game.my_account_id() and member.get("clan") != null:
 			continue
@@ -182,6 +189,9 @@ func _clan_section() -> void:
 		if clan != null:
 			row.add_child(UI.icon("clan/%s" % clan, 44))
 		var line := UI.label(tr("%s: %s") % [member.displayName, ClanText.title(Game.data, clan)], UI.SMALL_SIZE, UI.MUTED)
+		# Notorious for attacking other players (PvP worlds).
+		if int(member.get("notoriety", 0)) > 0:
+			line.text += "  · " + tr("notoriety %d") % int(member.notoriety)
 		# Away: a caretaker runs their villages.
 		if member.get("caretakerSince") != null:
 			line.text += "  · " + tr("away; a caretaker runs their villages")

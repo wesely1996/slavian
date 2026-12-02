@@ -252,6 +252,10 @@ export interface Target {
   readonly cell: Hex;
 }
 
+// How much cheaper (road cost) a horde counts a village, by id: its owner's
+// notoriety (PvP worlds, sim/notoriety.ts).
+export type Lure = ReadonlyMap<number, number>;
+
 // A standing outpost a horde may go out of its way to plunder (horde.json
 // outposts), at its level.
 export interface OutpostSite {
@@ -341,7 +345,7 @@ function routeOnce(
     const path = wayTo(target.cell);
     if (!path) continue;
     const road = costOf(path);
-    const cost = road + rules.fear.targetWeight * (fear?.get(hexKey(target.cell)) ?? 0);
+    const cost = road + rules.fear.targetWeight * (fear?.get(hexKey(target.cell)) ?? 0) - (target.id !== null ? (input.lure?.get(target.id) ?? 0) : 0);
     if (target.id === null) {
       holy = { path, cost: cost + rules.holyCityExtraCost };
       continue;
@@ -415,6 +419,8 @@ export interface RouteInput {
   // When its path's times count from (ms): with the lakes frozen
   // (terrain.iceUntil), it may go over the ice (sim/ice.ts).
   baseAt?: number;
+  // Villages it counts cheaper (notoriety).
+  lure?: Lure;
 }
 
 // How long the parties after the first wait to cross the ice: one crossing
@@ -457,6 +463,8 @@ export function planMarch(
     targets?: readonly Target[];
     // Outposts it may go out of its way to plunder (routeFrom).
     outposts?: readonly OutpostSite[];
+    // Villages it counts cheaper (notoriety).
+    lure?: Lure;
   },
 ): March {
   const { terrain, wave } = input;
@@ -491,6 +499,7 @@ export function planMarch(
       baseAt: input.departAt.getTime(),
       worldSpeed: input.worldSpeed,
       ...(input.outposts ? { outposts: input.outposts } : {}),
+      ...(input.lure ? { lure: input.lure } : {}),
     });
     if (!route) continue;
     return {

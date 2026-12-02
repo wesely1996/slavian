@@ -3,6 +3,7 @@
 // winning a raid or a raze (horde.ts) and onward until its rampage clock
 // runs out and it settles into a camp. A spawn also plans the next wave, so `waves.upcoming` waves are
 // always announced ahead.
+import { notorietyLure } from './pvp.js';
 import { assignLeader } from './leaders.js';
 import { loadLand } from '../db/rivers.js';
 import { landAt, planWaveIce } from './ice.js';
@@ -152,6 +153,7 @@ export async function forecastMarches(client: DbClient, data: GameData, world: W
   const villages = all.filter((v) => !v.ruin).map((v) => ({ id: v.id, q: v.q, r: v.r }));
   const outposts = outpostSites(all);
   const fear = await fearOf(client, data, world);
+  const lure = await notorietyLure(client, data, world);
   for (const wave of scheduled) {
     try {
       const march = planMarch(data, {
@@ -164,6 +166,7 @@ export async function forecastMarches(client: DbClient, data: GameData, world: W
         worldSpeed: world.speed,
         fear,
         outposts,
+        lure,
       });
       forecasts.set(wave.id, holdForQuiet(world, wave.spawnAt, march));
     } catch {
@@ -348,6 +351,7 @@ export const waveHandlers: HandlerRegistry = {
       worldSpeed: world.speed,
       fear: await fearOf(client, data, world),
       outposts: outpostSites(all),
+      lure: await notorietyLure(client, data, world),
     });
     await markMarching(client, wave.id, holdForQuiet(world, wave.spawnAt, march));
     const payload: WavePayload = { waveId: wave.id };

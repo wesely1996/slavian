@@ -825,6 +825,8 @@ export async function worldView(base: DbClient, data: GameData, world: World, at
       mercyPower: m.mercyPower,
       // Since when a caretaker runs their villages while they are away (null: none).
       caretakerSince: m.caretakerSince?.toISOString() ?? null,
+      // How notorious they are for attacking other players (PvP worlds).
+      notoriety: m.notoriety,
       // Their own Svarog's Embers (the world's `embers` is everyone's together).
       embers: m.embers,
       // Their army slots (units.json armySlots): {used, cap}.

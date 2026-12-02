@@ -810,7 +810,20 @@ const armiesFileSchema = z.object({
   respond: z.object({ range: z.number().int().nonnegative() }),
   // PvP worlds: a village is safe from other players for protectionHours
   // after it is founded; a won attack plunders lootShare of every store.
-  pvp: z.object({ protectionHours: z.number().nonnegative(), lootShare: z.number().min(0).max(1) }),
+  pvp: z.object({
+    protectionHours: z.number().nonnegative(),
+    lootShare: z.number().min(0).max(1),
+    // Notoriety for attacking other players (scheduler/pvp.ts).
+    notoriety: z.object({
+      perAttack: z.number().int().nonnegative(),
+      perRaze: z.number().int().nonnegative(),
+      decayHours: z.number().positive(),
+      marketPerPoint: z.number().nonnegative(),
+      marketMax: z.number().min(0).max(1),
+      merchantsRefusedAt: z.number().int().positive(),
+      hordeLurePerPoint: z.number().nonnegative(),
+    }),
+  }),
   // Army groups: at most maxPerPlayer each, of at most maxUnits troops; the
   // missing are recruited every checkMinutes game minutes (divided by world speed).
   groups: z.object({ maxPerPlayer: z.number().int().positive(), maxUnits: z.number().int().positive(), checkMinutes: z.number().positive() }),

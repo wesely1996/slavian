@@ -115,6 +115,20 @@ describe.skipIf(!TEST_DATABASE_URL)('pvp (postgres)', () => {
     expect(battle.status).toBe('raided');
     const razed = (world.villages as { id: number; ruin: unknown }[]).find((v) => v.id === w.bogdanVillage)!;
     expect(razed.ruin).toBeTruthy();
+    // Notorious: 1 for the attack beaten off, 2 for the raze. Her Markets
+    // give 15% less; the others hear of it.
+    const n = scheduler.data.armies.pvp.notoriety;
+    const vesna = (world.members as { displayName: string; notoriety: number }[]).find((m) => m.displayName === 'Vesna')!;
+    expect(vesna.notoriety).toBe(n.perAttack + n.perRaze);
+    const home = (world.villages as { id: number; bonuses: Record<string, number> }[]).find((v) => v.id === w.vesnaVillage)!;
+    expect(home.bonuses.marketRate).toBeCloseTo(-n.marketPerPoint * 3);
+    const told = (await call('GET', `/v1/worlds/${w.worldId}/notifications`, w.bogdan)).body.notifications as { title: string }[];
+    expect(told.some((t) => /Vesna's notoriety grows to 3/.test(t.title))).toBe(true);
+    // It fades by 1 every decayHours game hours.
+    now = new Date(now.getTime() + (n.decayHours * 3_600_000) / 10 + 1000);
+    await tick(db, now, scheduler);
+    const later = (await call('GET', `/v1/worlds/${w.worldId}`, w.vesna)).body;
+    expect((later.members as { displayName: string; notoriety: number }[]).find((m) => m.displayName === 'Vesna')!.notoriety).toBe(2);
   });
 
   it("doesn't let players attack each other outside a PvP world", async () => {
