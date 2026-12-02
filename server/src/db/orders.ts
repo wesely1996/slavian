@@ -61,3 +61,8 @@ export async function deleteOrder(client: DbClient, villageId: number, id: numbe
 export async function recordOrderRun(client: DbClient, id: number, result: string, at: Date): Promise<void> {
   await client.query('UPDATE standing_orders SET last_result = $2, last_run_at = $3 WHERE id = $1', [id, result, at]);
 }
+
+export async function loadOrder(client: DbClient, id: number): Promise<StoredOrder | null> {
+  const { rows } = await client.query<OrderRow>('SELECT * FROM standing_orders WHERE id = $1', [id]);
+  return rows[0] ? fromRow(rows[0]) : null;
+}

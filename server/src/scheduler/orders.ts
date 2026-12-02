@@ -6,11 +6,14 @@ import { dispatchCaravan } from '../commands/logistics.js';
 import { countVillagesOwned } from '../db/expeditions.js';
 import { effectiveBonuses } from '../db/heroes.js';
 import { notifyWorld } from '../db/notify.js';
-import { listOrders, recordOrderRun } from '../db/orders.js';
+import { deleteOrder, listOrders, loadOrder, recordOrderRun } from '../db/orders.js';
 import type { DbClient } from '../db/pool.js';
 import { loadVillage, saveVillageState, type Village } from '../db/villages.js';
 import { addBought, boughtCount, type World } from '../db/worlds.js';
-import { RuleError } from '../errors.js';
+import { NotFoundError, RuleError } from '../errors.js';
+import { hex } from '../sim/hex.js';
+import { dispatchArmy } from './armies.js';
+import { tell } from './notices.js';
 import { CARAVAN_YARD, caravanCapacity, caravansAt, total } from '../sim/logistics.js';
 import { rebuildTargets, supplyLoad, surplusLoad, trainCount, type StandingOrder } from '../sim/orders.js';
 import { amountsAt, InsufficientResourcesError, mapResources, spend } from '../sim/resources.js';
@@ -48,7 +51,22 @@ async function runOrder(
   state: VillageState,
   spec: StandingOrder,
   at: Date,
-): Promise<{ state: VillageState; result: string }> {
+): Promise<{ state: VillageState; result: string; done?: boolean }> {
+  if (spec.kind === 'build') {
+    // Build when affordable: queued once it can be paid for and the queue
+    // has room (until then queueBuild refuses, and the order waits).
+    const { state: next, queued } = queueBuild(data, state, { plot: spec.plot, ...(spec.building ? { building: spec.building } : {}) }, at, world.speed);
+    await scheduleEvent(client, world.id, queued.completesAt, 'build_complete', {
+      villageId: village.id,
+      plot: queued.plot,
+      building: queued.building,
+      targetLevel: queued.targetLevel,
+    });
+    return { state: next, result: `Queued ${data.buildings.buildings[queued.building]?.name ?? queued.building} level ${queued.targetLevel}`, done: true };
+  }
+  // A march sets out at its time (order_march), not on these rounds.
+  if (spec.kind === 'march') return { state, result: 'Waiting to set out' };
+
   if (spec.kind === 'rebuild') {
     const targets = rebuildTargets(state);
     if (!targets.length) return { state, result: 'Every outpost stands at its best' };
@@ -125,13 +143,16 @@ export async function runOrders(client: DbClient, data: GameData, world: World, 
   let state = completeTraining(village.state, at);
   for (const order of orders) {
     let result: string;
+    let done = false;
     try {
-      ({ state, result } = await runOrder(client, data, world, village, state, order.spec, at));
+      ({ state, result, done = false } = await runOrder(client, data, world, village, state, order.spec, at));
     } catch (error) {
       if (!(error instanceof RuleError) && !(error instanceof InsufficientResourcesError)) throw error;
       result = error instanceof InsufficientResourcesError ? 'Waiting for resources' : `Waiting: ${error.message}`;
     }
-    await recordOrderRun(client, order.id, result, at);
+    // A one-shot order carried out is done.
+    if (done) await deleteOrder(client, village.id, order.id);
+    else await recordOrderRun(client, order.id, result, at);
   }
   await saveVillageState(client, village.id, state);
   await notifyWorld(client, { worldId: world.id, type: 'village', villageId: village.id });
@@ -139,7 +160,45 @@ export async function runOrders(client: DbClient, data: GameData, world: World, 
   return true;
 }
 
+export const marchPayload = z.object({ orderId: z.number().int() });
+
+// A march order's time has come: the army sets out as if sent now (or the
+// player hears why it couldn't); the order is done either way.
+async function setOut(client: DbClient, data: GameData, world: World, orderId: number, at: Date): Promise<void> {
+  const order = await loadOrder(client, orderId);
+  if (!order || order.spec.kind !== 'march') return;
+  await deleteOrder(client, order.villageId, order.id);
+  const village = await loadVillage(client, order.villageId);
+  const a = order.spec.army;
+  try {
+    await dispatchArmy(client, data, world, {
+      homeVillageId: village.id,
+      targetVillageId: a.targetVillageId,
+      targetHex: a.target ? hex(a.target.q, a.target.r) : undefined,
+      units: a.units,
+      orders: a.orders,
+      withHero: a.withHero,
+      generalId: a.generalId,
+      stance: a.stance,
+      returnHome: a.returnHome,
+      crossIce: a.crossIce,
+      grain: a.grain,
+      at,
+    });
+    await tell(client, world, village.ownerAccountId, { kind: 'army', tier: 'digest', title: 'An army set out from {village}', body: 'It marches as you ordered.', vars: { village: village.name } }, at);
+  } catch (error) {
+    if (!(error instanceof RuleError) && !(error instanceof InsufficientResourcesError) && !(error instanceof NotFoundError)) throw error;
+    await tell(client, world, village.ownerAccountId, { kind: 'army', tier: 'push', title: 'An army could not set out from {village}', body: '{reason}', vars: { village: village.name, reason: error.message } }, at);
+  }
+  await notifyWorld(client, { worldId: world.id, type: 'orders' });
+  await notifyWorld(client, { worldId: world.id, type: 'armies' });
+}
+
 export const orderHandlers: HandlerRegistry = {
+  async order_march({ client, data, world }, event) {
+    await setOut(client, data, world, marchPayload.parse(event.payload).orderId, event.dueAt);
+  },
+
   async orders_check({ client, data, world }, event) {
     const { villageId } = ordersPayload.parse(event.payload);
     if (!(await runOrders(client, data, world, villageId, event.dueAt))) return;

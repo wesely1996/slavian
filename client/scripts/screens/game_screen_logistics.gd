@@ -480,7 +480,7 @@ func _order_row(order: Dictionary) -> void:
 	var row := UI.hbox()
 	var info := UI.vbox(2)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.add_child(UI.label(OrderText.describe(order, Game.data.units.units, Game.forts), UI.SMALL_SIZE))
+	info.add_child(UI.label(OrderText.describe(order, Game.data.units.units, Game.forts, Game.data.buildings.buildings), UI.SMALL_SIZE))
 	if order.lastResult != null:
 		info.add_child(UI.label(tr("Last: %s") % order.lastResult, UI.SMALL_SIZE, UI.MUTED))
 	row.add_child(info)
@@ -579,7 +579,8 @@ func _train_order_form(village: Dictionary) -> void:
 
 ## How many standing orders the village keeps, of how many its Hall allows.
 func _orders_count(village: Dictionary) -> void:
-	var have := Game.orders.filter(func(o: Dictionary) -> bool: return int(o.villageId) == int(village.id)).size()
+	# One-shot orders (build when affordable, a march) don't count here.
+	var have := Game.orders.filter(func(o: Dictionary) -> bool: return int(o.villageId) == int(village.id) and not o.kind in ["build", "march"]).size()
 	var most := Rules.orders_limit(Game.data, Rules.hall_level(village))
 	_panel_body.add_child(UI.label(tr("Orders %d/%d · +1 every %s Hall levels") % [have, most, String.num(float(Game.data.orders.hallLevelsPerOrder))], UI.SMALL_SIZE, UI.ERROR if have >= most else UI.MUTED))
 

@@ -761,6 +761,10 @@ const ordersFileSchema = z.object({
   // Supply routes send grain once at least this much is missing.
   supplyMinLoad: z.number().int().positive(),
   surplusShare: z.object({ min: z.number().min(0).max(1), max: z.number().min(0).max(1) }),
+  // One-shot orders (build when affordable, march at a time) a village keeps.
+  oneShotMax: z.number().int().positive(),
+  // A march sets out at most this many real hours ahead.
+  marchMaxHours: z.number().positive(),
 });
 
 const notificationsFileSchema = z.object({

@@ -179,6 +179,7 @@ func _send_troops(village: Dictionary) -> void:
 	if stays:
 		_panel_body.add_child(_return_check(_army_return, ArmyText.return_text(String(body.orders), Game.shipyard_at(cell)), func(on: bool) -> void: _army_return = on))
 	_panel_body.add_child(_ice_check(_army_ice, func(on: bool) -> void: _army_ice = on))
+	_panel_body.add_child(_later_row())
 
 
 ## In a PvP world, another player's village (armies.json pvp).
@@ -484,13 +485,18 @@ func _send_raid(village_id: int, body: Dictionary, route := "raids") -> void:
 
 func _send_army(village_id: int, body: Dictionary) -> void:
 	_status.text = ""
-	var response := await Api.post_json("/v1/villages/%d/armies" % village_id, body)
+	# Later: an order that sends it at the time picked.
+	var later := _army_later
+	var at := _later_at()
+	var response := await Api.post_json("/v1/villages/%d/orders" % village_id, {"kind": "march", "at": TimeUtil.to_iso(at), "army": body}) if later \
+		else await Api.post_json("/v1/villages/%d/armies" % village_id, body)
 	if not response.ok:
 		_status.text = response.error
 		# Refused for troops the screen thought were at home: show what is.
 		_sync_after_command()
 		return
-	_toast(tr("The army is on its way"))
+	_army_later = false
+	_toast(tr("The army sets out at %s") % TimeUtil.local_clock(at - Game.server_now() + Time.get_unix_time_from_system()) if later else tr("The army is on its way"))
 	_army_units.clear()
 	_forget_drafts(["units:", "send:", "escort:"])
 	_send_target = Vector2i.MAX

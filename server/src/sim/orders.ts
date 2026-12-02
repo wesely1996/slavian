@@ -1,6 +1,7 @@
 // Standing orders: what each kind would do now. The scheduler applies it.
-import type { GameData } from '../data/index.js';
 import { RuleError } from '../errors.js';
+import { validateArmy, type ArmyOrders } from './armies.js';
+import type { GameData, Stance } from '../data/index.js';
 import { grainCapacity } from './forts.js';
 import { mapResources, RESOURCE_KINDS, type Resources } from './resources.js';
 import { outpostPlots, type VillageState } from './village.js';
@@ -11,7 +12,33 @@ export type StandingOrder =
   | { kind: 'surplus'; share: number }
   // A supply route: keep the fort or supply point `fortId` stocked to
   // `target` grain, sent by caravan from the order's village.
-  | { kind: 'supply'; fortId: number; target: number };
+  | { kind: 'supply'; fortId: number; target: number }
+  // One-shot: build when affordable. Queues `building` on the empty slot
+  // `plot` (or the plot's next level) once the village can pay and its
+  // queue has room; then it is done.
+  | { kind: 'build'; plot: string; building?: string | undefined }
+  // One-shot: an army that sets out at `at` (ISO time), as if sent then.
+  | { kind: 'march'; at: string; army: MarchArmy };
+
+// An army a march order sends: what sending one takes.
+export interface MarchArmy {
+  targetVillageId: number | null;
+  target?: { q: number; r: number } | undefined;
+  units: Record<string, number>;
+  orders: ArmyOrders;
+  withHero?: boolean | undefined;
+  generalId?: number | undefined;
+  stance?: Stance | undefined;
+  returnHome?: boolean | undefined;
+  crossIce?: boolean | undefined;
+  grain?: number | undefined;
+}
+
+// Orders carried out once and then done (they don't count against the
+// standing orders' limit, but have their own).
+export function isOneShot(order: StandingOrder): boolean {
+  return order.kind === 'build' || order.kind === 'march';
+}
 
 // Standing orders a village may keep: one more every few Hall levels.
 export function ordersLimit(data: GameData, hallLevel: number): number {
@@ -31,6 +58,11 @@ export function validateOrder(data: GameData, order: StandingOrder): StandingOrd
     if (!(order.share >= min && order.share <= max)) {
       throw new RuleError(`Keep between ${Math.round(min * 100)}% and ${Math.round(max * 100)}% of storage`);
     }
+  }
+  if (order.kind === 'build' && !order.plot) throw new RuleError('Say which plot to build on');
+  if (order.kind === 'march') {
+    if (Number.isNaN(Date.parse(order.at))) throw new RuleError('Say when the army sets out');
+    validateArmy(data, order.army.units, order.army.orders);
   }
   if (order.kind === 'supply') {
     const most = Math.max(grainCapacity(data, { kind: 'fort', plots: { storage: { kind: 'storage', level: data.forts.buildings.storage.maxLevel } } }), data.field.supplyPoint.grainCapacity);

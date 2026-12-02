@@ -1446,6 +1446,10 @@ func _on_orders_check(world: Dictionary, event: Dictionary, changed: Array) -> v
 	LocalOrders.on_orders_check(self, world, event, changed)
 
 
+func _on_order_march(world: Dictionary, event: Dictionary, changed: Array) -> void:
+	LocalOrders.on_order_march(self, world, event, changed)
+
+
 func _on_bridge_raised(world: Dictionary, event: Dictionary, changed: Array) -> void:
 	LocalBridgeCommands.on_bridge_raised(self, world, event, changed)
 

@@ -633,6 +633,11 @@ func _building_choice(village: Dictionary, building: String, on_walls: bool) -> 
 	var time := TimeUtil.format_duration(Rules.build_seconds(def, 1, float(Game.world.speed), Rules.hall_speedup(Game.data, hall) * ResearchRules.time_factor(village.get("bonuses", {}), "buildTime")))
 	var cost_line := UI.rich()
 	box.add_child(cost_line)
+	# Can't be paid for (or queued) yet: an order to build it once it can.
+	var later := UI.button(tr("Build when affordable"), func() -> void: _build_when_affordable(village_id, plot, building))
+	later.visible = false
+	later.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	box.add_child(later)
 	var button := UI.primary(tr("Build"), func() -> void: _queue_build(village_id, plot, building))
 	button.custom_minimum_size.x = 120
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -643,6 +648,7 @@ func _building_choice(village: Dictionary, building: String, on_walls: bool) -> 
 		var have := Ledger.amounts_at(home.resources, Game.server_now())
 		var group := Game.my_embers()
 		button.disabled = queue_full or not Ledger.can_afford(have, cost) or group < embers
+		later.visible = button.disabled and group >= embers and not _build_waiting(home, plot)
 		var price := UI.costs(cost, 22, have) + ("  " + UI.embers(embers, 22, group) if embers > 0 else "")
 		return tr("%s · %s") % [price, time] + (tr("  (queue full)") if queue_full else ""))
 	return card
@@ -989,6 +995,11 @@ func _build_row(village: Dictionary, plot: String, building: String, target: int
 		info.add_child(UI.label(note, UI.SMALL_SIZE, UI.MUTED))
 	var cost_line := UI.rich()
 	info.add_child(cost_line)
+	# Can't be paid for (or queued) yet: an order to build it once it can.
+	var later := UI.button(tr("Build when affordable"), func() -> void: _build_when_affordable(village_id, plot, building))
+	later.visible = false
+	later.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	info.add_child(later)
 	row.add_child(info)
 	var button := UI.primary(verb, func() -> void: _queue_build(village_id, plot, building))
 	button.custom_minimum_size.x = 160
@@ -1001,6 +1012,7 @@ func _build_row(village: Dictionary, plot: String, building: String, target: int
 		var have := Ledger.amounts_at(home.resources, Game.server_now())
 		var group := Game.my_embers()
 		button.disabled = queue_full or not Ledger.can_afford(have, cost) or group < embers
+		later.visible = button.disabled and group >= embers and not _build_waiting(home, plot)
 		var price := UI.costs(cost, 30, have) + ("  " + UI.embers(embers, 30, group) if embers > 0 else "")
 		return tr("%s · %s") % [price, time] + (tr("  (queue full)") if queue_full else ""))
 
@@ -1060,6 +1072,28 @@ func _effect_text(village: Dictionary, building: String, level: int) -> String:
 				return tr("%s +%d%%") % [UI.resource_name(kind), roundi(float(effects[key]) * level * 100.0)]
 			return tr("%s +%d%% now, +%d%% at level %d") % [UI.resource_name(kind), roundi(float(effects[key]) * level * 100.0), roundi(float(effects[key]) * (level + 1) * 100.0), level + 1]
 	return ""
+
+
+## Whether a build-when-affordable order already waits for this plot.
+func _build_waiting(village: Dictionary, plot: String) -> bool:
+	return Game.orders_of(int(village.id), "build").any(func(o: Dictionary) -> bool: return o.get("plot") == plot)
+
+
+## An order to build it once the village can pay and its queue has room.
+func _build_when_affordable(village_id: int, plot: String, building: String) -> void:
+	_status.text = ""
+	var spec := {"kind": "build", "plot": plot}
+	if building != "":
+		spec.building = building
+	var response := await Api.post_json("/v1/villages/%d/orders" % village_id, spec)
+	if not response.ok:
+		_status.text = response.error
+		Sound.effect("error")
+		return
+	_toast(tr("It will be built once it can be paid for"))
+	Game.note_server_time(response.data.serverTime)
+	Game.update_village(response.data.village)
+	_sync_after_command()
 
 
 func _queue_build(village_id: int, plot: String, building: String) -> void:

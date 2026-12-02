@@ -44,3 +44,29 @@ static func format_real(seconds: float) -> String:
 ## player's time.
 static func per_real_hour(per_hour: float) -> float:
 	return per_hour * rate
+
+
+## The player's time zone: seconds to add to UTC for their local time.
+static func local_offset_seconds() -> float:
+	return float(Time.get_time_zone_from_system().get("bias", 0)) * 60.0
+
+
+## "07:30": a unix time as the player's local clock shows it.
+static func local_clock(unix: float) -> String:
+	return Time.get_datetime_string_from_unix_time(int(unix + local_offset_seconds()), true).substr(11, 5)
+
+
+## The next time the player's local clock shows `hour`:`minute`, after `now`
+## (unix seconds).
+static func next_local(now: float, hour: int, minute: int) -> float:
+	var local := now + local_offset_seconds()
+	var day_start := floorf(local / 86400.0) * 86400.0
+	var at := day_start + hour * 3600.0 + minute * 60.0
+	if at <= local:
+		at += 86400.0
+	return at - local_offset_seconds()
+
+
+## A unix time as the server writes it: "2026-10-18T11:43:00.000Z".
+static func to_iso(unix: float) -> String:
+	return Time.get_datetime_string_from_unix_time(int(unix)) + ".000Z"

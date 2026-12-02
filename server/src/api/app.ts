@@ -223,13 +223,6 @@ const heroRenameBody = z.object({ name: displayName });
 const generalRecruitBody = z.object({ name: z.string().trim().max(32).optional() });
 const heroQuestBody = z.object({ offer: z.string().min(1).max(40) });
 const emptyBody = z.object({}).default({});
-const orderBody = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('train'), unit: z.string().min(1).max(64), batch: z.number().int(), target: z.number().int() }),
-  z.object({ kind: z.literal('rebuild') }),
-  z.object({ kind: z.literal('surplus'), share: z.number() }),
-  // Keep a fort or supply point topped up to `target` grain from this village.
-  z.object({ kind: z.literal('supply'), fortId: z.number().int().positive(), target: z.number().int() }),
-]);
 const shipyardParams = z.object({ id: z.coerce.number().int().positive(), shipyardId: z.coerce.number().int().positive() });
 const orderParams = z.object({ id: z.coerce.number().int().positive(), orderId: z.coerce.number().int().positive() });
 const minuteOfDay = z.number().int().min(0).max(1439);
@@ -279,6 +272,17 @@ const armyBody = z.object({
   // village's floor for armies).
   grain: z.number().int().min(0).max(100_000_000).optional(),
 });
+const orderBody = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('train'), unit: z.string().min(1).max(64), batch: z.number().int(), target: z.number().int() }),
+  z.object({ kind: z.literal('rebuild') }),
+  z.object({ kind: z.literal('surplus'), share: z.number() }),
+  // Keep a fort or supply point topped up to `target` grain from this village.
+  z.object({ kind: z.literal('supply'), fortId: z.number().int().positive(), target: z.number().int() }),
+  // Build when affordable: a building on an empty slot, or a plot's next level.
+  z.object({ kind: z.literal('build'), plot: z.string().min(1).max(32), building: z.string().min(1).max(64).optional() }),
+  // An army that sets out at a set time.
+  z.object({ kind: z.literal('march'), at: z.string().datetime(), army: armyBody }),
+]);
 // A raid beyond the map's edge on a front's side, `depth` fields deep.
 const raidBody = z.object({
   front: z.enum(['north', 'east', 'south', 'west']),

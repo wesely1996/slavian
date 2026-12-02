@@ -35,7 +35,49 @@ static func validate(data: Dictionary, spec: Dictionary) -> Dictionary:
 			if int(target) < int(data.orders.supplyMinLoad) or int(target) > most:
 				return LocalVillage.rule("Keep between %d and %d grain there" % [int(data.orders.supplyMinLoad), most])
 			return {"kind": "supply", "fortId": int(fort_id), "target": int(target)}
+		"build":
+			var plot: Variant = spec.get("plot")
+			if not plot is String or String(plot).is_empty() or String(plot).length() > 32 or (spec.has("building") and not spec.building is String):
+				return {"error": "Say which plot to build on", "kind": "invalid"}
+			var out := {"kind": "build", "plot": plot}
+			if spec.has("building"):
+				out.building = spec.building
+			return out
+		"march":
+			var army: Variant = spec.get("army")
+			var at: Variant = spec.get("at")
+			if not at is String or not army is Dictionary or not army.get("units") is Dictionary \
+					or not String(army.get("orders", "")) in ["support", "reinforce", "harass", "hold", "clear", "explore", "garrison", "attack", "raze"]:
+				return {"error": "Say when the army sets out, and with whom", "kind": "invalid"}
+			var checked := LocalArmies.validate_army(data, army.units, String(army.orders))
+			if checked.has("error"):
+				return checked
+			return {"kind": "march", "at": at, "army": _march_army(army)}
 	return {"error": "Unknown order", "kind": "invalid"}
+
+
+## The army a march sends, as the server reads it (api armyBody): the keys
+## given, and no target village as null.
+static func _march_army(army: Dictionary) -> Dictionary:
+	var out := {"targetVillageId": army.get("targetVillageId")}
+	if army.get("target") is Dictionary:
+		out.target = {"q": int(army.target.q), "r": int(army.target.r)}
+	out.units = army.units
+	out.orders = army.orders
+	for key in ["withHero", "generalId", "stance", "returnHome", "crossIce", "grain"]:
+		if army.has(key) and army[key] != null:
+			out[key] = army[key]
+	return out
+
+
+## A number as JavaScript writes it: "168", "1.5".
+static func _num(x: float) -> String:
+	return str(int(x)) if x == floorf(x) else str(x)
+
+
+## One-shot orders (build when affordable, a march): carried out once.
+static func one_shot(spec: Dictionary) -> bool:
+	return spec.kind == "build" or spec.kind == "march"
 
 
 ## Standing orders a village may keep (sim/orders.ts ordersLimit).
@@ -100,6 +142,21 @@ static func orders_of(world: Dictionary, village_id: int) -> Array:
 static func _run_order(server: LocalServer, world: Dictionary, village: Dictionary, state: Dictionary, spec: Dictionary, at: int) -> Dictionary:
 	var data := server.data
 	match String(spec.kind):
+		"build":
+			# Build when affordable: queued once it can be paid for and the
+			# queue has room; until then the order waits.
+			var target := {"plot": spec.plot}
+			if spec.get("building") != null:
+				target.building = spec.building
+			var step := LocalVillage.queue_build(data, state, target, at, world.speed)
+			if step.has("error") or step.has("missing"):
+				return step
+			var q: Dictionary = step.queued
+			server.schedule(world, int(q.completesAt), "build_complete", {"villageId": village.id, "plot": q.plot, "building": q.building, "targetLevel": q.targetLevel})
+			return {"state": step.state, "result": "Queued %s level %d" % [data.buildings.buildings.get(q.building, {}).get("name", q.building), int(q.targetLevel)], "done": true}
+		"march":
+			# A march sets out at its time (order_march), not on these rounds.
+			return {"state": state, "result": "Waiting to set out"}
 		"rebuild":
 			var targets := rebuild_targets(state)
 			if targets.is_empty():
@@ -199,6 +256,10 @@ static func run_orders(server: LocalServer, world: Dictionary, village_id: int, 
 		else:
 			state = ran.state
 			result = ran.result
+		# A one-shot order carried out is done.
+		if ran.get("done", false):
+			world.orders.erase(order)
+			continue
 		order.lastResult = result
 		order.lastRunAt = at
 	village.state = state
@@ -221,23 +282,70 @@ static func place(server: LocalServer, world: Dictionary, village: Dictionary, b
 	if spec.has("error"):
 		return spec
 	var existing := orders_of(world, int(village.id))
-	var limit := orders_limit(data, int(village.state.levels.get(LocalVillage.HALL, 0)))
-	if existing.size() >= limit:
-		return LocalVillage.rule("A village keeps at most %d standing orders; a bigger Elder's Hall keeps more" % limit)
+	# One-shot orders have a limit of their own.
+	var is_one := one_shot(spec)
+	var counted := existing.filter(func(o: Dictionary) -> bool: return one_shot(o.spec) == is_one).size()
+	if is_one:
+		if counted >= int(data.orders.oneShotMax):
+			return LocalVillage.rule("A village keeps at most %d orders waiting to be carried out" % int(data.orders.oneShotMax))
+	else:
+		var limit := orders_limit(data, int(village.state.levels.get(LocalVillage.HALL, 0)))
+		if counted >= limit:
+			return LocalVillage.rule("A village keeps at most %d standing orders; a bigger Elder's Hall keeps more" % limit)
+	if spec.kind == "march":
+		var when := LocalTime.parse(String(spec.at))
+		if when <= now:
+			return LocalVillage.rule("Pick a time still to come")
+		if when - now > float(data.orders.marchMaxHours) * 3600000.0:
+			return LocalVillage.rule("An army sets out at most %s hours ahead" % _num(float(data.orders.marchMaxHours)))
+	if spec.kind == "build" and existing.any(func(o: Dictionary) -> bool: return o.spec.kind == "build" and o.spec.plot == spec.plot):
+		return LocalVillage.rule("That plot already has an order waiting; cancel it first")
 	if spec.kind == "supply":
 		var fort := LocalArmies.find_fort(world, int(spec.fortId))
 		if fort.is_empty() or fort.ownerAccountId == null or int(fort.ownerAccountId) != int(village.ownerAccountId):
 			return LocalVillage.rule("No fort or supply point of yours there")
 	for o in existing:
-		if o.spec.kind == spec.kind and (spec.kind != "train" or o.spec.unit == spec.unit) and (spec.kind != "supply" or int(o.spec.fortId) == int(spec.fortId)):
+		if not is_one and o.spec.kind == spec.kind and (spec.kind != "train" or o.spec.unit == spec.unit) and (spec.kind != "supply" or int(o.spec.fortId) == int(spec.fortId)):
 			return LocalVillage.rule("This village already has that order; cancel it first")
 	var order := {"id": world.next.order, "villageId": village.id, "spec": spec, "lastResult": null, "lastRunAt": null, "createdAt": now}
 	world.next.order += 1
 	world.orders.append(order)
+	if spec.kind == "march":
+		server.schedule(world, LocalTime.parse(String(spec.at)), "order_march", {"orderId": order.id})
 	run_orders(server, world, int(village.id), now)
 	if not server.pending(world, "orders_check", {"villageId": village.id}):
 		server.schedule(world, now + _check_ms(data, world.speed), "orders_check", {"villageId": village.id})
+	# (A build order carried out at once is done already.)
+	if not world.orders.has(order):
+		order.lastResult = "Done"
+		order.lastRunAt = now
 	return order
+
+
+## scheduler/orders.ts setOut: a march order's time has come; the army sets
+## out as if sent now (or the player hears why it couldn't).
+static func on_order_march(server: LocalServer, world: Dictionary, event: Dictionary, changed: Array) -> void:
+	var order: Dictionary = {}
+	for o in world.orders:
+		if int(o.id) == int(event.payload.orderId):
+			order = o
+	if order.is_empty() or order.spec.kind != "march":
+		return
+	world.orders.erase(order)
+	var village := server.find_village(world, int(order.villageId))
+	var a: Dictionary = order.spec.army
+	var at := int(event.dueAt)
+	var target: Variant = a.get("target")
+	var sent := LocalArmies.dispatch_army(server, world, {"homeVillageId": village.id, "targetVillageId": a.get("targetVillageId"),
+		"targetHex": Vector2i(int(target.q), int(target.r)) if target is Dictionary else null, "units": a.units, "orders": a.orders,
+		"withHero": a.get("withHero", false), "generalId": a.get("generalId"), "stance": a.get("stance"),
+		"returnHome": a.get("returnHome", false) == true, "crossIce": a.get("crossIce", false) == true, "grain": a.get("grain"), "at": at})
+	if sent.has("error") or sent.has("missing"):
+		var reason: String = sent.get("error", "Not enough resources")
+		LocalInbox.tell(server, world, village.ownerAccountId, {"kind": "army", "tier": "push", "title": "An army could not set out from {village}", "body": "{reason}", "vars": {"village": village.name, "reason": reason}}, at)
+	else:
+		LocalInbox.tell(server, world, village.ownerAccountId, {"kind": "army", "tier": "digest", "title": "An army set out from {village}", "body": "It marches as you ordered.", "vars": {"village": village.name}}, at)
+	changed.append(["world"])
 
 
 static func cancel(world: Dictionary, village: Dictionary, order_id: int) -> Dictionary:
