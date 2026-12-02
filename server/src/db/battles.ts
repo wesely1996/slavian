@@ -62,6 +62,10 @@ export interface BattleSetup {
   fort?: boolean;
   holyCity?: boolean;
   guard?: Record<string, number>;
+  // The Holy City's works: how much better its defenders defend behind its
+  // walls, and what its temple towers struck down before the battle.
+  cityWalls?: number;
+  towersStruck?: Record<string, number>;
   // The walls (and the level of the moat before them) and what is left of them.
   wall?: { level: number; integrity: number; max: number; moat?: number };
   siege?: { engine: string; count: number; readyAt: string };

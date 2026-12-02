@@ -40,9 +40,10 @@ import {
   startRampage,
   type Wave,
 } from '../db/waves.js';
-import { listMembers, type World } from '../db/worlds.js';
+import { getWorld, listMembers, type World } from '../db/worlds.js';
 import { fighters, total } from '../sim/armies.js';
-import { roundMs } from '../sim/battle.js';
+import { roundMs, subtractUnits } from '../sim/battle.js';
+import { cityWallsDefense, guardWithHall, towerStrike } from '../sim/cityWorks.js';
 import {
   campSite,
   decideRaze,
@@ -359,7 +360,15 @@ export async function joinHordeBattle(client: DbClient, data: GameData, world: W
 }
 
 export async function startHolyCityBattle(client: DbClient, data: GameData, world: World, wave: Wave, at: Date): Promise<Battle> {
-  const guard = holyCityGuard(data, wave.index);
+  world = await getWorld(client, world.id);
+  // The guard (more of them with the guard hall); the temple towers strike
+  // the horde before it reaches the walls.
+  const guard = guardWithHall(data, world.cityWorks, holyCityGuard(data, wave.index));
+  const struck = towerStrike(data, world.cityWorks, wave.composition);
+  if (Object.keys(struck).length) {
+    wave = { ...wave, composition: subtractUnits(wave.composition, struck) };
+    await setWaveStrength(client, wave.id, wave.composition);
+  }
   await markBattling(client, wave.id);
   const holders = (await listArmies(client, world.id)).filter(
     (a) => a.targetVillageId === null && a.targetQ === 0 && a.targetR === 0 && a.status === 'stationed',
@@ -372,7 +381,13 @@ export async function startHolyCityBattle(client: DbClient, data: GameData, worl
     villageId: null,
     q: 0,
     r: 0,
-    setup: { holyCity: true, guard, home: { initial: guard } },
+    setup: {
+      holyCity: true,
+      guard,
+      home: { initial: guard },
+      ...(cityWallsDefense(data, world.cityWorks) > 0 ? { cityWalls: cityWallsDefense(data, world.cityWorks) } : {}),
+      ...(Object.keys(struck).length ? { towersStruck: struck } : {}),
+    },
     attackerStance: wave.stance,
     attackerInitial: wave.composition,
     defenderInitial: defenders,
@@ -387,8 +402,10 @@ export async function startHolyCityBattle(client: DbClient, data: GameData, worl
       kind: 'under_attack',
       tier: 'push',
       title: 'A horde is at the Holy City',
-      body: '{enemy} of them against its guard of {defenders}.',
-      vars: { enemy: total(wave.composition), defenders: total(defenders) },
+      body: Object.keys(struck).length
+        ? '{enemy} of them against its guard of {defenders}. The temple towers struck down {struck} before they reached the walls.'
+        : '{enemy} of them against its guard of {defenders}.',
+      vars: { enemy: total(wave.composition), defenders: total(defenders), struck: total(struck) },
     }, at);
   }
   await notifyWorld(client, { worldId: world.id, type: 'battles' });

@@ -288,7 +288,8 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
     choke: !!battle.setup.choke,
     fort: !!battle.setup.fort,
     river: !!battle.setup.river,
-    wagonFort: battle.setup.wagonFort ?? 0,
+    // (The Holy City's walls shelter its defenders as a wagon fort would.)
+    wagonFort: (battle.setup.wagonFort ?? 0) + (battle.setup.cityWalls ?? 0),
   };
   const factorsFor = (stance: Stance) => setupFactors(data, ground, { round, holdersStance: stance, ambushBonus: bonus(bonuses, 'ambush') });
   const factors = factorsFor('balanced');

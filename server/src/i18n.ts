@@ -281,6 +281,10 @@ const SERBIAN: Record<string, string> = {
 	'Command them as your own for {days} day. Everything you do is noted for them.':
 		'Upravljaj njima kao svojim {days} dan. Sve što uradiš je zabeleženo za njih.',
 	'Ritual Night': 'Obredna noć',
+	'{work} level {level} in the Holy City': '{work} nivo {level} u Svetom gradu',
+	'The work is done.': 'Delo je završeno.',
+	"The sacred fire burns higher: the Holy City's Sanctity is {sanctity}.": 'Sveta vatra gori jače: svetost Svetog grada je {sanctity}.',
+	'{enemy} of them against its guard of {defenders}. The temple towers struck down {struck} before they reached the walls.': '{enemy} njih protiv njegove straže od {defenders}. Hramovne kule su oborile {struck} pre nego što su stigli do zidina.',
 	'{god} watches over this run': '{god} bdi nad ovim pohodom',
 	'{blessing}: {story}': '{blessing}: {story}',
 	'The hour of the rite is set': 'Čas obreda je određen',
