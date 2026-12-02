@@ -13,7 +13,8 @@ import type { GameData } from '../data/index.js';
 import { notifyWorld } from '../db/notify.js';
 import type { DbClient, Db } from '../db/pool.js';
 import { cancelScheduledWaves, insertWave, lastWave, ritualWavesLeft } from '../db/waves.js';
-import { getWorld, listMembers, markRitual, markWon, moveRitual, quietWindow, setRitualWatch, type Watch, type World } from '../db/worlds.js';
+import { getWorld, listMembers, markRitual, markWon, moveRitual, quietWindow, setRitualWatch, setRunRecord, type Watch, type World } from '../db/worlds.js';
+import { oathsKept, runGrade } from '../sim/grades.js';
 import { afterQuiet, waveFactor } from '../sim/difficulty.js';
 import { planWave, waveFronts, waveLevel } from '../sim/waves.js';
 import { scheduleEvent, type HandlerRegistry } from './events.js';
@@ -149,8 +150,30 @@ async function sendWatch(client: DbClient, data: GameData, world: World, watch: 
   await notifyWorld(client, { worldId: world.id, type: 'world' });
 }
 
+// The run is over: how it is remembered (sim/grades.ts), its grade and the
+// oaths it kept.
+export async function recordRun(client: DbClient, data: GameData, worldId: number): Promise<void> {
+  const world = await getWorld(client, worldId);
+  if (world.status !== 'won' && world.status !== 'lost') return;
+  const run = {
+    status: world.status,
+    victory: world.victory,
+    speed: world.speed,
+    sanctity: world.sanctity,
+    lowestSanctity: world.lowestSanctity,
+    ritualCalledAt: world.ritualCalledAt,
+    blackMoonAt: world.blackMoonAt,
+    endedAt: world.endedAt ?? new Date(),
+    activeFronts: world.activeFronts,
+    oaths: world.oaths,
+    chronicle: world.chronicle,
+  };
+  await setRunRecord(client, world.id, runGrade(data, run), oathsKept(data, run));
+}
+
 // The Holy City has fallen; `cause` is the front of the horde that took it.
 export async function runLost(client: DbClient, data: GameData, world: World, at: Date, cause: string | null = null): Promise<void> {
+  await recordRun(client, data, world.id);
   await recordRunEnd(client, world.id, at, cause);
   const { title, story } = data.bridge.endings.lost;
   await tellEveryone(client, world, title, story, at);
@@ -184,6 +207,7 @@ export const ritualHandlers: HandlerRegistry = {
     // came first) the lesser.
     const victory = (await worldStagesStanding(client, world.id)) >= data.bridge.stages.length ? 'full' : 'lesser';
     await markWon(client, world.id, event.dueAt, victory);
+    await recordRun(client, data, world.id);
     await recordRunEnd(client, world.id, event.dueAt);
     const { title, story } = victory === 'full' ? data.bridge.endings.won : data.bridge.endings.lesser;
     await tellEveryone(client, world, title, story, event.dueAt);

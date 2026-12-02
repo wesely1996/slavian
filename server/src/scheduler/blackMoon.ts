@@ -2,6 +2,7 @@
 // starts (or, for a run under way, when the server next starts); its omens
 // come as it nears, each darker than the last, and when it rises Ritual
 // Night begins, finished bridge or not.
+import { addMoment } from '../db/chronicle.js';
 import { z } from 'zod';
 import type { GameData } from '../data/index.js';
 import { worldStagesStanding } from '../db/bridges.js';
@@ -55,6 +56,7 @@ export const blackMoonHandlers: HandlerRegistry = {
   async black_moon_rise({ client, data }, event) {
     const world = await getWorld(client, event.worldId);
     if (world.status !== 'running' || world.ritualAt) return;
+    await addMoment(client, world.id, { kind: 'black_moon' }, event.dueAt);
     await callRitualNight(client, data, world, event.dueAt, { blackMoon: true });
   },
 };

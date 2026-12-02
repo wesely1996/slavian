@@ -2581,6 +2581,151 @@ def achievement_sealed():
     return s
 
 
+# --- Run badges: an eagle for each grade, a frame for each title ------------
+
+# Each difficulty title's frame: its shape, its metal and its field.
+BADGE_TITLES = {
+    "baron": ("roundel", "bronze", ("#4a5a6a", "#18202a")),
+    "viscount": ("heater", "iron", ("#2f4a8a", "#0e1830")),
+    "count": ("heater", "gold", ("#9a2a2a", "#300a0a")),
+    "marquess": ("peaked", "gold", ("#5a2a7a", "#1c0a28")),
+    "duke": ("mantled", "gold", ("#a01822", "#2a0408")),
+}
+EAGLE_EDGE = "#e8b83c"
+
+
+def badge_frame(s, shape, rim, field, grey=False):
+    """The title's frame: a roundel, a heater shield, a peaked shield, or a
+    shield on gold rays; `grey` for a run lost (the stamp goes over it)."""
+    r = RIMS[rim]
+    if grey:
+        r = ("#b8b2a8", "#7c766c", "#3c3830")
+        field = ("#5a5650", "#22201c")
+    metal = s.lin([(0, r[0]), (0.5, r[1]), (1, r[2])], 0, 0, 1, 1)
+    face = s.rad([(0, field[0]), (1, field[1])], 0.4, 0.3, 0.8)
+    soft_shadow(s, 66, 122, 44, 6, 0.35)
+    if shape == "roundel":
+        s.circle(64, 64, 58, metal, stroke=INK, sw=3)
+        for i in range(24):
+            a = i * math.pi / 12
+            s.line(64 + math.cos(a) * 52, 64 + math.sin(a) * 52, 64 + math.cos(a) * 57, 64 + math.sin(a) * 57, stroke=r[2], sw=2, opacity=0.6)
+        s.circle(64, 64, 49, face, stroke=INK, sw=2.5)
+        return
+    if shape == "mantled":
+        # Gold rays behind the shield.
+        for i in range(24):
+            a = i * math.pi / 12
+            s.poly([(64, 64), (64 + math.cos(a - 0.11) * 63, 64 + math.sin(a - 0.11) * 63), (64 + math.cos(a + 0.11) * 63, 64 + math.sin(a + 0.11) * 63)], "#e8b83c", stroke="#8a6214", sw=0.8, opacity=0.8)
+    top = "M14,24 L64,6 L114,24" if shape == "peaked" else "M14,12 L114,12"
+    outer = f"{top} L114,62 Q114,106 64,124 Q14,106 14,62 Z"
+    inner = ("M22,28 L64,13 L106,28" if shape == "peaked" else "M22,20 L106,20") + " L106,62 Q106,100 64,115 Q22,100 22,62 Z"
+    s.path(outer, metal, stroke=INK, sw=3)
+    s.path(inner, face, stroke=INK, sw=2.5)
+    if shape == "mantled":
+        # Ermine spots along the top.
+        for x in (34, 50, 64, 78, 94):
+            s.path(f"M{x},26 l-2,5 l2,-1 l2,1 Z", "#f4f1ea", stroke="none", sw=0, opacity=0.8)
+
+
+def eagle_head(s, x, y, facing, white):
+    """An eagle's head at (x, y), its hooked beak to `facing` (-1 left, 1 right)."""
+    f = facing
+    # The head, with a crest of feathers at the back.
+    s.path(f"M{x - 7 * f},{y + 8} Q{x - 10 * f},{y - 2} {x - 9 * f},{y - 6} L{x - 5 * f},{y - 4} L{x - 4 * f},{y - 9} Q{x + 4 * f},{y - 10} {x + 7 * f},{y - 4} L{x + 6 * f},{y + 6} Z",
+           white, stroke=EAGLE_EDGE, sw=2.2)
+    # The hooked beak, gold.
+    s.path(f"M{x + 5 * f},{y - 5} Q{x + 14 * f},{y - 6} {x + 15 * f},{y + 1} Q{x + 15 * f},{y + 5} {x + 12 * f},{y + 6} Q{x + 12 * f},{y + 2} {x + 9 * f},{y + 2} L{x + 6 * f},{y + 3} Z",
+           s.lin([(0, "#fff0a8"), (1, "#c8902a")]), stroke=EDGE, sw=1.4)
+    s.circle(x + 3 * f, y - 3, 1.8, "#2b2118", stroke="none", sw=0)
+    # The tongue, red as on the old arms.
+    s.path(f"M{x + 9 * f},{y + 3} Q{x + 13 * f},{y + 7} {x + 16 * f},{y + 9}", "none", stroke="#c8323c", sw=1.6)
+
+
+def eagle(heads, crowned):
+    """A white eagle displayed, its edges gold: one head or two, crowned."""
+    s = Svg()
+    white = s.lin([(0, "#ffffff"), (0.6, "#ece6da"), (1, "#c2b8a6")], 0, 0, 0, 1)
+    # The wings, feathers fanned out, one on each side.
+    for side in (-1, 1):
+        feathers = [(70, 52), (86, 38), (102, 30), (116, 34), (110, 42), (120, 48), (110, 54), (118, 62), (104, 64), (110, 74), (94, 72), (96, 82), (80, 76), (70, 70)]
+        s.poly([(64 + (x - 64) * side, y) for x, y in feathers], white, stroke=EAGLE_EDGE, sw=2.4)
+        for fx, fy in ((96, 46), (100, 56), (92, 66)):
+            s.line(64 + (78 - 64) * side, 58, 64 + (fx - 64) * side, fy, stroke=EAGLE_EDGE, sw=1.4, opacity=0.7)
+    # The tail, fanned below.
+    s.poly([(56, 84), (50, 104), (58, 100), (64, 108), (70, 100), (78, 104), (72, 84)], white, stroke=EAGLE_EDGE, sw=2.4)
+    # The body and legs.
+    s.ellipse(64, 70, 11, 19, white, stroke=EAGLE_EDGE, sw=2.4)
+    for side in (-1, 1):
+        s.line(64 + 6 * side, 84, 64 + 13 * side, 94, stroke=EAGLE_EDGE, sw=3)
+        s.path(f"M{64 + 10 * side},94 l{4 * side},4 M{64 + 13 * side},94 l{2 * side},5 M{64 + 13 * side},94 l{6 * side},2", "none", stroke=EAGLE_EDGE, sw=1.8)
+    if heads == 1:
+        s.path("M58,56 Q58,46 64,42 Q70,46 70,56 Z", white, stroke=EAGLE_EDGE, sw=2.2)
+        eagle_head(s, 62, 38, -1, white)
+    else:
+        s.path("M56,56 Q52,44 50,40 L58,38 Q62,46 64,50 Q66,46 70,38 L78,40 Q76,44 72,56 Z", white, stroke=EAGLE_EDGE, sw=2.2)
+        eagle_head(s, 50, 36, -1, white)
+        eagle_head(s, 78, 36, 1, white)
+    if crowned:
+        gold = s.lin([(0, "#fff0a8"), (0.5, "#e2b53c"), (1, "#8a6214")], 0, 0, 0, 1)
+        s.path("M48,26 L46,10 L54,18 L59,6 L64,16 L69,6 L74,18 L82,10 L80,26 Z", gold, stroke=EDGE, sw=1.8)
+        s.rect(47, 24, 34, 6, gold, stroke=EDGE, sw=1.6, rx=2)
+        for x, c in ((55, "#c8323c"), (64, "#3a7ad0"), (73, "#c8323c")):
+            s.circle(x, 27, 1.8, c, stroke="none", sw=0)
+    return s
+
+
+def red_stamp():
+    """A run lost: a red ink stamp, its bridge broken."""
+    s = Svg()
+    ink = "#b3201c"
+    s.circle(64, 64, 40, "none", stroke=ink, sw=6, opacity=0.9)
+    s.circle(64, 64, 32, "none", stroke=ink, sw=2.5, opacity=0.9)
+    # A bridge's arch, broken in the middle.
+    s.path("M38,76 Q44,52 60,50", "none", stroke=ink, sw=5, opacity=0.9)
+    s.path("M68,50 Q84,52 90,76", "none", stroke=ink, sw=5, opacity=0.9)
+    s.line(34, 78, 58, 78, stroke=ink, sw=5, opacity=0.9)
+    s.line(70, 78, 94, 78, stroke=ink, sw=5, opacity=0.9)
+    s.path("M60,44 L64,56 L60,62 L66,74", "none", stroke=ink, sw=3, opacity=0.9)
+    return s
+
+
+def badge(title, grade):
+    """A run's badge: its title's frame; lost (0), a red stamp over it grey;
+    won, an eagle: one head (1), two (2), two crowned (3)."""
+    shape, rim, field = BADGE_TITLES[title]
+    s = Svg()
+    badge_frame(s, shape, rim, field, grey=grade == 0)
+    if grade == 0:
+        s.embed(red_stamp(), 8, 8, 0.875)
+    else:
+        s.embed(eagle(1 if grade == 1 else 2, grade == 3), 18, 22, 0.72)
+    s.path("M28,34 Q40,16 66,14", "none", stroke="#ffffff", sw=3, opacity=0.22)
+    return s
+
+
+def badge_swords(count):
+    """The oaths kept: a sword in the eagle's talons for each (laid over a
+    badge), the grip in the talon, the blade raised outward."""
+    s = Svg()
+    # The eagle's talons where it sits on a badge (eagle at 18,22 x0.72).
+    talons = [(54, 90, -1), (74, 90, 1)] if count == 2 else [(54, 90, -1)]
+    for x, y, side in talons:
+        tip = (x + 28 * side, y - 44)
+        pommel = (x - 5 * side, y + 9)
+        s.line(pommel[0], pommel[1], tip[0], tip[1], stroke=EDGE, sw=6.5)
+        s.line(x, y, tip[0], tip[1], stroke="#e4e8ee", sw=4)
+        s.line(x + 4 * side, y - 6, tip[0] - 2 * side, tip[1] + 3, stroke="#8c949e", sw=1.2)
+        # The cross-guard just above the talon, and the pommel below it.
+        gx, gy = x + 4 * side, y - 5
+        dx, dy = 44, 28 * side
+        n = math.hypot(dx, dy)
+        dx, dy = dx / n * 8, dy / n * 8
+        s.line(gx - dx, gy - dy, gx + dx, gy + dy, stroke=EDGE, sw=5.5)
+        s.line(gx - dx, gy - dy, gx + dx, gy + dy, stroke=EAGLE_EDGE, sw=3.2)
+        s.circle(pommel[0], pommel[1], 3.6, s.lin([(0, "#fff0a8"), (1, "#a8772a")]), stroke=EDGE, sw=1.4)
+    return s
+
+
 def assets():
     out = {}
     for kind, make in FEATURES.items():
@@ -2653,6 +2798,12 @@ def assets():
     # The Shrine, after everything else (gradient ids above stay as they were).
     for stage in (1, 2, 3):
         out[f"building/shrine_{stage}"] = building("shrine", stage)
+    # The runs' badges, after everything else (gradient ids above stay as they were).
+    for title in BADGE_TITLES:
+        for grade in range(4):
+            out[f"badge/{title}_{grade}"] = badge(title, grade)
+    for count in (1, 2):
+        out[f"badge/swords_{count}"] = badge_swords(count)
     return out
 
 

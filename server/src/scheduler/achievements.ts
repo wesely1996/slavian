@@ -1,5 +1,6 @@
 // Achievements (data/achievements.json): earned once per player per run,
 // where the game's moments happen, and told with a push notice.
+import { addTally } from '../db/chronicle.js';
 import { onboardingStep } from './onboarding.js';
 import type { Achievement, GameData, OnboardingStep } from '../data/index.js';
 import { hasAchievement, insertAchievement } from '../db/achievements.js';
@@ -15,6 +16,8 @@ const QUEST_STEPS: Partial<Record<Achievement, OnboardingStep>> = { first_defens
 
 export async function achieve(client: DbClient, data: GameData, world: World, accountId: number | null, achievement: Achievement, at: Date): Promise<void> {
   if (accountId === null) return;
+  // Every one counts in the player's tally for the run's epilogue.
+  await addTally(client, world.id, accountId, achievement);
   // Some are steps of the getting-started quests too.
   const step = QUEST_STEPS[achievement];
   if (step) await onboardingStep(client, data, world, accountId, step, at);

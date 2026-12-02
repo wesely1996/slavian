@@ -28,6 +28,8 @@ const MAX_WORLDS := 3
 const PAGE_TITLES := {
 	"achievements":
 		"Achievements",  # tr
+	"chronicle":
+		"Chronicle",  # tr
 	"play":
 		"Play",  # tr
 	"solo":
@@ -310,6 +312,7 @@ func _render(page: String) -> void:
 		"account": _account_page()
 		"help": _help_page()
 		"achievements": _achievements_page()
+		"chronicle": _chronicle_page()
 		"credits": _credits_page()
 
 
@@ -341,7 +344,7 @@ func _home_page() -> void:
 	# Signed in: the account's achievements, from every run.
 	_sync_achievements()
 	# Help opens on how a run goes, Support us on the server costs.
-	for entry in [[tr("Achievements"), "achievements", "achievement/victory", ""], [tr("Settings"), "settings", "icon/settings", ""], [tr("Help"), "help", "icon/help", "run"], [tr("Support us"), "help", "icon/coin", "support"]]:
+	for entry in [[tr("Achievements"), "achievements", "achievement/victory", ""], [tr("Chronicle"), "chronicle", "badge/count_3", ""], [tr("Settings"), "settings", "icon/settings", ""], [tr("Help"), "help", "icon/help", "run"], [tr("Support us"), "help", "icon/coin", "support"]]:
 		var page: String = entry[1]
 		var side: String = entry[3]
 		var door := UI.button(entry[0], func() -> void:
@@ -386,6 +389,50 @@ func _achievements_page() -> void:
 			var runs: int = maxi(int(entry.get("times", 0)), entry.get("worlds", []).size())
 			var first := String(entry.get("at", "")).substr(0, 10)
 			info.add_child(UI.label((tr("First earned %s") % first if first != "" else tr("Earned")) + (" · " + tr("in %d runs") % runs if runs > 1 else ""), UI.SMALL_SIZE, UI.GOOD))
+		row.add_child(info)
+		_content.add_child(row)
+
+
+# --- Chronicle -----------------------------------------------------------------
+
+## The runs the account has finished, newest first, each with its badge:
+## its title's frame, its grade's eagle (or a red stamp), its oaths' swords.
+func _chronicle_page() -> void:
+	if not Session.is_logged_in():
+		_content.add_child(UI.label(tr("Sign in to keep the chronicle of your runs."), UI.SMALL_SIZE, UI.MUTED))
+		return
+	var waiting := UI.label(tr("Loading…"), UI.SMALL_SIZE, UI.MUTED)
+	_content.add_child(waiting)
+	var response := await Api.get_json("/v1/me/runs")
+	if not is_instance_valid(waiting):
+		return
+	waiting.queue_free()
+	if not response.ok:
+		_content.add_child(UI.label(response.error, UI.SMALL_SIZE, UI.ERROR))
+		return
+	var runs: Array = response.data.get("runs", [])
+	if runs.is_empty():
+		_content.add_child(UI.label(tr("No run finished yet. Every run you finish is kept here, with its badge."), UI.SMALL_SIZE, UI.MUTED))
+		return
+	var data := _pick_data()
+	for run in runs:
+		var grade := RunText.grade_of(run)
+		var kept: Array = run.get("oathsKept", [])
+		var row := UI.hbox(12)
+		row.add_child(RunBadge.make(String(run.difficulty), grade, kept.size(), 80.0))
+		var info := UI.vbox(2)
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.add_child(UI.label(String(run.name), 0, UiTheme.GOLD if grade > 0 else UI.ERROR))
+		var title := tr(GroupText.DIFFICULTY_LABELS[maxi(0, GroupText.DIFFICULTIES.find(run.difficulty))])
+		var ended := String(run.get("endedAt", "")).substr(0, 10)
+		info.add_child(UI.label("%s · %s" % [title, ended], UI.SMALL_SIZE, UI.MUTED))
+		if data.has("bridge"):
+			var line := UI.label(RunText.grade_line(data, grade), UI.SMALL_SIZE, UI.GOOD if grade > 0 else UI.ERROR)
+			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			info.add_child(line)
+			var oaths: Array = run.get("oaths", [])
+			if not oaths.is_empty():
+				info.add_child(UI.label(", ".join(RunText.oath_lines(data, oaths, kept)), UI.SMALL_SIZE, UI.MUTED))
 		row.add_child(info)
 		_content.add_child(row)
 
@@ -506,11 +553,13 @@ func _solo_form() -> void:
 	row.add_child(_form_options("difficulty", GroupText.DIFFICULTY_LABELS.map(tr), 0))
 	row.add_child(UI.info(GroupText.difficulty_info(BundledData.load_data())))
 	_content.add_child(row)
+	_oath_picker(BundledData.load_data())
 	_choice_buttons(BundledData.load_data())
 	var start := UI.primary(tr("Start a solo world"), func() -> void:
 		_start_solo({"name": world_name.text.strip_edges() if world_name.text.strip_edges() != "" else tr("A solo world"),
 			"solo": true, "speed": SPEEDS[int(_form.get("speed", 0))],
-			"difficulty": GroupText.DIFFICULTIES[int(_form.get("difficulty", 0))], "hero": _choice.hero, "clan": _choice.clan}), "icon/play")
+			"difficulty": GroupText.DIFFICULTIES[int(_form.get("difficulty", 0))], "hero": _choice.hero, "clan": _choice.clan,
+			"oaths": _form.get("oaths", [])}), "icon/play")
 	_needs_choices(start)
 	_content.add_child(start)
 
@@ -530,6 +579,35 @@ func _form_options(key: String, items: Array, default: int) -> OptionButton:
 	pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pick.item_selected.connect(func(i: int) -> void: _form[key] = i)
 	return pick
+
+
+## The oaths to swear for the run (data/bridge.json oaths), at most
+## maxOaths: each kept by a run won puts a sword in its eagle's talons.
+func _oath_picker(data: Dictionary) -> void:
+	var rules: Dictionary = data.bridge.get("oaths", {})
+	if rules.is_empty():
+		return
+	var chosen: Array = _form.get("oaths", [])
+	_form["oaths"] = chosen
+	_content.add_child(UI.with_info(UI.label(tr("Oaths (up to %d)") % int(rules.maxOaths), UI.SMALL_SIZE, UI.MUTED),
+		tr("Swear to a harder run: each oath kept by a run won puts a sword in its eagle's talons. A broken oath costs nothing but the sword.")))
+	var boxes: Array[CheckBox] = []
+	for oath in rules.list:
+		var box := CheckBox.new()
+		box.text = tr(rules.list[oath].name)
+		box.tooltip_text = tr(rules.list[oath].description)
+		box.button_pressed = oath in chosen
+		box.toggled.connect(func(on: bool) -> void:
+			if on and not oath in chosen:
+				chosen.append(oath)
+			elif not on:
+				chosen.erase(oath)
+			for other in boxes:
+				other.disabled = not other.button_pressed and chosen.size() >= int(rules.maxOaths))
+		boxes.append(box)
+		_content.add_child(box)
+	for box in boxes:
+		box.disabled = not box.button_pressed and chosen.size() >= int(rules.maxOaths)
 
 
 ## A world starts with a hero and a clan: until both are chosen, its button
@@ -636,6 +714,7 @@ func _friends_form() -> void:
 	pvp_row.add_child(_form_options("pvp", [tr("Co-op: no attacks between players"), tr("PvP: players may attack each other")], 0))
 	pvp_row.add_child(UI.info(tr("In a PvP world any player may send an army to plunder or raze another player's village. A village is safe for %d game hours after it is founded. Armies help only their own player's villages; caravans still go anywhere.") % int(BundledData.load_data().armies.pvp.protectionHours)))
 	_content.add_child(pvp_row)
+	_oath_picker(BundledData.load_data())
 	if not await _choices_with_data():
 		return
 	var create := UI.primary(tr("Create world"), func() -> void:
@@ -705,7 +784,7 @@ func _login_with_code(code: String) -> void:
 
 
 func _create_world(world_name: String, max_players: int, speed: int, difficulty := "baron", pvp := false) -> void:
-	var response := await Api.post_json("/v1/worlds", {"name": world_name, "maxPlayers": max_players, "speed": speed, "difficulty": difficulty, "pvp": pvp})
+	var response := await Api.post_json("/v1/worlds", {"name": world_name, "maxPlayers": max_players, "speed": speed, "difficulty": difficulty, "pvp": pvp, "oaths": _form.get("oaths", [])})
 	_handle_world_response(await _with_choices(response))
 
 
@@ -1234,6 +1313,9 @@ func _lobby_page() -> void:
 		var clan := " · %s" % ClanText.title(Game.data, member.get("clan")) if not Game.data.is_empty() else ""
 		var hero := " · %s" % tr(HeroText.roster(Game.data, member.get("heroKind")).get("name", "")) if member.get("heroKind") != null and not Game.data.is_empty() else ""
 		_content.add_child(UI.label("• %s%s%s%s" % [member.displayName, host, clan, hero]))
+	var sworn: Array = world.get("oaths", [])
+	if not sworn.is_empty():
+		_content.add_child(UI.label(tr("Oaths: %s") % ", ".join(RunText.oath_lines(_pick_data(), sworn, null)), UI.SMALL_SIZE, UI.MUTED))
 	if int(world.hostAccountId) == int(Session.account.id):
 		_content.add_child(UI.primary(tr("Start the world"), func() -> void: _start_world(int(world.id)), "icon/play"))
 	else:

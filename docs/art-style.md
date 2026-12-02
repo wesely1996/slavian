@@ -282,6 +282,23 @@ measured outline: after changing one, run
 `python3 tools/art/generate.py --measure-charges` and copy the result into
 `CHARGE_BOX`.
 
+## Run badges
+
+A finished run's badge (`badge/<title>_<grade>`, drawn by
+`tools/art/generate.py`) is its difficulty title's frame with a mark for
+its grade ([page 14](mechanics/14-bridge-and-endgame.md#how-a-run-is-remembered)):
+
+- **Frames.** Baron: a bronze roundel on slate. Viscount: a silver heater
+  shield on blue. Count: a gold shield on crimson. Marquess: a gold peaked
+  shield on purple. Duke: a gold shield on deep red, ermine along its top,
+  on a gold sunburst.
+- **Marks.** Grade 0 is a red ink stamp (a broken bridge arch) over the
+  frame turned grey. Grades 1 to 3 are a white eagle with gold edges, a
+  gold hooked beak and a red tongue, as on the old arms: one head, two
+  heads, two heads under a jewelled crown.
+- **Oaths.** `badge/swords_1` and `badge/swords_2` are laid over a badge:
+  a sword gripped in a talon, the blade raised outward, for each oath kept.
+
 ## Replacing a piece of art
 
 `client/art/art.json` maps every art id to a file:

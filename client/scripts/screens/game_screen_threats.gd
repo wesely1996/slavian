@@ -239,15 +239,51 @@ func _run_panel() -> void:
 	if ending.is_empty():
 		return
 	var won: bool = Game.world.status == "won"
-	_panel_body.add_child(UI.label(tr(ending.title), UI.HEADING_SIZE, UI.ACCENT if won else UI.ERROR))
+	# The run's badge: its title's frame, its grade's eagle, a sword for each oath kept.
+	var grade := RunText.grade_of(Game.world)
+	var kept: Variant = Game.world.get("oathsKept")
+	var head := UI.hbox(12)
+	head.add_child(RunBadge.make(String(Game.world.get("difficulty", "baron")), grade, (kept as Array).size() if kept is Array else 0, 112.0))
+	var words := UI.vbox(4)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_child(UI.label(tr(ending.title), UI.HEADING_SIZE, UI.ACCENT if won else UI.ERROR))
+	var grade_label := UI.label(RunText.grade_line(Game.data, grade), UI.SMALL_SIZE, UI.GOOD if grade > 0 else UI.ERROR)
+	grade_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.add_child(grade_label)
+	head.add_child(words)
+	_panel_body.add_child(head)
 	_panel_body.add_child(UI.label(tr(ending.story), UI.SMALL_SIZE, UI.MUTED))
+	var oaths: Array = Game.world.get("oaths", [])
+	if not oaths.is_empty():
+		_panel_body.add_child(UI.label(tr("Oaths"), UI.HEADING_SIZE))
+		for line in RunText.oath_lines(Game.data, oaths, kept):
+			_panel_body.add_child(UI.label(line, UI.SMALL_SIZE))
 	var run: Variant = Game.world.get("run")
 	if run is Dictionary:
 		for line in RunText.stats(run, float(Game.world.speed)):
 			_panel_body.add_child(UI.label(line, UI.SMALL_SIZE))
+		# The chronicle: what happened, in order.
+		var names := {}
+		for member in Game.world.get("members", []):
+			names[int(member.accountId)] = String(member.displayName)
+		var moments := PackedStringArray()
+		for moment in Game.world.get("chronicle", []):
+			var line := RunText.moment_line(moment, names)
+			if line != "":
+				moments.append(line)
+		if not moments.is_empty():
+			_panel_body.add_child(UI.label(tr("The chronicle"), UI.HEADING_SIZE))
+			for line in moments:
+				_panel_body.add_child(UI.label("· " + line, UI.SMALL_SIZE))
 		_panel_body.add_child(UI.label(tr("The group"), UI.HEADING_SIZE))
+		var tallies := {}
+		for member in Game.world.get("members", []):
+			tallies[int(member.accountId)] = member.get("tally", {})
 		for member in run.members:
 			_panel_body.add_child(UI.label(RunText.member_line(member), UI.SMALL_SIZE))
+			var deeds := RunText.tally_line(tallies.get(int(member.accountId), {}))
+			if deeds != "":
+				_panel_body.add_child(UI.label("   " + deeds, UI.SMALL_SIZE, UI.MUTED))
 	var row := UI.hbox(8)
 	row.add_child(UI.info(tr("The world stays open to look around, but nothing more can be done in it.")))
 	var look := UI.button(tr("Look at the map"), func() -> void:
@@ -337,6 +373,9 @@ func _hordes_tab() -> void:
 		if not omen.is_empty():
 			_panel_body.add_child(UI.label("%s: %s" % [tr(omen.title), tr(omen.body)], UI.SMALL_SIZE, UI.MUTED))
 	_panel_body.add_child(UI.label(tr("The Holy City: %s") % HordeText.sanctity(Game.world, Game.data), UI.SMALL_SIZE, UI.MUTED))
+	var sworn: Array = Game.world.get("oaths", [])
+	if not sworn.is_empty() and not RunText.is_over(Game.world):
+		_panel_body.add_child(UI.with_info(UI.label(tr("Oaths: %s") % ", ".join(RunText.oath_lines(Game.data, sworn, null)), UI.SMALL_SIZE, UI.MUTED), tr("Each oath kept by a run won puts a sword in its eagle's talons.")))
 	var patron := RunText.patron_line(Game.data, Game.world)
 	if patron != "":
 		var def: Dictionary = Game.data.events.blessings.patrons[Game.world.patron]

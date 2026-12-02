@@ -2047,6 +2047,70 @@ msgstr[1] ""
 msgid ", %d lost"
 msgstr ""
 
+#: client/scripts/game/run_text.gd:182
+msgid "Day %s: %s raised"
+msgstr ""
+
+#: client/scripts/game/run_text.gd:184
+msgid "%s was razed"
+msgstr ""
+
+#: client/scripts/game/run_text.gd:186
+msgid "%s sacked the %s's stronghold"
+msgstr ""
+
+#: client/scripts/game/run_text.gd:186
+msgid "The group"
+msgstr ""
+
+#: client/scripts/game/run_text.gd:188
+msgid "%s fell"
+msgstr ""
+
+#: client/scripts/game/run_text.gd:190
+msgid "The Avatar of Černobog rose"
+msgstr ""
+
+#: client/scripts/game/run_text.gd:192
+msgid "The Avatar of Černobog was slain"
+msgstr ""
+
+#: client/scripts/game/run_text.gd:194
+msgid "The Leshen was felled"
+msgstr ""
+
+#: client/scripts/game/run_text.gd:196
+msgid "The Black Moon rose"
+msgstr ""
+
+#: client/scripts/game/run_text.gd:206
+msgid "%d horde held"
+msgid_plural "%d hordes held"
+msgstr[0] ""
+msgstr[1] ""
+
+#: client/scripts/game/run_text.gd:209
+msgid "%d stronghold sacked"
+msgid_plural "%d strongholds sacked"
+msgstr[0] ""
+msgstr[1] ""
+
+#: client/scripts/game/run_text.gd:212
+msgid "%d camp cleared"
+msgid_plural "%d camps cleared"
+msgstr[0] ""
+msgstr[1] ""
+
+#: client/scripts/game/run_text.gd:215
+msgid "%d site explored"
+msgid_plural "%d sites explored"
+msgstr[0] ""
+msgstr[1] ""
+
+#: client/scripts/game/run_text.gd:218
+msgid "%d sent to the vault"
+msgstr ""
+
 #: client/scripts/game/scout_text.gd:8
 msgid "The horde had already scattered."
 msgstr ""
@@ -5011,291 +5075,303 @@ msgstr ""
 msgid "Choose %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:248
-msgid "The group"
-msgstr ""
-
-#: client/scripts/screens/game_screen_threats.gd:252
-msgid "The world stays open to look around, but nothing more can be done in it."
-msgstr ""
-
-#: client/scripts/screens/game_screen_threats.gd:253
-msgid "Look at the map"
-msgstr ""
-
 #: client/scripts/screens/game_screen_threats.gd:258
-msgid "Back to worlds"
+msgid "Oaths"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:267
-msgid "%s · see how the run went"
-msgstr ""
-
-#: client/scripts/screens/game_screen_threats.gd:273
-msgid "No threats known"
-msgstr ""
-
-#: client/scripts/screens/game_screen_threats.gd:277
-msgid "%s is burning, %s left"
-msgstr ""
-
-#: client/scripts/screens/game_screen_threats.gd:280
-msgid "A horde reaches %s in %s"
-msgstr ""
-
-#: client/scripts/screens/game_screen_threats.gd:285
-msgid "Battle at %s, round %d"
+#: client/scripts/screens/game_screen_threats.gd:275
+msgid "The chronicle"
 msgstr ""
 
 #: client/scripts/screens/game_screen_threats.gd:288
-msgid "Horde at %s"
+msgid "The world stays open to look around, but nothing more can be done in it."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:293
-msgid "Horde from the %s (%s) · sets out in %s"
+#: client/scripts/screens/game_screen_threats.gd:289
+msgid "Look at the map"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:295
-msgid " → %s"
+#: client/scripts/screens/game_screen_threats.gd:294
+msgid "Back to worlds"
+msgstr ""
+
+#: client/scripts/screens/game_screen_threats.gd:303
+msgid "%s · see how the run went"
 msgstr ""
 
 #: client/scripts/screens/game_screen_threats.gd:309
-msgid "Events"
+msgid "No threats known"
 msgstr ""
 
 #: client/scripts/screens/game_screen_threats.gd:313
-msgid "Enemy leaders"
+msgid "%s is burning, %s left"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:314
-msgid "Battle reports"
-msgstr ""
-
-#: client/scripts/screens/game_screen_threats.gd:315
-msgid "Camps and fronts"
-msgstr ""
-
-#: client/scripts/screens/game_screen_threats.gd:317
-msgid "Your group"
+#: client/scripts/screens/game_screen_threats.gd:316
+msgid "A horde reaches %s in %s"
 msgstr ""
 
 #: client/scripts/screens/game_screen_threats.gd:321
-msgid "World settings"
+msgid "Battle at %s, round %d"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:336
-msgid "Ritual Night begins when the Black Moon rises, whether or not the Ritual Arch stands. Each stage still missing makes its hordes %d%% bigger, and a city that holds without the Arch wins only the lesser victory."
+#: client/scripts/screens/game_screen_threats.gd:324
+msgid "Horde at %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:339
-msgid "The Holy City: %s"
+#: client/scripts/screens/game_screen_threats.gd:329
+msgid "Horde from the %s (%s) · sets out in %s"
+msgstr ""
+
+#: client/scripts/screens/game_screen_threats.gd:331
+msgid " → %s"
 msgstr ""
 
 #: client/scripts/screens/game_screen_threats.gd:345
+msgid "Events"
+msgstr ""
+
+#: client/scripts/screens/game_screen_threats.gd:349
+msgid "Enemy leaders"
+msgstr ""
+
+#: client/scripts/screens/game_screen_threats.gd:350
+msgid "Battle reports"
+msgstr ""
+
+#: client/scripts/screens/game_screen_threats.gd:351
+msgid "Camps and fronts"
+msgstr ""
+
+#: client/scripts/screens/game_screen_threats.gd:353
+msgid "Your group"
+msgstr ""
+
+#: client/scripts/screens/game_screen_threats.gd:357
+msgid "World settings"
+msgstr ""
+
+#: client/scripts/screens/game_screen_threats.gd:372
+msgid "Ritual Night begins when the Black Moon rises, whether or not the Ritual Arch stands. Each stage still missing makes its hordes %d%% bigger, and a city that holds without the Arch wins only the lesser victory."
+msgstr ""
+
+#: client/scripts/screens/game_screen_threats.gd:375
+msgid "The Holy City: %s"
+msgstr ""
+
+#: client/scripts/screens/game_screen_threats.gd:378
+msgid "Oaths: %s"
+msgstr ""
+
+#: client/scripts/screens/game_screen_threats.gd:378
+msgid "Each oath kept by a run won puts a sword in its eagle's talons."
+msgstr ""
+
+#: client/scripts/screens/game_screen_threats.gd:384
 msgid "No waves announced."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:360
+#: client/scripts/screens/game_screen_threats.gd:399
 msgid " · in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:367
+#: client/scripts/screens/game_screen_threats.gd:406
 msgid "%s (in %s)"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:373
+#: client/scripts/screens/game_screen_threats.gd:412
 msgid "Begin at"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:377
+#: client/scripts/screens/game_screen_threats.gd:416
 msgid "Choose when the night begins, so the group can be there: everyone is told."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:395
+#: client/scripts/screens/game_screen_threats.gd:434
 msgid "Every day something rises on the map near a village: captives to free, a forbidding ruin to search, a shipyard to pay for and defend. Each brings a bounty; one left undone makes the next horde hate you more."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:398
+#: client/scripts/screens/game_screen_threats.gd:437
 msgid "No events on the map now."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:422
+#: client/scripts/screens/game_screen_threats.gd:461
 msgid "Show on map"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:435
+#: client/scripts/screens/game_screen_threats.gd:474
 msgid "No battles fought yet."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:444
+#: client/scripts/screens/game_screen_threats.gd:483
 msgid "%s horde, %d rounds"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:454
+#: client/scripts/screens/game_screen_threats.gd:493
 msgid "Help came from %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:464
+#: client/scripts/screens/game_screen_threats.gd:503
 msgid "Fronts"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:474
+#: client/scripts/screens/game_screen_threats.gd:513
 msgid "Camps and lairs"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:476
+#: client/scripts/screens/game_screen_threats.gd:515
 msgid "%s at (%d, %d)"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:478
+#: client/scripts/screens/game_screen_threats.gd:517
 msgid "Outposts burned"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:486
+#: client/scripts/screens/game_screen_threats.gd:525
 msgid "%s difficulty"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:493
+#: client/scripts/screens/game_screen_threats.gd:532
 msgid "Peaceful hours"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:494
+#: client/scripts/screens/game_screen_threats.gd:533
 msgid "No horde arrives in these hours: one that would waits outside until they end. Set them to when you sleep."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:499
+#: client/scripts/screens/game_screen_threats.gd:538
 msgid "The host sets them."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:527
+#: client/scripts/screens/game_screen_threats.gd:566
 msgid "Leave"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:529
+#: client/scripts/screens/game_screen_threats.gd:568
 msgid "Back to the menu"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:532
+#: client/scripts/screens/game_screen_threats.gd:571
 msgid "Sure? Quit this world"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:532
+#: client/scripts/screens/game_screen_threats.gd:571
 msgid "Quit this world"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:540
+#: client/scripts/screens/game_screen_threats.gd:579
 msgid "Tap again to delete this solo world."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:541
+#: client/scripts/screens/game_screen_threats.gd:580
 msgid "Tap again to quit. You're the last one here, so the world closes."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:542
+#: client/scripts/screens/game_screen_threats.gd:581
 msgid "Tap again to quit. Your villages go to your teammates, and you can't come back."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:577
+#: client/scripts/screens/game_screen_threats.gd:616
 msgid "%s · %s front"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:587
+#: client/scripts/screens/game_screen_threats.gd:626
 msgid "Fallen: %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:603
+#: client/scripts/screens/game_screen_threats.gd:642
 msgid "The Avatar of Černobog"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:605
+#: client/scripts/screens/game_screen_threats.gd:644
 msgid "The Leshen, the wrath of nature"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:606
+#: client/scripts/screens/game_screen_threats.gd:645
 msgid "Woken by a burnt forest, he marches with beasts of the North on the nearest village, razes every village he beats and turns on the Holy City only when none is left. Fell his whole host for a great bounty and a Svarog's Ember, though the North will hate you for it."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:612
+#: client/scripts/screens/game_screen_threats.gd:651
 msgid "Raiders of the bridge · %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:615
+#: client/scripts/screens/game_screen_threats.gd:654
 msgid "A band of horde %d · %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:617
+#: client/scripts/screens/game_screen_threats.gd:656
 msgid "Wave %d · %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:619
+#: client/scripts/screens/game_screen_threats.gd:658
 msgid " · composition unknown"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:624
+#: client/scripts/screens/game_screen_threats.gd:663
 msgid "%s front · %s threat%s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:633
+#: client/scripts/screens/game_screen_threats.gd:672
 msgid "Hatred of the %s front: +%d%% attack and defense"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:634
+#: client/scripts/screens/game_screen_threats.gd:673
 msgid "The front's hatred grows with every ambush, harassing strike, raid and strike against its hordes, and every map event left undone. Its next horde to set out takes all of it, and the front's hatred starts again from nothing. Each time it passes another 100%%, the front's next horde sends a band of %d%% of its troops against the nearest village. A horde that took it leaves %s more camps behind when it is over (the whole part surely, the rest by chance). Ambushes on the front are riskier, and worth more."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:639
+#: client/scripts/screens/game_screen_threats.gd:678
 msgid "Hatred: +%d%% attack and defense"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:640
+#: client/scripts/screens/game_screen_threats.gd:679
 msgid "It took all of its front's hatred as it set out. When it is over, it leaves %s more camps behind (the whole part surely, the rest by chance)."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:647
+#: client/scripts/screens/game_screen_threats.gd:686
 msgid "Appears in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:650
+#: client/scripts/screens/game_screen_threats.gd:689
 msgid " → %s in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:653
+#: client/scripts/screens/game_screen_threats.gd:692
 msgid "Marching on %s · arrives in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:655
+#: client/scripts/screens/game_screen_threats.gd:694
 msgid "At the gates of %s · leaves in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:657
+#: client/scripts/screens/game_screen_threats.gd:696
 msgid "Burning %s · done in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:660
+#: client/scripts/screens/game_screen_threats.gd:699
 msgid "Fighting at %s · round %d of %d · %d of them left"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:682
+#: client/scripts/screens/game_screen_threats.gd:721
 msgid "Scouts from %s: %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:695
+#: client/scripts/screens/game_screen_threats.gd:734
 msgid "%d scouts en route · report in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:696
+#: client/scripts/screens/game_screen_threats.gd:735
 msgid "Scouts heading home · back in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:708
+#: client/scripts/screens/game_screen_threats.gd:747
 msgid "No scouts at home."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:721
+#: client/scripts/screens/game_screen_threats.gd:760
 msgid "%s · %d home"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:725
+#: client/scripts/screens/game_screen_threats.gd:764
 msgid "Send scouts"
 msgstr ""
 
@@ -5861,685 +5937,705 @@ msgstr ""
 msgid "Achievements"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:34
-msgid "Play solo"
+#: client/scripts/screens/start_screen.gd:32
+msgid "Chronicle"
 msgstr ""
 
 #: client/scripts/screens/start_screen.gd:36
-msgid "New solo world"
+msgid "Play solo"
 msgstr ""
 
 #: client/scripts/screens/start_screen.gd:38
-msgid "Play with friends"
+msgid "New solo world"
 msgstr ""
 
 #: client/scripts/screens/start_screen.gd:40
-msgid "New co-op world"
+msgid "Play with friends"
 msgstr ""
 
 #: client/scripts/screens/start_screen.gd:42
-msgid "Join with a code"
+msgid "New co-op world"
 msgstr ""
 
 #: client/scripts/screens/start_screen.gd:44
-msgid "Choose your hero"
+msgid "Join with a code"
 msgstr ""
 
 #: client/scripts/screens/start_screen.gd:46
+msgid "Choose your hero"
+msgstr ""
+
+#: client/scripts/screens/start_screen.gd:48
 msgid "Choose your clan"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:50
+#: client/scripts/screens/start_screen.gd:52
 msgid "Language"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:52
+#: client/scripts/screens/start_screen.gd:54
 msgid "Text size"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:54
+#: client/scripts/screens/start_screen.gd:56
 msgid "Screen"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:56
+#: client/scripts/screens/start_screen.gd:58
 msgid "Sound"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:60
+#: client/scripts/screens/start_screen.gd:62
 msgid "Account"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:62
+#: client/scripts/screens/start_screen.gd:64
 msgid "Help and support"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:64
+#: client/scripts/screens/start_screen.gd:66
 msgid "Credits"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:129
+#: client/scripts/screens/start_screen.gd:131
 msgid "Version %s"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:171
+#: client/scripts/screens/start_screen.gd:173
 msgid "Defend the Holy City. Build the Kalinov Bridge."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:344
+#: client/scripts/screens/start_screen.gd:347
 msgid "Help"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:344
+#: client/scripts/screens/start_screen.gd:347
 msgid "Support us"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:356
+#: client/scripts/screens/start_screen.gd:359
 msgid "Quit"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:368
+#: client/scripts/screens/start_screen.gd:371
 msgid "%d of %d earned"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:370
+#: client/scripts/screens/start_screen.gd:373
 msgid "Kept on this device. Sign in to keep them on your account, from every device."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:382
+#: client/scripts/screens/start_screen.gd:385
 msgid "Hidden achievement"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:383
+#: client/scripts/screens/start_screen.gd:386
 msgid "Keep playing to find out."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:388
+#: client/scripts/screens/start_screen.gd:391
 msgid "First earned %s"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:388
+#: client/scripts/screens/start_screen.gd:391
 msgid "Earned"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:388
+#: client/scripts/screens/start_screen.gd:391
 msgid "in %d runs"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:413
-msgid "Alone against the hordes. Up to three solo worlds at once."
+#: client/scripts/screens/start_screen.gd:402
+msgid "Sign in to keep the chronicle of your runs."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:414
-msgid "Defend a world together, each from their own phone."
-msgstr ""
-
-#: client/scripts/screens/start_screen.gd:419
-msgid "The picture book shown before your first game: what a run is and how to win it."
-msgstr ""
-
-#: client/scripts/screens/start_screen.gd:431
-msgid "Continue: %s"
-msgstr ""
-
-#: client/scripts/screens/start_screen.gd:440
-msgid "Pick your name. You play as a guest; no email or password."
-msgstr ""
-
-#: client/scripts/screens/start_screen.gd:444
+#: client/scripts/screens/start_screen.gd:404
 msgid "Loading…"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:455
-msgid "The server can't be reached."
-msgstr ""
-
-#: client/scripts/screens/start_screen.gd:456
-msgid "Retry"
+#: client/scripts/screens/start_screen.gd:415
+msgid "No run finished yet. Every run you finish is kept here, with its badge."
 msgstr ""
 
 #: client/scripts/screens/start_screen.gd:460
-msgid "Solo worlds under way: %d of %d"
+msgid "Alone against the hordes. Up to three solo worlds at once."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:462
-msgid "No solo worlds yet. Start one."
+#: client/scripts/screens/start_screen.gd:461
+msgid "Defend a world together, each from their own phone."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:476
-msgid "Sure? End it"
+#: client/scripts/screens/start_screen.gd:466
+msgid "The picture book shown before your first game: what a run is and how to win it."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:476
-msgid "End"
+#: client/scripts/screens/start_screen.gd:478
+msgid "Continue: %s"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:493
-msgid "End one to start another."
-msgstr ""
-
-#: client/scripts/screens/start_screen.gd:502
-msgid "World name"
+#: client/scripts/screens/start_screen.gd:487
+msgid "Pick your name. You play as a guest; no email or password."
 msgstr ""
 
 #: client/scripts/screens/start_screen.gd:502
-msgid "A solo world"
+msgid "The server can't be reached."
 msgstr ""
 
 #: client/scripts/screens/start_screen.gd:503
+msgid "Retry"
+msgstr ""
+
+#: client/scripts/screens/start_screen.gd:507
+msgid "Solo worlds under way: %d of %d"
+msgstr ""
+
+#: client/scripts/screens/start_screen.gd:509
+msgid "No solo worlds yet. Start one."
+msgstr ""
+
+#: client/scripts/screens/start_screen.gd:523
+msgid "Sure? End it"
+msgstr ""
+
+#: client/scripts/screens/start_screen.gd:523
+msgid "End"
+msgstr ""
+
+#: client/scripts/screens/start_screen.gd:540
+msgid "End one to start another."
+msgstr ""
+
+#: client/scripts/screens/start_screen.gd:549
+msgid "World name"
+msgstr ""
+
+#: client/scripts/screens/start_screen.gd:549
+msgid "A solo world"
+msgstr ""
+
+#: client/scripts/screens/start_screen.gd:550
 msgid "Speed and difficulty"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:510
+#: client/scripts/screens/start_screen.gd:558
 msgid "Start a solo world"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:541
+#: client/scripts/screens/start_screen.gd:592
+msgid "Oaths (up to %d)"
+msgstr ""
+
+#: client/scripts/screens/start_screen.gd:593
+msgid "Swear to a harder run: each oath kept by a run won puts a sword in its eagle's talons. A broken oath costs nothing but the sword."
+msgstr ""
+
+#: client/scripts/screens/start_screen.gd:619
 msgid "Choose a hero and a clan first"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:555
+#: client/scripts/screens/start_screen.gd:633
 msgid "Pick the name your group will see. You play as a guest; no email or password."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:577
+#: client/scripts/screens/start_screen.gd:655
 msgid "Your worlds"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:577
+#: client/scripts/screens/start_screen.gd:655
 msgid "%d of %d under way"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:579
+#: client/scripts/screens/start_screen.gd:657
 msgid "None yet. Create one or join with a code."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:589
+#: client/scripts/screens/start_screen.gd:667
 msgid "In the lobby"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:595
+#: client/scripts/screens/start_screen.gd:673
 msgid "Create a world"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:605
+#: client/scripts/screens/start_screen.gd:683
 msgid "Finish or leave one to start or join another."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:610
+#: client/scripts/screens/start_screen.gd:688
 msgid "Your name"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:611
+#: client/scripts/screens/start_screen.gd:689
 msgid "e.g. Vesna"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:613
+#: client/scripts/screens/start_screen.gd:691
 msgid "Play as guest"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:615
+#: client/scripts/screens/start_screen.gd:693
 msgid "Already playing on another device?"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:616
+#: client/scripts/screens/start_screen.gd:694
 msgid "On the device you play on, open Settings, Account and tap Show a sign-in code. Type the code here within 10 minutes to play on the same account here too."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:618
+#: client/scripts/screens/start_screen.gd:696
 msgid "Sign-in code, e.g. ABCDE-FGHJK"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:621
+#: client/scripts/screens/start_screen.gd:699
 msgid "Sign in"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:626
+#: client/scripts/screens/start_screen.gd:704
 msgid "%s's world"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:627
+#: client/scripts/screens/start_screen.gd:705
 msgid "Players, speed and difficulty"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:629
+#: client/scripts/screens/start_screen.gd:707
 msgid "%d player"
 msgid_plural "%d players"
 msgstr[0] ""
 msgstr[1] ""
 
-#: client/scripts/screens/start_screen.gd:636
+#: client/scripts/screens/start_screen.gd:714
 msgid "Co-op: no attacks between players"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:636
+#: client/scripts/screens/start_screen.gd:714
 msgid "PvP: players may attack each other"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:637
+#: client/scripts/screens/start_screen.gd:715
 msgid "In a PvP world any player may send an army to plunder or raze another player's village. A village is safe for %d game hours after it is founded. Armies help only their own player's villages; caravans still go anywhere."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:641
+#: client/scripts/screens/start_screen.gd:720
 msgid "Create world"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:649
+#: client/scripts/screens/start_screen.gd:728
 msgid "Invite code"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:649
+#: client/scripts/screens/start_screen.gd:728
 msgid "Ask the host for the six-character code"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:652
+#: client/scripts/screens/start_screen.gd:731
 msgid "Join"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:693
+#: client/scripts/screens/start_screen.gd:772
 msgid "Type the code the other device shows."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:792
+#: client/scripts/screens/start_screen.gd:871
 msgid "Account: not signed in"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:794
+#: client/scripts/screens/start_screen.gd:873
 msgid "Account: %s"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:794
+#: client/scripts/screens/start_screen.gd:873
 msgid "Account: signed in"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:796
+#: client/scripts/screens/start_screen.gd:875
 msgid "Language: %s"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:797
+#: client/scripts/screens/start_screen.gd:876
 msgid "Text size: %s"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:798
+#: client/scripts/screens/start_screen.gd:877
 msgid "Screen: locked upright"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:798
+#: client/scripts/screens/start_screen.gd:877
 msgid "Screen: turns with the phone"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:799
+#: client/scripts/screens/start_screen.gd:878
 msgid "Sound: music %d%%, effects %d%%"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:801
+#: client/scripts/screens/start_screen.gd:880
 msgid "Notifications: all on"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:801
+#: client/scripts/screens/start_screen.gd:880
 msgid "Notifications: all off"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:801
+#: client/scripts/screens/start_screen.gd:880
 msgid "Notifications: %d of %d on"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:838
+#: client/scripts/screens/start_screen.gd:917
 msgid "Lock upright"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:838
+#: client/scripts/screens/start_screen.gd:917
 msgid "Turn with the phone"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:847
+#: client/scripts/screens/start_screen.gd:926
 msgid "Turned on its side, the game lays itself out in landscape: the map wide, the details beside it."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:849
+#: client/scripts/screens/start_screen.gd:928
 msgid "Night mode"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:851
+#: client/scripts/screens/start_screen.gd:930
 msgid "As the phone"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:862
+#: client/scripts/screens/start_screen.gd:941
 msgid "Brightness"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:871
+#: client/scripts/screens/start_screen.gd:950
 msgid "%d%%"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:878
+#: client/scripts/screens/start_screen.gd:957
 msgid "As drawn (100%)"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:886
+#: client/scripts/screens/start_screen.gd:965
 msgid "Music"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:887
+#: client/scripts/screens/start_screen.gd:966
 msgid "Sound effects"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:897
+#: client/scripts/screens/start_screen.gd:976
 msgid "Notifications come to the Android app."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:899
+#: client/scripts/screens/start_screen.gd:978
 msgid "Notifications aren't allowed for Slavian on this phone."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:900
+#: client/scripts/screens/start_screen.gd:979
 msgid "Allow notifications"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:903
+#: client/scripts/screens/start_screen.gd:982
 msgid "Every world you play sends them, solo ones too."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:905
+#: client/scripts/screens/start_screen.gd:984
 msgid "Hordes on the way"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:905
+#: client/scripts/screens/start_screen.gd:984
 msgid "A horde will reach your village within hours."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:906
+#: client/scripts/screens/start_screen.gd:985
 msgid "Battles at your villages"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:906
+#: client/scripts/screens/start_screen.gd:985
 msgid "Under attack, burning or razed."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:907
+#: client/scripts/screens/start_screen.gd:986
 msgid "Raided outposts"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:907
+#: client/scripts/screens/start_screen.gd:986
 msgid "A horde took what an outpost held."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:908
+#: client/scripts/screens/start_screen.gd:987
 msgid "Big buildings finished"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:908
+#: client/scripts/screens/start_screen.gd:987
 msgid "Elder's Hall levels and buildings reaching a high level."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:909
+#: client/scripts/screens/start_screen.gd:988
 msgid "The bridge and the wilds"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:909
+#: client/scripts/screens/start_screen.gd:988
 msgid "Bridge stages, Ritual Night, camps and bandits."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:910
+#: client/scripts/screens/start_screen.gd:989
 msgid "Daily digest"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:910
+#: client/scripts/screens/start_screen.gd:989
 msgid "Everything else, summed up once a day."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:958
+#: client/scripts/screens/start_screen.gd:1037
 msgid "%s: %d%%"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:975
+#: client/scripts/screens/start_screen.gd:1054
 msgid "Slavian keeps as little as it can: the name you choose (or a guest name), your sign-in sessions, and the state of the worlds you play in. There is no advertising, no tracking and no sharing with third parties. Push notifications use your device token only to reach you. You can download what is kept about you and delete your account at any time from this screen. Deletion removes the account, its sessions, memberships and device tokens."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:984
+#: client/scripts/screens/start_screen.gd:1063
 msgid "Solo worlds need no account. To play with friends, pick a name and play as a guest."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:988
+#: client/scripts/screens/start_screen.gd:1067
 msgid "Signed in as"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:996
+#: client/scripts/screens/start_screen.gd:1075
 msgid "Sign out"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:999
+#: client/scripts/screens/start_screen.gd:1078
 msgid "Play on another device"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1000
+#: client/scripts/screens/start_screen.gd:1079
 msgid "Show a code here, then type it on the other device (a phone, or the Windows game) under Settings, Account. It works once, within 10 minutes, and both devices stay signed in."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1002
+#: client/scripts/screens/start_screen.gd:1081
 msgid "Show a sign-in code"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1004
+#: client/scripts/screens/start_screen.gd:1083
 msgid "Your data"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1005
+#: client/scripts/screens/start_screen.gd:1084
 msgid "Export my data"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1009
+#: client/scripts/screens/start_screen.gd:1088
 msgid "Delete my account"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1026
+#: client/scripts/screens/start_screen.gd:1105
 msgid "Good for 10 minutes, for one sign-in. A new code replaces this one."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1048
+#: client/scripts/screens/start_screen.gd:1127
 msgid "Could not write the export file."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1052
+#: client/scripts/screens/start_screen.gd:1131
 msgid "Your data is saved to %s"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1058
+#: client/scripts/screens/start_screen.gd:1137
 msgid "Tap again to delete your account and all its data."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1074
+#: client/scripts/screens/start_screen.gd:1153
 msgid "How a run goes"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1074
+#: client/scripts/screens/start_screen.gd:1153
 msgid "Report a problem"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1075
+#: client/scripts/screens/start_screen.gd:1154
 msgid "Support the game"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1075
+#: client/scripts/screens/start_screen.gd:1154
 msgid "Privacy policy"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1088
+#: client/scripts/screens/start_screen.gd:1167
 msgid "In a world, the quest card shows the way, and the almanac explains the rest."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1089
+#: client/scripts/screens/start_screen.gd:1168
 msgid "Open the picture book"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1092
+#: client/scripts/screens/start_screen.gd:1171
 msgid "Sign in as a guest (Settings, Account) to send a report."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1128
+#: client/scripts/screens/start_screen.gd:1207
 msgid "Could not load the server costs."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1134
+#: client/scripts/screens/start_screen.gd:1213
 msgid "This month (%s): server costs %s, donations %s."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1139
+#: client/scripts/screens/start_screen.gd:1218
 msgid "Carried to next month: %s"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1142
+#: client/scripts/screens/start_screen.gd:1221
 msgid "Buy me a coffee"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1149
+#: client/scripts/screens/start_screen.gd:1228
 msgid "Thank you; the report is sent."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1157
+#: client/scripts/screens/start_screen.gd:1236
 msgid "Music for the map and the menu, the village, battles, victory and defeat"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1158
+#: client/scripts/screens/start_screen.gd:1237
 msgid "Music when a horde is near"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1159
+#: client/scripts/screens/start_screen.gd:1238
 msgid "The war horn"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1167
+#: client/scripts/screens/start_screen.gd:1246
 msgid "Music and sound"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1167
+#: client/scripts/screens/start_screen.gd:1246
 msgid "Built with"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1186
+#: client/scripts/screens/start_screen.gd:1265
 msgid "Made by"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1192
+#: client/scripts/screens/start_screen.gd:1271
 msgid "All under CC0, given freely. Thank you."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1222
+#: client/scripts/screens/start_screen.gd:1301
 msgid "Copy"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1224
+#: client/scripts/screens/start_screen.gd:1303
 msgid "Invite code copied."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1225
+#: client/scripts/screens/start_screen.gd:1304
 msgid "Share"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1226
+#: client/scripts/screens/start_screen.gd:1305
 msgid "Join my world in Slavian with the invite code %s (Play with friends, Join with a code)."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1227
+#: client/scripts/screens/start_screen.gd:1306
 msgid "Share the invite code"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1228
+#: client/scripts/screens/start_screen.gd:1307
 msgid "Invite copied: paste it in a message to your group."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1230
+#: client/scripts/screens/start_screen.gd:1309
 msgid "%d of %d players joined"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1231
+#: client/scripts/screens/start_screen.gd:1310
 msgid "Share the code with your group: they join with it from Play with friends."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1233
+#: client/scripts/screens/start_screen.gd:1312
 msgid " (host)"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1238
+#: client/scripts/screens/start_screen.gd:1320
 msgid "Start the world"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1240
+#: client/scripts/screens/start_screen.gd:1322
 msgid "Waiting for the host to start…"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1245
+#: client/scripts/screens/start_screen.gd:1327
 msgid "Sure? Leave this world"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1245
+#: client/scripts/screens/start_screen.gd:1327
 msgid "Leave this world"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1253
+#: client/scripts/screens/start_screen.gd:1335
 msgid "Tap again to leave. If you host it, the next player in the lobby will."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1300
+#: client/scripts/screens/start_screen.gd:1382
 msgid "Clan"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1339
+#: client/scripts/screens/start_screen.gd:1421
 msgid "Tap a hero to read about them."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1349
+#: client/scripts/screens/start_screen.gd:1431
 msgid "Rides with %s"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1366
+#: client/scripts/screens/start_screen.gd:1448
 msgid "Tap a clan to read about it."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1471
+#: client/scripts/screens/start_screen.gd:1553
 msgid "Version %s is out: update now"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1471
+#: client/scripts/screens/start_screen.gd:1553
 msgid "Version %s is out: download it"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1501
+#: client/scripts/screens/start_screen.gd:1583
 msgid "Downloading… %d%%"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1501
+#: client/scripts/screens/start_screen.gd:1583
 msgid "Downloading… %.1f MB"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1512
+#: client/scripts/screens/start_screen.gd:1594
 msgid "Download it instead"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1514
+#: client/scripts/screens/start_screen.gd:1596
 msgid "Tap Install, then Open: Slavian starts on the new version."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1514
+#: client/scripts/screens/start_screen.gd:1596
 msgid "Restarting on the new version…"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1536
+#: client/scripts/screens/start_screen.gd:1618
 msgid "A new version is out"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1537
+#: client/scripts/screens/start_screen.gd:1619
 msgid "Slavian %s is ready; you have %s. Update to keep playing with everyone."
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1541
+#: client/scripts/screens/start_screen.gd:1623
 msgid "Later"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1543
+#: client/scripts/screens/start_screen.gd:1625
 msgid "Update now"
 msgstr ""
 
-#: client/scripts/screens/start_screen.gd:1543
+#: client/scripts/screens/start_screen.gd:1625
 msgid "Download"
 msgstr ""
 
@@ -7201,6 +7297,66 @@ msgstr ""
 
 #: data/bridge.json
 msgid "The sun is going down for the last time before the Black Moon. The gate of Nav opens at nightfall. Every army to its place."
+msgstr ""
+
+#: data/bridge.json
+msgid "No village falls"
+msgstr ""
+
+#: data/bridge.json
+msgid "Not one of the group's villages is razed in the whole run."
+msgstr ""
+
+#: data/bridge.json
+msgid "The bridge before day 30"
+msgstr ""
+
+#: data/bridge.json
+msgid "The Ritual Arch stands before the run's 30th day."
+msgstr ""
+
+#: data/bridge.json
+msgid "Every stronghold sacked"
+msgstr ""
+
+#: data/bridge.json
+msgid "An army of the group sacks the stronghold of every active front at least once."
+msgstr ""
+
+#: data/bridge.json
+msgid "The Holy City untouched"
+msgstr ""
+
+#: data/bridge.json
+msgid "No horde ever wins at the Holy City: its Sanctity never falls."
+msgstr ""
+
+#: data/bridge.json
+msgid "The Holy City fell."
+msgstr ""
+
+#: data/bridge.json
+msgid "The city held"
+msgstr ""
+
+#: data/bridge.json
+msgid "The city held through Ritual Night."
+msgstr ""
+
+#: data/bridge.json
+msgid "The bridge whole"
+msgstr ""
+
+#: data/bridge.json
+msgid "The Ritual Arch stood before the Black Moon, and the city kept more than half its Sanctity."
+msgstr ""
+
+#: data/bridge.json
+msgid "The bridge whole, the realm unbroken"
+msgstr ""
+
+#: data/bridge.json
+msgid "As above, and no village of the group was razed in the last two weeks of the run."
 msgstr ""
 
 #: data/buildings.json

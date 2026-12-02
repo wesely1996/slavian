@@ -3,6 +3,7 @@
 // North and marches like the Avatar of Černobog: on the nearest village
 // first, razing whatever he beats, every player village before the Holy
 // City, never making camp. Slaying his whole host brings a great bounty.
+import { addMoment } from '../db/chronicle.js';
 import type { GameData } from '../data/index.js';
 import { notifyWorld } from '../db/notify.js';
 import type { DbClient } from '../db/pool.js';
@@ -74,6 +75,7 @@ export async function leshenRises(client: DbClient, data: GameData, world: World
 // (`victor`) Svarog's Embers, and the North hates the more.
 export async function leshenEnds(client: DbClient, data: GameData, world: World, wave: Wave, status: string, at: Date, victor: number | null): Promise<void> {
   if (wave.errand?.kind !== 'leshen' || status !== 'defeated') return;
+  await addMoment(client, world.id, { kind: 'leshen_felled' }, at);
   const rules = data.events.leshen;
   if (rules.embers > 0) await addEmbers(client, world.id, victor, rules.embers);
   await angerFront(client, data, world, 'north', rules.hatred, at);

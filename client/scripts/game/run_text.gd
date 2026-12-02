@@ -133,3 +133,87 @@ static func member_line(member: Dictionary) -> String:
 
 static func _number(n: float) -> String:
 	return str(int(n)) if is_equal_approx(n, roundf(n)) else "%.1f" % n
+
+
+## The art ids of a run's badge, bottom first: its title's frame with its
+## grade's eagle (or the red stamp), then the swords of the oaths kept.
+static func badge_art(difficulty: String, grade: int, swords: int) -> Array:
+	var title := difficulty if difficulty in ["baron", "viscount", "count", "marquess", "duke"] else "baron"
+	var out := ["badge/%s_%d" % [title, clampi(grade, 0, 3)]]
+	if grade > 0 and swords > 0:
+		out.append("badge/swords_%d" % mini(swords, 2))
+	return out
+
+
+## A run's grade: 0 for a loss, else what the server recorded (1 for a win
+## from before the grades).
+static func grade_of(world: Dictionary) -> int:
+	if world.get("status") == "lost":
+		return 0
+	var grade: Variant = world.get("grade")
+	return int(grade) if grade != null else (1 if world.get("status") == "won" else 0)
+
+
+## "Two-headed eagle: the bridge whole" and what earned it.
+static func grade_line(data: Dictionary, grade: int) -> String:
+	var level: Dictionary = data.bridge.grades.levels[grade]
+	return "%s: %s" % [UI.t(level.title), UI.t(level.description)]
+
+
+## The oaths sworn, each marked kept (✓) or not (✗) once the run is over,
+## or as sworn while it runs.
+static func oath_lines(data: Dictionary, oaths: Array, kept: Variant) -> PackedStringArray:
+	var lines := PackedStringArray()
+	for oath in oaths:
+		var def: Dictionary = data.bridge.oaths.list.get(oath, {})
+		var name := UI.t(def.get("name", oath))
+		if kept is Array:
+			lines.append(("✓ " if oath in kept else "✗ ") + name)
+		else:
+			lines.append("○ " + name)
+	return lines
+
+
+## One line of the chronicle (server sim/grades.ts Moment), "" for those
+## the epilogue doesn't tell.
+static func moment_line(moment: Dictionary, names: Dictionary) -> String:
+	match String(moment.get("kind", "")):
+		"stage":
+			return UI.t("Day %s: %s raised") % [str(moment.day), UI.t(moment.name)]
+		"razed":
+			return UI.t("%s was razed") % moment.village
+		"stronghold":
+			return UI.t("%s sacked the %s's stronghold") % [names.get(int(moment.get("accountId", -1)), UI.t("The group")), UI.t(String(moment.front))]
+		"leader_slain":
+			return UI.t("%s fell") % moment.name
+		"avatar_risen":
+			return UI.t("The Avatar of Černobog rose")
+		"avatar_slain":
+			return UI.t("The Avatar of Černobog was slain")
+		"leshen_felled":
+			return UI.t("The Leshen was felled")
+		"black_moon":
+			return UI.t("The Black Moon rose")
+	return ""
+
+
+## What a member did, from their tally: "12 hordes held · 3 strongholds
+## sacked · 4,000 sent to the vault".
+static func tally_line(tally: Dictionary) -> String:
+	var parts := PackedStringArray()
+	var held := int(tally.get("first_defense", 0)) + int(tally.get("field_victory", 0))
+	if held > 0:
+		parts.append(UI.tn("%d horde held", "%d hordes held", held) % held)
+	var sacked := int(tally.get("stronghold_sacked", 0))
+	if sacked > 0:
+		parts.append(UI.tn("%d stronghold sacked", "%d strongholds sacked", sacked) % sacked)
+	var camps := int(tally.get("camp_cleared", 0)) + int(tally.get("lair_cleared", 0))
+	if camps > 0:
+		parts.append(UI.tn("%d camp cleared", "%d camps cleared", camps) % camps)
+	var sites := int(tally.get("site_explored", 0))
+	if sites > 0:
+		parts.append(UI.tn("%d site explored", "%d sites explored", sites) % sites)
+	var vault := int(tally.get("vault", 0))
+	if vault > 0:
+		parts.append(UI.t("%d sent to the vault") % vault)
+	return " · ".join(parts)

@@ -644,6 +644,18 @@ func _test_run() -> void:
 	data.events = {"blessings": {"patrons": {"perun": {"god": "Perun", "name": "Perun's thunder", "story": "…", "effects": {"attack.all": 0.1}}}}}
 	_check(RunText.patron_line(data, {"patron": "perun"}) == "Patron of the run: Perun's thunder (+10% attack)", "the run's patron: %s" % RunText.patron_line(data, {"patron": "perun"}))
 	_check(RunText.patron_line(data, {"patron": null}) == "", "no patron yet")
+	_check(RunText.badge_art("count", 3, 2) == ["badge/count_3", "badge/swords_2"], "a crowned eagle with two swords")
+	_check(RunText.badge_art("duke", 0, 2) == ["badge/duke_0"], "a red stamp has no swords")
+	_check(RunText.badge_art("emperor", 1, 0) == ["badge/baron_1"], "an unknown title falls back")
+	for id in RunText.badge_art("marquess", 2, 1):
+		_check(Art.has(id), "badge art %s" % id)
+	_check(RunText.grade_of({"status": "lost", "grade": null}) == 0 and RunText.grade_of({"status": "won", "grade": null}) == 1 and RunText.grade_of({"status": "won", "grade": 3}) == 3, "grades")
+	data.bridge.oaths = {"list": {"unbroken": {"name": "No village falls"}, "holy_ground": {"name": "The Holy City untouched"}}}
+	_check(RunText.oath_lines(data, ["unbroken", "holy_ground"], ["unbroken"]) == PackedStringArray(["✓ No village falls", "✗ The Holy City untouched"]), "oaths kept and broken")
+	_check(RunText.oath_lines(data, ["unbroken"], null) == PackedStringArray(["○ No village falls"]), "oaths sworn")
+	_check(RunText.moment_line({"kind": "stronghold", "front": "north", "accountId": 2}, {2: "Mila"}) == "Mila sacked the north's stronghold", "a chronicle line")
+	_check(RunText.moment_line({"kind": "stage", "day": 12.5, "name": "The Oak Piers"}, {}) == "Day 12.5: The Oak Piers raised", "a stage in the chronicle")
+	_check(RunText.tally_line({"first_defense": 3, "field_victory": 2, "vault": 4000}) == "5 hordes held · 4000 sent to the vault", "a member's deeds: %s" % RunText.tally_line({"first_defense": 3, "field_victory": 2, "vault": 4000}))
 	var works_data := {"horde": {"holyCity": {"works": {"minStages": 1, "walls": {"cost": {"wood": 100, "stone": 200, "grain": 0, "iron": 10}, "costGrowth": 2.0, "hours": 8, "hoursGrowth": 1.5}}}}}
 	var walls := WorksText.cost(works_data, "walls", 2, 2.0)
 	_check(walls.cost == {"wood": 200, "stone": 400, "grain": 0, "iron": 20} and is_equal_approx(walls.seconds, 8.0 * 1.5 * 3600.0 / 2.0), "a work's second level")

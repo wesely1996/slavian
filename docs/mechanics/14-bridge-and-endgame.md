@@ -205,6 +205,55 @@ Avatar of Černobog, if it gets there, destroys the Holy City outright.
 Losing villages never ends a run: a player with only ruins gets a refugee
 camp ([page 3](03-villages-and-buildings.md#ruins-and-rebuilding)).
 
+## How a run is remembered
+
+### Its badge
+
+Every run that ends gets a badge: its difficulty title's frame (a bronze
+roundel for a Baron, a silver shield for a Viscount, gold shields for a
+Count, a Marquess and a Duke), and on it a mark for how the run went.
+
+| Grade | Mark | Earned by |
+|---|---|---|
+| 0 | A red stamp | The Holy City fell |
+| 1 | A one-headed eagle | The city held through Ritual Night (the lesser victory too) |
+| 2 | A two-headed eagle | The Ritual Arch stood before the Black Moon, and the city kept more than **50 Sanctity** |
+| 3 | A two-headed eagle, crowned | As 2, and no village of the group was razed in the last **14 game days** |
+
+The eagles are white with gold edges.
+
+### Oaths
+
+When a world is created (or, for a group, by the host in its lobby), the
+group may swear up to **2 oaths**. Each one a **won** run kept puts a
+**sword in the eagle's talons**. A broken oath costs nothing but its sword.
+
+| Oath | Kept when |
+|---|---|
+| No village falls | Not one village of the group is razed in the whole run |
+| The bridge before day 30 | The Ritual Arch stands before the run's 30th day |
+| Every stronghold sacked | An army of the group sacks the stronghold of every active front ([page 13](13-events-and-raids.md#raids-beyond-the-edge)) |
+| The Holy City untouched | No horde ever wins at the Holy City: its Sanctity never falls |
+
+The oaths sworn are shown in the lobby and in the Threats panel.
+
+### The epilogue
+
+When a run ends, every member sees the same page:
+
+- **The badge**, the grade and the oaths, each kept (✓) or broken (✗).
+- **The run in numbers:** its length, hordes beaten, battles, camps,
+  sites, scrolls, villages founded and lost.
+- **The chronicle:** the bridge's stages raised (with their day), villages
+  razed, strongholds sacked and by whom, enemy leaders fallen, the Avatar
+  and the Leshen, the Black Moon.
+- **Each player's part:** hordes held, strongholds sacked, camps cleared,
+  sites explored and resources sent to the vault.
+
+Every finished run is kept in the account's **Chronicle** (on the start
+screen), newest first, each with its badge. Runs that ended before badges
+came in show a red stamp if lost, a one-headed eagle if won.
+
 ## Achievements
 
 Earned once per player per run, and told with a push. **Hidden** ones show

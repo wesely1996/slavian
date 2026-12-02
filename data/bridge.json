@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_comment": "The Kalinov Bridge (PLAN.md §10), built in the Holy City in five stages. Each stage needs its cost in resources, drawn from the group's vault (caravans bring resources there), its embers (Svarog's Ember from lairs and ancient sites) and its quests, all done while the stage is open; it then takes buildHours game hours to raise. Each stage and each of its quests carries the story of why the bridge needs it. Quest kinds: relic (explore the stage's quest ruin, `questPlaces.relic`, raised when the stage opens, heavily guarded), grove (clear the stage's quest lair, `questPlaces.grove`), defense (beat the stage's quest army, `questPlaces.defense`: a host of its own, apart from the hordes, that sets out delayHours after the stage opens and marches on the Holy City; if it is not beaten, another comes retryHours after), artifact (an army raids the North to its full depth and sacks its stronghold), ritual (craft a ritual item from ritualEmbers embers); the older kinds site, lair, unscathed and choke are kept for old saves. While a stage is raised, a small horde (`constructionRaids`: units + unitsPerStage x the stage's number) sets out delayHours game hours later against each of the group's villages, the active fronts taking them in turn (with no village left, one goes for the Holy City); each goes for its own village, and only once it has struck it for the nearest village it hasn't struck yet. Every finished stage makes waves powerPerStage bigger (group power), and brings every member its reward: resources to their first village, and a blessing (effects, like research) that lasts the rest of the run. When the fifth stage stands, Ritual Night comes. The Black Moon (blackMoon): days game days after the run starts, Ritual Night begins whether or not the Ritual Arch stands; each stage still missing makes its hordes perMissingStage bigger, and a city that holds without the Arch is the lesser victory (endings.lesser). Runs under way when it came get at least runningGraceDays. Its omens warn of it, each daysLeft game days before, at its tier. Ritual Night (ritualNight) is fought in three watches: dusk, midnight and dawn, atHours game hours after it begins, each front sending one horde sizeFactor times the usual (bigger still for the stages the Black Moon found missing). It begins delayHours after it is called (after quiet hours), unless the group chooses another hour: at least minLeadHours from now and at most chooseHours after it was called. At midnight each front's leader leads its great host in person, wounded or not; at dawn only the fronts whose great host has not been beaten send a horde. If the Avatar of Černobog ever rose in the run, it walks at the head of its front's great host. The run is won when the dawn watch's hordes, and all before, are done.",
+  "_comment": "The Kalinov Bridge (PLAN.md §10), built in the Holy City in five stages. Each stage needs its cost in resources, drawn from the group's vault (caravans bring resources there), its embers (Svarog's Ember from lairs and ancient sites) and its quests, all done while the stage is open; it then takes buildHours game hours to raise. Each stage and each of its quests carries the story of why the bridge needs it. Quest kinds: relic (explore the stage's quest ruin, `questPlaces.relic`, raised when the stage opens, heavily guarded), grove (clear the stage's quest lair, `questPlaces.grove`), defense (beat the stage's quest army, `questPlaces.defense`: a host of its own, apart from the hordes, that sets out delayHours after the stage opens and marches on the Holy City; if it is not beaten, another comes retryHours after), artifact (an army raids the North to its full depth and sacks its stronghold), ritual (craft a ritual item from ritualEmbers embers); the older kinds site, lair, unscathed and choke are kept for old saves. While a stage is raised, a small horde (`constructionRaids`: units + unitsPerStage x the stage's number) sets out delayHours game hours later against each of the group's villages, the active fronts taking them in turn (with no village left, one goes for the Holy City); each goes for its own village, and only once it has struck it for the nearest village it hasn't struck yet. Every finished stage makes waves powerPerStage bigger (group power), and brings every member its reward: resources to their first village, and a blessing (effects, like research) that lasts the rest of the run. When the fifth stage stands, Ritual Night comes. The Black Moon (blackMoon): days game days after the run starts, Ritual Night begins whether or not the Ritual Arch stands; each stage still missing makes its hordes perMissingStage bigger, and a city that holds without the Arch is the lesser victory (endings.lesser). Runs under way when it came get at least runningGraceDays. Its omens warn of it, each daysLeft game days before, at its tier. Ritual Night (ritualNight) is fought in three watches: dusk, midnight and dawn, atHours game hours after it begins, each front sending one horde sizeFactor times the usual (bigger still for the stages the Black Moon found missing). It begins delayHours after it is called (after quiet hours), unless the group chooses another hour: at least minLeadHours from now and at most chooseHours after it was called. At midnight each front's leader leads its great host in person, wounded or not; at dawn only the fronts whose great host has not been beaten send a horde. If the Avatar of Černobog ever rose in the run, it walks at the head of its front's great host. The run is won when the dawn watch's hordes, and all before, are done. A run's grade (grades, sim/grades.ts) when it ends: 0 a defeat (a red stamp); 1 the city held (a one-headed eagle); 2 the Arch stood before the Black Moon and the Sanctity left is above sanctityAbove (a two-headed eagle); 3 as 2, and no village of the group razed in the last cleanDays game days (crowned). Oaths (oaths, at most maxOaths, sworn when a world is created or in its lobby): each one kept by a run won puts a sword in the eagle's talons: unbroken (no village razed all run), swift_bridge (the Arch stands before day swiftDays), strongholds (every active front's stronghold sacked), holy_ground (no horde wins at the Holy City).",
   "story": "Beyond the Holy City the Kalinov Bridge crosses the Smorodina, the river of fire, from Nav to Yav, the living world, and every horde that comes walks over it. The volkhvs mean to raise it on from Yav to Prav, the realm of the gods: once the Ritual Arch joins it to Prav, the gods' light runs down the whole bridge and nothing from Nav can set foot on it again. The hordes know this, and will throw everything at the city on the night the arch is bound.",
   "buildHours": 12,
   "powerPerStage": 0.1,
@@ -334,6 +334,50 @@
         "tier": "push",
         "title": "The Black Moon is rising",
         "body": "The sun is going down for the last time before the Black Moon. The gate of Nav opens at nightfall. Every army to its place."
+      }
+    ]
+  },
+  "oaths": {
+    "maxOaths": 2,
+    "swiftDays": 30,
+    "list": {
+      "unbroken": {
+        "name": "No village falls",
+        "description": "Not one of the group's villages is razed in the whole run."
+      },
+      "swift_bridge": {
+        "name": "The bridge before day 30",
+        "description": "The Ritual Arch stands before the run's 30th day."
+      },
+      "strongholds": {
+        "name": "Every stronghold sacked",
+        "description": "An army of the group sacks the stronghold of every active front at least once."
+      },
+      "holy_ground": {
+        "name": "The Holy City untouched",
+        "description": "No horde ever wins at the Holy City: its Sanctity never falls."
+      }
+    }
+  },
+  "grades": {
+    "sanctityAbove": 50,
+    "cleanDays": 14,
+    "levels": [
+      {
+        "title": "Defeat",
+        "description": "The Holy City fell."
+      },
+      {
+        "title": "The city held",
+        "description": "The city held through Ritual Night."
+      },
+      {
+        "title": "The bridge whole",
+        "description": "The Ritual Arch stood before the Black Moon, and the city kept more than half its Sanctity."
+      },
+      {
+        "title": "The bridge whole, the realm unbroken",
+        "description": "As above, and no village of the group was razed in the last two weeks of the run."
       }
     ]
   }

@@ -1,3 +1,5 @@
+import { pastRuns } from '../db/runHistory.js';
+import { oathProblem } from '../sim/grades.js';
 import { setRitualHourCommand } from '../scheduler/ritual.js';
 import { buildWorkCommand } from '../scheduler/cityWorks.js';
 import { markSeen } from '../scheduler/caretaker.js';
@@ -96,7 +98,7 @@ import {
 import { inTransaction, type Db } from '../db/pool.js';
 import { saveReport } from '../db/reports.js';
 import { loadCosts } from '../site.js';
-import { getWorld, isMember, listWorldsForAccount } from '../db/worlds.js';
+import { getWorld, isMember, listWorldsForAccount, setOaths } from '../db/worlds.js';
 import { ForbiddenError, NotFoundError, RuleError, UnauthorizedError } from '../errors.js';
 import type { SchedulerDeps } from '../scheduler/events.js';
 import { InsufficientResourcesError } from '../sim/resources.js';
@@ -167,7 +169,10 @@ const createWorldBody = z.object({
   solo: z.boolean().default(false),
   clan: z.string().max(32).optional(),
   hero: z.string().max(32).optional(),
+  // The oaths the group swears for the run (bridge.json oaths).
+  oaths: z.array(z.string().max(32)).max(8).default([]),
 });
+const oathsBody = z.object({ oaths: z.array(z.string().max(32)).max(8) });
 // A run under way can be joined too: the clan and hero chosen go with it.
 const joinWorldBody = z.object({ inviteCode: z.string().min(1).max(16), clan: z.string().max(32).optional(), hero: z.string().max(32).optional() });
 // `plot` targets a field, center slot, the walls ("w"), a wall slot ("t0")
@@ -461,6 +466,15 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     return achievementsView(await inTransaction(db, (client) => accountAchievements(client, account.id)));
   });
 
+  // The account's runs that are over, newest first, each with its badge.
+  app.get('/v1/me/runs', async (request) => {
+    const account = await authenticate(db, request);
+    const runs = await inTransaction(db, (client) => pastRuns(client, account.id));
+    return {
+      runs: runs.map((r) => ({ ...r, startedAt: r.startedAt?.toISOString() ?? null, endedAt: r.endedAt?.toISOString() ?? null })),
+    };
+  });
+
   app.get('/v1/me/notifications', async (request) => {
     const account = await authenticate(db, request);
     return { prefs: await inTransaction(db, (client) => loadPrefs(client, account.id)) };
@@ -547,10 +561,29 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       if (!body.clan || !scheduler.data.clans.clans[body.clan]) throw new RuleError('Choose a clan');
       if (!body.hero || !scheduler.data.heroes.roster[body.hero]) throw new RuleError('Choose a hero');
     }
+    const oathTrouble = oathProblem(scheduler.data, body.oaths);
+    if (oathTrouble) throw new RuleError(oathTrouble);
     const world = await createWorldCommand(db, { account, ...body });
     // A solo world starts at once.
     if (body.solo) await startWorldCommand(db, scheduler, { account, worldId: world.id, now: clock() });
     return fullWorldView(world.id);
+  });
+
+  // The host swears the run's oaths, in the lobby.
+  app.put('/v1/worlds/:id/oaths', async (request) => {
+    const account = await authenticate(db, request);
+    const { id } = idParams.parse(request.params);
+    const { oaths } = oathsBody.parse(request.body);
+    const trouble = oathProblem(scheduler.data, oaths);
+    if (trouble) throw new RuleError(trouble);
+    await inTransaction(db, async (client) => {
+      const world = await getWorld(client, id);
+      if (world.hostAccountId !== account.id) throw new ForbiddenError('Only the host swears the oaths');
+      if (world.status !== 'lobby') throw new RuleError('The oaths are sworn before the run starts');
+      await setOaths(client, id, oaths);
+      await notifyWorld(client, { worldId: id, type: 'world' });
+    });
+    return fullWorldView(id);
   });
 
   app.put('/v1/worlds/:id/quiet', async (request) => {
