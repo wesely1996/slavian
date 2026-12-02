@@ -24,6 +24,7 @@ func _initialize() -> void:
 	_test_george_bar()
 	_test_time_util()
 	_test_rules()
+	_test_unlocks()
 	_test_training()
 	_test_wave_math()
 	_test_scout_text()
@@ -104,6 +105,18 @@ func _test_enemy_land_vectors() -> void:
 		for e in EnemyLandRules.lands(data, int(case.madeWith), int(case.radius), case.activeFronts):
 			enemy.append("%d:%d:%s:%d" % [e.cell.x, e.cell.y, e.terrain, e.band])
 		_check(",".join(enemy) == case.enemy, "map %d/%d enemy lands" % [int(case.seed), int(case.players)])
+
+
+## sim/unlocks.ts (server test/unlocks.test.ts): building levels and the
+## third-tier and elite troops research and strongholds unlock.
+func _test_unlocks() -> void:
+	var data := BundledData.load_data()
+	_check(UnlockRules.level_cap({}) == 6 and UnlockRules.level_cap({"buildLevelCap": 4}) == 10, "unlocks: building levels capped at 6, research raises it")
+	_check(UnlockRules.level_tech(data, 7) == "Timber Framing" and UnlockRules.level_tech(data, 9) == "Stone Masonry" and UnlockRules.level_tech(data, 10) == "Masters' Lodge", "unlocks: the tech for each level")
+	_check(UnlockRules.unit_problem(data, "spearman", {}).is_empty(), "unlocks: first-tier troops wait for nothing")
+	_check(UnlockRules.unit_problem(data, "champion_of_perun", {}).get("tech") == "Veteran Drill", "unlocks: third-tier troops wait for their research")
+	_check(UnlockRules.unit_problem(data, "warlords_guard", {"unlock.barracks": 1}).get("elite") == true, "unlocks: the elite wait for a stronghold sacked")
+	_check(UnlockRules.unit_problem(data, "warlords_guard", {"unlock.barracks": 1, "unlock.elite": 1}).is_empty(), "unlocks: then they don't")
 
 
 func _test_newer_version() -> void:

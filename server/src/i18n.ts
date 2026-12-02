@@ -101,6 +101,8 @@ const SERBIAN: Record<string, string> = {
 	"Attacking other players makes you notorious. Your Markets give {market}% less; from {refused}, other players won't trade with your merchants; hordes seek out your villages the more. It fades by 1 every {hours} game hours.": 'Napadi na druge igrače čine te zloglasnim. Tvoje pijace daju {market}% manje; od {refused}, drugi igrači neće trgovati s tvojim trgovcima; horde više traže tvoja sela. Opada za 1 svakih {hours} sati igre.',
 	"{player}'s notoriety grows to {notoriety}": 'Zloglasnost igrača {player} raste na {notoriety}',
 	'Hordes seek out their villages the more, and the Markets deal with them less kindly.': 'Horde više traže njihova sela, a pijace s njima posluju manje blagonaklono.',
+	"The stronghold's secrets": 'Tajne tvrđave',
+	"{player}'s army came home from sacking an enemy stronghold with the secrets of its best warriors. Everyone may now train {units} (with their buildings' research).": 'Vojska igrača {player} vratila se iz pljačke neprijateljske tvrđave s tajnama njenih najboljih ratnika. Sada svi mogu da obučavaju {units} (uz istraživanje njihovih građevina).',
 	'A caretaker runs your villages': 'Upravitelj vodi tvoja sela',
 	"You haven't come by for {hours} hours, so a caretaker keeps your villages growing and defended until you are back.": 'Nisi navratio {hours} sati, pa upravitelj čuva tvoja sela da rastu i budu branjena dok se ne vratiš.',
 	'{player} is away': '{player} je odsutan',

@@ -54,7 +54,7 @@ Where production bonuses come from:
 - **Claiming.** An outpost is claimed on a resource hex within **2 hexes** of
   the village. A village may hold 1 outpost, plus 1 for every 2 Elder's Hall
   levels.
-- **Upgrading.** Outposts go up to level 5. Cost: 150 / 100 / 80 / 40 (×1.7 a
+- **Upgrading.** Outposts go up to level 5. Cost: 150 / 100 / 80 / 40 (×1.56 a
   level). Time: 15 min (×1.6 a level).
 - **Yield.** Hourly yield at level 1, ×1.35 for every level above:
 

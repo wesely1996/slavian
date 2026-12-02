@@ -267,6 +267,8 @@ const unitSchema = z.object({
   costStep: z.object({ every: z.number().int().positive(), growth: z.number().min(1) }).optional(),
   // Trains one at a time, and not while another is in training there.
   oneAtATime: z.boolean().optional(),
+  // Among the mightiest: trained only once an enemy stronghold is sacked (research.json).
+  elite: z.boolean().optional(),
   // A scout's worth (family scout): scouting.json.
   scouting: z
     .object({ stealth: z.number().min(0), intel: z.number().nonnegative(), assassinate: z.number().min(0).max(1).optional() })

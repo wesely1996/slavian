@@ -1,5 +1,6 @@
 import { mercyBonuses } from '../sim/mercy.js';
 import { notorietyBonuses } from '../sim/notoriety.js';
+import { allUnlocks, ELITE_KEY } from '../sim/unlocks.js';
 import { ruinStorage } from '../sim/horde.js';
 import { smithingBonuses } from '../sim/smithing.js';
 import { findBridge } from '../db/bridges.js';
@@ -13,7 +14,7 @@ import { z } from 'zod';
 import type { GameData } from '../data/index.js';
 import type { DbClient } from '../db/pool.js';
 import { listScrolls } from '../db/sites.js';
-import { listMembers, type World } from '../db/worlds.js';
+import { getWorld, listMembers, type World } from '../db/worlds.js';
 import { combine, rosterBonuses } from '../sim/heroes.js';
 import { loreBonuses } from '../sim/sites.js';
 import { shrineBonuses } from '../sim/shrines.js';
@@ -50,7 +51,14 @@ export async function playerBonuses(client: DbClient, data: GameData, worldId: n
   const mercy = mercyBonuses(data, member?.mercyUntil ? member.mercyPower : null);
   // Notoriety (PvP worlds): their Markets give less.
   const notorious = notorietyBonuses(data, member?.notoriety ?? 0);
-  return combine(combine(combine(combine(combine(combine(combine(bonusesOf(data, known), loreBonuses(data, scrolls)), blessed), own), gods), forged), mercy), notorious);
+  // What the group has unlocked beyond research: the elite troops (a
+  // stronghold's secrets brought home); everything, in runs from before.
+  const world = await getWorld(client, worldId);
+  const unlocked = world.legacyUnlocks ? allUnlocks(data) : world.elitesUnlockedAt ? { [ELITE_KEY]: 1 } : {};
+  const all = combine(combine(combine(combine(combine(combine(combine(bonusesOf(data, known), loreBonuses(data, scrolls)), blessed), own), gods), forged), mercy), notorious);
+  // (An unlock counts once, however it came.)
+  for (const [key, value] of Object.entries(unlocked)) all[key] = Math.max(all[key] ?? 0, value);
+  return all;
 }
 
 // Gives every village of `accountIds` its owner's current bonuses.

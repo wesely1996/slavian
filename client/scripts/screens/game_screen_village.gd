@@ -995,6 +995,10 @@ func _build_row(village: Dictionary, plot: String, building: String, target: int
 		info.add_child(UI.label(note, UI.SMALL_SIZE, UI.MUTED))
 	var cost_line := UI.rich()
 	info.add_child(cost_line)
+	# Past the level research allows (sim/unlocks.ts): it says which.
+	var capped := target > UnlockRules.level_cap(village.get("bonuses", {}))
+	if capped:
+		info.add_child(UI.label(tr("Level %d needs %s (research)") % [target, tr(UnlockRules.level_tech(Game.data, target))], UI.SMALL_SIZE, UI.ERROR))
 	# Can't be paid for (or queued) yet: an order to build it once it can.
 	var later := UI.button(tr("Build when affordable"), func() -> void: _build_when_affordable(village_id, plot, building))
 	later.visible = false
@@ -1011,8 +1015,8 @@ func _build_row(village: Dictionary, plot: String, building: String, target: int
 		var home: Dictionary = Game.villages.get(village_id, village)
 		var have := Ledger.amounts_at(home.resources, Game.server_now())
 		var group := Game.my_embers()
-		button.disabled = queue_full or not Ledger.can_afford(have, cost) or group < embers
-		later.visible = button.disabled and group >= embers and not _build_waiting(home, plot)
+		button.disabled = capped or queue_full or not Ledger.can_afford(have, cost) or group < embers
+		later.visible = button.disabled and not capped and group >= embers and not _build_waiting(home, plot)
 		var price := UI.costs(cost, 30, have) + ("  " + UI.embers(embers, 30, group) if embers > 0 else "")
 		return tr("%s · %s") % [price, time] + (tr("  (queue full)") if queue_full else ""))
 

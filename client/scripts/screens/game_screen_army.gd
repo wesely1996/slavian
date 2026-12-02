@@ -1299,6 +1299,14 @@ func _train_tab(village: Dictionary) -> void:
 		if not unlocked:
 			info.add_child(UI.label(tr("Needs %s level %d") % [tr(_building_def(def.building).name), def.requiresLevel], UI.SMALL_SIZE, UI.ERROR))
 			return
+		# Third-tier troops wait for research; the elite for a stronghold sacked.
+		var waits := UnlockRules.unit_problem(Game.data, unit, village.get("bonuses", {}))
+		if waits.has("tech"):
+			info.add_child(UI.label(tr("Needs %s (research)") % tr(String(waits.tech)), UI.SMALL_SIZE, UI.ERROR))
+			return
+		if waits.has("elite"):
+			info.add_child(UI.label(tr("Trained once an army has sacked an enemy stronghold and made it home"), UI.SMALL_SIZE, UI.ERROR))
+			return
 		var cost_line := UI.rich()
 		info.add_child(cost_line)
 

@@ -1,3 +1,4 @@
+import { levelCap, levelTech, unitUnlockProblem } from './unlocks.js';
 import type { BuildingDef, GameData, Maneuver, Stance, TerrainId } from '../data/index.js';
 import { openTowerSlots, towerIndex, towerPlot, WALL, WALL_PLOT } from './walls.js';
 import { clanName, hasClan, villageBonuses } from './clans.js';
@@ -474,6 +475,11 @@ export function queueBuild(
   const def = buildingDef(data, building);
   const targetLevel = planned.level + 1;
   if (targetLevel > def.maxLevel) throw new RuleError(`${def.name} is already at max level`);
+  // Levels past the cap wait for research (research.json buildLevelCap).
+  if (targetLevel > levelCap(state.bonuses)) {
+    const tech = levelTech(data, targetLevel);
+    throw new RuleError(`${def.name} level ${targetLevel} needs ${tech ?? 'research'} (research)`);
+  }
 
   const ledger = spend(state.ledger, at, levelCost(def, targetLevel));
   const startsAt = state.queue.at(-1)?.completesAt ?? at;
@@ -781,6 +787,9 @@ export function queueTraining(
   if (buildingLevel < def.requiresLevel) {
     throw new RuleError(`${def.name} needs ${buildingDef(data, def.building).name} level ${def.requiresLevel}`);
   }
+  // Third-tier troops wait for research, the elite for a stronghold sacked.
+  const locked = unitUnlockProblem(data, unit, state.bonuses);
+  if (locked) throw new RuleError(locked);
   if (state.training.length >= trainingQueueLimit(data, state.levels)) throw new RuleError('Training queue is full');
 
   const cost = unitCost(data, unit, count, villagesOwned, bought);

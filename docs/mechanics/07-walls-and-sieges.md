@@ -9,7 +9,7 @@ until they are battered down or climbed.
 ## The walls
 
 - **The plot.** The walls are their own building (plot `w`), up to level 10.
-  Cost: 216 / 360 / 48 / 48 at level 1, ×1.5 a level. Time: 4 min, ×1.45 a
+  Cost: 216 / 360 / 48 / 48 at level 1, ×1.4 a level. Time: 4 min, ×1.45 a
   level.
 - **Material.** As they rise, the walls change material:
 
