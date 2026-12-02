@@ -1255,6 +1255,19 @@ const bridgeFileSchema = z.object({
     lesser: z.object({ title: z.string(), story: z.string() }),
     lost: z.object({ title: z.string(), story: z.string() }),
   }),
+  // Oaths sworn for a run (sim/grades.ts): each kept puts a sword in the
+  // run's eagle.
+  oaths: z.object({
+    maxOaths: z.number().int().positive(),
+    swiftDays: z.number().positive(),
+    list: z.record(z.enum(['unbroken', 'swift_bridge', 'strongholds', 'holy_ground']), z.object({ name: z.string(), description: z.string() })),
+  }),
+  // A run's grade when it ends (sim/grades.ts): 0 lost to 3.
+  grades: z.object({
+    sanctityAbove: z.number().nonnegative(),
+    cleanDays: z.number().nonnegative(),
+    levels: z.array(z.object({ title: z.string(), description: z.string() })).length(4),
+  }),
   // The deadline (sim/blackMoon.ts): days game days after the run starts
   // Ritual Night begins whether or not the Arch stands, each stage missing
   // making its hordes perMissingStage bigger. Runs under way when it came

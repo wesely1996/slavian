@@ -683,6 +683,12 @@ export function worldSummary(world: World) {
     // When Ritual Night's hordes set out, and when the run ended.
     ritualAt: world.ritualAt?.toISOString() ?? null,
     endedAt: world.endedAt?.toISOString() ?? null,
+    // How the run is remembered (sim/grades.ts): the oaths sworn and kept,
+    // its grade (0 lost .. 3; null until over), its chronicle of moments.
+    oaths: world.oaths,
+    oathsKept: world.oathsKept,
+    grade: world.grade,
+    chronicle: world.chronicle,
     // When the Black Moon rises (bridge.json blackMoon), and how the run
     // was won: 'full' with the Arch, 'lesser' without (null: not won).
     blackMoonAt: world.blackMoonAt?.toISOString() ?? null,
@@ -845,6 +851,8 @@ export async function worldView(base: DbClient, data: GameData, world: World, at
       caretakerSince: m.caretakerSince?.toISOString() ?? null,
       // How notorious they are for attacking other players (PvP worlds).
       notoriety: m.notoriety,
+      // What they did in the run, for its epilogue (db/chronicle.ts).
+      tally: m.tally,
       // Their own Svarog's Embers (the world's `embers` is everyone's together).
       embers: m.embers,
       // Their army slots (units.json armySlots): {used, cap}.

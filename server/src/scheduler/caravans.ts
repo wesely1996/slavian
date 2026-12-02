@@ -4,6 +4,7 @@
 // whatever the caravan carries back. vault_upgrade finishes a vault level.
 // A caravan on a supply route fills a fort or supply point's grain store;
 // one sent to a shipyard pays toward its boat.
+import { addTally } from '../db/chronicle.js';
 import { z } from 'zod';
 import { loadCaravan, markCaravanDone, markReturning, saveCaravanRoute, type Caravan } from '../db/caravans.js';
 import { notifyWorld } from '../db/notify.js';
@@ -88,6 +89,10 @@ export const caravanHandlers: HandlerRegistry = {
         const stored = store(vault.amounts, vaultCapacity(data, vault.level), caravan.cargo);
         await saveVault(client, { ...vault, amounts: stored.amounts });
         carriedBack = stored.leftover;
+        // What they gave the group, for the run's epilogue.
+        const given = total(caravan.cargo) - total(stored.leftover);
+        const sender = given > 0 ? (await loadVillage(client, caravan.villageId)).ownerAccountId : null;
+        if (sender !== null) await addTally(client, world.id, sender, 'vault', given);
       } else {
         const taken = withdraw(vault.amounts, caravan.cargo);
         await saveVault(client, { ...vault, amounts: taken.amounts });

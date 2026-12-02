@@ -1,5 +1,6 @@
 import type { Smithing, SmithWork } from '../sim/smithing.js';
 import type { CityWorks } from '../sim/cityWorks.js';
+import type { Moment } from '../sim/grades.js';
 import type { Difficulty, TerrainId } from '../data/index.js';
 import type { QuietWindow } from '../sim/difficulty.js';
 import type { Front, WorldMap } from '../sim/mapgen.js';
@@ -51,6 +52,14 @@ export interface World {
   patron: string | null;
   // The Holy City's works (sim/cityWorks.ts).
   cityWorks: CityWorks;
+  // How the run is remembered (sim/grades.ts): the oaths sworn and those
+  // kept (null until it ends), its grade (0 lost .. 3; null until it ends),
+  // its chronicle, and the lowest its Sanctity fell (null: never struck).
+  oaths: string[];
+  oathsKept: string[] | null;
+  grade: number | null;
+  chronicle: Moment[];
+  lowestSanctity: number | null;
   // Each front's hatred (horde.json hatred), taken by its next horde to set out.
   hatred: Partial<Record<Front, number>>;
   // Players may attack each other's villages (armies.json pvp).
@@ -115,7 +124,7 @@ const COLUMNS = `id, name, seed, speed, status, invite_code AS "inviteCode", hos
   max_players AS "maxPlayers", radius, active_fronts AS "activeFronts", started_at AS "startedAt", sanctity,
   (SELECT COALESCE(sum(m.embers), 0) FROM world_members m WHERE m.world_id = worlds.id AND m.left_at IS NULL)::int AS embers,
   difficulty, quiet_start AS "quietStart", quiet_end AS "quietEnd", quiet_utc_offset AS "quietUtcOffset",
-  ritual_at AS "ritualAt", ritual_called_at AS "ritualCalledAt", ritual_watch AS "ritualWatch", ended_at AS "endedAt", black_moon_at AS "blackMoonAt", victory, patron, city_works AS "cityWorks", hatred, pvp, solo, elites_unlocked_at AS "elitesUnlockedAt", legacy_unlocks AS "legacyUnlocks", blessings, enemy_sight AS "enemySight"`;
+  ritual_at AS "ritualAt", ritual_called_at AS "ritualCalledAt", ritual_watch AS "ritualWatch", ended_at AS "endedAt", black_moon_at AS "blackMoonAt", victory, patron, city_works AS "cityWorks", oaths, oaths_kept AS "oathsKept", grade, chronicle, lowest_sanctity AS "lowestSanctity", hatred, pvp, solo, elites_unlocked_at AS "elitesUnlockedAt", legacy_unlocks AS "legacyUnlocks", blessings, enemy_sight AS "enemySight"`;
 
 export async function createWorld(client: DbClient, world: NewWorld): Promise<World> {
   const { rows } = await client.query<World>(
@@ -204,6 +213,9 @@ export interface Member {
   caretakerLog: CaretakerLog;
   // How notorious they are for attacking other players (PvP worlds).
   notoriety: number;
+  // What they did in the run (db/chronicle.ts): achievement keys and
+  // 'vault' (resources they sent there) -> how many.
+  tally: Record<string, number>;
 }
 
 // What a caretaker did while its player was away.
@@ -256,7 +268,7 @@ export async function listMembers(client: DbClient, worldId: number): Promise<Me
             m.rally_village_id AS "rallyVillageId", m.rally_fort_id AS "rallyFortId", m.embers, m.merchant_ready_at AS "merchantReadyAt",
             m.smithing, m.smith_work AS "smithWork", m.mercy_until AS "mercyUntil", m.mercy_power AS "mercyPower",
             m.last_seen_at AS "lastSeenAt", m.caretaker_since AS "caretakerSince", m.caretaker_log AS "caretakerLog",
-            m.notoriety
+            m.notoriety, m.tally
      FROM world_members m JOIN accounts a ON a.id = m.account_id
      WHERE m.world_id = $1 AND m.left_at IS NULL
      ORDER BY m.joined_at, m.account_id`,
@@ -364,6 +376,7 @@ export async function markStarted(client: DbClient, worldId: number, map: WorldM
 export async function damageSanctity(client: DbClient, worldId: number, damage: number, at: Date): Promise<number> {
   const { rows } = await client.query<{ sanctity: number }>(
     `UPDATE worlds SET sanctity = GREATEST(0, sanctity - $2),
+       lowest_sanctity = LEAST(COALESCE(lowest_sanctity, sanctity), GREATEST(0, sanctity - $2)),
        status = CASE WHEN sanctity - $2 <= 0 THEN 'lost' ELSE status END,
        ended_at = CASE WHEN sanctity - $2 <= 0 THEN $3 ELSE ended_at END
      WHERE id = $1 RETURNING sanctity`,
@@ -402,6 +415,15 @@ export async function restoreSanctity(client: DbClient, worldId: number, amount:
     [worldId, amount, max],
   );
   return rows[0]!.sanctity;
+}
+
+export async function setOaths(client: DbClient, worldId: number, oaths: readonly string[]): Promise<void> {
+  await client.query('UPDATE worlds SET oaths = $2 WHERE id = $1', [worldId, oaths]);
+}
+
+// The run is over: its grade and the oaths it kept.
+export async function setRunRecord(client: DbClient, worldId: number, grade: number, kept: readonly string[]): Promise<void> {
+  await client.query('UPDATE worlds SET grade = $2, oaths_kept = $3 WHERE id = $1', [worldId, grade, kept]);
 }
 
 export async function setPatron(client: DbClient, worldId: number, patron: string): Promise<boolean> {

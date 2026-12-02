@@ -1,3 +1,4 @@
+import { addMoment } from '../db/chronicle.js';
 import { onboardingStep } from './onboarding.js';
 import { achieveAll } from './achievements.js';
 import { reward } from './onboarding.js';
@@ -124,6 +125,8 @@ export const bridgeHandlers: HandlerRegistry = {
     const name = done.name;
     const next = raised(data, bridge, event.dueAt, world.sanctity);
     await saveBridge(client, world.id, next);
+    const day = world.startedAt ? ((event.dueAt.getTime() - world.startedAt.getTime()) * world.speed) / 86_400_000 : 0;
+    await addMoment(client, world.id, { kind: 'stage', stage: bridge.stage + 1, name, day: Math.round(day * 10) / 10 }, event.dueAt);
     const nextStage = currentStage(data, next);
     // Its reward: resources for every member, and its blessing from now on.
     const members = await listMembers(client, world.id);

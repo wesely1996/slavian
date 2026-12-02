@@ -1,5 +1,6 @@
 // Enemy leaders in play (sim/leaders.ts): who heads a horde as it sets
 // out, what they add in battle, and what a battle does to them.
+import { addMoment } from '../db/chronicle.js';
 import type { GameData } from '../data/index.js';
 import type { DbClient } from '../db/pool.js';
 import { aliveLeader, insertLeader, leadingNow, listLeaders, loadLeader, saveLeader, setWaveLeader, type EnemyLeader } from '../db/leaders.js';
@@ -77,6 +78,7 @@ export async function leaderAfter(client: DbClient, data: GameData, world: World
   await saveLeader(client, next);
   const title = leaderTitle(data, wave.front, next);
   if (after.dead) {
+    await addMoment(client, world.id, { kind: 'leader_slain', front: wave.front, name: title }, at);
     for (const member of await listMembers(client, world.id)) {
       await tell(client, world, member.accountId, {
         kind: 'leader',

@@ -3,6 +3,7 @@
 // nearer. Scattered in time, the ritual is broken; if it ends, the Avatar
 // of Černobog rises where they stood and marches on the villages like a
 // horde, a single foe as strong as a great one.
+import { addMoment } from '../db/chronicle.js';
 import type { GameData } from '../data/index.js';
 import { deleteCamp, loadCamp, setCampEndsAt, type Camp } from '../db/camps.js';
 import { notifyWorld } from '../db/notify.js';
@@ -80,6 +81,7 @@ export async function ritualEnds(client: DbClient, data: GameData, world: World,
     }, dueAt);
   }
   await achieveAll(client, data, world, 'avatar_risen', dueAt);
+  await addMoment(client, world.id, { kind: 'avatar_risen' }, dueAt);
   await notifyWorld(client, { worldId: world.id, type: 'waves' });
   await notifyWorld(client, { worldId: world.id, type: 'world' });
 }
@@ -105,4 +107,5 @@ export async function avatarEnds(client: DbClient, data: GameData, world: World,
     }, at);
   }
   await achieveAll(client, data, world, 'avatar_slain', at);
+  await addMoment(client, world.id, { kind: 'avatar_slain' }, at);
 }

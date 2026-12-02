@@ -4,6 +4,7 @@
 // into a bandit camp. Razed villages are ruins until rebuilt
 // (village_rebuilt); a player left with only ruins gets a refugee camp. A
 // horde reaching the Holy City fights its guard there (see field.ts).
+import { addMoment } from '../db/chronicle.js';
 import { notorietyLure } from './pvp.js';
 import { grantMercy } from './mercy.js';
 import { landAt, planWaveIce } from './ice.js';
@@ -253,6 +254,7 @@ function ruinedState(data: GameData, state: VillageState, at: Date, worldSpeed: 
 
 export async function ruinVillage(client: DbClient, data: GameData, world: World, village: Village, at: Date): Promise<void> {
   if (village.ruin) return;
+  await addMoment(client, world.id, { kind: 'razed', village: village.name, accountId: village.ownerAccountId }, at);
   if (researchPerHour(data, village.state.plots, world.speed) > 0 && village.ownerAccountId !== null) {
     await settleResearchPoints(client, data, world, village.ownerAccountId, at);
   }
