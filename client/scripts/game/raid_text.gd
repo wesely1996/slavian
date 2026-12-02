@@ -25,12 +25,12 @@ static func prize(front: String) -> String:
 ## The share of a horde gathered at its encampment `hours_early` game hours
 ## before it sets out (sim/raids.ts strikeShare).
 static func strike_share(data: Dictionary, hours_early: float) -> float:
-	return LocalRaids.strike_share(data, hours_early)
+	return RaidRules.strike_share(data, hours_early)
 
 
 ## What a raid of `units` can carry home (sim/raids.ts raidCapacity).
 static func capacity(data: Dictionary, units: Dictionary) -> int:
-	return int(LocalRaids.capacity(data, units))
+	return int(RaidRules.capacity(data, units))
 
 
 ## Game hours a raid of `depth` spends beyond the edge (the stages).
@@ -78,8 +78,8 @@ static func battles(raid: Dictionary) -> Array:
 			parts.append(UI.t("%d against %d") % [int(b.army), int(b.enemy)])
 			parts.append(UI.tn("%d round", "%d rounds", int(b.rounds)) % int(b.rounds))
 		parts.append(UI.t("%d killed, %d lost") % [int(b.kills), int(b.lost)])
-		if b.get("loot") is Dictionary and LocalLogistics.total(b.loot) > 0:
-			parts.append(UI.t("+%d loot") % int(LocalLogistics.total(b.loot)))
+		if b.get("loot") is Dictionary and LogisticsRules.total(b.loot) > 0:
+			parts.append(UI.t("+%d loot") % int(LogisticsRules.total(b.loot)))
 		if int(b.get("supplies", 0)) > 0:
 			parts.append(UI.t("+%d grain for the road") % int(b.supplies))
 		out.append(line + ": " + " · ".join(parts))
@@ -112,7 +112,7 @@ static func loot_estimate(data: Dictionary, front: String, depth: int, waves: in
 		var stance := String(rules.stronghold.stance) if stronghold else String(rules.fieldStance)
 		var retreat: Variant = data.battle.stances[stance].retreatAt
 		var share := 1.0 if retreat == null else minf(0.95, float(retreat) * nerve)
-		var gain := LocalRaids.loot(data, front, roundi(maxf(1.0, roundf(size)) * share), stronghold, stage, hatred)
+		var gain := RaidRules.loot(data, front, roundi(maxf(1.0, roundf(size)) * share), stronghold, stage, hatred)
 		for kind in sum:
 			sum[kind] = float(sum[kind]) + float(gain[kind])
 	return sum

@@ -9,7 +9,7 @@ import { MINUTE, scenario } from './scenario.js';
 const START = { seed: 4242, at: '2026-06-01T08:00:00.000Z', name: 'Roads', displayName: 'You', speed: 50, difficulty: 'baron' };
 const load = (wood: number, stone = 0, grain = 0, iron = 0) => ({ wood, stone, grain, iron });
 
-scenario('logistics-scenario.json', START, async ({ play }) => {
+scenario('logistics-scenario', START, async ({ play }) => {
   const world = '/v1/worlds/-1';
   await play({ method: 'POST', path: '/v1/villages/1/build', body: { plot: 'c2', building: 'academy' } });
   await play({ method: 'POST', path: '/v1/villages/1/build', body: { plot: 'c3', building: 'caravan_yard' } });

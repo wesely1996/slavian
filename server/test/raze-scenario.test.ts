@@ -8,7 +8,7 @@ import { MINUTE, scenario } from './scenario.js';
 
 const START = { seed: 4242, at: '2026-06-01T08:00:00.000Z', name: 'Ruins', displayName: 'You', speed: 50, difficulty: 'baron' };
 
-scenario('raze-scenario.json', START, async ({ play }) => {
+scenario('raze-scenario', START, async ({ play }) => {
   await play({ method: 'POST', path: '/v1/villages/1/build', body: { plot: 'f6' } });
   await play({ set: { garrison: { settler: 2 }, bought: { settler: 5 } } });
   for (let i = 0; i < 16; i++) {

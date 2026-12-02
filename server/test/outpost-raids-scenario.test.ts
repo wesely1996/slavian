@@ -9,7 +9,7 @@ import { MINUTE, scenario, scheduler } from './scenario.js';
 
 const START = { seed: 6262, at: '2026-06-01T08:00:00.000Z', name: 'Outposts', displayName: 'You', speed: 50, difficulty: 'baron' };
 
-scenario('outpost-raids-scenario.json', START, async ({ started, play }) => {
+scenario('outpost-raids-scenario', START, async ({ started, play }) => {
   const home = started.villages[0] as { q: number; r: number };
   const yields = scheduler.data.buildings.buildings.outpost!.yields ?? {};
   // The first horde's expected road (the forecast).

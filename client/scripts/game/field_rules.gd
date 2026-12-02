@@ -100,7 +100,7 @@ static func village_spare(data: Dictionary, village: Dictionary, grain_now: floa
 
 ## The grain a fort or supply point keeps at most (a fort's by its Storage).
 static func grain_capacity(data: Dictionary, fort: Dictionary) -> float:
-	return LocalForts.grain_capacity(data, fort)
+	return FortRules.grain_capacity(data, fort)
 
 
 ## What a fort costs a village with these bonuses (some clans pay more,

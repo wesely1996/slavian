@@ -107,16 +107,13 @@ var leaders: Array = []
 ## Which of your villages the screens show (0: the first).
 var current_village_id := 0
 
-## The server's clock: what it read at a moment of the device's clock, and
-## how fast it runs from there (1; a solo world played faster or slower
-## runs at its own pace, Local.rate).
+## The server's clock: what it read at a moment of the device's clock.
 var _clock_at := 0.0
 var _clock_real := 0.0
-var time_rate := 1.0
 
 
 func server_now() -> float:
-	return _clock_at + (Time.get_unix_time_from_system() - _clock_real) * time_rate
+	return _clock_at + (Time.get_unix_time_from_system() - _clock_real)
 
 
 func note_server_time(iso: String) -> void:
@@ -124,29 +121,22 @@ func note_server_time(iso: String) -> void:
 	_clock_real = Time.get_unix_time_from_system()
 
 
-## How fast the clock runs; durations on screen follow it (TimeUtil.rate).
-func set_time_rate(rate: float) -> void:
-	_clock_at = server_now()
-	_clock_real = Time.get_unix_time_from_system()
-	time_rate = rate
-	TimeUtil.rate = rate
-
-
 func world_id() -> int:
 	return int(world.get("id", 0))
 
 
 func my_account_id() -> int:
-	return Local.ACCOUNT_ID if world_id() < 0 else int(Session.account.get("id", 0))
+	return int(Session.account.get("id", 0))
+
+
+## A solo world: one player, played on the server like any other.
+func is_solo() -> bool:
+	return bool(world.get("solo", false))
 
 
 ## Fetches buildings/terrain definitions once per session.
 func ensure_data() -> String:
 	if not data.is_empty():
-		return ""
-	# Offline, the bundled data (the same the server reads) will do.
-	if Local.is_active():
-		data = Local.server.data
 		return ""
 	var response := await Api.get_json("/v1/data")
 	if not response.ok:
@@ -157,10 +147,8 @@ func ensure_data() -> String:
 
 func set_world(new_world: Dictionary) -> void:
 	world = new_world
-	Local.world_id = int(new_world.get("id", 0)) if int(new_world.get("id", 0)) < 0 else 0
 	if new_world.has("serverTime"):
 		note_server_time(new_world.serverTime)
-	set_time_rate(Local.rate())
 	var world_map: Variant = new_world.get("map")
 	rivers = world_map.get("rivers", []) if world_map is Dictionary else []
 	roads = world_map.get("roads", []) if world_map is Dictionary else []
@@ -219,7 +207,7 @@ func set_world(new_world: Dictionary) -> void:
 		# Made here as the server makes them (sim/enemyLands.ts); bands past
 		# a front's sight lie in fog.
 		var sight: Dictionary = enemy.get("sight", {})
-		for e in LocalEnemyLands.lands(data, int(enemy.seed), int(map.radius), map.activeFronts):
+		for e in EnemyLandRules.lands(data, int(enemy.seed), int(map.radius), map.activeFronts):
 			enemy_bands[e.cell] = int(e.band)
 			if int(e.band) <= int(sight.get(e.front, 0)):
 				terrain[e.cell] = e.terrain
@@ -311,11 +299,11 @@ func _lanes(world_rivers: Array) -> Dictionary:
 	# Lakes on a boat's river are sailed too.
 	var land := {}
 	for cell in terrain:
-		land[LocalLand.key(cell)] = terrain[cell]
+		land[LandRules.key(cell)] = terrain[cell]
 	for yard in shipyards:
 		if yard.get("kind", "boat") == "boat" and yard.status == "done":
 			var e: Array = yard.edge
-			for k in LocalLand.river_lanes(edges, Vector2i(int(e[0]), int(e[1])), Vector2i(int(e[2]), int(e[3])), land):
+			for k in LandRules.river_lanes(edges, Vector2i(int(e[0]), int(e[1])), Vector2i(int(e[2]), int(e[3])), land):
 				out[k] = true
 	return out
 

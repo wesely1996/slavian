@@ -11,7 +11,7 @@ const START = { seed: 4242, at: '2026-06-01T08:00:00.000Z', name: 'Afflictions',
 // A game hour at speed 50.
 const HOUR = (60 * MINUTE) / 50;
 
-scenario('afflictions-scenario.json', START, async ({ started, now, play }) => {
+scenario('afflictions-scenario', START, async ({ started, now, play }) => {
   const world = '/v1/worlds/-1';
   const at = (iso: string) => new Date(iso).getTime();
   const smith = (unit: string, line: string) => play({ method: 'POST', path: '/v1/villages/1/smith', body: { unit, line } });

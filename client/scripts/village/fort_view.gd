@@ -74,7 +74,7 @@ func _places() -> Dictionary:
 
 
 func _open(ring: int) -> bool:
-	return LocalForts.level_of(fort.get("plots", {}), "keep") >= int(data.forts.rings[ring].keepLevel)
+	return FortRules.level_of(fort.get("plots", {}), "keep") >= int(data.forts.rings[ring].keepLevel)
 
 
 func _draw() -> void:
@@ -88,7 +88,7 @@ func _draw() -> void:
 	var work: Variant = fort.get("work")
 	for i in range(RINGS.size() - 1, -1, -1):
 		var r: float = RINGS[i] * half
-		var level := LocalForts.level_of(plots, "w%d" % i)
+		var level := FortRules.level_of(plots, "w%d" % i)
 		var color := LOCKED if not _open(i) else (EMPTY if level == 0 else (WALL if level >= 5 else PALISADE))
 		draw_arc(mid, r, 0, TAU, 96, color, maxf(3.0, half * (0.025 + 0.004 * level)), true)
 	var font := get_theme_default_font()
@@ -96,7 +96,7 @@ func _draw() -> void:
 	for plot in places:
 		var at: Vector2 = places[plot][0]
 		var s: float = places[plot][1]
-		var ring := LocalForts.ring_of(plot)
+		var ring := FortRules.ring_of(plot)
 		var held: Variant = plots.get(plot)
 		var rising: bool = work != null and work.plot == plot
 		var fill := EMPTY

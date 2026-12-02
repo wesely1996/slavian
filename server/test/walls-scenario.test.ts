@@ -10,7 +10,7 @@ import { MINUTE, scenario, scheduler } from './scenario.js';
 
 const START = { seed: 6262, at: '2026-06-01T08:00:00.000Z', name: 'Walls', displayName: 'You', speed: 50, difficulty: 'baron' };
 
-scenario('walls-scenario.json', START, async ({ started, now, play }) => {
+scenario('walls-scenario', START, async ({ started, now, play }) => {
   const world = '/v1/worlds/-1';
   const home = started.villages[0] as { q: number; r: number };
   const terrain = new Map<string, string>((started.map.hexes as [number, number, string][]).map(([q, r, t]) => [`${q},${r}`, t]));

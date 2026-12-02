@@ -13,7 +13,7 @@ const HOUR = DAY / 24;
 
 type View = Record<string, any>;
 
-scenario('shipyard-scenario.json', START, async ({ play }) => {
+scenario('shipyard-scenario', START, async ({ play }) => {
   const world = '/v1/worlds/-1';
   const view = async (): Promise<View> => (await play({ method: 'GET', path: world })).body;
   await play({ method: 'POST', path: '/v1/villages/1/build', body: { plot: 'c2', building: 'barracks' } });

@@ -1,8 +1,7 @@
 // The enemy's settlements in its lands (data/enemy-lands.json settlements,
 // docs/mechanics/18-enemy-lands.md): where each front founds its next one,
 // the rivers that run through its lands, and what a settlement builds next.
-// All of it from the world's seed and what stands, so the solo engine
-// (client/scripts/local/enemy_settlements.gd) reckons it the same.
+// All of it from the world's seed and what stands.
 import type { GameData, TerrainId } from '../data/index.js';
 import { enemyLands, type EnemyHex } from './enemyLands.js';
 import { DIRECTIONS, hex, hexAdd, hexDistance, hexKey, neighbors, findPath, type Hex } from './hex.js';

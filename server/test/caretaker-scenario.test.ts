@@ -8,7 +8,7 @@ import { scenario } from './scenario.js';
 const HOUR = 3_600_000;
 const START = { seed: 4242, at: '2026-06-01T08:00:00.000Z', name: 'Away', displayName: 'You', speed: 1, difficulty: 'baron' };
 
-scenario('caretaker-scenario.json', START, async ({ play }) => {
+scenario('caretaker-scenario', START, async ({ play }) => {
   await play({ method: 'GET', path: '/v1/worlds/-1' });
   // Back within two days: no caretaker.
   await play({ advance: 40 * HOUR });

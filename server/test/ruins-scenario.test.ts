@@ -7,7 +7,7 @@ import { MINUTE, scenario } from './scenario.js';
 
 const START = { seed: 5151, at: '2026-06-01T08:00:00.000Z', name: 'Ruins', displayName: 'You', speed: 50, difficulty: 'baron' };
 
-scenario('ruins-scenario.json', START, async ({ play }) => {
+scenario('ruins-scenario', START, async ({ play }) => {
   const search = (count: number) => play({ method: 'POST', path: '/v1/villages/1/scout/ruins', body: { count } });
 
   await play({ method: 'POST', path: '/v1/villages/1/build', body: { plot: 'c2', building: 'scout_lodge' } });

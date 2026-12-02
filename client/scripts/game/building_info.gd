@@ -51,7 +51,7 @@ static func gives(data: Dictionary, building: String, level: int, speed: float) 
 	# Where troops are trained: faster each level, and who it opens.
 	var trains := trained_at(data, building)
 	if not trains.is_empty():
-		var faster := roundi((1.0 - LocalVillage.training_speed_factor(data, building, level)) * 100.0)
+		var faster := roundi((1.0 - VillageRules.training_speed_factor(data, building, level)) * 100.0)
 		if faster > 0:
 			parts.append(UI.t("trains %d%% faster") % faster)
 		for unit in trains:
@@ -161,7 +161,7 @@ static func unit_card(data: Dictionary, unit: String, speed: float, building_lev
 	for attacker in counters:
 		if counters[attacker].has(family):
 			box.add_child(UI.label(UI.t("Weak against %s") % attacker, UI.SMALL_SIZE, UI.ERROR))
-	var seconds := float(def.trainSeconds) * LocalVillage.training_speed_factor(data, String(def.building), building_level) * time_factor / speed
+	var seconds := float(def.trainSeconds) * VillageRules.training_speed_factor(data, String(def.building), building_level) * time_factor / speed
 	box.add_child(UI.rich(UI.t("%s each · trains in %s") % [UI.costs(Rules.unit_cost(def, 1, villages_owned, bought), 22), TimeUtil.format_duration(seconds)], UI.SMALL_SIZE, UiTheme.INK))
 	box.add_child(UI.label(UI.t("Trained at %s level %d") % [UI.t(data.buildings.buildings[def.building].name), int(def.requiresLevel)], UI.SMALL_SIZE, UI.MUTED))
 	return box

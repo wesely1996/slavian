@@ -233,7 +233,7 @@ func _run_panel() -> void:
 	_panel_body.add_child(UI.label(tr(ending.story), UI.SMALL_SIZE, UI.MUTED))
 	var run: Variant = Game.world.get("run")
 	if run is Dictionary:
-		for line in RunText.stats(run, float(Game.world.speed), Local.run_seconds() if Local.is_active() else -1.0):
+		for line in RunText.stats(run, float(Game.world.speed)):
 			_panel_body.add_child(UI.label(line, UI.SMALL_SIZE))
 		_panel_body.add_child(UI.label(tr("The group"), UI.HEADING_SIZE))
 		for member in run.members:
@@ -302,7 +302,7 @@ func _threats_panel() -> void:
 	var clan: Variant = _me().get("clan")
 	tabs.append(["group", "clan/%s" % clan if clan != null else "icon/profile", tr("Your group"), _group_tab])
 	# Hand-overs are between teammates: none in a solo world.
-	if Game.world.get("status") == "running" and not Local.is_active():
+	if Game.world.get("status") == "running" and not Game.is_solo():
 		tabs.append(["handovers", "icon/village", tr("Hand-overs"), _delegation_section])
 	tabs.append(["leave", "icon/settings", tr("World settings"), _leave_tab])
 	_side_tabs("threats", tabs)
@@ -421,28 +421,6 @@ func _group_tab() -> void:
 	_clan_section()
 
 
-## A solo world can be played faster when there is time, and slower for the
-## night: everything in it keeps pace, from builds to the hordes.
-func _speed_section() -> void:
-	_panel_body.add_child(UI.with_info(UI.label(tr("Game speed"), UI.HEADING_SIZE),
-		tr("Everything in the world runs at this speed, the hordes too: an hour of the game passes in an hour divided by it. Speed up when you have time to play, slow down before you sleep.")))
-	var current := Local.speed()
-	_panel_body.add_child(UI.label(tr("Now %s×") % UI.number(current), UI.SMALL_SIZE, UI.MUTED))
-	var row: HBoxContainer = null
-	for i in Local.SPEEDS.size():
-		if i % 4 == 0:
-			row = UI.hbox(8)
-			_panel_body.add_child(row)
-		var value: float = Local.SPEEDS[i]
-		var b := UI.button("%s×" % UI.number(value), func() -> void:
-			Local.set_speed(value)
-			_rebuild_panel())
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size.x = 0
-		b.disabled = is_equal_approx(value, current) or Game.world.get("status") != "running"
-		row.add_child(b)
-
-
 ## Quiet hours: no horde arrives in them (it waits outside until they end),
 ## so nothing falls while you sleep. The host sets them (in solo, you).
 func _quiet_section() -> void:
@@ -450,7 +428,7 @@ func _quiet_section() -> void:
 		tr("No horde arrives in these hours: one that would waits outside until they end. Set them to when you sleep.")))
 	var window: Variant = Game.world.get("quietHours")
 	_panel_body.add_child(UI.label(GroupText.quiet(window), UI.SMALL_SIZE, UI.MUTED))
-	var host: bool = Local.is_active() or (Game.world.get("hostAccountId") != null and int(Game.world.hostAccountId) == Game.my_account_id())
+	var host: bool = Game.is_solo() or (Game.world.get("hostAccountId") != null and int(Game.world.hostAccountId) == Game.my_account_id())
 	if not host:
 		_panel_body.add_child(UI.label(tr("The host sets them."), UI.SMALL_SIZE, UI.MUTED))
 		return
@@ -471,13 +449,9 @@ func _quiet_section() -> void:
 	_panel_body.add_child(quiet_row)
 
 
-## The world's settings: its peaceful hours (in solo, its speed); report a
-## bug, or leave it.
+## The world's settings: its peaceful hours; report a bug, or leave it.
 func _leave_tab() -> void:
-	if Local.is_active():
-		_speed_section()
-	else:
-		_quiet_section()
+	_quiet_section()
 	# A bug report carries the current game state with the player's message.
 	_panel_body.add_child(UI.button(tr("Report a bug"), _report_bug, "icon/help"))
 	_leave_section()
@@ -494,7 +468,7 @@ func _leave_section() -> void:
 	row.add_child(quit)
 	_panel_body.add_child(row)
 	if _quit_armed:
-		var solo := Local.is_active()
+		var solo := Game.is_solo()
 		var alone: bool = Game.world.get("members", []).size() <= 1
 		_panel_body.add_child(UI.label(
 			tr("Tap again to delete this solo world.") if solo
@@ -509,13 +483,10 @@ func _quit_world() -> void:
 		return
 	_quit_armed = false
 	var id := Game.world_id()
-	if Local.is_active():
-		Local.delete_world(id)
-	else:
-		var response := await Api.post_json("/v1/worlds/%d/leave" % id)
-		if not response.ok:
-			_status.text = response.error
-			return
+	var response := await Api.post_json("/v1/worlds/%d/leave" % id)
+	if not response.ok:
+		_status.text = response.error
+		return
 	if int(Session.last_world.get("id", 0)) == id:
 		Session.last_world = {}
 		Session.save()

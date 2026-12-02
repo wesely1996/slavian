@@ -10,7 +10,7 @@ const START = { seed: 4242, at: '2026-06-01T08:00:00.000Z', name: 'Campfire', di
 // A game hour at speed 50.
 const HOUR = (60 * MINUTE) / 50;
 
-scenario('campfire-scenario.json', START, async ({ started, play }) => {
+scenario('campfire-scenario', START, async ({ started, play }) => {
   const world = '/v1/worlds/-1';
   const home = hex(started.villages[0].q, started.villages[0].r);
   const terrain = new Map<string, string>((started.map.hexes as [number, number, string][]).map(([q, r, t]) => [`${q},${r}`, t]));

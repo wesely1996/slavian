@@ -48,7 +48,7 @@ import { createArmyGroupCommand, disbandArmyGroupCommand, updateArmyGroupCommand
 import { dismissGeneralCommand, moveGeneralCommand, recruitGeneralCommand } from '../commands/generals.js';
 import { equipCommand, learnSkillCommand, moveHeroCommand, renameHeroCommand, startQuestCommand, unequipCommand, cancelQuestCommand } from '../commands/heroes.js';
 import { armyQuestOf, heroQuestOffers } from '../scheduler/quests.js';
-import { accountAchievements, recordSoloAchievements } from '../db/achievements.js';
+import { accountAchievements } from '../db/achievements.js';
 import { ACHIEVEMENTS } from '../data/index.js';
 import type { Hero } from '../db/heroes.js';
 import { fetchFromVaultCommand, merchantCaravanCommand, sendCaravanCommand, upgradeVaultCommand, rerouteCaravanCommand } from '../commands/logistics.js';
@@ -161,6 +161,10 @@ const createWorldBody = z.object({
   difficulty: z.enum(DIFFICULTIES).default('baron'),
   // Players may attack each other's villages (armies.json pvp).
   pvp: z.boolean().default(false),
+  // A solo world: for this player alone, with their clan and hero, started at once.
+  solo: z.boolean().default(false),
+  clan: z.string().max(32).optional(),
+  hero: z.string().max(32).optional(),
 });
 // A run under way can be joined too: the clan and hero chosen go with it.
 const joinWorldBody = z.object({ inviteCode: z.string().min(1).max(16), clan: z.string().max(32).optional(), hero: z.string().max(32).optional() });
@@ -200,12 +204,6 @@ const caravanBody = z.object({
 const fetchBody = z.object({ load: loadSchema, escort: escortSchema });
 const merchantBody = z.object({ destinationVillageId: z.number().int().nullable() });
 const smithBody = z.object({ unit: z.string(), line: z.string() });
-// Achievements earned in solo runs, from the device.
-const soloAchievementsBody = z.object({
-  achievements: z
-    .array(z.object({ id: z.enum(ACHIEVEMENTS), earnedAt: z.string().datetime(), runs: z.number().int().min(1).max(10_000) }))
-    .max(ACHIEVEMENTS.length),
-});
 
 // A bounty: what the poster offers and what they ask for.
 const bountyBody = z.object({ offer: loadSchema, want: loadSchema, items: z.array(z.string().max(64)).max(6).optional() });
@@ -448,23 +446,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   // When to be bothered: quiet hours (local minutes, may wrap midnight),
   // the device's UTC offset and the daily digest hour.
-  // Every achievement the player has earned, in any run (solo ones sent from
-  // the device included): when first, and how many runs it came up in.
+  // Every achievement the player has earned, in any run: when first, and how
+  // many runs it came up in.
   const achievementsView = (earned: Awaited<ReturnType<typeof accountAchievements>>) => ({
     achievements: earned.map((e) => ({ id: e.achievement, earnedAt: e.earnedAt.toISOString(), times: e.times })),
   });
   app.get('/v1/me/achievements', async (request) => {
     const account = await authenticate(db, request);
     return achievementsView(await inTransaction(db, (client) => accountAchievements(client, account.id)));
-  });
-  // Achievements earned in solo runs on the device, sent once signed in.
-  app.post('/v1/me/achievements', async (request) => {
-    const account = await authenticate(db, request);
-    const body = soloAchievementsBody.parse(request.body);
-    return achievementsView(await inTransaction(db, async (client) => {
-      await recordSoloAchievements(client, account.id, body.achievements.map((a) => ({ achievement: a.id, earnedAt: new Date(a.earnedAt), runs: a.runs })));
-      return accountAchievements(client, account.id);
-    }));
   });
 
   app.get('/v1/me/notifications', async (request) => {
@@ -549,7 +538,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   app.post('/v1/worlds', async (request) => {
     const account = await authenticate(db, request);
     const body = createWorldBody.parse(request.body);
+    if (body.solo) {
+      if (!body.clan || !scheduler.data.clans.clans[body.clan]) throw new RuleError('Choose a clan');
+      if (!body.hero || !scheduler.data.heroes.roster[body.hero]) throw new RuleError('Choose a hero');
+    }
     const world = await createWorldCommand(db, { account, ...body });
+    // A solo world starts at once.
+    if (body.solo) await startWorldCommand(db, scheduler, { account, worldId: world.id, now: clock() });
     return fullWorldView(world.id);
   });
 

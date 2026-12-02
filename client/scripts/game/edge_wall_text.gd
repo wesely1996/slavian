@@ -46,7 +46,7 @@ static func kind_name(data: Dictionary, kind: String, tier: int) -> String:
 
 ## What a wall (or gatehouse) at `tier` costs and takes: {cost, seconds}.
 static func tier_cost(data: Dictionary, kind: String, tier: int) -> Dictionary:
-	return {"cost": LocalEdgeWalls.tier_cost(data, kind, tier), "seconds": LocalEdgeWalls.tier_seconds(data, kind, tier)}
+	return {"cost": EdgeWallRules.tier_cost(data, kind, tier), "seconds": EdgeWallRules.tier_seconds(data, kind, tier)}
 
 
 ## Why no wall can go between a and b from `home` ("" if one can).
@@ -64,7 +64,7 @@ static func problem(data: Dictionary, terrain: Dictionary, _rivers: Array, home:
 
 ## The gatehouse a fort has merged with: its owner's, standing on an edge
 ## of its hex (the strongest), as the fort's outermost wall ring
-## (LocalEdgeWalls.fort_gatehouse). {} for none; else {other, tier, ...}.
+## (EdgeWallRules.fort_gatehouse). {} for none; else {other, tier, ...}.
 static func fort_gatehouse(walls: Array, fort: Dictionary) -> Dictionary:
 	if fort.get("kind", "fort") != "fort" or fort.get("status") != "standing":
 		return {}
@@ -81,7 +81,7 @@ static func fort_gatehouse(walls: Array, fort: Dictionary) -> Dictionary:
 
 ## How long a horde takes to tear it down, in game hours.
 static func break_hours(data: Dictionary, kind: String, tier: int) -> float:
-	return LocalEdgeWalls.break_hours(data, {"gate": kind == "gate", "tier": tier})
+	return EdgeWallRules.break_hours(data, {"gate": kind == "gate", "tier": tier})
 
 
 ## Whether the edge a|b has a river along it.

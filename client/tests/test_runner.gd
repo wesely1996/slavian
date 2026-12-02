@@ -17,20 +17,13 @@ func _initialize() -> void:
 	_test_map_camera()
 	_test_danger()
 	_test_resource_vectors()
-	_test_local_mapgen()
+	_test_enemy_land_vectors()
 	_test_newer_version()
-	_test_local_start()
-	_test_local_villages()
-	_test_local_waves()
-	_test_local_notices()
-	_test_local_saves()
-	_test_game_speed()
 	_test_chat()
 	_test_sound_cues()
 	_test_george_bar()
 	_test_time_util()
 	_test_rules()
-	_test_village_layout()
 	_test_training()
 	_test_wave_math()
 	_test_scout_text()
@@ -41,7 +34,6 @@ func _initialize() -> void:
 	_test_heroes()
 	_test_movement_line()
 	_test_army_stack()
-	_test_detours()
 	_test_orders()
 	_test_inbox()
 	_test_armies()
@@ -51,11 +43,8 @@ func _initialize() -> void:
 	_test_group()
 	_test_sites()
 	_test_events()
-	_test_village_site()
 	_test_group_research()
-	_test_bridge_reward()
 	_test_raid_text()
-	_test_lake_lanes()
 	_test_bridge()
 	_test_run()
 	_test_clans()
@@ -66,11 +55,6 @@ func _initialize() -> void:
 	_test_leaders()
 	_test_translation()
 	_test_walls()
-	_test_army_groups()
-	_test_rivers()
-	_test_ground()
-	_test_lines()
-	_test_fort_zone()
 	_test_everything_loads("res://scripts")
 	_test_everything_loads("res://scenes")
 	print("%d checks, %d failures" % [_checks, _failures])
@@ -89,6 +73,39 @@ func _v(pair: Array) -> Vector2i:
 
 
 ## The main menu offers a download only for a newer release.
+## The enemy lands the app draws, made as the server makes them
+## (data/fixtures/mapgen-vectors.json, server/src/fixtures.ts): its seeded
+## random numbers and noise too.
+func _test_enemy_land_vectors() -> void:
+	var root := ProjectSettings.globalize_path("res://").path_join("../data")
+	var fixture: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(root.path_join("fixtures/mapgen-vectors.json")))
+	for case in fixture.rng:
+		var rng := RngRules.new(int(case.seed))
+		var same := true
+		for value in case.values:
+			same = same and int(rng.next() * 4294967296.0) == int(value)
+		_check(same, "rng %d" % int(case.seed))
+	for case in fixture.noise:
+		var noise := NoiseRules.new(RngRules.new(int(case.seed)).callable())
+		var same := true
+		for point in case.points:
+			# Godot's JSON reader isn't exact in the last digits.
+			same = same and absf(noise.noise(point[0], point[1]) - float(point[2])) < 1e-12
+		_check(same, "noise %d" % int(case.seed))
+	var data := BundledData.load_data()
+	_check(data.has("terrain") and data.has("buildings") and data.buildings.has("buildings"), "bundled game data")
+	var topics: Array = data.notifications.topics.keys()
+	topics.sort()
+	var listed: Array = InboxText.PUSH_TOPICS.duplicate()
+	listed.sort()
+	_check(topics == listed, "the settings list every push topic in notifications.json: %s" % [topics])
+	for case in fixture.maps:
+		var enemy: Array = []
+		for e in EnemyLandRules.lands(data, int(case.madeWith), int(case.radius), case.activeFronts):
+			enemy.append("%d:%d:%s:%d" % [e.cell.x, e.cell.y, e.terrain, e.band])
+		_check(",".join(enemy) == case.enemy, "map %d/%d enemy lands" % [int(case.seed), int(case.players)])
+
+
 func _test_newer_version() -> void:
 	var start: GDScript = load("res://scripts/screens/start_screen.gd")
 	_check(start.is_newer_version("0.17.0", "0.16.0"), "0.17.0 is newer than 0.16.0")
@@ -139,7 +156,7 @@ func _test_hex_round_trip() -> void:
 ## down on the map and came up over the interface (or never came up).
 ## Stat ranges on the cards, and the odds shown before an assault.
 func _test_danger() -> void:
-	var data := LocalData.load_data()
+	var data := BundledData.load_data()
 	_check(BattleText.stat_range(data, 13.0) == "10–16", "attack 13 reads 10–16: %s" % BattleText.stat_range(data, 13.0))
 	_check(BattleText.stat_range(data, 0.0) == "0", "no attack reads 0")
 	var few := Danger.estimate(data, {"spearman": 3}, {}, "balanced", 60, "north", 0)
@@ -210,107 +227,6 @@ func _test_rules() -> void:
 	_check(Rules.level_cost(def, 2).wood == 64, "level 2 cost grows")
 	_check(is_equal_approx(Rules.build_seconds(def, 1, 10.0), 9.0), "world speed divides build time")
 	_check(is_equal_approx(Rules.build_seconds(def, 1, 10.0, 0.5), 4.5), "a bigger Elder's Hall builds faster")
-
-
-func _test_village_layout() -> void:
-	var path := ProjectSettings.globalize_path("res://").path_join(BUILDINGS_PATH)
-	var data := {"buildings": JSON.parse_string(FileAccess.get_file_as_string(path))}
-	_check(Rules.unlocked_slots(data, 1) == 4, "4 slots open at Hall 1")
-	_check(Rules.unlocked_slots(data, 3) == 6, "one more slot per Hall level")
-	_check(Rules.unlocked_slots(data, 10) == 12, "capped at the slot count")
-	_check(Rules.slot_unlock_level(data, 3) == 1 and Rules.slot_unlock_level(data, 4) == 2 and Rules.slot_unlock_level(data, 11) == 9, "slot unlock levels")
-	# Founded villages: fields from the land around (server village.test.ts, same cases).
-	var mixed: Array = []
-	for t in ["forest", "plains", "hills"]:
-		for n in 6:
-			mixed.append(t)
-	var fields := LocalVillage.fields_from_land(data, mixed)
-	_check(fields == ["woodcutter", "woodcutter", "woodcutter", "woodcutter", "quarry", "quarry", "farm", "farm", "farm", "farm", "iron_mine", "iron_mine"],
-		"fields follow the land, largest remainders first: %s" % [fields])
-	var forest: Array = []
-	forest.resize(18)
-	forest.fill("forest")
-	_check(LocalVillage.fields_from_land(data, forest).count("woodcutter") == 9, "a forest site gets nine woodcutters")
-	_check(LocalVillage.fields_from_land(data, ["ocean", null]) == data.buildings.village.fields, "barren land keeps the balanced layout")
-	for index in 12:
-		var level := Rules.slot_unlock_level(data, index)
-		_check(Rules.unlocked_slots(data, level) > index and (level == 1 or Rules.unlocked_slots(data, level - 1) <= index), "slot %d opens exactly at Hall %d" % [index, level])
-	var base_queue := int(data.buildings.village.baseQueueLimit)
-	_check(Rules.queue_limit(data, 1) == base_queue and Rules.queue_limit(data, 3) == base_queue + 1 and Rules.queue_limit(data, 9) == base_queue + 3, "queue grows every 3 Hall levels")
-	_check(is_equal_approx(Rules.hall_speedup(data, 1), 1.0) and Rules.hall_speedup(data, 2) < 1.0, "Hall speeds up building")
-
-	var village := {
-		"levels": {"elder_hall": 1, "farm": 2, "storehouse": 1},
-		"plots": {"c10": {"building": null, "level": 0}, "f6": {"building": "farm", "level": 2}, "c0": {"building": "elder_hall", "level": 1},
-			"f10": {"building": "iron_mine", "level": 0}, "c1": {"building": "storehouse", "level": 1}, "c2": {"building": null, "level": 0},
-			"f2": {"building": "woodcutter", "level": 0}, "c3": {"building": null, "level": 0}},
-		"queue": [{"plot": "f6", "building": "farm", "targetLevel": 3}, {"plot": "f6", "building": "farm", "targetLevel": 4},
-			{"plot": "c2", "building": "barracks", "targetLevel": 1}],
-	}
-	_check(Rules.plot_ids(village) == ["f2", "f6", "f10", "c0", "c1", "c2", "c3", "c10"], "plots in layout order: %s" % [Rules.plot_ids(village)])
-	_check(Rules.planned_plot(village, "f6") == {"building": "farm", "level": 4}, "planned level counts the queue")
-	_check(Rules.planned_plot(village, "c2") == {"building": "barracks", "level": 1}, "queued construction fills the slot")
-	_check(Rules.planned_plot(village, "f2") == {"building": "woodcutter", "level": 0}, "untouched field")
-	_check(not Rules.is_locked(data, village, "c3") and Rules.is_locked(data, village, "c10"), "slots past the Hall's reach are locked")
-	_check(not Rules.is_locked(data, village, "f10"), "fields are never locked")
-	_check(Rules.constructible(data, village) == ["storehouse", "stables", "shooting_range", "heroes_hall", "scout_lodge", "caravan_yard", "settlers_lodge", "shrine", "academy", "forester", "stonemason", "mill", "smelter", "hospital", "masons_guild", "workers_huts", "grain_silo", "blacksmith", "market"],
-		"only buildings not yet built or queued, or ones there may be more of: %s" % [Rules.constructible(data, village)])
-	_check(Rules.missing_requirement(data, village, "forester") == ["woodcutter", 5] and Rules.missing_requirement(data, village, "market") == [],
-		"a booster needs its field higher first")
-	var farm: Dictionary = data.buildings.buildings.farm
-	_check(Rules.field_production(farm, 0, 1.0) == 0.0, "unbuilt field produces nothing")
-	_check(is_equal_approx(Rules.field_production(farm, 2, 10.0), float(farm.production.basePerHour) * float(farm.production.growth) * 10.0), "field production grows per level")
-
-	var with_outposts := village.duplicate(true)
-	with_outposts.q = 2
-	with_outposts.r = 0
-	with_outposts.plots["o3,-2"] = {"building": "outpost", "level": 2, "terrain": "forest"}
-	_check(Rules.plot_ids(with_outposts) == Rules.plot_ids(village), "outposts are not village plots")
-	_check(Rules.outpost_plots(with_outposts) == ["o3,-2"] and Rules.outpost_hex("o3,-2") == Vector2i(3, -2), "outpost plots")
-	_check(Rules.outpost_plot(Vector2i(-1, 4)) == "o-1,4" and Rules.outpost_hex("o-1,4") == Vector2i(-1, 4), "outpost plot ids round-trip")
-	_check(Rules.outpost_limit(data, 1) == 1 and Rules.outpost_limit(data, 2) == 2 and Rules.outpost_limit(data, 5) == 3, "outposts per Hall level")
-	var forest_yield := Rules.outpost_yield(data, "forest", 2, 10.0)
-	_check(is_equal_approx(forest_yield.wood, 10.0 * 1.35 * 10.0) and forest_yield.stone == 0.0, "outpost yield by terrain and level: %s" % forest_yield)
-	_check(Rules.outpost_yield(data, "hills", 1, 1.0) == {"wood": 0.0, "stone": 6.0, "grain": 0.0, "iron": 4.0}, "hills yield stone and iron")
-	_check(Rules.outpost_yield(data, "forest", 0, 1.0).wood == 0.0, "an outpost in ruins gathers nothing")
-	_check(Rules.claim_problem(data, village.merged({"q": 2, "r": 0}), Vector2i(3, -1), "plains", false) == "", "a free plains hex in range can be claimed")
-	_check(Rules.claim_problem(data, with_outposts, Vector2i(3, -1), "plains", false).begins_with("Your village can hold 1 outpost;"), "the Hall limits outposts")
-	_check(Rules.claim_problem(data, village.merged({"q": 2, "r": 0}), Vector2i(5, 0), "plains", false).begins_with("Outposts go within 2"), "out of range")
-	_check(Rules.claim_problem(data, village.merged({"q": 2, "r": 0}), Vector2i(3, 0), "swamp", false) == "Nothing to gather here.", "no yield")
-	_check(Rules.claim_problem(data, village.merged({"q": 2, "r": 0}), Vector2i(3, 0), "forest", true) == "Already taken.", "taken")
-
-	var rects := VillageView.layout(Vector2(1000, 1000), 12, 12)
-	_check(rects.size() == 25, "a rect per plot (12 fields, 12 slots, the gate)")
-	_check((rects["c0"] as Rect2).get_center().is_equal_approx(Vector2(500, 500)), "the Hall stands in the middle")
-	var ring := []
-	for i in range(1, 12):
-		ring.append(snappedf((rects["c%d" % i] as Rect2).get_center().distance_to(Vector2(500, 500)), 0.01))
-	_check(ring.min() > 150.0 and ring.max() < 200.0, "the other slots stand in a ring around it: %s" % [ring])
-	for a in rects:
-		_check(VillageView.plot_at(rects, (rects[a] as Rect2).get_center()) == a, "tapping %s picks it" % a)
-		for b in rects:
-			if a < b:
-				_check(not (rects[a] as Rect2).intersects(rects[b]), "%s and %s do not overlap" % [a, b])
-	_check(VillageView.plot_at(rects, Vector2(2, 2)) == "", "a tap on open ground picks nothing")
-	# The ring of a plot being built: what is left of it.
-	var start := TimeUtil.parse_iso("2026-01-01T00:00:00.000Z")
-	var queue := [{"plot": "c1", "startsAt": "2026-01-01T00:00:00.000Z", "completesAt": "2026-01-01T00:10:00.000Z"},
-		{"plot": "c2", "startsAt": "2026-01-01T00:10:00.000Z", "completesAt": "2026-01-01T00:20:00.000Z"}]
-	var left := VillageView.builds_left(queue, start + 150.0)
-	_check(is_equal_approx(left.c1, 0.75) and is_equal_approx(left.c2, 1.0), "a build a quarter done has three quarters of its ring left; one waiting has all: %s" % left)
-	var hero_data := {"heroes": {"roster": {"x": {"effects": {"attack.all": 0.1}, "traits": [{"effects": {"scoutSpeed": 0.2}}]}},
-		"skills": {"s": {"effectsPerRank": {"attack.all": 0.02}}}, "items": {"a": {"effects": {"defense.all": 0.05}}, "b": {"effects": {}}},
-		"sets": {"ab": {"items": ["a", "b"], "effects": {"defense.all": 0.05}}}}}
-	var parts := HeroText.breakdown(hero_data, {"kind": "x", "skills": {"s": 2}, "gear": {"weapon": "a", "charm": "b"}})
-	_check(is_equal_approx(parts["attack.all"][0], 0.1) and is_equal_approx(parts["attack.all"][1], 0.04) and is_equal_approx(parts["attack.all"][3], 0.14),
-		"hero stats split its own gifts from its skills: %s" % parts)
-	_check(is_equal_approx(parts["defense.all"][2], 0.1) and is_equal_approx(parts["scoutSpeed"][0], 0.2), "gear counts a full set; traits count as its own: %s" % parts)
-	_check(HeroText.percent(0.14) == "+14%" and HeroText.percent(-0.15) == "−15%" and HeroText.percent(0.0) == "—", "bonus shares read as percents")
-	var base_data := {"heroes": {"speed": 6, "woundHours": 8, "slots": ["weapon", "armor", "amulet"],
-		"roster": {"x": {"effects": {"heroSpeed": 0.25}, "traits": [{"effects": {"woundTime": -0.5}}]}}}}
-	var base := HeroText.base_stats(base_data, {"kind": "x", "gear": {"weapon": "a", "armor": null}, "skillPoints": 2}, 2.0)
-	_check(base == PackedStringArray(["Rides 15 hexes an hour", "Wounded for 2h 00m after a lost fight", "Gear: 1 of 3 slots worn", "2 skill points to spend"]),
-		"a hero's own numbers: speed and wounds with its gifts, at world speed: %s" % base)
 
 
 func _test_training() -> void:
@@ -467,29 +383,6 @@ func _test_research() -> void:
 
 ## Going round a fire, or waiting it out (server/test/detours.test.ts,
 ## the same cases).
-func _test_detours() -> void:
-	var road: Array = []
-	for q in 5:
-		road.append({"q": q, "r": 0, "atMs": q * 10000})
-	var around := func(from: Vector2i) -> Variant:
-		return [{"q": from.x, "r": from.y, "atMs": 0}, {"q": from.x + 1, "r": -1, "atMs": 12000}, {"q": 4, "r": 0, "atMs": 30000}]
-	var slow := func(from: Vector2i) -> Variant:
-		return [{"q": from.x, "r": from.y, "atMs": 0}, {"q": from.x + 1, "r": -1, "atMs": 20000}, {"q": 4, "r": 0, "atMs": 45000}]
-	var none := func(_from: Vector2i) -> Variant: return null
-	var flat := func(path: Variant) -> Variant:
-		return null if path == null else path.map(func(s: Dictionary) -> Array: return [int(s.q), int(s.r), int(s.atMs)])
-	_check(flat.call(LocalDetours._detour(road, 14000, Vector2i(2, 0), around)) == [[0, 0, 0], [1, 0, 10000], [1, 0, 18000], [2, -1, 30000], [4, 0, 48000]], "walks back from a fire ahead")
-	_check(flat.call(LocalDetours._detour(road, 14000, Vector2i(2, 0), around, false)) == [[0, 0, 0], [1, 0, 14000], [2, -1, 26000], [4, 0, 44000]], "a horde swerves on")
-	_check(LocalDetours._detour(road, 14000, Vector2i(2, 0), none) == null, "no way round")
-	var waited: Array = LocalDetours.wait_out(road, 14000, Vector2i(2, 0), 60000)
-	_check(flat.call(waited) == [[0, 0, 0], [1, 0, 10000], [1, 0, 50000], [2, 0, 60000], [3, 0, 70000], [4, 0, 80000]], "waits in the hex before the fire")
-	_check(flat.call(LocalLogistics.without_halts(waited)) == flat.call(road), "the way home without halts")
-	_check(flat.call(LocalDetours.best_way(road, 4000, Vector2i(3, 0), 35000, slow)) == [[0, 0, 0], [1, 0, 10000], [2, 0, 20000], [2, 0, 25000], [3, 0, 35000], [4, 0, 45000]], "a short fire: waits")
-	_check(flat.call(LocalDetours.best_way(road, 4000, Vector2i(3, 0), 60000, slow)) == [[0, 0, 0], [1, 0, 10000], [2, -1, 30000], [4, 0, 55000]], "a long fire: round it")
-	_check(flat.call(LocalDetours.best_way(road, 4000, Vector2i(3, 0), 60000, none))[-1] == [4, 0, 70000], "no way round: waits")
-
-
-## Armies on one spot open tap by tap: yours first, then the biggest.
 func _test_army_stack() -> void:
 	var armies := [
 		{"id": 1, "ownerAccountId": 2, "units": {"spearman": 50}},
@@ -502,7 +395,7 @@ func _test_army_stack() -> void:
 
 ## The movement line on a hex's sheet (moveCostOn): terrain, roads, boats.
 func _test_movement_line() -> void:
-	var data := LocalData.load_data()
+	var data := BundledData.load_data()
 	_check(RiverText.movement_line(data, "plains", [], false) == "Movement speed: 100%", "plains: %s" % RiverText.movement_line(data, "plains", [], false))
 	_check(RiverText.movement_line(data, "forest", [1, 2], false) == "Movement speed: 50% · 143% on its road", "forest with roads: %s" % RiverText.movement_line(data, "forest", [1, 2], false))
 	_check(RiverText.movement_line(data, "swamp", [], true) == "Movement speed: 33% · 100% along the boat's river", "swamp on a lane")
@@ -653,28 +546,6 @@ func _test_group() -> void:
 	_check(about.contains("Grace: 5 hordes only plunder before any may burn a village.") and about.contains("Even the first horde may burn a village."), "the info spells out the grace")
 
 
-func _test_lake_lanes() -> void:
-	var data := {"terrain": {"terrain": {"plains": {"moveCost": 1}, "lake": {"moveCost": null}}},
-		"field": {"road": {"levels": [{"factor": 0.5}]}}, "events": {"kinds": {"shipyard": {"laneSpeed": 3, "lakeMoveCost": 1}}}}
-	var terrain := {}
-	for q in range(0, 8):
-		for r in range(-1, 2):
-			terrain["%d,%d" % [q, r]] = "plains"
-	terrain["3,0"] = "lake"
-	terrain["4,0"] = "lake"
-	var rivers := [{"a": Vector2i(1, 0), "b": Vector2i(2, 0)}, {"a": Vector2i(5, 0), "b": Vector2i(6, 0)}]
-	_check(LocalLand.river_lanes(rivers, Vector2i(1, 0), Vector2i(2, 0)) == ["1,0|2,0"], "a river alone without terrain")
-	var lanes := LocalLand.river_lanes(rivers, Vector2i(1, 0), Vector2i(2, 0), terrain)
-	_check("3,0|4,0" in lanes and "5,0|6,0" in lanes and not "6,0|7,0" in lanes, "a boat sails the lake and the river leaving it")
-	var lane_set := {}
-	for k in lanes:
-		lane_set[k] = true
-	var cost := LocalLand.move_cost_on(data, {"terrain": terrain, "blocked": {}, "roads": {}, "lanes": lane_set})
-	_check(is_equal_approx(cost.call(Vector2i(2, 0), Vector2i(3, 0)), 1.0 / 3.0), "a lake crossed by boat")
-	var dry := LocalLand.move_cost_on(data, {"terrain": terrain, "blocked": {}, "roads": {}, "lanes": {}})
-	_check(dry.call(Vector2i(2, 0), Vector2i(3, 0)) < 0.0, "no lake without a boat")
-
-
 func _test_raid_text() -> void:
 	var data := {"raids": {"stageHours": 3, "fronts": {"east": {"stronghold": "Nomad Encampment"}}},
 		"units": {"units": {"spearman": {"family": "infantry", "upkeepPerHour": 1, "carry": 40}, "scout": {"family": "scout", "upkeepPerHour": 1, "carry": 0},
@@ -691,24 +562,6 @@ func _test_raid_text() -> void:
 	_check(RaidText.report({"status": "cleared", "setup": {}}, {"attacker": 1, "defender": 1}) == "", "not a raid battle")
 
 
-func _test_bridge_reward() -> void:
-	var stage := {"reward": {"resources": {"wood": 800, "stone": 0, "grain": 800, "iron": 400}, "effects": {"production.all": 0.05}, "name": "Blessing of the Old Builders"}}
-	var text := BridgeText.reward(stage)
-	_check(text.begins_with("When it stands: every member gets 800 wood, 800 grain, 400 iron; Blessing of the Old Builders for the rest of the run: +5%"), "bridge stage reward: %s" % text)
-	_check(BridgeText.reward({"reward": {"resources": {}, "effects": {}}}) == "", "no reward, no line")
-	var data := {"bridge": {"stages": [stage, {"reward": {"resources": {}, "effects": {"buildTime": -0.1}}}, {"reward": {"resources": {}, "effects": {"production.all": 0.05}}}]}}
-	var blessed := LocalBridge.bridge_bonuses(data, {"stage": 2})
-	_check(is_equal_approx(float(blessed.get("production.all", 0)), 0.05) and is_equal_approx(float(blessed.get("buildTime", 0)), -0.1), "blessings of the stages that stand")
-	# Construction hordes: one at each village, the fronts in turn; then on to the nearest village not struck.
-	var raids := LocalBridge.construction_raids(["north", "east"], [4, 7, 9])
-	_check(raids.size() == 3 and raids[2].front == "north" and raids[1].target == 7, "a construction horde at each village: %s" % [raids])
-	_check(LocalBridge.construction_raids(["north"], []) == [{"front": "north", "target": null}], "no village: one at the Holy City")
-	var spread := [{"id": 9, "q": 3, "r": 0}, {"id": 5, "q": -3, "r": 0}, {"id": 2, "q": 1, "r": 4}]
-	_check(LocalBridge.next_construction_target(Vector2i.ZERO, spread).id == 5, "nearest village, the lower id on a tie")
-	_check(LocalBridge.next_construction_target(Vector2i(2, 0), spread).id == 9, "nearest village from where it struck")
-	_check(LocalBridge.next_construction_target(Vector2i(2, 0), []).id == null, "none left: the Holy City")
-
-
 func _test_group_research() -> void:
 	var research := [{"accountId": 1, "tech": "felling_axes", "status": "done"}, {"accountId": 2, "tech": "spear_drill", "status": "done"},
 		{"accountId": 2, "tech": "bog_iron", "status": "funding", "cost": {"wood": 600, "stone": 600, "grain": 300, "iron": 180}, "paid": {"wood": 600, "stone": 0, "grain": 300, "iron": 0}}]
@@ -718,16 +571,6 @@ func _test_group_research() -> void:
 	_check(is_equal_approx(ResearchRules.paid_share(group.current), 900.0 / 1680.0), "share of a tech's cost paid")
 	_check(ResearchRules.still_needed(group.current) == {"stone": 600, "iron": 180}, "what a tech still needs")
 	_check(is_equal_approx(ResearchRules.paid_share({"status": "researching"}), 1.0), "research from before sharing counts as paid")
-
-
-func _test_village_site() -> void:
-	var terrain := {"0,0": "hills", "1,0": "lake", "5,5": "plains"}
-	_check(LocalVillage.village_site(terrain, [], Vector2i(0, 0)) == {"water": true, "hills": true, "plains": false, "mountain": false}, "site beside a lake, on hills")
-	_check(LocalVillage.village_site({"5,5": "plains", "6,5": "mountain"}, [], Vector2i(5, 5)) == {"water": false, "hills": false, "plains": true, "mountain": true}, "site on the plains, by a mountain")
-	_check(LocalVillage.village_site(terrain, [{"a": Vector2i(5, 5), "b": Vector2i(6, 5)}], Vector2i(5, 5)).water, "site on a river")
-	var data := {"buildings": {"buildings": {"windmill": {"kind": "center", "site": "hills"}, "fisherman_hut": {"kind": "center", "site": "water"}, "mill": {"kind": "center"}}}}
-	var village := {"plots": {}, "queue": [], "bonuses": {}}
-	_check(Rules.constructible(data, village, "center", {"water": false, "hills": true}) == ["windmill", "mill"], "only what the land allows: %s" % [Rules.constructible(data, village, "center", {"water": false, "hills": true})])
 
 
 func _test_events() -> void:
@@ -819,174 +662,6 @@ func _test_delegation() -> void:
 	_check(DelegationText.entry(e, {1: "Mila", 2: "Goran"}, {7: "Mila's village"}) == "Goran (for Mila) queued a build in Mila's village", "delegation entry")
 
 
-## The local engine against the server's rules (data/fixtures/mapgen-vectors.json).
-func _test_local_mapgen() -> void:
-	var root := ProjectSettings.globalize_path("res://").path_join("../data")
-	var fixture: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(root.path_join("fixtures/mapgen-vectors.json")))
-	for case in fixture.rng:
-		var rng := LocalRng.new(int(case.seed))
-		var same := true
-		for value in case.values:
-			same = same and int(rng.next() * 4294967296.0) == int(value)
-		_check(same, "rng %d" % int(case.seed))
-	for case in fixture.noise:
-		var noise := LocalNoise.new(LocalRng.new(int(case.seed)).callable())
-		var same := true
-		for point in case.points:
-			# Godot's JSON reader isn't exact in the last digits.
-			same = same and absf(noise.noise(point[0], point[1]) - float(point[2])) < 1e-12
-		_check(same, "noise %d" % int(case.seed))
-	var data := LocalData.load_data()
-	_check(data.has("terrain") and data.has("buildings") and data.buildings.has("buildings"), "bundled game data")
-	var topics: Array = data.notifications.topics.keys()
-	topics.sort()
-	var listed: Array = InboxText.PUSH_TOPICS.duplicate()
-	listed.sort()
-	_check(topics == listed, "the settings list every push topic in notifications.json: %s" % [topics])
-	for case in fixture.maps:
-		var map := LocalMapgen.generate(data, int(case.seed), int(case.players))
-		var terrain: Array = []
-		for cell in HexMath.spiral(Vector2i.ZERO, map.radius):
-			terrain.append(map.terrain[LocalLand.key(cell)])
-		var starts: Array = []
-		for s in map.startSites:
-			starts.append([float(s.x), float(s.y)])
-		var rivers: Array = []
-		for e in map.rivers:
-			rivers.append([float(e.a.x), float(e.a.y), float(e.b.x), float(e.b.y), 1.0 if e.bridge else 0.0, float(e.size)])
-		var label := "map %d/%d" % [int(case.seed), int(case.players)]
-		_check(int(map.seed) == int(case.madeWith) and int(map.radius) == int(case.radius) and map.activeFronts == case.activeFronts, label + " shape")
-		_check(",".join(terrain) == case.terrain, label + " terrain")
-		_check(str(starts) == str(case.startSites), label + " starts")
-		_check(str(rivers) == str(case.rivers), label + " rivers")
-		var enemy: Array = []
-		for e in LocalEnemyLands.lands(data, int(map.seed), int(map.radius), map.activeFronts):
-			enemy.append("%d:%d:%s:%d" % [e.cell.x, e.cell.y, e.terrain, e.band])
-		_check(",".join(enemy) == case.enemy, label + " enemy lands")
-
-
-## A solo world started in the app against one started on the server
-## (data/fixtures/start-world.json, server/test/start-fixture.test.ts).
-func _test_local_start() -> void:
-	var root := ProjectSettings.globalize_path("res://").path_join("../data")
-	var fixture: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(root.path_join("fixtures/start-world.json")))
-	var local := LocalServer.new(LocalData.load_data(), "")
-	var at := LocalTime.parse(fixture.startedAt)
-	var world := local.start_world({"name": fixture.name, "displayName": fixture.members[0].displayName, "speed": fixture.speed,
-		"difficulty": fixture.difficulty, "seed": 4242}, 1, at)
-	var view := local.world_view(world, at)
-	for key in fixture:
-		var difference := _difference(view.get(key), fixture[key], key)
-		_check(difference == "", "local start: %s" % (difference if difference != "" else key))
-	_check(LocalTime.iso(at) == fixture.startedAt and LocalTime.parse("2026-06-10T08:20:27.870Z") == 1781079627870, "local times")
-	# Saved on the device and read back, it is the same world.
-	var dir := "user://test_local"
-	if DirAccess.dir_exists_absolute(dir):
-		for file in DirAccess.get_files_at(dir):
-			DirAccess.remove_absolute("%s/%s" % [dir, file])
-	var saved := LocalServer.new(LocalData.load_data(), dir)
-	var kept := saved.start_world({"name": "Kept", "seed": 99, "speed": 10}, 1, at)
-	var reopened := LocalServer.new(LocalData.load_data(), dir)
-	_check(reopened.worlds.has(int(kept.id)) and _difference(reopened.world_view(reopened.worlds[kept.id], at), saved.world_view(kept, at), "saved") == "", "local world saved and read back")
-	# Saved before 20 building levels became 10 (db/upgrades.ts upgradeLevelScale): read back on the new scale.
-	var old: Dictionary = saved.worlds[kept.id]
-	var home: Dictionary = old.villages[0]
-	home.state.plots.c0.level = 7
-	home.state.plots.f0.level = 12
-	home.state.plots.c4 = {"building": "academy", "level": 4}
-	home.state.queue = [{"plot": "f0", "building": "woodcutter", "targetLevel": 13, "startsAt": at, "completesAt": at + 60_000}]
-	old.events.append({"id": 999, "type": "build_complete", "dueAt": at + 60_000, "status": "pending",
-		"payload": {"villageId": home.id, "plot": "f0", "building": "woodcutter", "targetLevel": 13}})
-	old.erase("levelScale")
-	saved.save(old)
-	var rescaled: Dictionary = LocalServer.new(LocalData.load_data(), dir).worlds[kept.id]
-	var plots: Dictionary = rescaled.villages[0].state.plots
-	_check(plots.c0.level == 4 and plots.f0.level == 6 and plots.c4.level == 4 and rescaled.villages[0].state.levels.woodcutter == 6
-		and rescaled.villages[0].state.queue[0].targetLevel == 7 and rescaled.events[-1].payload.targetLevel == 7 and rescaled.levelScale == 3,
-		"a world saved on 20 levels is read back on 10: %s" % [plots])
-	# Saved on scale 2 (each level two of the old): levels kept, rates counted again.
-	var two: Dictionary = rescaled.duplicate(true)
-	two.levelScale = 2
-	two.villages[0].state.ledger.ratesPerHour.wood = 9999.0
-	saved.save(two)
-	var recounted: Dictionary = LocalServer.new(LocalData.load_data(), dir).worlds[kept.id]
-	_check(recounted.villages[0].state.plots.f0.level == 6 and float(recounted.villages[0].state.ledger.ratesPerHour.wood) < 1000.0 and recounted.levelScale == 3,
-		"a world saved on scale 2 keeps its levels and counts its rates again")
-
-
-## A scripted solo session against the answers the server gave
-## (data/fixtures/village-scenario.json).
-func _test_local_villages() -> void:
-	_replay_scenario("village-scenario.json", "local villages")
-	_check(LocalServer._js_number(0.1 + 0.2) == "0.30000000000000004" and LocalServer._js_number(70.0) == "70" and LocalServer._js_number(70.5) == "70.5", "numbers as JavaScript prints them")
-
-
-## Hordes setting out, battles and what follows (data/fixtures/wave-scenario.json,
-## battle-scenario.json, raze-scenario.json, logistics-scenario.json,
-## army-scenario.json, expansion-scenario.json, endgame-scenario.json,
-## inbox-scenario.json, ember-scenario.json, generals-scenario.json,
-## field-scenario.json).
-func _test_local_waves() -> void:
-	_replay_scenario("wave-scenario.json", "local waves")
-	_replay_scenario("battle-scenario.json", "local battles")
-	_replay_scenario("raze-scenario.json", "local razes")
-	_replay_scenario("logistics-scenario.json", "local logistics")
-	_replay_scenario("merchant-scenario.json", "local merchant caravans")
-	_replay_scenario("mountain-city-scenario.json", "local mountain city")
-	_replay_scenario("army-scenario.json", "local armies")
-	_replay_scenario("expansion-scenario.json", "local expansion")
-	_replay_scenario("endgame-scenario.json", "local endgame")
-	_replay_scenario("inbox-scenario.json", "local inbox")
-	_replay_scenario("ember-scenario.json", "local embers")
-	_replay_scenario("generals-scenario.json", "local generals")
-	_replay_scenario("field-scenario.json", "local field armies")
-	_replay_scenario("supply-scenario.json", "local supply")
-	_replay_scenario("wagons-scenario.json", "local wagons")
-	_replay_scenario("siege-scenario.json", "local sieges")
-	_replay_scenario("shrine-scenario.json", "local shrines")
-	_replay_scenario("hatred-scenario.json", "local hatred")
-	_replay_scenario("reroute-scenario.json", "local rerouting")
-	_replay_scenario("raids-scenario.json", "local raids")
-	_replay_scenario("strike-scenario.json", "local strikes on gathering hordes")
-	_replay_scenario("shaman-scenario.json", "local shamans")
-	_replay_scenario("events-scenario.json", "local map events")
-	_replay_scenario("shipyard-scenario.json", "local shipyards and river lanes")
-	_replay_scenario("road-scenario.json", "local roads")
-	_replay_scenario("pass-scenario.json", "local mountain passes")
-	_replay_scenario("mountain-outpost-scenario.json", "local outposts through a pass")
-	_replay_scenario("enemy-lands-scenario.json", "local enemy lands: an army marches past the edge and sees the next band")
-	_replay_scenario("terraform-scenario.json", "local terraforming and forest fires")
-	_replay_scenario("fire-scenario.json", "local fires turning aside hordes, armies, caravans and settlers")
-	_replay_scenario("cultists-scenario.json", "local cultists and the Avatar of Černobog")
-	_replay_scenario("leshen-scenario.json", "local Leshen, the wrath of nature")
-	_replay_scenario("blessings-scenario.json", "local blessings of the water and forge gods")
-	_replay_scenario("ruins-scenario.json", "local ruin searches")
-	_replay_scenario("stance-scenario.json", "local army stances")
-	_replay_scenario("scouts-scenario.json", "local scouts, assassins and intel")
-	_replay_scenario("prune-scenario.json", "local daily pruning")
-	_replay_scenario("quarters-scenario.json", "local quarters, floors, merging, splitting and answering battles")
-	_replay_scenario("army-groups-scenario.json", "local army groups: recruited at home, gathered, kept up from a fort")
-	_replay_scenario("outpost-raids-scenario.json", "local hordes going out of their way to outposts for supplies")
-	_replay_scenario("seasons-scenario.json", "local seasons: grain through the year, and their notices")
-	_replay_scenario("heroquest-scenario.json", "local hero quests and army quests")
-	_replay_scenario("market-scenario.json", "local bounty board and caravans bringing back")
-	_replay_scenario("smithing-scenario.json", "local Blacksmith: forging, refusals and a faster march")
-	_replay_scenario("afflictions-scenario.json", "local burn and poison: fire arrows, poison archers, a horde and a raid")
-	_replay_scenario("campfire-scenario.json", "local burning a bandit camp: its survivors flee as a small horde")
-	_replay_scenario("fort-scenario.json", "local forts: buildings, shared hex, zone, rally, upkeep, tear-down, bandits")
-	_replay_scenario("fort-siege-scenario.json", "local fort siege: the Garrison's defenders and the wall rings")
-	_replay_scenario("walls-scenario.json", "local walls: tiers, gatehouse, tear-down and a horde breaking through")
-	_replay_scenario("pressure-scenario.json", "local horde pressure: two, three and four at once, the bridge turning it back")
-	_replay_scenario("ice-scenario.json", "local frozen lakes: armies over the ice or not, drowning, a horde in parties")
-	_replay_scenario("oneshot-orders-scenario.json", "local one-shot orders: build when affordable, an army that sets out at a set time")
-	_replay_scenario("caretaker-scenario.json", "local caretaker: a player away 48 hours has their village run for them, and is told on coming back")
-	_replay_scenario("gatehouse-fort-scenario.json", "local fort with a gatehouse as its outermost ring")
-	_replay_scenario("enemy-settlements-scenario.json", "local enemy settlements: founding, walls, roads, moats, rivers, growth")
-	_replay_scenario("enemy-forces-scenario.json", "local enemy forces: scouts spot an army, sallies and patrols fight it")
-	_replay_scenario("expedition-scenario.json", "local expeditions: raids, strikes and camps from the field")
-
-
-## Solo worlds are saved on the device, read back, and deleted.
 func _test_george_bar() -> void:
 	_check(is_equal_approx(GeorgeBar.new(4.75, 9.5).ratio, 0.5), "george bar: half the costs raised, half way")
 	_check(GeorgeBar.new(20.0, 9.5).ratio == 1.0 and GeorgeBar.new(0.0, 0.0).ratio == 1.0, "george bar: costs met (or none), he reaches the dragon")
@@ -1017,28 +692,6 @@ func _test_sound_cues() -> void:
 	_check(SoundCues.new_hordes([1, 2], [2]).is_empty(), "sound: no horn when a horde is gone")
 
 
-func _test_local_saves() -> void:
-	var dir := OS.get_user_data_dir().path_join("test-local-saves")
-	DirAccess.make_dir_recursive_absolute(dir)
-	for file in DirAccess.get_files_at(dir):
-		DirAccess.remove_absolute(dir.path_join(file))
-	var data := LocalData.load_data()
-	var first := LocalServer.new(data, dir)
-	var a := first.start_world({"name": "One", "seed": 11}, 1, LocalTime.parse("2026-06-01T08:00:00.000Z"))
-	var b := first.start_world({"name": "Two", "seed": 12}, 1, LocalTime.parse("2026-06-01T09:00:00.000Z"))
-	_check(int(a.id) == -1 and int(b.id) == -2, "solo worlds take ids -1, -2: %s %s" % [a.id, b.id])
-	var again := LocalServer.new(data, dir)
-	_check(again.worlds.size() == 2 and again.worlds[-2].name == "Two", "solo worlds are read back from the device")
-	_check(_difference(again.world_view(again.worlds[-1], 0), first.world_view(first.worlds[-1], 0), "view") == "", "a saved world reads back the same")
-	again.delete_world(-1)
-	_check(not again.worlds.has(-1) and LocalServer.new(data, dir).worlds.keys() == [-2], "a deleted solo world is gone from the device")
-	for file in DirAccess.get_files_at(dir):
-		DirAccess.remove_absolute(dir.path_join(file))
-
-
-## A solo world played faster or slower: its clock runs at the speed chosen
-## against the device's, the rules keep the world's own speed, and what the
-## screens show is told in the player's time.
 func _test_chat() -> void:
 	var game: Node = root.get_node("Game")
 	var now := TimeUtil.parse_iso("2026-06-01T10:05:00.000Z")
@@ -1058,167 +711,6 @@ func _test_chat() -> void:
 	game.world = {}
 
 
-func _test_game_speed() -> void:
-	TimeUtil.rate = 2.0
-	_check(TimeUtil.format_duration(240) == "2m 00s", "game durations are told in the player's time: %s" % TimeUtil.format_duration(240))
-	_check(TimeUtil.format_real(240) == "4m 00s", "the player's own durations stay as they are")
-	_check(is_equal_approx(TimeUtil.per_real_hour(10.0), 20.0), "a rate per game hour is twice that per hour of the player's time")
-	TimeUtil.rate = 1.0
-	var local: Node = root.get_node("Local")
-	var kept: LocalServer = local.server
-	local.server = LocalServer.new(LocalData.load_data(), "")
-	var started := LocalTime.now()
-	var world: Dictionary = local.server.start_world({"name": "Speed", "seed": 7, "speed": 10}, 1, started)
-	local.world_id = int(world.id)
-	world.quietStart = 22 * 60
-	world.quietEnd = 6 * 60
-	_check(absi(local.now_of(world) - LocalTime.now()) < 1000, "a world never sped up runs on the device's clock")
-	_check(is_equal_approx(local.speed(), 10.0) and is_equal_approx(local.rate(), 1.0), "it plays at the speed it was started with")
-	local.set_speed(100.0)
-	_check(is_equal_approx(local.speed(), 100.0) and is_equal_approx(local.rate(), 10.0), "played at 100×, its clock runs 10 times as fast: %s" % local.rate())
-	_check(is_equal_approx(float(root.get_node("Game").time_rate), 10.0) and is_equal_approx(TimeUtil.rate, 10.0), "and so does the screens' clock")
-	_check(world.quietStart == null and world.quietEnd == null, "its peaceful hours go")
-	_check(int(world.speed) == 10, "its own speed, which the rules count with, stays")
-	world.clock.realAt = int(world.clock.realAt) - 60000
-	world.clock.startedReal = int(world.clock.startedReal) - 60000
-	var ahead: int = local.now_of(world) - int(world.clock.gameAt)
-	_check(absi(ahead - 600000) < 2000, "a minute of the player's time moves it ten minutes on its clock: %d" % ahead)
-	_check(absf(local.run_seconds() - 60.0) < 2.0, "the run has gone on a minute of the player's time: %s" % local.run_seconds())
-	local.set_speed(3.0)
-	_check(is_equal_approx(local.speed(), 100.0), "only the speeds on offer can be picked")
-	local.set_speed(0.5)
-	_check(is_equal_approx(local.rate(), 0.05), "half speed: a twentieth of the world's own pace")
-	var back: Dictionary = LocalServer._decode(JSON.parse_string(JSON.stringify(LocalServer._encode(world))))
-	_check(back.clock is Dictionary and is_equal_approx(float(back.clock.speed), 0.5), "the speed is saved with the world")
-	local.server = kept
-	local.world_id = 0
-	root.get_node("Game").set_time_rate(1.0)
-
-
-## Notices rendered as the server renders them, in English and Serbian
-## (data/fixtures/notice-vectors.json).
-func _test_local_notices() -> void:
-	var root := ProjectSettings.globalize_path("res://").path_join("../data")
-	var vectors: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(root.path_join("fixtures/notice-vectors.json")))
-	for v in vectors.localized:
-		var text := LocalInbox.localize(v.language, v.template, v.vars)
-		_check(text == v.text, "notice in %s: %s != %s" % [v.language, text, v.text])
-	for d in vectors.digests:
-		var text := LocalInbox.digest_summary(d.kinds, d.language)
-		_check(text == d.text, "digest in %s: %s != %s" % [d.language, text, d.text])
-
-
-## Replays a scenario recorded on the server (server/test/scenario.ts) on a
-## solo world started in the app, and compares every answer.
-func _replay_scenario(file: String, name: String) -> void:
-	var root := ProjectSettings.globalize_path("res://").path_join("../data")
-	var fixture: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(root.path_join("fixtures").path_join(file)))
-	var start: Dictionary = fixture.start
-	var local := LocalServer.new(LocalData.load_data(), "")
-	var now := LocalTime.parse(start.at)
-	var world := local.start_world({"name": start.name, "displayName": start.displayName, "speed": start.speed,
-		"difficulty": start.difficulty, "seed": int(start.seed)}, 1, now)
-	var i := 0
-	for step in fixture.steps:
-		i += 1
-		if step.has("advance"):
-			now += int(step.advance)
-			local.drain(world, now, [])
-			continue
-		if step.has("set"):
-			# The scenario jumps ahead (server/test/scenario.ts WorldSet).
-			if step.set.has("bridge"):
-				world.bridge = LocalServer._decode(step.set.bridge)
-			if step.set.has("embers"):
-				world.embers = int(step.set.embers)
-			if step.set.has("vault"):
-				world.vault.amounts = LocalServer._decode(step.set.vault)
-			if step.set.has("garrison"):
-				for unit in step.set.garrison:
-					world.villages[0].state.garrison[unit] = int(step.set.garrison[unit])
-			if step.set.has("bought"):
-				for unit in step.set.bought:
-					local.add_bought(world.members[0], unit, int(step.set.bought[unit]) - int(world.members[0].get("bought", {}).get(unit, 0)))
-			if step.set.has("plots"):
-				var village: Dictionary = world.villages[0]
-				for plot in step.set.plots:
-					village.state.plots[plot] = LocalServer._decode(step.set.plots[plot])
-				village.state.levels = LocalVillage.levels_of(village.state.plots)
-			if step.set.has("known"):
-				for tech in step.set.known:
-					world.research.append({"accountId": int(world.members[0].accountId), "tech": tech, "status": "done", "villageId": world.villages[0].id,
-						"startedAt": now, "completesAt": now, "cost": null, "paid": null})
-			if step.set.has("researchPoints"):
-				world.members[0].researchPoints = float(step.set.researchPoints)
-				world.members[0].researchSettledAt = now
-			for t in step.set.get("terrain", []):
-				world.hexes[LocalLand.key(Vector2i(int(t.q), int(t.r)))] = String(t.terrain)
-			if step.set.has("startedAt"):
-				world.startedAt = LocalTime.parse(String(step.set.startedAt))
-			if step.set.has("amounts"):
-				for kind in step.set.amounts:
-					world.villages[0].state.ledger.amounts[kind] = float(step.set.amounts[kind])
-			if step.set.has("ritual"):
-				var r: Dictionary = step.set.ritual
-				LocalCultists.start(local, world, Vector2i(int(r.q), int(r.r)), String(r.front), r.guards, now)
-			if step.set.has("mountainCity"):
-				var m: Dictionary = step.set.mountainCity
-				LocalEvents.raise_mountain_city(local, world, Vector2i(int(m.q), int(m.r)), String(m.front), m.raiders, now)
-			if step.set.has("camp"):
-				var c: Dictionary = step.set.camp
-				LocalBattles.create_camp(local, world, {"kind": String(c.kind), "front": String(c.front), "q": int(c.q), "r": int(c.r),
-					"units": LocalServer._decode(c.units), "waveId": null}, now)
-			if step.set.has("enemySight"):
-				var sight: Dictionary = world.get("enemySight", {})
-				sight[String(step.set.enemySight.front)] = int(step.set.enemySight.bands)
-				world.enemySight = sight
-			if step.set.has("fort"):
-				var held := LocalArmies.find_fort(world, int(step.set.fort.id))
-				held.plots = step.set.fort.plots.duplicate(true)
-				for plot in held.plots:
-					held.plots[plot].level = int(held.plots[plot].level)
-				held.grain = float(step.set.fort.grain)
-				held.defenders = {}
-				for unit in step.set.fort.get("defenders", {}):
-					held.defenders[unit] = int(step.set.fort.defenders[unit])
-				if step.set.fort.has("defenders"):
-					LocalArmies.intercept_at(local, world, Vector2i(int(held.q), int(held.r)), now)
-			if step.set.has("dugRivers"):
-				for e in step.set.dugRivers:
-					var dug_ends := LocalServer._ordered(Vector2i(int(e.a.q), int(e.a.r)), Vector2i(int(e.b.q), int(e.b.r)))
-					world.rivers.append({"a": dug_ends[0], "b": dug_ends[1], "crossing": "none", "size": 1, "builtBy": null, "completesAt": null, "dug": true})
-			if step.set.has("roads"):
-				for e in step.set.roads:
-					var road_ends := LocalServer._ordered(Vector2i(int(e.a.q), int(e.a.r)), Vector2i(int(e.b.q), int(e.b.r)))
-					world.roads.append({"a": road_ends[0], "b": road_ends[1], "status": "standing", "level": 1, "builtBy": int(world.villages[0].id), "completesAt": null})
-			if step.set.has("smithing"):
-				var forged := {}
-				for unit in step.set.smithing:
-					forged[unit] = {}
-					for line in step.set.smithing[unit]:
-						forged[unit][line] = int(step.set.smithing[unit][line])
-				world.members[0].smithing = forged
-			if step.set.has("leshen"):
-				var lc := Vector2i(int(step.set.leshen.q), int(step.set.leshen.r))
-				LocalLeshen.rise(local, world, lc, now, LocalLeshen.seed_for(world, lc, now), [])
-			if step.set.has("river"):
-				var rv: Dictionary = step.set.river
-				var ends := LocalServer._ordered(Vector2i(int(rv.a.q), int(rv.a.r)), Vector2i(int(rv.b.q), int(rv.b.r)))
-				world.rivers.append({"a": ends[0], "b": ends[1], "crossing": "none", "size": 1, "builtBy": null, "completesAt": null})
-			if step.set.has("frontHatred"):
-				if not world.has("hatred"):
-					world.hatred = {}
-				world.hatred[String(step.set.frontHatred.front)] = float(step.set.frontHatred.hatred)
-			continue
-		var answer := local.handle(int(world.id), String(step.method), String(step.path), step.get("body"), now)
-		var label := "%s %d %s %s" % [name, i, step.method, step.path]
-		_check(int(answer.status) == int(step.status), "%s: status %d != %d %s" % [label, int(answer.status), int(step.status), answer.data.get("message", "")])
-		var difference := _difference(answer.data, step.response, "response")
-		_check(difference == "", "%s: %s" % [label, difference])
-
-
-## Where two JSON values differ ("" if they don't); numbers within a hair
-## (Godot's JSON reader isn't exact), dictionaries in any order.
 func _difference(a: Variant, b: Variant, path: String) -> String:
 	if (a is int or a is float) and (b is int or b is float):
 		return "" if absf(float(a) - float(b)) <= 1e-9 * maxf(1.0, absf(float(b))) else "%s: %s != %s" % [path, a, b]
@@ -1284,7 +776,7 @@ func _test_onboarding_almanac() -> void:
 func _test_art() -> void:
 	_check(Art.ids().size() >= 40, "art manifest read: %d ids" % Art.ids().size())
 	# The almanac's tabs and entries show pictures that exist.
-	var real := LocalData.load_data()
+	var real := BundledData.load_data()
 	var no_picture := []
 	for section in AlmanacText.SECTIONS:
 		if not Art.has(AlmanacText.ART[section]):
@@ -1374,47 +866,6 @@ func _test_art() -> void:
 	var flat := StyleBoxFlat.new()
 	_check(UiTheme.frame("no/such", 64, 16, 10, flat) == flat, "the vector style without the art")
 	_check(UiTheme.frame("icon/map", 64, 16, 10, flat) is FrameStyle, "art replaces the style")
-
-
-func _test_rivers() -> void:
-	# sim/blessings.ts longestRiver (server/test/blessings.test.ts, same cases):
-	# a river line may end in a lake, at its farthest corner.
-	var mouth := {"a": Vector2i(1, 0), "b": Vector2i(1, -1)}
-	var lakes := func(cells: Array) -> Dictionary:
-		var out := {}
-		for c in cells:
-			out[c] = "lake"
-		return out
-	_check(LocalBlessings.longest_river([], {}) == 0 and LocalBlessings.longest_river([mouth], {}) == 1, "a river line, edge by edge")
-	_check(LocalBlessings.longest_river([mouth], lakes.call(["0,0"])) == 4 and LocalBlessings.longest_river([mouth], lakes.call(["0,0", "-1,0", "-2,0"])) == 8,
-		"a river line runs on into a lake, to its farthest corner")
-	var rivers := [[0, 1, 1, 1, "none"], [1, 0, 1, 1, "standing"]]
-	var at := RiverText.edges_at(rivers, Vector2i(1, 1))
-	_check(at.size() == 2 and at[0].other == Vector2i(0, 1) and at[1].crossing == "standing", "river edges at a hex")
-	_check(RiverText.edges_at(rivers, Vector2i(5, 5)).is_empty(), "no river here")
-	_check(RiverText.direction(Vector2i(0, 0), Vector2i(1, 0)) == 0 and RiverText.direction(Vector2i(0, 0), Vector2i(0, 1)) == 5, "edge directions")
-	_check(RiverText.direction(Vector2i(0, 0), Vector2i(2, 0)) == -1, "not neighbours")
-	var data := {"field": {"bridge": {"range": 4}}}
-	_check(RiverText.bridge_problem(data, Vector2i(0, 0), Vector2i(3, 0), Vector2i(4, 0)) == "", "bridge in range")
-	_check(RiverText.bridge_problem(data, Vector2i(0, 0), Vector2i(5, 0), Vector2i(6, 0)) != "", "bridge out of range")
-	_check(RiverText.bridge_problem(data, Vector2i(0, 0), Vector2i(3, 0), Vector2i(4, 0), {Vector2i(4, 0): "lake"}) != "", "no bridge onto a lake")
-	var hdata := {"heroes": {"roster": {"volkh": {"name": "Volkh", "title": "The wise volkhv", "effects": {"researchTime": -0.12}, "traits": [{"name": "Healing rites", "description": "Heals.", "effects": {"woundTime": -0.5}}]}}}}
-	_check(HeroText.roster_ids(hdata) == ["volkh"] and HeroText.roster_title(hdata, "volkh") == "Volkh, the wise volkhv", "roster hero title")
-	_check(HeroText.roster_title(hdata, null) == "No hero yet" and HeroText.roster(hdata, "nobody").is_empty(), "no roster hero")
-	_check(HeroText.roster_traits(hdata, "volkh")[0] == "Healing rites: Heals. (−50% time wounded)", "roster traits")
-	var qdata := {"quests": {"kinds": {"ambush": {"description": "The next horde from the {front} sets out later."}, "ruins": {"description": "Search the {site}."}}}}
-	_check(HeroText.quest_description(qdata, {"kind": "ambush", "front": "north"}) == "The next horde from the north sets out later.", "quest front")
-	_check(HeroText.quest_description(qdata, {"kind": "ruins", "front": null}, "Kurgan") == "Search the Kurgan.", "quest site")
-	_check(HeroText.quest_terms({"hours": 4.0, "risk": 0.25, "xp": 40}, 1.0).ends_with("· 25% risk · +40 XP"), "quest terms")
-	_check(RiverText.size_of([0, 0, 1, 0, "none", 3]) == 3 and RiverText.size_of([0, 0, 1, 0, "none"]) == 1, "river size")
-	_check(RiverText.roads_at([[0, 0, 1, 0, "standing"], [0, 1, 0, 0, "building"]], Vector2i(0, 0)) == {Vector2i(1, 0): "standing", Vector2i(0, 1): "building"}, "roads at a hex")
-	_check(RiverText.road_levels_at([[0, 0, 1, 0, "upgrading", 2], [0, 1, 0, 0, "standing"]], Vector2i(0, 0)) == {Vector2i(1, 0): 2, Vector2i(0, 1): 1}, "road levels at a hex")
-	_check(RiverText.road_speeds({"field": {"road": {"levels": [{"factor": 0.5}, {"factor": 0.35}, {"factor": 0.25}]}}}) == "50% · 35% · 25%", "road speeds")
-	var rdata := {"field": {"road": {"range": 4}}, "terrain": {"terrain": {"plains": {"moveCost": 1}, "lake": {"moveCost": null}}}}
-	var rterrain := {Vector2i(0, 0): "plains", Vector2i(1, 0): "plains", Vector2i(0, 1): "lake"}
-	_check(RiverText.road_problem(rdata, rterrain, [], Vector2i(0, 0), Vector2i(0, 0), Vector2i(1, 0)) == "", "road can run")
-	_check(RiverText.road_problem(rdata, rterrain, [], Vector2i(0, 0), Vector2i(0, 0), Vector2i(0, 1)) != "", "no road into a lake")
-	_check(RiverText.road_problem(rdata, rterrain, [[0, 0, 1, 0, "none"]], Vector2i(0, 0), Vector2i(0, 0), Vector2i(1, 0)).begins_with("A river"), "no road over a river")
 
 
 func _test_battle_story() -> void:
@@ -1520,91 +971,3 @@ func _test_walls() -> void:
 	_check(clear, "walls and slots laid out clear of the rest, for any village")
 	_check(differ, "each village has its own outline")
 
-
-## sim/ground.ts (server test/ground.test.ts): the ground a battle is fought on.
-func _test_ground() -> void:
-	var data := LocalData.load_data()
-	var ring := HexMath.neighbors(Vector2i.ZERO)
-	var hexes := {LocalLand.key(Vector2i.ZERO): "wooded_hills"}
-	var around := ["mountain", "mountain", "mountain", "plains", "lake", "plains"]
-	for i in ring.size():
-		hexes[LocalLand.key(ring[i])] = around[i]
-	var world := {"hexes": hexes, "rivers": [{"a": Vector2i.ZERO, "b": ring[3]}]}
-	_check(LocalGround.at(data, world, Vector2i.ZERO) == {"woods": 1, "hills": 1, "mountain": 3, "water": 2}, "ground: woods, hills, 3 mountains, 2 waters")
-	_check(is_equal_approx(float(LocalGround.factors(data, {"flat": 1}, "cavalry", null).attack), 1.3), "ground: cavalry +30% on flat land")
-	_check(is_equal_approx(float(LocalGround.factors(data, {"hills": 1, "mountain": 3}, "archers", null).attack), 1.5), "ground: archers on hills under mountains")
-	var axeman: Dictionary = LocalBattle.player_stats(data, LocalVillage.clan_bonuses(data, "zmija")).call("serpent_axeman")
-	var f := LocalGround.factors(data, {"wetland": 1, "water": 3}, axeman.family, axeman.get("terrain"))
-	_check(is_equal_approx(float(f.attack), 1.2) and is_equal_approx(float(f.defense), 1.4), "ground: Rod Zmije's axemen in the wetlands")
-
-
-## sim/lines.ts (server test/lines.test.ts): battle lines and maneuvers.
-func _test_lines() -> void:
-	var data := LocalData.load_data()
-	var rules: Dictionary = data.battle.lines
-	var c := func(i: int, cav := 0, a := 0) -> Dictionary: return {"infantry": i, "cavalry": cav, "archers": a}
-	var none := LocalLines.no_command()
-	var input := func(over: Dictionary) -> Dictionary:
-		var out := {"opening": false, "attacker": none, "defender": none, "ground": {"flat": 1}}
-		out.merge(over, true)
-		return out
-	var width := LocalLines.battle_lines(data, input.call({"attacker": LocalLines.command_of(data, "none", [])}), c.call(100), c.call(25))
-	_check(is_equal_approx(float(width.attacker.dealt.infantry), 0.25), "lines: the smaller army sets the width")
-	var flank := LocalLines.battle_lines(data, input.call({}), c.call(20, 30), c.call(20, 20))
-	_check(flank.maneuver == {"by": "attacker", "kind": "flank"} and is_equal_approx(float(flank.attacker.taken), 45.0 / 50.0), "lines: a flank on flat land")
-	var general := none.duplicate()
-	general.general = int(rules.commander.general)
-	_check(LocalLines.battle_lines(data, input.call({"attacker": general}), c.call(10, 40), c.call(10, 15)).maneuver.kind == "pincer", "lines: a general closes a pincer")
-	_check(LocalLines.battle_lines(data, input.call({"attacker": general, "ground": {"flat": 1, "water": 1}}), c.call(10, 40), c.call(10, 15)).maneuver.kind == "flank", "lines: no pincer by the water")
-	_check(LocalLines.battle_lines(data, input.call({"fort": "defender", "ground": {"flat": 1, "water": 1}}), c.call(60), c.call(20)).maneuver == null, "lines: a fort by the water is never encircled")
-	var broken := LocalLines.battle_lines(data, input.call({"state": flank.state}), c.call(20, 25), c.call(18, 18))
-	_check(broken.breakthrough == {"by": "defender", "kind": "flank"} and is_equal_approx(float(broken.defender.dealt.infantry), 1.0 + float(rules.breakthrough.dealtBonus)), "lines: a breakthrough")
-	_check(LocalLines.battle_lines(data, input.call({"state": broken.state}), c.call(20, 25), c.call(10, 5)).maneuver == null, "lines: no maneuver after a breakthrough")
-	var shield := none.duplicate()
-	shield.skills = {"shield_bearer": int(rules.shieldBearer.rank)}
-	var kept_start := LocalLines.battle_lines(data, input.call({"attacker": shield}), c.call(20, 30), c.call(20, 20))
-	var kept := LocalLines.battle_lines(data, input.call({"attacker": shield, "state": kept_start.state}), c.call(20, 25), c.call(18, 18))
-	_check(kept.maneuver == {"by": "attacker", "kind": "flank"} and kept.breakthrough.by == "defender", "lines: a Shield Bearer keeps his flank")
-	var dobrynya := LocalLines.command_of(data, "encircle", [{"hero": {"skills": {}, "kind": "dobrynya"}}])
-	_check(dobrynya.power == {"flank": 0.2, "encircle": -0.1}, "lines: Dobrynya's trait")
-	var around := LocalLines.battle_lines(data, input.call({"attacker": dobrynya}), c.call(60), c.call(20))
-	_check(is_equal_approx(float(around.attacker.dealt.infantry), float(rules.encircle.dealt) * 0.9), "lines: a weak trait weakens the encirclement")
-	var stacked := LocalLines.command_of(data, "encircle", [{"hero": {"skills": {}, "kind": "svyatogor"}}, {"general": {"level": 1, "id": 5}}, {"general": {"level": 1, "id": 11}}])
-	_check(is_equal_approx(float(stacked.power.encircle), float(rules.traitCap)), "lines: traits add up within the cap")
-	var bridge := LocalLines.battle_lines(data, input.call({"bridge": true}), c.call(100, 20, 40), c.call(20, 0, 30))
-	_check(is_equal_approx(float(bridge.attacker.dealt.infantry), 10.0 / 120.0) and is_equal_approx(float(bridge.defender.dealt.archers), 10.0 / 30.0), "lines: a narrow front at a bridge")
-
-
-## server test/fort-zone.test.ts: hordes keep out of a held fort's zone of
-## control, or march on it when the way round is too long.
-func _test_fort_zone() -> void:
-	var data := LocalData.load_data()
-	var open := {}
-	for q in range(-8, 9):
-		for r in range(-8, 9):
-			if HexMath.distance(Vector2i(q, r), Vector2i.ZERO) <= 8:
-				open[LocalLand.key(Vector2i(q, r))] = "plains"
-	var route := func(terrain: Dictionary, forts: Array) -> Array:
-		var land := {"terrain": terrain, "blocked": {}, "roads": {}, "lanes": {}, "burning": {}, "damaged": {}, "forts": forts}
-		var out: Variant = LocalHordes.route_from(data, land, Vector2i(0, -6), [{"id": 1, "cell": Vector2i(0, 6)}], "south", {"zealot": 10}, {}, LocalRng.new(1), 0.0, 1.0)
-		return out.path.map(func(st: Dictionary) -> Vector2i: return Vector2i(int(st.q), int(st.r)))
-	var round_path: Array = route.call(open, ["0,0"])
-	_check(round_path.all(func(c: Vector2i) -> bool: return HexMath.distance(c, Vector2i.ZERO) >= 2) and round_path[-1] == Vector2i(0, 6), "fort zone: hordes keep two hexes away")
-	var walled := open.duplicate()
-	for q in range(-8, 9):
-		if q != 0:
-			walled[LocalLand.key(Vector2i(q, 0))] = "mountain"
-	_check((route.call(walled, ["0,0"]) as Array).has(Vector2i.ZERO), "fort zone: a long way round makes the horde march on the fort")
-
-
-## Army groups' rules in the solo engine (sim/armyGroups.ts).
-func _test_army_groups() -> void:
-	var data := LocalData.load_data()
-	_check(LocalArmyGroups.group_name("  Iron Guard ", "Krasnogor").name == "Iron Guard" and LocalArmyGroups.group_name("", "Krasnogor").name == "Krasnogor's Army"
-		and LocalArmyGroups.group_name("x".repeat(33), "Krasnogor").has("error"), "army groups are named, or after their home")
-	var made := LocalArmyGroups.validate_composition(data, {"spearman": 4, "archer": 2, "scout": 1, "axeman": 0})
-	_check(made.has("composition") and made.composition.keys() == ["archer", "scout", "spearman"], "a group's make-up, by name: %s" % [made])
-	_check(LocalArmyGroups.validate_composition(data, {"settler": 2}).has("error") and LocalArmyGroups.validate_composition(data, {"scout": 3}).has("error")
-		and LocalArmyGroups.validate_composition(data, {"spearman": int(data.armies.groups.maxUnits) + 1}).has("error"), "a group's make-up refused")
-	_check(LocalArmyGroups.missing_units({"spearman": 10, "archer": 4}, {"spearman": 6}, {"spearman": 2, "archer": 4}) == {"spearman": 2}, "what a group lacks")
-	_check(LocalArmyGroups.batch_tries(300, 100) == [100, 50, 25, 12, 6, 3, 1] and LocalArmyGroups.batch_tries(1, 100) == [1], "ever smaller batches")

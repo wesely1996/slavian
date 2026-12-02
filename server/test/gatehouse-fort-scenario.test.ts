@@ -9,7 +9,7 @@ import { MINUTE, scenario, scheduler } from './scenario.js';
 
 const START = { seed: 4242, at: '2026-06-01T08:00:00.000Z', name: 'Siege', displayName: 'You', speed: 10, difficulty: 'baron' };
 
-scenario('gatehouse-fort-scenario.json', START, async ({ started, now, play }) => {
+scenario('gatehouse-fort-scenario', START, async ({ started, now, play }) => {
   const world = '/v1/worlds/-1';
   const at = (iso: string) => new Date(iso).getTime();
   const home = started.villages[0] as { q: number; r: number };

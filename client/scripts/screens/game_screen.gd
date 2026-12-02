@@ -30,7 +30,7 @@ func _on_village_changed(_village_id: int) -> void:
 func _on_live_connection(connected: bool) -> void:
 	_live_label.text = tr("○ offline")
 	_live_label.add_theme_color_override("font_color", Color("#e58a7d"))
-	_live_label.visible = not connected and not Local.is_active()
+	_live_label.visible = not connected
 	_fit_bar()
 	if connected:
 		_refetch_world()

@@ -8,7 +8,7 @@ import { MINUTE, scenario } from './scenario.js';
 
 const START = { seed: 5151, at: '2026-06-01T08:00:00.000Z', name: 'Merchants', displayName: 'You', speed: 50, difficulty: 'baron' };
 
-scenario('merchant-scenario.json', START, async ({ play }) => {
+scenario('merchant-scenario', START, async ({ play }) => {
   const merchant = (destinationVillageId: number | null) =>
     play({ method: 'POST', path: '/v1/villages/1/caravans/merchant', body: { destinationVillageId } });
   // No Caravan Yard yet, and a body without a destination.

@@ -7,7 +7,7 @@ import { MINUTE, scenario } from './scenario.js';
 
 const START = { seed: 4242, at: '2026-06-01T08:00:00.000Z', name: 'Shrine', displayName: 'You', speed: 50, difficulty: 'baron' };
 
-scenario('shrine-scenario.json', START, async ({ play }) => {
+scenario('shrine-scenario', START, async ({ play }) => {
   const world = '/v1/worlds/-1';
   const village = '/v1/villages/1';
   const full = { wood: 1000, stone: 1000, grain: 1000, iron: 1000 };

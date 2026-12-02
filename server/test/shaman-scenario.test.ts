@@ -6,7 +6,7 @@ import { MINUTE, scenario } from './scenario.js';
 
 const START = { seed: 4242, at: '2026-06-01T08:00:00.000Z', name: 'Shamans', displayName: 'You', speed: 10, difficulty: 'baron' };
 
-scenario('shaman-scenario.json', START, async ({ play }) => {
+scenario('shaman-scenario', START, async ({ play }) => {
   const world = '/v1/worlds/-1';
   const build = (body: object) => play({ method: 'POST', path: '/v1/villages/1/build', body });
   const train = (unit: string, count: number) => play({ method: 'POST', path: '/v1/villages/1/train', body: { unit, count } });

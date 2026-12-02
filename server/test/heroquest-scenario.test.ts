@@ -9,7 +9,7 @@ import { MINUTE, scenario, scheduler } from './scenario.js';
 
 const START = { seed: 5151, at: '2026-06-01T08:00:00.000Z', name: 'Hero quests', displayName: 'You', speed: 10, difficulty: 'baron' };
 
-scenario('heroquest-scenario.json', START, async ({ started, now, play }) => {
+scenario('heroquest-scenario', START, async ({ started, now, play }) => {
   const world = '/v1/worlds/-1';
   const home = started.villages[0] as { q: number; r: number };
   const terrain = new Map<string, string>((started.map.hexes as [number, number, string][]).map(([q, r, t]) => [`${q},${r}`, t]));

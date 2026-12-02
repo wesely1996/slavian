@@ -458,7 +458,7 @@ func _smithy_section(village: Dictionary, level: int) -> void:
 	var clan: Variant = member.get("clan")
 	var units: Array = Game.data.units.units.keys().filter(func(u: String) -> bool:
 		var def: Dictionary = Game.data.units.units[u]
-		return (def.get("clan") == null or def.get("clan") == clan) and not LocalSmithing.smith_lines(Game.data, u).is_empty())
+		return (def.get("clan") == null or def.get("clan") == clan) and not SmithingRules.smith_lines(Game.data, u).is_empty())
 	if not _smith_unit in units:
 		_smith_unit = units[0]
 	var picker := UI.options(units.map(func(u: String) -> String: return tr(Game.data.units.units[u].name)), units.find(_smith_unit))
@@ -473,14 +473,14 @@ func _smithy_section(village: Dictionary, level: int) -> void:
 	# What its blows carry already (battle.json afflictions).
 	for own in def.get("inflicts", []):
 		_panel_body.add_child(UI.label(tr("Its blows set the foe burning already") if own == "burn" else tr("Its blows poison already"), UI.SMALL_SIZE, UI.MUTED))
-	for line in LocalSmithing.smith_lines(Game.data, unit):
+	for line in SmithingRules.smith_lines(Game.data, unit):
 		var have_level := int(smithing.get(unit, {}).get(line, 0))
-		var levels := LocalSmithing.line_levels(Game.data, line)
+		var levels := SmithingRules.line_levels(Game.data, line)
 		var info := UI.vbox(2)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var share := roundi(have_level * float(rules.perLevel) * 100.0)
 		var heading := tr(rules.lines[line].name)
-		if LocalSmithing.is_affliction(line):
+		if SmithingRules.is_affliction(line):
 			heading = ("✓ " if have_level > 0 else "") + heading
 		else:
 			heading = tr("%s  %d/%d") % [heading, have_level, levels] + (tr(" (+%d%%)") % share if share > 0 else "")
@@ -489,17 +489,17 @@ func _smithy_section(village: Dictionary, level: int) -> void:
 		row.add_child(info)
 		_panel_body.add_child(row)
 		var next := have_level + 1
-		if LocalSmithing.is_affliction(line) or next > levels:
+		if SmithingRules.is_affliction(line) or next > levels:
 			info.add_child(UI.label(tr(rules.lines[line].description), UI.SMALL_SIZE, UI.MUTED))
 		if next > levels:
 			continue
-		var needs := LocalSmithing.smithy_level_for(Game.data, line, next)
+		var needs := SmithingRules.smithy_level_for(Game.data, line, next)
 		if level < needs:
 			info.add_child(UI.label(tr("Level %d needs a Blacksmith of level %d") % [next, needs] if levels > 1 else tr("Needs a Blacksmith of level %d") % needs, UI.SMALL_SIZE, UI.MUTED))
 			continue
 		var blessed: bool = Game.world.get("blessings", {}).get("forge") != null
-		var cost := LocalSmithing.smith_cost(Game.data, unit, line, next, blessed)
-		var hours := LocalSmithing.smith_hours(Game.data, unit, line, next, blessed)
+		var cost := SmithingRules.smith_cost(Game.data, unit, line, next, blessed)
+		var hours := SmithingRules.smith_hours(Game.data, unit, line, next, blessed)
 		var seconds := hours * 3600.0 * factor / float(Game.world.speed)
 		var cost_line := UI.rich("")
 		info.add_child(cost_line)
@@ -694,7 +694,7 @@ func _market_section(village: Dictionary, level: int) -> void:
 		return tr("You get %d %s (%d%% of what you give)") % [got, UI.resource_name(_trade.get), roundi(rate * 100.0)])
 
 	# The bounty board trades between players: single player has none.
-	if not Local.is_active():
+	if not Game.is_solo():
 		_bounty_board(village, level)
 
 	var hero := Game.my_hero()

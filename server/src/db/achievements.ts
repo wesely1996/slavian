@@ -49,15 +49,3 @@ export async function accountAchievements(client: DbClient, accountId: number): 
   return rows.map((r) => ({ achievement: r.achievement, earnedAt: r.earned_at, times: r.times }));
 }
 
-// Solo achievements sent from the device: the earliest time wins, and the
-// most runs.
-export async function recordSoloAchievements(client: DbClient, accountId: number, earned: readonly { achievement: string; earnedAt: Date; runs: number }[]): Promise<void> {
-  for (const e of earned) {
-    await client.query(
-      `INSERT INTO solo_achievements (account_id, achievement, earned_at, runs) VALUES ($1, $2, $3, $4)
-       ON CONFLICT (account_id, achievement) DO UPDATE
-       SET earned_at = LEAST(solo_achievements.earned_at, EXCLUDED.earned_at), runs = GREATEST(solo_achievements.runs, EXCLUDED.runs)`,
-      [accountId, e.achievement, e.earnedAt, e.runs],
-    );
-  }
-}

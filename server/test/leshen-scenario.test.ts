@@ -8,7 +8,7 @@ import { MINUTE, scenario } from './scenario.js';
 
 const START = { seed: 4242, at: '2026-06-01T08:00:00.000Z', name: 'Leshen', displayName: 'You', speed: 50, difficulty: 'baron' };
 
-scenario('leshen-scenario.json', START, async ({ started, play }) => {
+scenario('leshen-scenario', START, async ({ started, play }) => {
   const world = '/v1/worlds/-1';
   const home = hex(started.villages[0].q, started.villages[0].r);
   const terrain = new Map<string, string>((started.map.hexes as [number, number, string][]).map(([q, r, t]) => [`${q},${r}`, t]));

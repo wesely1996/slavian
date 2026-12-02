@@ -20,7 +20,7 @@ import { angerFront } from './waves.js';
 import { reward } from './onboarding.js';
 
 // The roll for a fire burnt out on `cell` at `at`: seeded by the world, the
-// hex and the minute, so the solo engine rolls alike.
+// hex and the minute.
 export function leshenSeed(world: World, cell: Hex, at: Date): number {
   return (world.seed ^ Math.imul(cell.q + 0x3c1, 0x45d9f3b) ^ Math.imul(cell.r + 0x7f1, 0x27d4eb2d) ^ Math.floor(at.getTime() / 60_000)) >>> 0;
 }

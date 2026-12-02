@@ -2474,23 +2474,34 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     socket.close();
   });
 
-  it('keeps achievements on the account, solo ones sent from the device', async () => {
+  it('plays solo worlds on the server, at most 3 solo and 3 group worlds under way', async () => {
     const ana = await guest('Ana');
     expect((await call('GET', '/v1/me/achievements', ana.token)).body).toEqual({ achievements: [] });
-    const sent = await call('POST', '/v1/me/achievements', ana.token, {
-      achievements: [
-        { id: 'camp_cleared', earnedAt: '2026-05-01T10:00:00.000Z', runs: 2 },
-        { id: 'victory', earnedAt: '2026-05-03T10:00:00.000Z', runs: 1 },
-      ],
-    });
-    expect(sent.status).toBe(200);
-    // Sent again: the earliest time and the most runs win.
-    await call('POST', '/v1/me/achievements', ana.token, { achievements: [{ id: 'camp_cleared', earnedAt: '2026-05-02T10:00:00.000Z', runs: 1 }] });
-    expect((await call('GET', '/v1/me/achievements', ana.token)).body.achievements).toEqual([
-      { id: 'camp_cleared', earnedAt: '2026-05-01T10:00:00.000Z', times: 2 },
-      { id: 'victory', earnedAt: '2026-05-03T10:00:00.000Z', times: 1 },
-    ]);
-    expect((await call('POST', '/v1/me/achievements', ana.token, { achievements: [{ id: 'dragon', earnedAt: '2026-05-01T10:00:00.000Z', runs: 1 }] })).status).toBe(400);
+    const clan = Object.keys(scheduler.data.clans.clans)[0];
+    const solo = (name: string) => call('POST', '/v1/worlds', ana.token, { name, solo: true, speed: 10, clan, hero: 'vasilisa' });
+    // A solo world needs its clan and hero, and starts at once, for one.
+    expect((await call('POST', '/v1/worlds', ana.token, { name: 'Bare', solo: true })).body.message).toMatch(/clan/);
+    const first = await solo('Alone');
+    expect(first.status).toBe(200);
+    expect(first.body).toMatchObject({ status: 'running', solo: true, maxPlayers: 1, inviteCode: null, pvp: false });
+    expect(first.body.members).toEqual([expect.objectContaining({ accountId: ana.accountId, clan, heroKind: 'vasilisa' })]);
+    expect(first.body.villages).toHaveLength(1);
+    await solo('Second');
+    await solo('Third');
+    expect((await solo('Fourth')).body.message).toMatch(/3 solo worlds/);
+    // Group worlds count apart: three of those too.
+    for (const name of ['G1', 'G2', 'G3']) expect((await call('POST', '/v1/worlds', ana.token, { name })).status).toBe(200);
+    const extra = await call('POST', '/v1/worlds', ana.token, { name: 'G4' });
+    expect(extra.body.message).toMatch(/3 group worlds/);
+    // Nor may they join a fourth.
+    const bo = await guest('Bo');
+    const theirs = (await call('POST', '/v1/worlds', bo.token, { name: 'Bo’s' })).body;
+    expect((await call('POST', '/v1/worlds/join', ana.token, { inviteCode: theirs.inviteCode })).body.message).toMatch(/3 group worlds/);
+    // Ending a solo world frees its slot.
+    expect((await call('POST', `/v1/worlds/${first.body.id}/leave`, ana.token)).status).toBe(200);
+    expect((await solo('Again')).status).toBe(200);
+    const me = (await call('GET', '/v1/me', ana.token)).body;
+    expect(me.worlds.filter((w: { solo: boolean; status: string }) => w.solo && w.status === 'running')).toHaveLength(3);
   });
 
   it('rejects live connections without a token', async () => {

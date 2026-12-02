@@ -6,7 +6,7 @@ import { MINUTE, scenario } from './scenario.js';
 
 const START = { seed: 4242, at: '2026-06-01T08:00:00.000Z', name: 'Hordes', displayName: 'You', speed: 50, difficulty: 'baron' };
 
-scenario('wave-scenario.json', START, async ({ started, now, play }) => {
+scenario('wave-scenario', START, async ({ started, now, play }) => {
   const at = (iso: string) => new Date(iso).getTime();
   const waves = started.waves as { spawnAt: string }[];
 

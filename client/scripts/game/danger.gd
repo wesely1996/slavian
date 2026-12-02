@@ -19,22 +19,22 @@ static func estimate(data: Dictionary, units: Dictionary, bonuses: Dictionary, s
 	var key := hash([units, bonuses, stance, size, front, wave_index])
 	if _cache.has(key):
 		return _cache[key]
-	var fighters := LocalScouting.combatants(data, units)
-	var mine := LocalBattle.total(fighters)
+	var fighters := ScoutingRules.combatants(data, units)
+	var mine := BattleRules.total(fighters)
 	var result := {"win": 0.0, "own": 1.0, "enemy": 0.0}
 	if mine > 0 and size > 0:
-		var stats := LocalScouting.with_intel(data, units, LocalBattle.player_stats(data, bonuses, false))
+		var stats := ScoutingRules.with_intel(data, units, BattleRules.player_stats(data, bonuses, false))
 		var wins := 0
 		var own := 0.0
 		var enemy := 0.0
 		for i in TRIALS:
 			# Who is in there differs from guess to guess, as it may in truth.
-			var camp := LocalWaves.compose_wave(data, front, wave_index, size, 7919 * (i + 1))
-			var fight := LocalArmies.assault(data, fighters, stats, stance, camp, front, 104729 * (i + 1), i)
+			var camp := WaveRules.compose_wave(data, front, wave_index, size, 7919 * (i + 1))
+			var fight := ArmyRules.assault(data, fighters, stats, stance, camp, front, 104729 * (i + 1), i)
 			if fight.cleared:
 				wins += 1
-			own += 1.0 - float(LocalBattle.total(fight.armyNow)) / mine
-			enemy += 1.0 - float(LocalBattle.total(fight.campNow)) / maxi(1, LocalBattle.total(camp))
+			own += 1.0 - float(BattleRules.total(fight.armyNow)) / mine
+			enemy += 1.0 - float(BattleRules.total(fight.campNow)) / maxi(1, BattleRules.total(camp))
 		result = {"win": float(wins) / TRIALS, "own": own / TRIALS, "enemy": enemy / TRIALS}
 	if _cache.size() > 200:
 		_cache.clear()
