@@ -281,6 +281,12 @@ const SERBIAN: Record<string, string> = {
 	'Command them as your own for {days} day. Everything you do is noted for them.':
 		'Upravljaj njima kao svojim {days} dan. Sve što uradiš je zabeleženo za njih.',
 	'Ritual Night': 'Obredna noć',
+	'The hour of the rite is set': 'Čas obreda je određen',
+	'{player} has set the hour: Ritual Night begins in about {hours} hours.': 'Čas je odredio igrač {player}: Obredna noć počinje za oko {hours} h.',
+	'The Avatar walks again': 'Avatar ponovo hoda',
+	'The Black God remembers the flesh it wore. The Avatar of Černobog walks at the head of the {front} great host.': 'Crni bog se seća tela koje je nosio. Avatar Černoboga hoda na čelu velike vojske sa {front}.',
+	'Broken before dawn': 'Slomljeni pre zore',
+	'The great host of the {fronts} was broken in the night: nothing more comes from there.': 'Velika vojska sa {fronts} slomljena je u noći: odande više ništa ne dolazi.',
 	'{omen} The bridge: {standing} of {stages} stages stand.': '{omen} Most: stoji {standing} od {stages} faza.',
 	'The Kalinov Bridge is whole under the Black Moon. Hold the night, and the road from Nav is shut for good.': 'Kalinov most je ceo pod Crnim mesecom. Održi noć, i put iz Navi je zatvoren zauvek.',
 	// Values filled into the templates above.

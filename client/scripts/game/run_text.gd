@@ -45,13 +45,58 @@ static func last_omen(data: Dictionary, world: Dictionary, now: float) -> Dictio
 	return seen
 
 
-## "Ritual Night · in 5h 12m" until its hordes set out, then "Ritual Night".
+## "Ritual Night · in 5h 12m" until its hordes set out, then the watch it
+## has reached ("Ritual Night · the midnight watch"), or "Ritual Night".
 static func ritual_line(world: Dictionary, now: float) -> String:
 	var at: Variant = world.get("ritualAt")
 	if at == null or is_over(world):
 		return ""
 	var left := TimeUtil.parse_iso(at) - now
-	return UI.t("Ritual Night · in %s") % TimeUtil.format_duration(left) if left > 0 else UI.t("Ritual Night")
+	if left > 0:
+		return UI.t("Ritual Night · in %s") % TimeUtil.format_duration(left)
+	match world.get("ritualWatch"):
+		"dusk":
+			return UI.t("Ritual Night · the dusk watch")
+		"midnight":
+			return UI.t("Ritual Night · the midnight watch")
+		"dawn":
+			return UI.t("Ritual Night · the dawn watch")
+	return UI.t("Ritual Night")
+
+
+## When each watch comes (unix seconds), from the night's start and
+## data/bridge.json ritualNight.watches: [[watch, at], ...].
+static func watch_times(data: Dictionary, world: Dictionary) -> Array:
+	var at: Variant = world.get("ritualAt")
+	if at == null:
+		return []
+	var start := TimeUtil.parse_iso(at)
+	var speed := float(world.get("speed", 1.0))
+	var out := []
+	for watch in ["dusk", "midnight", "dawn"]:
+		out.append([watch, start + float(data.bridge.ritualNight.watches[watch].atHours) * 3600.0 / speed])
+	return out
+
+
+## The hours the group may still set Ritual Night to begin, unix seconds,
+## from the earliest to the latest allowed (every `step` seconds, at most
+## 24 of them); [] when it can't be set now.
+static func ritual_hours(data: Dictionary, world: Dictionary, now: float) -> Array:
+	if world.get("ritualWatch") != "called" or world.get("ritualCalledAt") == null:
+		return []
+	var rules: Dictionary = data.bridge.ritualNight
+	var speed := float(world.get("speed", 1.0))
+	var earliest := now + float(rules.minLeadHours) * 3600.0 / speed
+	var latest := TimeUtil.parse_iso(world.ritualCalledAt) + float(rules.chooseHours) * 3600.0 / speed
+	if latest < earliest:
+		return []
+	var step := maxf(900.0, ceilf((latest - earliest) / 23.0 / 900.0) * 900.0)
+	var out := []
+	var t := ceilf(earliest / 900.0) * 900.0
+	while t <= latest and out.size() < 24:
+		out.append(t)
+		t += step
+	return out
 
 
 ## The run's summary as lines for the end screen.

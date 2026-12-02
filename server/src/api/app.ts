@@ -1,3 +1,4 @@
+import { setRitualHourCommand } from '../scheduler/ritual.js';
 import { markSeen } from '../scheduler/caretaker.js';
 import { withWorld } from '../scheduler/world.js';
 import { startSmithingCommand } from '../commands/smithing.js';
@@ -231,6 +232,7 @@ const donateBody = z.object({ resources: loadSchema, embers: z.number().int().mi
 const clanBody = z.object({ clan: z.string().min(1).max(32) });
 const heroPickBody = z.object({ kind: z.string().min(1).max(32) });
 const claimBody = z.object({ step: z.string().min(1).max(32) });
+const ritualHourBody = z.object({ at: z.string().datetime() });
 const delegateBody = z.object({ to: z.number().int().positive(), days: z.number().int() });
 const endDelegationBody = z.object({ owner: z.number().int().positive().optional() });
 // A player's rally point: one of their villages or forts, or null for none.
@@ -594,6 +596,15 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     const { id } = idParams.parse(request.params);
     const skipped = await skipOnboardingCommand(db, scheduler, { account, worldId: id, now: clock() });
     return { ...(await fullWorldView(id)), skipped };
+  });
+
+  // Choose the hour Ritual Night begins (bridge.json ritualNight.chooseHours).
+  app.post('/v1/worlds/:id/ritual/hour', async (request) => {
+    const account = await authenticate(db, request);
+    const { id } = idParams.parse(request.params);
+    const { at } = ritualHourBody.parse(request.body);
+    await setRitualHourCommand(db, scheduler, { account, worldId: id, at: new Date(at), now: clock() });
+    return fullWorldView(id);
   });
 
   app.put('/v1/worlds/:id/delegation', async (request) => {

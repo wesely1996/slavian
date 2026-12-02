@@ -38,7 +38,7 @@ stateDiagram-v2
   [*] --> lobby: create world
   lobby --> running: start (seed, map, fronts, Sanctity)
   lobby --> abandoned: everyone leaves
-  running --> won: last bridge stage, Ritual Night survived
+  running --> won: Ritual Night's dawn watch survived (the Arch, or the Black Moon)
   running --> lost: Sanctity reaches 0 (a horde wins at the Holy City)
   running --> abandoned: everyone leaves
   won --> [*]

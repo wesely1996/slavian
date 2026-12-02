@@ -328,6 +328,7 @@ func _hordes_tab() -> void:
 	if ritual != "":
 		_panel_body.add_child(UI.label(ritual, 0, UI.ERROR))
 		_panel_body.add_child(UI.label(tr(Game.data.bridge.ritualNight.story), UI.SMALL_SIZE, UI.MUTED))
+		_ritual_watches()
 	var moon := RunText.black_moon_line(Game.world, Game.server_now())
 	if moon != "":
 		var omen := RunText.last_omen(Game.data, Game.world, Game.server_now())
@@ -341,6 +342,46 @@ func _hordes_tab() -> void:
 	else:
 		_panel_body.add_child(ThreatLine.new())
 	_paged("waves", Game.waves, 2 if _roomy() else 1, _wave_entry)
+
+
+## Ritual Night's three watches, each with when it comes, and while it
+## can still be moved, the hour the group sets it to begin.
+func _ritual_watches() -> void:
+	if Game.world.get("ritualWatch") == null:
+		return
+	var now := Game.server_now()
+	for entry in RunText.watch_times(Game.data, Game.world):
+		var def: Dictionary = Game.data.bridge.ritualNight.watches[entry[0]]
+		var when: float = entry[1]
+		var head := tr(def.title) + (tr(" · in %s") % TimeUtil.format_duration(when - now) if when > now else "")
+		_panel_body.add_child(UI.with_info(UI.label(head, UI.SMALL_SIZE), tr(def.story)))
+	var hours := RunText.ritual_hours(Game.data, Game.world, now)
+	if hours.is_empty():
+		return
+	var at := TimeUtil.parse_iso(Game.world.ritualAt)
+	var labels: Array = hours.map(func(t: float) -> String:
+		return tr("%s (in %s)") % [TimeUtil.local_clock(t - now + Time.get_unix_time_from_system()), TimeUtil.format_duration(t - now)])
+	var chosen := 0
+	for i in hours.size():
+		if absf(float(hours[i]) - at) < absf(float(hours[chosen]) - at):
+			chosen = i
+	var row := UI.hbox(6)
+	row.add_child(UI.label(tr("Begin at"), UI.SMALL_SIZE))
+	var pick := UI.options(labels, chosen)
+	pick.item_selected.connect(func(i: int) -> void: _set_ritual_hour(float(hours[i])))
+	row.add_child(pick)
+	_panel_body.add_child(UI.with_info(row, tr("Choose when the night begins, so the group can be there: everyone is told.")))
+
+
+func _set_ritual_hour(at: float) -> void:
+	var response := await Api.post_json("/v1/worlds/%d/ritual/hour" % Game.world_id(), {"at": TimeUtil.to_iso(at)})
+	if not response.ok:
+		_status.text = response.error
+		Sound.effect("error")
+		return
+	Sound.effect("done")
+	Game.set_world(response.data)
+	_rebuild_panel()
 
 
 ## The daily events still going: captives, forbidding ruins, shipyards;

@@ -95,6 +95,8 @@ Rare.
 | Siege | 60 a round |
 
 - **Slaying the Avatar** brings **4×** the bounty to every member.
+- **Its last walk.** Once risen, it comes back on Ritual Night, at the head
+  of its front's great host ([page 14](14-bridge-and-endgame.md#the-three-watches)).
 - **Achievements.** Breaking the circle, seeing the Avatar rise and slaying it
   each have a hidden achievement.
 

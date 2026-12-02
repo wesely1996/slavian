@@ -87,7 +87,9 @@ export async function ritualEnds(client: DbClient, data: GameData, world: World,
 // A horde is over: if it was the Avatar and it was beaten, every member
 // gets the great bounty.
 export async function avatarEnds(client: DbClient, data: GameData, world: World, wave: Wave, status: string, at: Date): Promise<void> {
-  if (wave.errand?.kind !== 'avatar' || status !== 'defeated') return;
+  // The Avatar's own walk, or its last at the head of a great host.
+  const avatar = wave.errand?.kind === 'avatar' || (wave.watch === 'midnight' && (wave.initial[data.events.kinds.ritual.avatar] ?? 0) > 0);
+  if (!avatar || status !== 'defeated') return;
   const bounty = bountyAt(data, world, at);
   const factor = data.events.kinds.ritual.avatarBountyFactor;
   const great = mapResources((k) => Math.round(bounty[k] * factor));
