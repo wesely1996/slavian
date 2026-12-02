@@ -860,6 +860,7 @@
       "smithWork": null,
       "mercyUntil": null,
       "mercyPower": null,
+      "caretakerSince": null,
       "embers": 0,
       "armySlots": {
        "used": 24,
@@ -4795,6 +4796,7 @@
       "smithWork": null,
       "mercyUntil": null,
       "mercyPower": null,
+      "caretakerSince": null,
       "embers": 0,
       "armySlots": {
        "used": 39,
@@ -8632,6 +8634,7 @@
       "smithWork": null,
       "mercyUntil": null,
       "mercyPower": null,
+      "caretakerSince": null,
       "embers": 0,
       "armySlots": {
        "used": 39,
@@ -12469,6 +12472,7 @@
       "smithWork": null,
       "mercyUntil": null,
       "mercyPower": null,
+      "caretakerSince": null,
       "embers": 1,
       "armySlots": {
        "used": 33,
@@ -16817,6 +16821,7 @@
       "smithWork": null,
       "mercyUntil": null,
       "mercyPower": null,
+      "caretakerSince": null,
       "embers": 1,
       "armySlots": {
        "used": 28,
@@ -21469,6 +21474,7 @@
       "smithWork": null,
       "mercyUntil": null,
       "mercyPower": null,
+      "caretakerSince": null,
       "embers": 1,
       "armySlots": {
        "used": 22,
@@ -26349,6 +26355,7 @@
       "smithWork": null,
       "mercyUntil": null,
       "mercyPower": null,
+      "caretakerSince": null,
       "embers": 1,
       "armySlots": {
        "used": 17,
@@ -31500,6 +31507,7 @@
       "smithWork": null,
       "mercyUntil": null,
       "mercyPower": null,
+      "caretakerSince": null,
       "embers": 1,
       "armySlots": {
        "used": 17,
@@ -36458,6 +36466,7 @@
       "smithWork": null,
       "mercyUntil": null,
       "mercyPower": null,
+      "caretakerSince": null,
       "embers": 1,
       "armySlots": {
        "used": 17,

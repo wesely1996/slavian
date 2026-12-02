@@ -206,6 +206,32 @@ turn of the season is pushed to every player.
 - **Solo instead.** The "gift a teammate" quest becomes "fill the Holy City's
   vault".
 
+## The caretaker
+
+A player who hasn't opened the world for **48 real hours** gets a
+**caretaker** that runs their villages until they come back. It never
+attacks or sends armies out; it keeps things growing and defended:
+
+- **Every 2 game hours**, in every village of theirs, oldest first:
+  1. **Defenders:** trains Spearmen up to the
+     [recommended garrison](03-villages-and-buildings.md#the-garrison),
+     spending at most half the stores (once there is a Barracks).
+  2. **Storage:** raises the Storehouse when a store is 80% full.
+  3. **Walls:** raises them up to the Elder's Hall's level.
+  4. **Expansion:** claims a new outpost on the nearest free hex that yields
+     something, when the Hall allows one more.
+  5. **Growth:** raises the fields (the lowest first), the Elder's Hall once
+     no field is below it, and the outposts up to the Hall's level.
+
+  It queues only what the stores pay for and the build queue holds.
+- **Ruins:** rebuilt when that is
+  [free](03-villages-and-buildings.md#ruins-and-rebuilding).
+- **Told.** A push tells the player it has stepped in, and teammates hear
+  it in the digest. Opening the world again ends it: a notice explains why it
+  stepped in and what it did (builds queued, outposts claimed, soldiers
+  trained, villages rebuilt).
+- **Numbers** are in `data/orders.json` (`caretaker`).
+
 ## Getting started
 
 Each player has a chain of six getting-started quests for the first days:

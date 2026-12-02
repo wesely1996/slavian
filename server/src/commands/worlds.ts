@@ -1,4 +1,5 @@
 import { grantMercy } from '../scheduler/mercy.js';
+import { watchAbsence } from '../scheduler/caretaker.js';
 import { loadFort } from '../db/forts.js';
 import { openStage } from '../scheduler/bridgeQuests.js';
 import { randomInt } from 'node:crypto';
@@ -31,6 +32,7 @@ import {
   setClan,
   setHeroKind,
   setHost,
+  setLastSeen,
   setQuietHours,
   setRallyPoint,
   type Member,
@@ -161,6 +163,8 @@ async function lateJoin(
   await ensureDigests(client, world, input.now);
   // Mokosh watches over the latecomer for a while.
   await grantMercy(client, data, world, input.account.id, 'joined', input.now);
+  await setLastSeen(client, world.id, input.account.id, input.now);
+  await watchAbsence(client, data, world, input.account.id, input.now);
   for (const member of members) {
     await tell(client, world, member.accountId, {
       kind: 'world',
@@ -221,6 +225,11 @@ export async function startWorldCommand(
     await ensureSeasons(client, deps.data, started, input.now);
     await ensureEnemyLands(client, deps.data, started, input.now);
     await ensurePrune(client, started, input.now);
+    // Seen now; a caretaker steps in for anyone away too long.
+    for (const member of members) {
+      await setLastSeen(client, world.id, member.accountId, input.now);
+      await watchAbsence(client, deps.data, started, member.accountId, input.now);
+    }
     await record(client, world.id, 'run_start', { players: members.length, difficulty: started.difficulty, speed: started.speed, fronts: map.activeFronts }, input.now);
     await notifyWorld(client, { worldId: world.id, type: 'world' });
     return started;

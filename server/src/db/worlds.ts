@@ -153,10 +153,33 @@ export interface Member {
   // Mokosh's mercy (sim/mercy.ts): until when, and how strong (null: none).
   mercyUntil: Date | null;
   mercyPower: number | null;
+  // When they last opened the world (null: not since the caretaker came in),
+  // since when a caretaker runs their villages (null: none), and what it did.
+  lastSeenAt: Date | null;
+  caretakerSince: Date | null;
+  caretakerLog: CaretakerLog;
+}
+
+// What a caretaker did while its player was away.
+export interface CaretakerLog {
+  builds?: number;
+  outposts?: number;
+  trained?: number;
+  rebuilt?: number;
 }
 
 export async function setMerchantReadyAt(client: DbClient, worldId: number, accountId: number, at: Date): Promise<void> {
   await client.query('UPDATE world_members SET merchant_ready_at = $3 WHERE world_id = $1 AND account_id = $2', [worldId, accountId, at]);
+}
+
+// When a player last opened the world.
+export async function setLastSeen(client: DbClient, worldId: number, accountId: number, at: Date): Promise<void> {
+  await client.query('UPDATE world_members SET last_seen_at = $3 WHERE world_id = $1 AND account_id = $2', [worldId, accountId, at]);
+}
+
+// A caretaker for a player: since when (null: none), and what it did.
+export async function setCaretaker(client: DbClient, worldId: number, accountId: number, since: Date | null, log: CaretakerLog): Promise<void> {
+  await client.query('UPDATE world_members SET caretaker_since = $3, caretaker_log = $4 WHERE world_id = $1 AND account_id = $2', [worldId, accountId, since, JSON.stringify(log)]);
 }
 
 // Mokosh's mercy on a player: until when and how strong (both null: none).
@@ -180,7 +203,8 @@ export async function listMembers(client: DbClient, worldId: number): Promise<Me
     `SELECT m.account_id AS "accountId", a.display_name AS "displayName", m.joined_at AS "joinedAt", m.clan, m.hero_kind AS "heroKind", m.onboarding, m.onboarding_claimed AS "onboardingClaimed",
             m.research_points AS "researchPoints", m.research_settled_at AS "researchSettledAt", m.bought,
             m.rally_village_id AS "rallyVillageId", m.rally_fort_id AS "rallyFortId", m.embers, m.merchant_ready_at AS "merchantReadyAt",
-            m.smithing, m.smith_work AS "smithWork", m.mercy_until AS "mercyUntil", m.mercy_power AS "mercyPower"
+            m.smithing, m.smith_work AS "smithWork", m.mercy_until AS "mercyUntil", m.mercy_power AS "mercyPower",
+            m.last_seen_at AS "lastSeenAt", m.caretaker_since AS "caretakerSince", m.caretaker_log AS "caretakerLog"
      FROM world_members m JOIN accounts a ON a.id = m.account_id
      WHERE m.world_id = $1 AND m.left_at IS NULL
      ORDER BY m.joined_at, m.account_id`,

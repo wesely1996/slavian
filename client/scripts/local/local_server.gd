@@ -45,7 +45,7 @@ func start_world(params: Dictionary, account_id: int, now: int) -> Dictionary:
 		"difficulty": String(params.get("difficulty", "baron")), "seed": seed_value, "maxPlayers": 1,
 		"hostAccountId": account_id, "startedAt": now, "embers": 0, "hatred": {}, "ritualAt": null, "endedAt": null,
 		"members": [{"accountId": account_id, "displayName": String(params.get("displayName", "You")), "clan": params.get("clan"),
-			"heroKind": params.get("heroKind"), "onboarding": {}, "onboardingClaimed": {}, "researchPoints": 0, "researchSettledAt": null, "bought": {}, "rallyVillageId": null, "rallyFortId": null, "merchantReadyAt": null, "smithing": {}, "smithWork": null, "mercyUntil": null, "mercyPower": null}],
+			"heroKind": params.get("heroKind"), "onboarding": {}, "onboardingClaimed": {}, "researchPoints": 0, "researchSettledAt": null, "bought": {}, "rallyVillageId": null, "rallyFortId": null, "merchantReadyAt": null, "smithing": {}, "smithWork": null, "mercyUntil": null, "mercyPower": null, "lastSeenAt": null, "caretakerSince": null, "caretakerLog": {}}],
 		"villages": [], "heroes": [], "generals": [], "waves": [], "sites": [], "rivers": [], "roads": [], "walls": [], "terraforms": [], "events": [], "levelScale": LEVEL_SCALE,
 		"vault": {"level": 1, "amounts": {"wood": 0, "stone": 0, "grain": 0, "iron": 0}, "upgradingTo": null, "upgradeCompletesAt": null},
 		"leaders": [], "fear": {}, "camps": [], "battles": [], "raids": [], "research": [], "lore": [], "caravans": [], "armies": [], "forts": [], "missions": [], "ruinSearches": [], "shipyards": [], "achievements": [], "expeditions": [], "orders": [], "armyGroups": [], "notifications": [], "quietStart": null, "quietEnd": null, "quietUtcOffset": 0,
@@ -87,6 +87,10 @@ func start_world(params: Dictionary, account_id: int, now: int) -> Dictionary:
 	LocalSeasons.ensure(self, world, now)
 	LocalEnemySettlements.ensure(self, world, now)
 	LocalPrune.ensure(self, world, now)
+	# Seen now; a caretaker steps in for anyone away too long.
+	for m in world.members:
+		m.lastSeenAt = now
+		LocalCaretaker.watch_absence(self, world, int(m.accountId), now)
 	world.hexes = _by_row(world.hexes)
 	_hex_views.erase(int(world.id))
 	worlds[id] = world
@@ -300,6 +304,10 @@ static func _same(a: Variant, b: Variant) -> bool:
 ## Answers a request for a solo world as the server's routes do: {status,
 ## data}. Due events run first (withWorld), and `changed` lists what to tell
 ## the screens: ["village", id] or ["world"].
+## A GET that marked the player seen and wants the save written.
+var _seen_save := false
+
+
 func handle(world_id: int, method: String, path: String, body: Variant, now: int) -> Dictionary:
 	var world: Dictionary = worlds.get(world_id, {})
 	if world.is_empty():
@@ -322,13 +330,17 @@ func handle(world_id: int, method: String, path: String, body: Variant, now: int
 	answer.changed = changed
 	# A read that ran nothing due and scheduled nothing leaves the save as it
 	# was: no need to write it again.
-	if method != "GET" or processed > 0 or not changed.is_empty() or int(world.next.event) != next_event:
+	if method != "GET" or processed > 0 or not changed.is_empty() or int(world.next.event) != next_event or _seen_save:
 		save(world)
+	_seen_save = false
 	return answer
 
 
 func _route(world: Dictionary, method: String, parts: PackedStringArray, body: Dictionary, now: int, changed: Array) -> Dictionary:
 	if method == "GET" and parts.size() == 3 and parts[1] == "worlds":
+		# Opening a run under way: seen now (scheduler/caretaker.ts markSeen).
+		if world.status == "running" and LocalCaretaker.mark_seen(self, world, int(world.hostAccountId), now):
+			_seen_save = true
 		return {"status": 200, "data": world_view(world, now)}
 	# Quiet hours: no horde arrives in them (commands/worlds.ts setQuietHoursCommand).
 	# A rally point: one of the player's own settlements, or none
@@ -1511,7 +1523,7 @@ func world_view(world: Dictionary, now: int) -> Dictionary:
 		var settled: Variant = m.get("researchSettledAt")
 		members.append({"accountId": m.accountId, "displayName": m.displayName, "clan": m.clan, "heroKind": m.heroKind,
 			"onboarding": m.onboarding, "onboardingClaimed": m.onboardingClaimed, "bought": m.get("bought", {}),
-			"rallyVillageId": m.get("rallyVillageId"), "rallyFortId": m.get("rallyFortId"), "merchantReadyAt": _iso_or_null(m.get("merchantReadyAt")), "smithing": m.get("smithing", {}), "smithWork": m.get("smithWork"), "mercyUntil": _iso_or_null(m.get("mercyUntil")), "mercyPower": m.get("mercyPower"), "embers": int(world.embers), "armySlots": LocalSlots.of(data, world, int(m.accountId)), "ruinSearchReadyAt": _iso_or_null(LocalScouting.ruin_search_ready_at(self, world, m.accountId)), "research": {"points": m.get("researchPoints", 0), "perHour": LocalResearch.research_rate(self, world, int(m.accountId)),
+			"rallyVillageId": m.get("rallyVillageId"), "rallyFortId": m.get("rallyFortId"), "merchantReadyAt": _iso_or_null(m.get("merchantReadyAt")), "smithing": m.get("smithing", {}), "smithWork": m.get("smithWork"), "mercyUntil": _iso_or_null(m.get("mercyUntil")), "mercyPower": m.get("mercyPower"), "caretakerSince": _iso_or_null(m.get("caretakerSince")), "embers": int(world.embers), "armySlots": LocalSlots.of(data, world, int(m.accountId)), "ruinSearchReadyAt": _iso_or_null(LocalScouting.ruin_search_ready_at(self, world, m.accountId)), "research": {"points": m.get("researchPoints", 0), "perHour": LocalResearch.research_rate(self, world, int(m.accountId)),
 				"settledAt": LocalTime.iso(settled) if settled != null else null}})
 	var villages: Array = []
 	for v in world.villages:
@@ -1825,6 +1837,8 @@ func _load_all() -> void:
 				m.merge({"smithing": {}, "smithWork": null})
 				# Worlds saved before Mokosh's mercy (migration 096).
 				m.merge({"mercyUntil": null, "mercyPower": null})
+				# Worlds saved before the caretaker (migration 097).
+				m.merge({"lastSeenAt": null, "caretakerSince": null, "caretakerLog": {}})
 			# Worlds saved before the difficulty titles (migration 075).
 			world.difficulty = {"story": "baron", "normal": "baron", "hard": "viscount", "nightmare": "count"}.get(String(world.get("difficulty", "baron")), String(world.get("difficulty", "baron")))
 			# Worlds saved before generals.
@@ -1956,6 +1970,14 @@ static func _decode(value: Variant) -> Variant:
 	if value is float and value == floorf(value) and absf(value) < 9.0e15:
 		return int(value)
 	return value
+
+
+func _on_caretaker_check(world: Dictionary, event: Dictionary, changed: Array) -> void:
+	LocalCaretaker.on_caretaker_check(self, world, event, changed)
+
+
+func _on_caretaker_turn(world: Dictionary, event: Dictionary, changed: Array) -> void:
+	LocalCaretaker.on_caretaker_turn(self, world, event, changed)
 
 
 func _on_mercy_end(world: Dictionary, event: Dictionary, changed: Array) -> void:

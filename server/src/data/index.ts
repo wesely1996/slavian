@@ -765,6 +765,14 @@ const ordersFileSchema = z.object({
   oneShotMax: z.number().int().positive(),
   // A march sets out at most this many real hours ahead.
   marchMaxHours: z.number().positive(),
+  // The caretaker of a player away (scheduler/caretaker.ts).
+  caretaker: z.object({
+    absentHours: z.number().positive(),
+    everyHours: z.number().positive(),
+    unit: z.string(),
+    spendShare: z.number().min(0).max(1),
+    storageShare: z.number().min(0).max(1),
+  }),
 });
 
 const notificationsFileSchema = z.object({
