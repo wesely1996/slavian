@@ -55,6 +55,8 @@ var _features: MapFeatures
 ## The season the map wears (set_season).
 var _season := "spring"
 var _highlights: MapHighlights
+## The rivers' banks, under the rivers (RiverBanks).
+var _banks: RiverBanks
 var _clashes: Clashes
 
 
@@ -65,6 +67,10 @@ func _ready() -> void:
 	_features = MapFeatures.new()
 	_features.show_behind_parent = true
 	add_child(_features)
+	_banks = RiverBanks.new()
+	_banks.map = self
+	_banks.show_behind_parent = true
+	add_child(_banks)
 	_highlights = MapHighlights.new()
 	_highlights.show_behind_parent = true
 	add_child(_highlights)
@@ -218,10 +224,15 @@ func get_bounds() -> Rect2:
 
 func _draw() -> void:
 	_highlights.show_marks(MapHighlights.marks_from(Game.camps, Game.sites, Game.shipyards), hex_size)
-	for road in Game.roads:
-		_draw_road(road)
-	for edge in Game.rivers:
-		_draw_river(edge)
+	# In layers, all edges before all surfaces, so where two stretches meet
+	# neither's edge shows across the other.
+	for layer in 3:
+		for road in Game.roads:
+			_draw_road(road, layer)
+	_banks.queue_redraw_banks()
+	for layer in 2:
+		for edge in Game.rivers:
+			_draw_river(edge, layer)
 	if _frozen():
 		_draw_ice()
 	else:
@@ -325,8 +336,10 @@ func _draw() -> void:
 ## paved road of flagstones between kerbs, each wider than the last. Into a
 ## mountain it climbs in switchbacks, low walls on the outer bends. Being
 ## built: faded and dashed; being built, improved or repaired: a pick and
-## shovel. Damaged by fire: scorched black in patches.
-func _draw_road(road: Array) -> void:
+## shovel. Damaged by fire: scorched black in patches. Drawn in `layer`s
+## (0 its edge, 1 its surface, 2 what lies on it), each for every road
+## before the next.
+func _draw_road(road: Array, layer: int) -> void:
 	var from := Vector2i(int(road[0]), int(road[1]))
 	var to := Vector2i(int(road[2]), int(road[3]))
 	var status := String(road[4])
@@ -336,14 +349,18 @@ func _draw_road(road: Array) -> void:
 	var bends: Array = []
 	var points := _road_points(from, to, w, bends)
 	if status == "building":
-		_draw_road_dashed(points, look, w)
-	else:
+		if layer == 1:
+			_draw_road_dashed(points, look, w)
+	elif layer == 0:
+		_draw_road_edge(points, look, w, tier)
+	elif layer == 1:
 		_draw_road_body(points, look, w, tier)
-		for bend in bends:
-			_draw_road_wall(bend[0], bend[1], w)
 		if road.size() > 6 and road[6] == true:
 			_draw_road_scorch(points, w, from)
-	if status != "standing":
+	else:
+		for bend in bends:
+			_draw_road_wall(bend[0], bend[1], w)
+	if layer == 2 and status != "standing":
 		_draw_road_works(_along(points, 0.5), w)
 
 
@@ -362,16 +379,81 @@ func _road_points(from: Vector2i, to: Vector2i, w: float, bends: Array) -> Packe
 	var a := HexMath.to_pixel(from, hex_size)
 	var b := HexMath.to_pixel(to, hex_size)
 	var mid := (a + b) / 2.0
+	if not _mountain(from) and not _mountain(to):
+		return _meander(a, b, hex_size * ROAD_MEANDER)
 	var points := PackedVector2Array([a])
 	if _mountain(from):
 		points.append_array(_switchbacks(a, mid, w, bends, from))
-	points.append(mid)
+		points.append(mid)
+	else:
+		points = _meander(a, mid, hex_size * ROAD_MEANDER * 0.5)
 	if _mountain(to):
 		var climb := _switchbacks(b, mid, w, bends, to)
 		climb.reverse()
 		points.append_array(climb)
-	points.append(b)
+		points.append(b)
+	else:
+		var rest := _meander(mid, b, hex_size * ROAD_MEANDER * 0.5)
+		rest.remove_at(0)
+		points.append_array(rest)
 	return points
+
+
+## How far roads and rivers wander off the straight line, in hexes (only
+## the drawing: they still run centre to centre and along hex edges).
+const ROAD_MEANDER := 0.13
+const RIVER_MEANDER := 0.16
+const MEANDER_STEPS := 12
+
+
+## A line from `a` to `b` that winds a little either side, the same way
+## every time and from either end (seeded by its two ends), and meets them
+## exactly, so the stretches before and after join up: an arch, an S-bend
+## and a ripple of seeded sizes, all nothing at the ends.
+func _meander(a: Vector2, b: Vector2, amplitude: float) -> PackedVector2Array:
+	var first := a
+	var last := b
+	var flipped := a.x > b.x or (is_equal_approx(a.x, b.x) and a.y > b.y)
+	if flipped:
+		first = b
+		last = a
+	var h := hash(Vector4i(roundi(first.x), roundi(first.y), roundi(last.x), roundi(last.y)))
+	var arch := float(h % 201 - 100) / 100.0
+	var bend := float((h >> 8) % 201 - 100) / 100.0
+	var ripple := float((h >> 16) % 201 - 100) / 100.0
+	var along := last - first
+	var across := Vector2(-along.y, along.x).normalized()
+	var points := PackedVector2Array()
+	for i in MEANDER_STEPS + 1:
+		var t := float(i) / MEANDER_STEPS
+		var off := amplitude * (0.7 * arch * sin(PI * t) + 0.5 * bend * sin(TAU * t) + 0.2 * ripple * sin(3.0 * PI * t))
+		points.append(first + along * t + across * off)
+	if flipped:
+		points.reverse()
+	return points
+
+
+## A dashed line along a line of points: `dash` on, `dash` off, carried on
+## across the bends.
+func _dashed_polyline(points: PackedVector2Array, color: Color, width: float, dash: float) -> void:
+	var on := true
+	var left := dash
+	for i in range(1, points.size()):
+		var a: Vector2 = points[i - 1]
+		var b: Vector2 = points[i]
+		var length := a.distance_to(b)
+		var done := 0.0
+		while done < length:
+			var step := minf(left, length - done)
+			var p := a.lerp(b, done / length)
+			var q := a.lerp(b, (done + step) / length)
+			if on:
+				draw_line(p, q, color, width, true)
+			done += step
+			left -= step
+			if left <= 0.0:
+				on = not on
+				left = dash
 
 
 ## Land a road climbs into (terrain.json roadMoveCost: a mountain pass).
@@ -410,13 +492,17 @@ func _along(points: PackedVector2Array, t: float) -> Vector2:
 	return points[points.size() - 1]
 
 
-## A standing road: its edge, its surface (rounded at every bend), then the
-## level's detail along each stretch.
-func _draw_road_body(points: PackedVector2Array, look: Dictionary, w: float, tier: int) -> void:
+## A standing road's edge, rounded at every bend.
+func _draw_road_edge(points: PackedVector2Array, look: Dictionary, w: float, tier: int) -> void:
 	var edge := w * (1.45 if tier == 3 else 1.3)
 	draw_polyline(points, look.edge, edge, true)
 	for p in points:
 		draw_circle(p, edge / 2.0, look.edge)
+
+
+## A standing road's surface (rounded at every bend), then the level's
+## detail along each stretch.
+func _draw_road_body(points: PackedVector2Array, look: Dictionary, w: float, tier: int) -> void:
 	draw_polyline(points, look.surface, w, true)
 	for p in points:
 		draw_circle(p, w / 2.0, look.surface)
@@ -469,9 +555,8 @@ func _draw_road_scorch(points: PackedVector2Array, w: float, seed_cell: Vector2i
 
 ## A road being built: its line dashed and faded.
 func _draw_road_dashed(points: PackedVector2Array, look: Dictionary, w: float) -> void:
-	for i in range(1, points.size()):
-		draw_dashed_line(points[i - 1], points[i], Color(look.edge, 0.45), w * 1.3, w * 1.4, true)
-		draw_dashed_line(points[i - 1], points[i], Color(look.surface, 0.55), w, w * 1.4, true)
+	_dashed_polyline(points, Color(look.edge, 0.45), w * 1.3, w * 1.4)
+	_dashed_polyline(points, Color(look.surface, 0.55), w, w * 1.4)
 
 
 ## A low dry-stone wall on the outer side of a mountain bend.
@@ -563,8 +648,11 @@ func _draw_bar(at: Vector2, full: float, color: Color) -> void:
 
 
 ## A river along the edge between two hexes, and its bridge if one stands
-## (faded while being built).
-func _draw_river(edge: Array) -> void:
+## (faded while being built). Its banks are drawn by RiverBanks, under it;
+## here in `layer`s (0 its water, 1 the glint, a boat's lane and the
+## bridge), each for every river before the next, so the stretches run
+## into each other.
+func _draw_river(edge: Array, layer: int) -> void:
 	var a := Vector2i(int(edge[0]), int(edge[1]))
 	var b := Vector2i(int(edge[2]), int(edge[3]))
 	var dir := RiverText.direction(a, b)
@@ -573,21 +661,59 @@ func _draw_river(edge: Array) -> void:
 	var ends := _edge(HexMath.corners(HexMath.to_pixel(a, hex_size), hex_size), dir)
 	# Wider below where rivers meet (edge[5], the size: 1 from the source).
 	var wide := 1.0 + 0.4 * (RiverText.size_of(edge) - 1)
-	draw_line(ends[0], ends[1], RIVER_BANK, hex_size * 0.2 * wide, true)
-	draw_line(ends[0], ends[1], RIVER_COLOR, hex_size * 0.13 * wide, true)
-	draw_line(ends[0].lerp(ends[1], 0.15), ends[0].lerp(ends[1], 0.85), RIVER_GLINT, hex_size * 0.03 * wide, true)
-	draw_circle(ends[0], hex_size * 0.065 * wide, RIVER_COLOR)
-	draw_circle(ends[1], hex_size * 0.065 * wide, RIVER_COLOR)
+	# It winds along the edge (only the drawing: it is still that edge).
+	var course := _meander(ends[0], ends[1], hex_size * RIVER_MEANDER)
+	if layer == 0:
+		_draw_stretch(self, course, RIVER_COLOR, hex_size * 0.13 * wide)
+		return
+	var steps := course.size() - 1
+	draw_polyline(course.slice(roundi(steps * 0.15), roundi(steps * 0.85) + 1), RIVER_GLINT, hex_size * 0.03 * wide, true)
 	# A river a finished boat sails: a golden thread down it.
 	if Game.lanes.has(LocalLand.edge_key(a, b)):
-		draw_dashed_line(ends[0], ends[1], LANE_COLOR, hex_size * 0.05 * wide, hex_size * 0.12, true)
+		_dashed_polyline(course, LANE_COLOR, hex_size * 0.05 * wide, hex_size * 0.12)
 	if String(edge[4]) == "none":
 		return
-	var mid: Vector2 = (ends[0] + ends[1]) / 2.0
+	var mid: Vector2 = course[steps / 2]
 	var across := (HexMath.to_pixel(b, hex_size) - HexMath.to_pixel(a, hex_size)).normalized()
 	var tint := Color.WHITE if String(edge[4]) == "standing" else Color(1, 1, 1, 0.5)
 	draw_line(mid - across * hex_size * 0.3, mid + across * hex_size * 0.3, VILLAGE_OUTLINE_COLOR * tint, hex_size * 0.3)
 	draw_line(mid - across * hex_size * 0.27, mid + across * hex_size * 0.27, PLANK_COLOR * tint, hex_size * 0.22)
+
+
+## A band of `width` along a line of points on `canvas`, its ends and bends
+## rounded, so bands that meet run into each other.
+static func _draw_stretch(canvas: CanvasItem, points: PackedVector2Array, color: Color, width: float) -> void:
+	canvas.draw_polyline(points, color, width, true)
+	for p in points:
+		canvas.draw_circle(p, width / 2.0, color)
+
+
+## The rivers' banks: every river's drawn solid onto one layer, which is
+## then laid over the ground see-through as a whole (a CanvasGroup), so
+## where two stretches' banks overlap they don't darken: they run together.
+class RiverBanks extends CanvasGroup:
+	var map: HexMap
+	var _shape := Node2D.new()
+
+	func _ready() -> void:
+		self_modulate = Color(1, 1, 1, RIVER_BANK.a)
+		_shape.draw.connect(_draw_shape)
+		add_child(_shape)
+
+	func queue_redraw_banks() -> void:
+		_shape.queue_redraw()
+
+	func _draw_shape() -> void:
+		var solid := Color(RIVER_BANK, 1.0)
+		for edge in Game.rivers:
+			var a := Vector2i(int(edge[0]), int(edge[1]))
+			var b := Vector2i(int(edge[2]), int(edge[3]))
+			var dir := RiverText.direction(a, b)
+			if dir < 0:
+				continue
+			var ends := map._edge(HexMath.corners(HexMath.to_pixel(a, map.hex_size), map.hex_size), dir)
+			var wide := 1.0 + 0.4 * (RiverText.size_of(edge) - 1)
+			HexMap._draw_stretch(_shape, map._meander(ends[0], ends[1], map.hex_size * RIVER_MEANDER), solid, map.hex_size * 0.2 * wide)
 
 
 ## Whether the lakes are frozen now (seasons.json ice).
