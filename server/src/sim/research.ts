@@ -49,7 +49,7 @@ export function defenseFactor(bonuses: Bonuses, family: UnitFamily, home: boolea
 export function researchProblem(
   data: GameData,
   tech: string,
-  input: { academyLevel: number; done: ReadonlySet<string>; researching: boolean; scrolls?: ReadonlySet<string> },
+  input: { academyLevel: number; done: ReadonlySet<string>; researching: boolean; scrolls?: ReadonlySet<string>; bridgeStages?: number },
 ): string | null {
   const def: ResearchData['techs'][string] | undefined = data.research.techs[tech];
   if (!def) return `Unknown tech "${tech}"`;
@@ -59,6 +59,7 @@ export function researchProblem(
     return `${def.name} needs the ${data.lore.scrolls[def.requiresScroll]?.name ?? def.requiresScroll} scroll`;
   }
   if (input.academyLevel < def.academyLevel) return `${def.name} needs an Academy of level ${def.academyLevel}`;
+  if (def.bridgeStages && (input.bridgeStages ?? 0) < def.bridgeStages) return `${def.name} opens once ${def.bridgeStages} stages of the bridge stand`;
   const missing = def.requires.filter((t) => !input.done.has(t)).map((t) => data.research.techs[t]!.name);
   if (missing.length) return `${def.name} needs ${missing.join(' and ')} first`;
   return null;

@@ -372,7 +372,7 @@ export async function disbandArmy(client: DbClient, data: GameData, world: World
   await saveArmy(client, gone);
   const hero = await heroWithArmy(client, army.id);
   if (hero) {
-    const path = roadRoute(data, land, here, hex(home.q, home.r), data.heroes.speed * heroFactor(data, hero.kind, 'heroSpeed'), world.speed);
+    const path = roadRoute(data, land, here, hex(home.q, home.r), data.heroes.speed * heroFactor(data, hero.kind, 'heroSpeed', hero.legend), world.speed);
     const arrivesAt = new Date(at.getTime() + path.at(-1)!.atMs);
     await saveHero(client, { ...hero, status: 'traveling', villageId: home.id, armyId: null, path, departsAt: at, arrivesAt });
     await scheduleEvent(client, world.id, arrivesAt, 'hero_arrive', { accountId: hero.accountId });
@@ -672,7 +672,7 @@ export async function sendHome(client: DbClient, world: World, army: Army, at: D
     await saveArmy(client, gone);
     const hero = await heroWithArmy(client, army.id);
     if (hero && data) {
-      const woundedUntil = new Date(at.getTime() + woundMs(data, world.speed, hero.kind, await hallLevelAt(client, army.homeVillageId)));
+      const woundedUntil = new Date(at.getTime() + woundMs(data, world.speed, hero.kind, await hallLevelAt(client, army.homeVillageId), hero.legend));
       await saveHero(client, { ...hero, status: 'wounded', villageId: army.homeVillageId, armyId: null, woundedUntil });
       await scheduleEvent(client, world.id, woundedUntil, 'hero_recover', { accountId: hero.accountId });
       await notifyWorld(client, { worldId: world.id, type: 'heroes' });
@@ -1066,7 +1066,7 @@ export async function rallyTrained(client: DbClient, data: GameData, world: Worl
 // village: a hero walks, a general rides.
 async function heroTo(client: DbClient, data: GameData, world: World, hero: Hero, from: Hex, village: Village, at: Date): Promise<void> {
   const land = await armyLand(client, data, world);
-  const path = roadRoute(data, land, from, hex(village.q, village.r), data.heroes.speed * heroFactor(data, hero.kind, 'heroSpeed'), world.speed);
+  const path = roadRoute(data, land, from, hex(village.q, village.r), data.heroes.speed * heroFactor(data, hero.kind, 'heroSpeed', hero.legend), world.speed);
   const arrivesAt = new Date(at.getTime() + path.at(-1)!.atMs);
   await saveHero(client, { ...hero, status: 'traveling', villageId: village.id, armyId: null, path, departsAt: at, arrivesAt });
   await scheduleEvent(client, world.id, arrivesAt, 'hero_arrive', { accountId: hero.accountId });

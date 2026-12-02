@@ -1,3 +1,4 @@
+import { worldStagesStanding } from '../db/bridges.js';
 import { checkSlots } from '../sim/slots.js';
 import { armySlotsOf } from '../scheduler/slots.js';
 import { unitSpeed } from '../sim/smithing.js';
@@ -506,6 +507,7 @@ export async function startResearchCommand(
       done: new Set(await groupKnown(client, world.id)),
       researching: entries.some((e) => e.status !== 'done'),
       scrolls: new Set((await listScrolls(client, world.id)).map((s) => s.scroll)),
+      bridgeStages: await worldStagesStanding(client, world.id),
     });
     if (problem) throw new RuleError(problem);
     const needed = researchCost(deps.data, input.tech);

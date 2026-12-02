@@ -23,8 +23,8 @@ balance changes land there first.
 | 7 | [Walls and sieges](07-walls-and-sieges.md) | Wall tiers, towers, manning, escalade, siege engines, volley rounds, breaching, charging out, the hospital, walls and gatehouses along hex edges |
 | 8 | [Armies in the field](08-armies-and-field.md) | Armies on the map, orders, army groups (a set make-up recruited by itself), grain and quarters, attrition, reinforcements (pincer, hammer, harassment), field setups, forts, supply points, wagon forts |
 | 9 | [Hordes and threats](09-hordes-and-threats.md) | Fronts and factions, the wave schedule and its rising pressure, wave size, enemy tiers, the horde AI, fear, raiding and razing, enemy leaders, hatred, camps and lairs |
-| 10 | [Heroes, generals and clans](10-heroes-generals-clans.md) | The hero roster, skills, gear, wounds, quests and army quests, generals, the ten clans |
-| 11 | [Research, faith and the Blacksmith](11-research-faith-smithing.md) | Shared research, lore scrolls, Svarog's Embers, the Shrine and its gods, the Blacksmith's forging |
+| 10 | [Heroes, generals and clans](10-heroes-generals-clans.md) | The hero roster, skills, becoming a legend, gear, wounds, quests and army quests, generals, the ten clans |
+| 11 | [Research, faith and the Blacksmith](11-research-faith-smithing.md) | Shared research and its capstones, lore scrolls, Svarog's Embers, the Shrine and its gods, the Blacksmith's forging |
 | 12 | [Scouting, exploration and expansion](12-scouting-and-expansion.md) | Scouts and reports, assassins, ruin searches, ancient sites, outposts, founding villages |
 | 13 | [Events and raids beyond the edge](13-events-and-raids.md) | Daily map events (captives, ruins, shipyards, the cultist ritual, the mountain city), the Leshen, the gods' blessings and the run's patron god, raids into enemy lands, strikes on gathering hordes, expeditions from the field, Mokosh's mercy for players catching up |
 | 14 | [The Kalinov Bridge and the endgame](14-bridge-and-endgame.md) | The five bridge stages, their quests, construction raids, the Holy City's works, Ritual Night, the Black Moon and its omens, winning and losing, achievements |

@@ -28,7 +28,7 @@ export async function heroAfterBattle(
     const item = rollDrop(data, next, world.seed, result.battleId);
     if (item) next = { ...next, inventory: [...next.inventory, item] };
   } else {
-    const woundedUntil = new Date(result.at.getTime() + woundMs(data, world.speed, hero.kind, await hallLevelAt(client, hero.villageId)));
+    const woundedUntil = new Date(result.at.getTime() + woundMs(data, world.speed, hero.kind, await hallLevelAt(client, hero.villageId), hero.legend));
     next = { ...next, status: 'wounded', woundedUntil };
     const payload: HeroPayload = { accountId: hero.accountId };
     await scheduleEvent(client, world.id, woundedUntil, 'hero_recover', payload);

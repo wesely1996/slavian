@@ -225,7 +225,7 @@ makes no front hate the more.
 | Dažbog | Dažbog's sun | +10% of every resource |
 | Stribog | Stribog's winds | Scouts 25%, caravans 20% and heroes 15% faster |
 | Jarilo | Jarilo's spring | Training 15% faster, +10% grain |
-| Svetovid | Svetovid's four faces | +10% defense, +20% scout survival ([page 12](12-scouting-and-expansion.md)) |
+| Svetovid | Svetovid's four faces | +10% defense, scouts +20 points survival ([page 12](12-scouting-and-expansion.md)) |
 | Rod | Rod's hearth | Building 12% and research 10% faster |
 
 - **Told** with a push when the run starts, and shown in the Threats panel.

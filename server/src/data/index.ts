@@ -537,6 +537,8 @@ const researchFileSchema = z.object({
       requiresScroll: z.string().optional(),
       // The mightiest: the group's Svarog's Embers it takes, spent when it is started.
       embers: z.number().int().positive().optional(),
+      // A capstone: only once this many stages of the bridge stand.
+      bridgeStages: z.number().int().positive().optional(),
     }),
   ),
 });
@@ -652,6 +654,8 @@ const heroesFileSchema = z.object({
   }),
   names: z.array(z.string()).min(1),
   branches: z.record(z.string(), z.string()),
+  // The hero's apotheosis: at maxLevel it chooses one, for good.
+  legends: z.record(z.string(), z.object({ name: z.string(), description: z.string(), effects: effectsSchema })),
   skills: z.record(
     z.string(),
     z.object({

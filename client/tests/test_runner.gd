@@ -390,6 +390,8 @@ func _test_research() -> void:
 	_check(ResearchRules.problem(data, "shield_wall", 2, {}, false) == "Needs Spear Drill first.", "prerequisite missing")
 	_check(ResearchRules.problem(data, "shield_wall", 2, mine.done, true) == "One tech at a time.", "one at a time")
 	_check(ResearchRules.problem(data, "spear_drill", 2, mine.done, false) == "Known.", "known")
+	_check(ResearchRules.problem(data, "perun_wrath", 5, {"veteran_drill": true}, false, {}, 3) == "Opens once 4 stages of the bridge stand.", "a capstone waits for the bridge")
+	_check(ResearchRules.problem(data, "perun_wrath", 5, {"veteran_drill": true}, false, {}, 4) == "", "a capstone opens")
 	_check(is_equal_approx(ResearchRules.time_factor({"buildTime": -0.1}, "buildTime"), 0.9) and ResearchRules.time_factor({"buildTime": -3.0}, "buildTime") == 0.1, "time factor")
 	_check(CaravanMath.needed({"logistics": {"caravan": {"capacity": 500}}}, {"wood": 600}, {"caravanCapacity": 0.25}) == 1, "pack harnesses")
 

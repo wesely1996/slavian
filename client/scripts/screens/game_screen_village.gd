@@ -88,7 +88,7 @@ func _research_branch(village: Dictionary, branch: String) -> void:
 		if not current.is_empty() and current.tech == tech:
 			info.add_child(UI.label(tr("Being gathered for: see the Academy") if current.status == "funding" else tr("Being researched"), UI.SMALL_SIZE, UI.ACCENT))
 			return
-		var problem := ResearchRules.problem(Game.data, tech, academy, done, not current.is_empty(), Game.scrolls())
+		var problem := ResearchRules.problem(Game.data, tech, academy, done, not current.is_empty(), Game.scrolls(), int(Game.bridge.get("stage", 0)))
 		var cost: Dictionary = def.cost
 		var needed := ResearchRules.research_cost(Game.data, tech)
 		var cost_line := UI.rich()

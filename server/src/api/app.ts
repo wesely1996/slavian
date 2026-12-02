@@ -48,7 +48,7 @@ import {
 } from '../commands/armies.js';
 import { createArmyGroupCommand, disbandArmyGroupCommand, updateArmyGroupCommand } from '../commands/armyGroups.js';
 import { dismissGeneralCommand, moveGeneralCommand, recruitGeneralCommand } from '../commands/generals.js';
-import { equipCommand, learnSkillCommand, moveHeroCommand, renameHeroCommand, startQuestCommand, unequipCommand, cancelQuestCommand } from '../commands/heroes.js';
+import { becomeLegendCommand, equipCommand, learnSkillCommand, moveHeroCommand, renameHeroCommand, startQuestCommand, unequipCommand, cancelQuestCommand } from '../commands/heroes.js';
 import { armyQuestOf, heroQuestOffers } from '../scheduler/quests.js';
 import { accountAchievements } from '../db/achievements.js';
 import { ACHIEVEMENTS } from '../data/index.js';
@@ -219,6 +219,7 @@ const tearWallBody = crossingBody.extend({ bank: hexBody.optional() });
 const terraformBody = z.object({ q: z.number().int(), r: z.number().int(), action: z.string(), toward: z.object({ q: z.number().int(), r: z.number().int() }).optional() });
 const heroMoveBody = z.object({ villageId: z.number().int().positive() });
 const heroSkillBody = z.object({ skill: z.string().min(1).max(64) });
+const heroLegendBody = z.object({ legend: z.string().min(1).max(32) });
 const heroEquipBody = z.object({ item: z.string().min(1).max(64) });
 const heroUnequipBody = z.object({ slot: z.enum(HERO_SLOTS) });
 const heroRenameBody = z.object({ name: displayName });
@@ -913,6 +914,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   app.post('/v1/worlds/:id/hero/quest/cancel', (request) => heroRoute(request, emptyBody, (input) => cancelQuestCommand(db, scheduler, input)));
   app.post('/v1/worlds/:id/hero/move', (request) => heroRoute(request, heroMoveBody, (input) => moveHeroCommand(db, scheduler, input)));
   app.post('/v1/worlds/:id/hero/skills', (request) => heroRoute(request, heroSkillBody, (input) => learnSkillCommand(db, scheduler, input)));
+  // The hero's apotheosis (heroes.json legends).
+  app.post('/v1/worlds/:id/hero/legend', (request) => heroRoute(request, heroLegendBody, (input) => becomeLegendCommand(db, scheduler, input)));
   app.post('/v1/worlds/:id/hero/equip', (request) => heroRoute(request, heroEquipBody, (input) => equipCommand(db, scheduler, input)));
   app.post('/v1/worlds/:id/hero/unequip', (request) => heroRoute(request, heroUnequipBody, (input) => unequipCommand(db, scheduler, input)));
   app.post('/v1/worlds/:id/hero/rename', (request) => heroRoute(request, heroRenameBody, (input) => renameHeroCommand(db, scheduler, input)));

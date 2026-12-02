@@ -1901,7 +1901,11 @@ msgstr "Potreban je svitak %s."
 msgid "Needs an Academy of level %d."
 msgstr "Potrebna je Akademija nivoa %d."
 
-#: client/scripts/game/research_rules.gd:77
+#: client/scripts/game/research_rules.gd:73
+msgid "Opens once %d stages of the bridge stand."
+msgstr "Otvara se kad stoji %d faza mosta."
+
+#: client/scripts/game/research_rules.gd:79
 msgid "Needs %s first."
 msgstr "Prvo treba završiti %s."
 
@@ -3373,99 +3377,115 @@ msgstr "Svoje"
 msgid "Total"
 msgstr "Ukupno"
 
-#: client/scripts/screens/game_screen_hero.gd:140
+#: client/scripts/screens/game_screen_hero.gd:141
 msgid "%d of %d"
 msgstr "%d od %d"
 
-#: client/scripts/screens/game_screen_hero.gd:169
+#: client/scripts/screens/game_screen_hero.gd:161
+msgid "A legend: %s"
+msgstr "Legenda: %s"
+
+#: client/scripts/screens/game_screen_hero.gd:166
+msgid "Become a legend"
+msgstr "Postani legenda"
+
+#: client/scripts/screens/game_screen_hero.gd:166
+msgid "At the highest level the hero becomes one of the legends of the old songs, once and for good."
+msgstr "Na najvišem nivou junak postaje jedna od legendi starih pesama, jednom i zauvek."
+
+#: client/scripts/screens/game_screen_hero.gd:177
+msgid "Choose"
+msgstr "Izaberi"
+
+#: client/scripts/screens/game_screen_hero.gd:199
 msgid "Empty"
 msgstr "Prazno"
 
-#: client/scripts/screens/game_screen_hero.gd:172
+#: client/scripts/screens/game_screen_hero.gd:202
 msgid "Take off"
 msgstr "Skini"
 
-#: client/scripts/screens/game_screen_hero.gd:184
+#: client/scripts/screens/game_screen_hero.gd:214
 msgid "%s set (%d of %d worn): %s"
 msgstr "Komplet %s (nosi %d od %d): %s"
 
-#: client/scripts/screens/game_screen_hero.gd:187
+#: client/scripts/screens/game_screen_hero.gd:217
 msgid "No gear yet."
 msgstr "Još nema opreme."
 
-#: client/scripts/screens/game_screen_hero.gd:187
+#: client/scripts/screens/game_screen_hero.gd:217
 msgid "Beaten hordes sometimes leave gear behind for a hero who fought them."
 msgstr "Pobeđene horde ponekad ostave opremu junaku koji se borio protiv njih."
 
-#: client/scripts/screens/game_screen_hero.gd:198
+#: client/scripts/screens/game_screen_hero.gd:228
 msgid "Wear"
 msgstr "Obuci"
 
-#: client/scripts/screens/game_screen_hero.gd:211
+#: client/scripts/screens/game_screen_hero.gd:241
 msgid "Found another village to send the hero there."
 msgstr "Osnuj još jedno selo da bi junaka poslao tamo."
 
-#: client/scripts/screens/game_screen_hero.gd:219
+#: client/scripts/screens/game_screen_hero.gd:249
 msgid "New name"
 msgstr "Novo ime"
 
-#: client/scripts/screens/game_screen_hero.gd:225
+#: client/scripts/screens/game_screen_hero.gd:255
 msgid "Rename"
 msgstr "Preimenuj"
 
-#: client/scripts/screens/game_screen_hero.gd:230
+#: client/scripts/screens/game_screen_hero.gd:260
 msgid "The hero rides out alone: no garrison to lead while away, and a chance to come back wounded. New quests every few hours."
 msgstr "Junak jaše sam: dok je odsutan ne predvodi posadu i može se vratiti ranjen. Novi zadaci na svakih nekoliko sati."
 
-#: client/scripts/screens/game_screen_hero.gd:238
+#: client/scripts/screens/game_screen_hero.gd:268
 msgid "Back in %s"
 msgstr "Vraća se za %s"
 
-#: client/scripts/screens/game_screen_hero.gd:241
+#: client/scripts/screens/game_screen_hero.gd:271
 msgid "Called off: coming home empty-handed."
 msgstr "Opozvano: vraća se praznih ruku."
 
-#: client/scripts/screens/game_screen_hero.gd:243
+#: client/scripts/screens/game_screen_hero.gd:273
 msgid "Call off the quest"
 msgstr "Opozovi zadatak"
 
-#: client/scripts/screens/game_screen_hero.gd:244
+#: client/scripts/screens/game_screen_hero.gd:274
 msgid "The hero turns for home where it is (as far back as it went, or from the place itself) and brings nothing back. Once on the way home, it can't be called off."
 msgstr "Junak se okreće ka kući tamo gde jeste (nazad koliko je odmakao, ili sa samog mesta) i ne donosi ništa. Kad je već na putu kući, zadatak se ne može opozvati."
 
-#: client/scripts/screens/game_screen_hero.gd:254
+#: client/scripts/screens/game_screen_hero.gd:284
 msgid "At (%d, %d), gone in %s"
 msgstr "Na (%d, %d), nestaje za %s"
 
-#: client/scripts/screens/game_screen_hero.gd:256
+#: client/scripts/screens/game_screen_hero.gd:286
 msgid "Show on the map"
 msgstr "Prikaži na mapi"
 
-#: client/scripts/screens/game_screen_hero.gd:260
+#: client/scripts/screens/game_screen_hero.gd:290
 msgid "No quests while the hero is away or wounded."
 msgstr "Nema zadataka dok je junak odsutan ili ranjen."
 
-#: client/scripts/screens/game_screen_hero.gd:262
+#: client/scripts/screens/game_screen_hero.gd:292
 msgid "Army quests come while the army the hero leads stands still."
 msgstr "Pohodi stižu dok vojska koju junak predvodi stoji u mestu."
 
-#: client/scripts/screens/game_screen_hero.gd:266
+#: client/scripts/screens/game_screen_hero.gd:296
 msgid "Army quests"
 msgstr "Vojni zadaci"
 
-#: client/scripts/screens/game_screen_hero.gd:266
+#: client/scripts/screens/game_screen_hero.gd:296
 msgid "Leading an army, the hero can take it on harder quests: their place rises near the army, which marches on it at once. Clear it in time for XP and the spoils."
 msgstr "Predvodeći vojsku, junak je može povesti u teže pohode: njihovo mesto se pojavljuje blizu vojske, koja odmah kreće na njega. Očisti ga na vreme za iskustvo i plen."
 
-#: client/scripts/screens/game_screen_hero.gd:276
+#: client/scripts/screens/game_screen_hero.gd:306
 msgid "Lead the army"
 msgstr "Povedi vojsku"
 
-#: client/scripts/screens/game_screen_hero.gd:276
+#: client/scripts/screens/game_screen_hero.gd:306
 msgid "Set out"
 msgstr "Kreni"
 
-#: client/scripts/screens/game_screen_hero.gd:312
+#: client/scripts/screens/game_screen_hero.gd:342
 msgid "%s's quest with the army."
 msgstr "Pohod koji %s vodi sa vojskom."
 
@@ -5612,10 +5632,6 @@ msgstr "Sada: %s · po nivou: %s"
 #: client/scripts/screens/game_screen_village.gd:575
 msgid "Turn to"
 msgstr "Okreni se"
-
-#: client/scripts/screens/game_screen_village.gd:578
-msgid "Choose"
-msgstr "Izaberi"
 
 #: client/scripts/screens/game_screen_village.gd:637
 msgid "Build when affordable"
@@ -8320,6 +8336,30 @@ msgid "Breaks through when beset; never spreads his men to surround a foe."
 msgstr "Probija kad je opkoljen; nikad ne razvlači ljude da okruži neprijatelja."
 
 #: data/heroes.json
+msgid "Bogatyr"
+msgstr "Bogatir"
+
+#: data/heroes.json
+msgid "A warrior of the old songs: +20% attack and defense to the army or garrison the hero leads."
+msgstr "Ratnik starih pesama: +20% napada i odbrane vojsci ili posadi koju junak predvodi."
+
+#: data/heroes.json
+msgid "Volkhv"
+msgstr "Volhv"
+
+#: data/heroes.json
+msgid "A seer and priest who wards the village where the hero stands: it defends 25% better at home and loses 30% less to raids, and the hero heals twice as fast."
+msgstr "Vidovnjak i sveštenik koji štiti selo u kome junak stoji: ono se kod kuće brani 25% bolje i gubi 30% manje u pljačkama, a junak se leči dvostruko brže."
+
+#: data/heroes.json
+msgid "Wanderer"
+msgstr "Lutalica"
+
+#: data/heroes.json
+msgid "A rider of every road: the hero travels half again as fast, and scouts and caravans from where it stands go 30% and 20% faster, and the scouts are 20 points likelier to come home."
+msgstr "Jahač svih puteva: junak putuje upola brže, izviđači i karavani odakle on stoji idu 30% i 20% brže, a izviđači se za 20 poena verovatnije vraćaju kući."
+
+#: data/heroes.json
 msgid "Battle Fury"
 msgstr "Bojni bes"
 
@@ -9890,6 +9930,46 @@ msgstr "Teški konji"
 #: data/research.json
 msgid "Great horses bred for war: the Stables can train their third-tier troops."
 msgstr "Veliki konji odgajani za rat: štale mogu da obučavaju jedinice trećeg reda."
+
+#: data/research.json
+msgid "Rod's Bounty"
+msgstr "Rodova blagodat"
+
+#: data/research.json
+msgid "A capstone: the forefather of all kin blesses the group's work. +15% of every resource and +25% storage."
+msgstr "Kruna grane: praotac svakog roda blagosilja rad grupe. +15% svakog resursa i +25% skladišta."
+
+#: data/research.json
+msgid "Perun's Wrath"
+msgstr "Perunov gnev"
+
+#: data/research.json
+msgid "A capstone: the thunderer's own fury in every blade. +15% attack."
+msgstr "Kruna grane: gromovnikov sopstveni bes u svakom sečivu. +15% napada."
+
+#: data/research.json
+msgid "Mokosh's Weave"
+msgstr "Mokošino tkanje"
+
+#: data/research.json
+msgid "A capstone: the spinner of fates weaves her threads around every village. +10% defense, +15% at home, and hordes carry off 25% less."
+msgstr "Kruna grane: prelja sudbina plete svoje niti oko svakog sela. +10% odbrane, +15% kod kuće, a horde odnose 25% manje."
+
+#: data/research.json
+msgid "Veles' Paths"
+msgstr "Velesove staze"
+
+#: data/research.json
+msgid "A capstone: the lord of the crossroads opens every road. Caravans and scouts 30% and heroes 25% faster, and scouts 20 points likelier to come home."
+msgstr "Kruna grane: gospodar raskršća otvara svaki put. Karavani i izviđači 30% i junaci 25% brži, a izviđači se za 20 poena verovatnije vraćaju kući."
+
+#: data/research.json
+msgid "The Light of Prav"
+msgstr "Svetlost Prava"
+
+#: data/research.json
+msgid "A capstone: the light of the gods' realm reaches down the half-built bridge. Training 20% faster, troops eat 15% less, wounded heroes heal 30% faster."
+msgstr "Kruna grane: svetlost carstva bogova silazi niz napola sagrađen most. Obuka 20% brža, trupe jedu 15% manje, ranjeni junaci se leče 30% brže."
 
 #: data/scouting.json
 msgid "rough"
