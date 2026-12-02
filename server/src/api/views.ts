@@ -689,6 +689,8 @@ export function worldSummary(world: World) {
     // was called (the group may set its hour until chooseHours after).
     ritualWatch: world.ritualWatch,
     ritualCalledAt: world.ritualCalledAt?.toISOString() ?? null,
+    // The run's patron god (events.json blessings.patrons; null: none yet).
+    patron: world.patron,
     victory: world.victory,
   };
 }

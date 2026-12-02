@@ -1462,6 +1462,10 @@ msgstr "trgovina na pijaci"
 msgid "finds in ancient sites"
 msgstr "nalazi na drevnim mestima"
 
+#: client/scripts/game/hero_text.gd:20
+msgid "forging time"
+msgstr "vreme kovanja"
+
 #: client/scripts/game/hero_text.gd:21
 msgid "attack on open ground"
 msgstr "napad na otvorenom"
@@ -2000,50 +2004,54 @@ msgstr "Tamo se nalazi ispostava."
 msgid "The Black Moon rises in %s"
 msgstr "Crni mesec izlazi za %s"
 
-#: client/scripts/game/run_text.gd:56
+#: client/scripts/game/run_text.gd:55
+msgid "Patron of the run: %s (%s)"
+msgstr "Zaštitnik pohoda: %s (%s)"
+
+#: client/scripts/game/run_text.gd:66
 msgid "Ritual Night · in %s"
 msgstr "Noć rituala · za %s"
 
-#: client/scripts/game/run_text.gd:59
+#: client/scripts/game/run_text.gd:69
 msgid "Ritual Night · the dusk watch"
 msgstr "Obredna noć · straža u suton"
 
-#: client/scripts/game/run_text.gd:61
+#: client/scripts/game/run_text.gd:71
 msgid "Ritual Night · the midnight watch"
 msgstr "Obredna noć · ponoćna straža"
 
-#: client/scripts/game/run_text.gd:63
+#: client/scripts/game/run_text.gd:73
 msgid "Ritual Night · the dawn watch"
 msgstr "Obredna noć · straža u zoru"
 
-#: client/scripts/game/run_text.gd:107
+#: client/scripts/game/run_text.gd:117
 msgid "Lasted %s"
 msgstr "Trajalo %s"
 
-#: client/scripts/game/run_text.gd:108
+#: client/scripts/game/run_text.gd:118
 msgid "Hordes beaten: %d of %d"
 msgstr "Pobeđene horde: %d od %d"
 
-#: client/scripts/game/run_text.gd:109
+#: client/scripts/game/run_text.gd:119
 msgid "Battles won: %d · camps cleared: %d"
 msgstr "Dobijene bitke: %d · očišćeni logori: %d"
 
-#: client/scripts/game/run_text.gd:110
+#: client/scripts/game/run_text.gd:120
 msgid "Ancient sites explored: %d · lore scrolls: %d"
 msgstr "Istražena drevna mesta: %d · svitci predanja: %d"
 
-#: client/scripts/game/run_text.gd:111
+#: client/scripts/game/run_text.gd:121
 msgid "Villages founded: %d · lost: %d"
 msgstr "Osnovana sela: %d · izgubljena: %d"
 
-#: client/scripts/game/run_text.gd:118
+#: client/scripts/game/run_text.gd:128
 msgid "%s: %d village"
 msgid_plural "%s: %d villages"
 msgstr[0] "%s: %d selo"
 msgstr[1] "%s: %d sela"
 msgstr[2] "%s: %d sela"
 
-#: client/scripts/game/run_text.gd:120
+#: client/scripts/game/run_text.gd:130
 msgid ", %d lost"
 msgstr ", izgubljenih: %d"
 
@@ -5065,211 +5073,211 @@ msgstr "Obredna noć počinje kad Crni mesec izađe, stajao Obredni luk ili ne. 
 msgid "The Holy City: %s"
 msgstr "Sveti grad: %s"
 
-#: client/scripts/screens/game_screen_threats.gd:341
+#: client/scripts/screens/game_screen_threats.gd:345
 msgid "No waves announced."
 msgstr "Nema najavljenih talasa."
 
-#: client/scripts/screens/game_screen_threats.gd:356
+#: client/scripts/screens/game_screen_threats.gd:360
 msgid " · in %s"
 msgstr " · za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:363
+#: client/scripts/screens/game_screen_threats.gd:367
 msgid "%s (in %s)"
 msgstr "%s (za %s)"
 
-#: client/scripts/screens/game_screen_threats.gd:369
+#: client/scripts/screens/game_screen_threats.gd:373
 msgid "Begin at"
 msgstr "Počni u"
 
-#: client/scripts/screens/game_screen_threats.gd:373
+#: client/scripts/screens/game_screen_threats.gd:377
 msgid "Choose when the night begins, so the group can be there: everyone is told."
 msgstr "Izaberi kad noć počinje, da bi grupa mogla da bude tu: svi će biti obavešteni."
 
-#: client/scripts/screens/game_screen_threats.gd:391
+#: client/scripts/screens/game_screen_threats.gd:395
 msgid "Every day something rises on the map near a village: captives to free, a forbidding ruin to search, a shipyard to pay for and defend. Each brings a bounty; one left undone makes the next horde hate you more."
 msgstr "Svakog dana se na mapi blizu nekog sela nešto pojavi: zarobljenici koje treba osloboditi, zlokobna ruševina koju treba pretražiti, brodogradilište koje treba platiti i braniti. Svaki donosi nagradu; neurađen čini da vas sledeća horda još više mrzi."
 
-#: client/scripts/screens/game_screen_threats.gd:394
+#: client/scripts/screens/game_screen_threats.gd:398
 msgid "No events on the map now."
 msgstr "Trenutno nema događaja na mapi."
 
-#: client/scripts/screens/game_screen_threats.gd:418
+#: client/scripts/screens/game_screen_threats.gd:422
 msgid "Show on map"
 msgstr "Prikaži na mapi"
 
-#: client/scripts/screens/game_screen_threats.gd:431
+#: client/scripts/screens/game_screen_threats.gd:435
 msgid "No battles fought yet."
 msgstr "Još nije bilo bitaka."
 
-#: client/scripts/screens/game_screen_threats.gd:440
+#: client/scripts/screens/game_screen_threats.gd:444
 msgid "%s horde, %d rounds"
 msgstr "%s horda, %d rundi"
 
-#: client/scripts/screens/game_screen_threats.gd:450
+#: client/scripts/screens/game_screen_threats.gd:454
 msgid "Help came from %s"
 msgstr "Pomoć je stigla od %s"
 
-#: client/scripts/screens/game_screen_threats.gd:460
+#: client/scripts/screens/game_screen_threats.gd:464
 msgid "Fronts"
 msgstr "Strane"
 
-#: client/scripts/screens/game_screen_threats.gd:470
+#: client/scripts/screens/game_screen_threats.gd:474
 msgid "Camps and lairs"
 msgstr "Logori i jazbine"
 
-#: client/scripts/screens/game_screen_threats.gd:472
+#: client/scripts/screens/game_screen_threats.gd:476
 msgid "%s at (%d, %d)"
 msgstr "%s na (%d, %d)"
 
-#: client/scripts/screens/game_screen_threats.gd:474
+#: client/scripts/screens/game_screen_threats.gd:478
 msgid "Outposts burned"
 msgstr "Spaljene ispostave"
 
-#: client/scripts/screens/game_screen_threats.gd:482
+#: client/scripts/screens/game_screen_threats.gd:486
 msgid "%s difficulty"
 msgstr "Težina: %s"
 
-#: client/scripts/screens/game_screen_threats.gd:489
+#: client/scripts/screens/game_screen_threats.gd:493
 msgid "Peaceful hours"
 msgstr "Mirni sati"
 
-#: client/scripts/screens/game_screen_threats.gd:490
+#: client/scripts/screens/game_screen_threats.gd:494
 msgid "No horde arrives in these hours: one that would waits outside until they end. Set them to when you sleep."
 msgstr "U ovim satima ne stiže nijedna horda: ona koja bi stigla čeka napolju dok ne prođu. Postavi ih na vreme kad spavaš."
 
-#: client/scripts/screens/game_screen_threats.gd:495
+#: client/scripts/screens/game_screen_threats.gd:499
 msgid "The host sets them."
 msgstr "Postavlja ih domaćin."
 
-#: client/scripts/screens/game_screen_threats.gd:523
+#: client/scripts/screens/game_screen_threats.gd:527
 msgid "Leave"
 msgstr "Napusti"
 
-#: client/scripts/screens/game_screen_threats.gd:525
+#: client/scripts/screens/game_screen_threats.gd:529
 msgid "Back to the menu"
 msgstr "Nazad u meni"
 
-#: client/scripts/screens/game_screen_threats.gd:528
+#: client/scripts/screens/game_screen_threats.gd:532
 msgid "Sure? Quit this world"
 msgstr "Sigurno? Napusti ovaj svet"
 
-#: client/scripts/screens/game_screen_threats.gd:528
+#: client/scripts/screens/game_screen_threats.gd:532
 msgid "Quit this world"
 msgstr "Napusti ovaj svet"
 
-#: client/scripts/screens/game_screen_threats.gd:536
+#: client/scripts/screens/game_screen_threats.gd:540
 msgid "Tap again to delete this solo world."
 msgstr "Dodirni ponovo da obrišeš ovaj solo svet."
 
-#: client/scripts/screens/game_screen_threats.gd:537
+#: client/scripts/screens/game_screen_threats.gd:541
 msgid "Tap again to quit. You're the last one here, so the world closes."
 msgstr "Dodirni ponovo da odeš. Poslednji si ovde, pa se svet zatvara."
 
-#: client/scripts/screens/game_screen_threats.gd:538
+#: client/scripts/screens/game_screen_threats.gd:542
 msgid "Tap again to quit. Your villages go to your teammates, and you can't come back."
 msgstr "Dodirni ponovo da odeš. Tvoja sela pripadaju saigračima, a nazad ne možeš."
 
-#: client/scripts/screens/game_screen_threats.gd:573
+#: client/scripts/screens/game_screen_threats.gd:577
 msgid "%s · %s front"
 msgstr "%s · strana %s"
 
-#: client/scripts/screens/game_screen_threats.gd:583
+#: client/scripts/screens/game_screen_threats.gd:587
 msgid "Fallen: %s"
 msgstr "Pali: %s"
 
-#: client/scripts/screens/game_screen_threats.gd:599
+#: client/scripts/screens/game_screen_threats.gd:603
 msgid "The Avatar of Černobog"
 msgstr "Avatar Černoboga"
 
-#: client/scripts/screens/game_screen_threats.gd:601
+#: client/scripts/screens/game_screen_threats.gd:605
 msgid "The Leshen, the wrath of nature"
 msgstr "Lešen, gnev prirode"
 
-#: client/scripts/screens/game_screen_threats.gd:602
+#: client/scripts/screens/game_screen_threats.gd:606
 msgid "Woken by a burnt forest, he marches with beasts of the North on the nearest village, razes every village he beats and turns on the Holy City only when none is left. Fell his whole host for a great bounty and a Svarog's Ember, though the North will hate you for it."
 msgstr "Probuđen spaljenom šumom, kreće sa zverima Severa na najbliže selo, sravnjuje sa zemljom svako selo koje porazi i okreće se na Sveti grad tek kada nijedno ne ostane. Uništi celu njegovu vojsku za veliku nagradu i Svarogov žar, ali će te Sever zbog toga mrzeti."
 
-#: client/scripts/screens/game_screen_threats.gd:608
+#: client/scripts/screens/game_screen_threats.gd:612
 msgid "Raiders of the bridge · %s"
 msgstr "Napadači na most · %s"
 
-#: client/scripts/screens/game_screen_threats.gd:611
+#: client/scripts/screens/game_screen_threats.gd:615
 msgid "A band of horde %d · %s"
 msgstr "Odred horde %d · %s"
 
-#: client/scripts/screens/game_screen_threats.gd:613
+#: client/scripts/screens/game_screen_threats.gd:617
 msgid "Wave %d · %s"
 msgstr "Talas %d · %s"
 
-#: client/scripts/screens/game_screen_threats.gd:615
+#: client/scripts/screens/game_screen_threats.gd:619
 msgid " · composition unknown"
 msgstr " · sastav nepoznat"
 
-#: client/scripts/screens/game_screen_threats.gd:620
+#: client/scripts/screens/game_screen_threats.gd:624
 msgid "%s front · %s threat%s"
 msgstr "Strana %s · pretnja: %s%s"
 
-#: client/scripts/screens/game_screen_threats.gd:629
+#: client/scripts/screens/game_screen_threats.gd:633
 msgid "Hatred of the %s front: +%d%% attack and defense"
 msgstr "Mržnja strane %s: +%d%% napada i odbrane"
 
-#: client/scripts/screens/game_screen_threats.gd:630
+#: client/scripts/screens/game_screen_threats.gd:634
 msgid "The front's hatred grows with every ambush, harassing strike, raid and strike against its hordes, and every map event left undone. Its next horde to set out takes all of it, and the front's hatred starts again from nothing. Each time it passes another 100%%, the front's next horde sends a band of %d%% of its troops against the nearest village. A horde that took it leaves %s more camps behind when it is over (the whole part surely, the rest by chance). Ambushes on the front are riskier, and worth more."
 msgstr "Mržnja strane raste sa svakom zasedom, svakim napadom uznemiravanja, pohodom i udarom na njene horde, i sa svakim događajem na mapi koji ostane nedovršen. Sledeća horda te strane koja krene uzima je svu, i mržnja strane kreće ispočetka. Svaki put kad pređe još 100%%, sledeća horda te strane šalje odred od %d%% svojih trupa na najbliže selo. Horda koja ju je uzela ostavlja za sobom još %s logora kad se završi (ceo deo sigurno, ostatak slučajno). Zasede na toj strani su rizičnije, i vrede više."
 
-#: client/scripts/screens/game_screen_threats.gd:635
+#: client/scripts/screens/game_screen_threats.gd:639
 msgid "Hatred: +%d%% attack and defense"
 msgstr "Mržnja: +%d%% napada i odbrane"
 
-#: client/scripts/screens/game_screen_threats.gd:636
+#: client/scripts/screens/game_screen_threats.gd:640
 msgid "It took all of its front's hatred as it set out. When it is over, it leaves %s more camps behind (the whole part surely, the rest by chance)."
 msgstr "Uzela je svu mržnju svoje strane kad je krenula. Kad se završi, ostavlja za sobom još %s logora (ceo deo sigurno, ostatak slučajno)."
 
-#: client/scripts/screens/game_screen_threats.gd:643
+#: client/scripts/screens/game_screen_threats.gd:647
 msgid "Appears in %s"
 msgstr "Pojavljuje se za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:646
+#: client/scripts/screens/game_screen_threats.gd:650
 msgid " → %s in %s"
 msgstr " → %s za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:649
+#: client/scripts/screens/game_screen_threats.gd:653
 msgid "Marching on %s · arrives in %s"
 msgstr "Maršira na %s · stiže za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:651
+#: client/scripts/screens/game_screen_threats.gd:655
 msgid "At the gates of %s · leaves in %s"
 msgstr "Pred kapijama %s · odlazi za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:653
+#: client/scripts/screens/game_screen_threats.gd:657
 msgid "Burning %s · done in %s"
 msgstr "Spaljuje %s · gotovo za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:656
+#: client/scripts/screens/game_screen_threats.gd:660
 msgid "Fighting at %s · round %d of %d · %d of them left"
 msgstr "Borba kod %s · runda %d od %d · preostalo %d"
 
-#: client/scripts/screens/game_screen_threats.gd:678
+#: client/scripts/screens/game_screen_threats.gd:682
 msgid "Scouts from %s: %s"
 msgstr "Izviđači iz %s: %s"
 
-#: client/scripts/screens/game_screen_threats.gd:691
+#: client/scripts/screens/game_screen_threats.gd:695
 msgid "%d scouts en route · report in %s"
 msgstr "%d izviđača na putu · izveštaj za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:692
+#: client/scripts/screens/game_screen_threats.gd:696
 msgid "Scouts heading home · back in %s"
 msgstr "Izviđači se vraćaju kući · nazad za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:704
+#: client/scripts/screens/game_screen_threats.gd:708
 msgid "No scouts at home."
 msgstr "Nema izviđača kod kuće."
 
-#: client/scripts/screens/game_screen_threats.gd:717
+#: client/scripts/screens/game_screen_threats.gd:721
 msgid "%s · %d home"
 msgstr "%s · %d kod kuće"
 
-#: client/scripts/screens/game_screen_threats.gd:721
+#: client/scripts/screens/game_screen_threats.gd:725
 msgid "Send scouts"
 msgstr "Pošalji izviđače"
 
@@ -8074,6 +8082,78 @@ msgstr "Srce zemlje"
 #: data/enemy-lands.json
 msgid "The Seat"
 msgstr "Prestonica"
+
+#: data/events.json
+msgid "Perun's thunder"
+msgstr "Perunov grom"
+
+#: data/events.json
+msgid "The thunderer has looked down on this run and liked what he saw: men and women who will stand. Every blade of the group strikes harder."
+msgstr "Gromovnik je pogledao na ovaj pohod i dopalo mu se ono što je video: ljudi koji će izdržati. Svako sečivo grupe udara jače."
+
+#: data/events.json
+msgid "Veles' herds"
+msgstr "Velesova stada"
+
+#: data/events.json
+msgid "The lord of herds and of the crossroads favours the group: the cattle are fat, the merchants honest and the roads short."
+msgstr "Gospodar stada i raskršća naklonjen je grupi: stoka je debela, trgovci pošteni, a putevi kratki."
+
+#: data/events.json
+msgid "Mokosh's distaff"
+msgstr "Mokošina preslica"
+
+#: data/events.json
+msgid "The spinner of fates has taken up the thread of this run. The stores hold more, and the hungry eat less."
+msgstr "Prelja sudbina uzela je nit ovog pohoda. Ambari primaju više, a gladni jedu manje."
+
+#: data/events.json
+msgid "Svarog's anvil"
+msgstr "Svarogov nakovanj"
+
+#: data/events.json
+msgid "The smith of the heavens keeps his forge hot for the group: iron comes up easily from the ground, and the smiths work faster."
+msgstr "Nebeski kovač drži svoju kovačnicu vrelom za grupu: gvožđe lako izlazi iz zemlje, a kovači rade brže."
+
+#: data/events.json
+msgid "Dažbog's sun"
+msgstr "Dažbogovo sunce"
+
+#: data/events.json
+msgid "The giving god shines on the group's fields and forests and quarries. Everything grows."
+msgstr "Darežljivi bog sija na polja, šume i kamenolome grupe. Sve raste."
+
+#: data/events.json
+msgid "Stribog's winds"
+msgstr "Stribogovi vetrovi"
+
+#: data/events.json
+msgid "The grandfather of the winds blows at the group's backs: scouts, caravans and heroes ride with the wind."
+msgstr "Deda vetrova duva grupi u leđa: izviđači, karavani i junaci jašu s vetrom."
+
+#: data/events.json
+msgid "Jarilo's spring"
+msgstr "Jarilovo proleće"
+
+#: data/events.json
+msgid "The young god of spring rides through the villages on his white horse. The young are eager to take up arms, and the fields are green."
+msgstr "Mladi bog proleća jaše kroz sela na svom belom konju. Mladi žude da uzmu oružje, a polja su zelena."
+
+#: data/events.json
+msgid "Svetovid's four faces"
+msgstr "Svetovidova četiri lica"
+
+#: data/events.json
+msgid "The four-faced god looks in every direction at once, and nothing comes upon the group unseen. Its defenders hold, and its scouts come home."
+msgstr "Četvorolični bog gleda na sve strane odjednom, i ništa ne dolazi na grupu neviđeno. Njeni branioci odolevaju, a izviđači se vraćaju kući."
+
+#: data/events.json
+msgid "Rod's hearth"
+msgstr "Rodovo ognjište"
+
+#: data/events.json
+msgid "The oldest of the gods, father of all kin, sits by the group's hearths. Builders and scholars work as if their ancestors guided their hands."
+msgstr "Najstariji od bogova, otac svakog roda, sedi kraj ognjišta grupe. Graditelji i učenjaci rade kao da im preci vode ruke."
 
 #: data/field.json
 msgid "Clear the forest"

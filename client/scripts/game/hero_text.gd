@@ -17,7 +17,7 @@ static func effect_name(key: String) -> String:
 		"buildTime": UI.t("build time"), "trainTime": UI.t("training time"), "trainTime.settler": UI.t("settler training time"),
 		"coldDefense": UI.t("defense against the North"), "fortCost": UI.t("fort cost"), "outpostYield": UI.t("outpost yield"),
 		"storage": UI.t("storage"), "champion": UI.t("hero's strength in battle"), "generalChampion": UI.t("generals' strength in battle"),
-		"marketRate": UI.t("market trades"), "siteLoot": UI.t("finds in ancient sites"),
+		"marketRate": UI.t("market trades"), "siteLoot": UI.t("finds in ancient sites"), "smithTime": UI.t("forging time"),
 		"terrain.flat.attack": UI.t("attack on open ground"), "terrain.woods.defense": UI.t("defense in woods"),
 		"terrain.hills.defense": UI.t("defense in hills"), "terrain.wetland.defense": UI.t("defense in wetlands"),
 		"terrain.mountain.attack": UI.t("attack for each mountain beside the battle (up to 2)"),

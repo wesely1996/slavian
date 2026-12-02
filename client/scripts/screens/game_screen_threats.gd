@@ -337,6 +337,10 @@ func _hordes_tab() -> void:
 		if not omen.is_empty():
 			_panel_body.add_child(UI.label("%s: %s" % [tr(omen.title), tr(omen.body)], UI.SMALL_SIZE, UI.MUTED))
 	_panel_body.add_child(UI.label(tr("The Holy City: %s") % HordeText.sanctity(Game.world, Game.data), UI.SMALL_SIZE, UI.MUTED))
+	var patron := RunText.patron_line(Game.data, Game.world)
+	if patron != "":
+		var def: Dictionary = Game.data.events.blessings.patrons[Game.world.patron]
+		_panel_body.add_child(UI.with_info(UI.label(patron, UI.SMALL_SIZE, UI.MUTED), tr(def.story)))
 	if Game.waves.is_empty():
 		_panel_body.add_child(UI.label(tr("No waves announced."), UI.SMALL_SIZE, UI.MUTED))
 	else:
