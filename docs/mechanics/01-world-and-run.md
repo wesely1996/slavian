@@ -197,7 +197,9 @@ turn of the season is pushed to every player.
 ## Solo and co-op
 
 - **Co-op worlds** run on the server. Players join with an invite code; there
-  are no public lobbies. A run already under way can still be joined.
+  are no public lobbies. A run already under way can still be joined: the
+  newcomer founds a village near the starting ring and is blessed with
+  [Mokosh's mercy](13-events-and-raids.md#mokoshs-mercy) to catch up.
 - **Solo worlds** run on the phone with no server at all, with the same rules.
 - **What only co-op has.** The Market's bounty board, chat and gifting
   between players.

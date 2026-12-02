@@ -457,6 +457,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 8,
@@ -4316,6 +4318,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 8,
@@ -7843,6 +7847,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 8,
@@ -11539,6 +11545,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 8,
@@ -15274,6 +15282,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 8,
@@ -19021,6 +19031,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 8,
@@ -22756,6 +22768,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 8,
@@ -26491,6 +26505,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 8,
@@ -30226,6 +30242,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 8,
@@ -33961,6 +33979,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 8,
@@ -37696,6 +37716,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 8,
@@ -41431,6 +41453,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 8,

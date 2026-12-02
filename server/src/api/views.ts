@@ -818,6 +818,9 @@ export async function worldView(base: DbClient, data: GameData, world: World, at
       // improvement being forged ({unit, line, level, villageId, completesAt} or null).
       smithing: m.smithing,
       smithWork: m.smithWork,
+      // Mokosh's mercy on them (sim/mercy.ts): until when and how strong (null: none).
+      mercyUntil: m.mercyUntil?.toISOString() ?? null,
+      mercyPower: m.mercyPower,
       // Their own Svarog's Embers (the world's `embers` is everyone's together).
       embers: m.embers,
       // Their army slots (units.json armySlots): {used, cap}.

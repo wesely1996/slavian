@@ -1491,6 +1491,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 12,
@@ -5083,6 +5085,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 12,
@@ -8714,6 +8718,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 12,
@@ -12343,6 +12349,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 12,
@@ -16158,6 +16166,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 1,
@@ -20270,6 +20280,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 1,

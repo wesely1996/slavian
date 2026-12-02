@@ -42,7 +42,7 @@ import { withWorld } from '../scheduler/world.js';
 import { startRebuild } from '../scheduler/horde.js';
 import { campAt } from '../db/camps.js';
 import { listScrolls, siteAt } from '../db/sites.js';
-import { rebuildCost } from '../sim/horde.js';
+import { rebuildCost, rebuildsFree } from '../sim/horde.js';
 import { batchCompletesAt, type TrainingBatch } from '../sim/training.js';
 import { townName } from '../sim/names.js';
 import { createRng } from '../sim/rng.js';
@@ -563,13 +563,15 @@ export async function fundResearchCommand(db: Db, deps: SchedulerDeps, input: Vi
 }
 
 // Rebuilds a razed village: pays a share of what stood, and it stands again
-// after the rebuild time.
+// after the rebuild time. A player with no village standing rebuilds one
+// for free, over a little longer.
 export async function rebuildCommand(db: Db, deps: SchedulerDeps, input: VillageCommandInput): Promise<{ village: Village; result: Date }> {
   const done = await ownVillageCommand(db, deps, { ...input, allowRuin: true, action: 'began rebuilding' }, async ({ client, world, village }) => {
     if (!village.ruin) throw new RuleError(`${village.name} is not in ruins`);
     if (village.ruin.rebuildingUntil) throw new RuleError(`${village.name} is already being rebuilt`);
-    const state = { ...village.state, ledger: spend(village.state.ledger, input.now, rebuildCost(deps.data, village.ruin.plots)) };
-    const until = await startRebuild(client, deps.data, world, village, input.now);
+    const free = village.ownerAccountId !== null && rebuildsFree(await listVillages(client, world.id), village.ownerAccountId);
+    const state = free ? village.state : { ...village.state, ledger: spend(village.state.ledger, input.now, rebuildCost(deps.data, village.ruin.plots)) };
+    const until = await startRebuild(client, deps.data, world, village, input.now, free);
     await notifyWorld(client, { worldId: world.id, type: 'world' });
     return { state, result: until };
   });

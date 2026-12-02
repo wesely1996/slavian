@@ -4,6 +4,7 @@
 // into a bandit camp. Razed villages are ruins until rebuilt
 // (village_rebuilt); a player left with only ruins gets a refugee camp. A
 // horde reaching the Holy City fights its guard there (see field.ts).
+import { grantMercy } from './mercy.js';
 import { landAt, planWaveIce } from './ice.js';
 import { listShipyards } from '../db/shipyards.js';
 import { SETTLER } from '../sim/expansion.js';
@@ -265,10 +266,11 @@ export async function ruinVillage(client: DbClient, data: GameData, world: World
     vars: { village: village.name },
   }, at);
   await achieve(client, data, world, village.ownerAccountId, 'village_ruined', at);
-  // Nothing left standing: a refugee camp by the Holy City.
+  // Nothing left standing: a refugee camp by the Holy City, and Mokosh's mercy.
   const owner = village.ownerAccountId;
   if (owner !== null) {
     const standing = (await listVillages(client, world.id)).filter((v) => v.ownerAccountId === owner && !v.ruin && v.id !== village.id);
+    if (standing.every((v) => v.refuge)) await grantMercy(client, data, world, owner, 'homeless', at);
     const site = standing.length === 0 ? refugeeSite(data, await terrainOf(client, world.id), await takenHexes(client, world.id)) : null;
     if (site) {
       const member = (await listMembers(client, world.id)).find((m) => m.accountId === owner);
@@ -300,9 +302,10 @@ export async function ruinVillage(client: DbClient, data: GameData, world: World
   await notifyWorld(client, { worldId: world.id, type: 'world' });
 }
 
-// Paid for and started by rebuildCommand: the village stands again.
-export async function startRebuild(client: DbClient, data: GameData, world: World, village: Village, at: Date): Promise<Date> {
-  const until = new Date(at.getTime() + rebuildMs(data, world.speed));
+// Paid for (or free, for a player with no village standing) and started by
+// rebuildCommand: the village stands again.
+export async function startRebuild(client: DbClient, data: GameData, world: World, village: Village, at: Date, free = false): Promise<Date> {
+  const until = new Date(at.getTime() + rebuildMs(data, world.speed, free));
   await saveRuin(client, village.id, { ...village.ruin!, rebuildingUntil: until.toISOString() });
   const payload: RebuildPayload = { villageId: village.id };
   await scheduleEvent(client, world.id, until, 'village_rebuilt', payload);

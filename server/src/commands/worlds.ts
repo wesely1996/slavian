@@ -1,3 +1,4 @@
+import { grantMercy } from '../scheduler/mercy.js';
 import { loadFort } from '../db/forts.js';
 import { openStage } from '../scheduler/bridgeQuests.js';
 import { randomInt } from 'node:crypto';
@@ -158,6 +159,8 @@ async function lateJoin(
   // Its village on today's season.
   await applySeason(client, data, world, input.now);
   await ensureDigests(client, world, input.now);
+  // Mokosh watches over the latecomer for a while.
+  await grantMercy(client, data, world, input.account.id, 'joined', input.now);
   for (const member of members) {
     await tell(client, world, member.accountId, {
       kind: 'world',

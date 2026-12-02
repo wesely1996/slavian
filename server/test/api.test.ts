@@ -184,6 +184,10 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     const member = joined.body.members.find((m: { accountId: number }) => m.accountId === late.accountId);
     expect(member).toMatchObject({ heroKind: 'vasilisa', clan: Object.keys(scheduler.data.clans.clans)[0] });
     expect(joined.body.heroes.some((h: { accountId: number }) => h.accountId === late.accountId)).toBe(true);
+    // Mokosh watches over the latecomer for a while: their village produces more.
+    expect(member.mercyUntil).not.toBeNull();
+    expect(member.mercyPower).toBeGreaterThan(0);
+    expect(mine.bonuses['production.all']).toBeCloseTo(member.mercyPower * scheduler.data.events.blessings.mercy.effects['production.all']!);
     // The host hears of it; the world is now full; joining again is a no-op.
     const inbox = (await call('GET', `/v1/worlds/${worldId}/notifications`, host.token)).body;
     expect(inbox.notifications.some((n: { title: string }) => n.title.includes('Dobro joined the run'))).toBe(true);
@@ -1582,11 +1586,15 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     if (moved) expect(moved.struck).toEqual([home.id]);
     expect((await call('POST', `/v1/villages/${home.id}/build`, lada.token, { building: 'barracks' })).body.message).toMatch(/ruins/);
 
-    // Rebuilding costs a share of what stood and takes a while.
-    expect((await call('POST', `/v1/villages/${home.id}/rebuild`, lada.token)).body.message).toMatch(/Missing|Not enough|resources/i);
-    await db.query(`UPDATE villages SET amounts = '{"wood": 9000, "stone": 9000, "grain": 9000, "iron": 9000}' WHERE id = $1`, [home.id]);
+    // With no village standing, Mokosh's mercy blesses Lada for a while.
+    expect(w.members.find((m: { accountId: number }) => m.accountId === lada.accountId).mercyUntil).not.toBeNull();
+    // And she rebuilds for free, over 8 game hours (rather than 6 for a share
+    // of what stood).
+    const amountsBefore = ruin.resources.amounts;
     const rebuilt = await call('POST', `/v1/villages/${home.id}/rebuild`, lada.token);
     expect(rebuilt.body.village.ruin.rebuildingUntil).toBeTruthy();
+    expect(new Date(rebuilt.body.village.ruin.rebuildingUntil).getTime() - now.getTime()).toBe((scheduler.data.horde.ruins.homelessRebuildHours * 3_600_000) / 10);
+    expect(rebuilt.body.village.resources.amounts.wood).toBeGreaterThanOrEqual(Math.floor(amountsBefore.wood));
     expect((await call('POST', `/v1/villages/${home.id}/rebuild`, lada.token)).body.message).toMatch(/already/);
     now = new Date(rebuilt.body.village.ruin.rebuildingUntil);
     await tick(db, now, scheduler);

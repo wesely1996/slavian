@@ -107,8 +107,22 @@ static func rebuild_cost(data: Dictionary, plots: Dictionary) -> Dictionary:
 	return LocalVillage.resources(func(kind: String) -> int: return LocalWaves.js_round(sum[kind] * float(data.horde.ruins.rebuildCostShare)))
 
 
-static func rebuild_ms(data: Dictionary, world_speed: float) -> float:
-	return (float(data.horde.ruins.rebuildHours) * LocalTime.MS_PER_HOUR) / world_speed
+static func rebuild_ms(data: Dictionary, world_speed: float, free := false) -> float:
+	var hours: float = float(data.horde.ruins.homelessRebuildHours) if free else float(data.horde.ruins.rebuildHours)
+	return (hours * LocalTime.MS_PER_HOUR) / world_speed
+
+
+## sim/horde.ts rebuildsFree: none of the player's villages stands (only
+## ruins and a refugee camp), and none of their ruins is being rebuilt.
+static func rebuilds_free(villages: Array, account_id: int) -> bool:
+	for v in villages:
+		if v.get("ownerAccountId") == null or int(v.ownerAccountId) != account_id:
+			continue
+		if v.get("ruin") == null and v.get("refuge") != true:
+			return false
+		if v.get("ruin") != null and v.ruin.get("rebuildingUntil") != null:
+			return false
+	return true
 
 
 static func _passable(data: Dictionary, terrain: Dictionary, cell: Vector2i) -> bool:

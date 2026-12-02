@@ -105,6 +105,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -3172,6 +3174,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -6241,6 +6245,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -9299,6 +9305,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -12371,6 +12379,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -15449,6 +15459,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -18842,6 +18854,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -21985,6 +21999,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -25126,6 +25142,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -28274,6 +28292,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -31429,6 +31449,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -34591,6 +34613,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -37760,6 +37784,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -40934,6 +40960,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -44555,6 +44583,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 2,
@@ -47865,6 +47895,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 2,
@@ -51197,6 +51229,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 2,
@@ -54552,6 +54586,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 2,
@@ -58101,6 +58137,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 2,
@@ -61436,6 +61474,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 2,
@@ -64784,6 +64824,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 2,
@@ -68133,6 +68175,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 2,
@@ -71484,6 +71528,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 2,
@@ -74911,6 +74957,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 2,
@@ -78282,6 +78330,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 2,
@@ -81728,6 +81778,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 2,
@@ -85166,6 +85218,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 2,
@@ -89011,6 +89065,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 2,
@@ -92847,6 +92903,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 2,
@@ -96682,6 +96740,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 2,
@@ -100526,6 +100586,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 2,
@@ -104388,6 +104450,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": "2026-06-01T12:02:24.000Z",
+      "mercyPower": 0.55,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -104547,10 +104611,13 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.22000000000000003,
+       "trainTime": -0.22000000000000003,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.55,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -104696,10 +104763,10 @@
         "stone": 0
        },
        "ratesPerHour": {
-        "iron": 150,
-        "wood": 450,
-        "grain": 400,
-        "stone": 300
+        "iron": 232.5,
+        "wood": 697.5,
+        "grain": 620,
+        "stone": 465
        },
        "capacity": {
         "iron": 1000,
@@ -104851,10 +104918,13 @@
       "adminUpkeep": 0,
       "bonuses": {
        "upkeep": 0.08,
+       "buildTime": -0.22000000000000003,
+       "trainTime": -0.22000000000000003,
        "attack.all": 0.1,
        "homeDefense": 0.06,
        "attack.cavalry": 0.06,
        "maneuver.flank": 0.2,
+       "production.all": 0.55,
        "maneuver.encircle": -0.1
       },
       "armyFloor": null,
@@ -104869,10 +104939,10 @@
         "stone": 500
        },
        "ratesPerHour": {
-        "iron": 150,
-        "wood": 450,
-        "grain": 400,
-        "stone": 300
+        "iron": 232.5,
+        "wood": 697.5,
+        "grain": 620,
+        "stone": 465
        },
        "capacity": {
         "iron": 1000,
@@ -108665,7 +108735,7 @@
    "response": {
     "notifications": [
      {
-      "id": 51,
+      "id": 52,
       "kind": "build_done",
       "tier": "digest",
       "title": "The land near Vruchiy is reshaped",
@@ -108674,7 +108744,7 @@
       "read": false
      },
      {
-      "id": 50,
+      "id": 51,
       "kind": "build_done",
       "tier": "digest",
       "title": "The land near Vruchiy is reshaped",
@@ -108683,7 +108753,7 @@
       "read": false
      },
      {
-      "id": 49,
+      "id": 50,
       "kind": "under_attack",
       "tier": "push",
       "title": "A horde is at the Holy City",
@@ -108692,11 +108762,20 @@
       "read": false
      },
      {
-      "id": 48,
+      "id": 49,
       "kind": "refuge",
       "tier": "push",
       "title": "A refuge by the Holy City",
       "body": "You's refuge takes in your people at (-1, 2).",
+      "createdAt": "2026-06-01T11:04:48.000Z",
+      "read": false
+     },
+     {
+      "id": 48,
+      "kind": "event",
+      "tier": "push",
+      "title": "Mokosh's mercy",
+      "body": "Your villages are ashes, and Mokosh watches over you: for 48 game hours your villages produce 55% more and build and train 22% faster.",
       "createdAt": "2026-06-01T11:04:48.000Z",
       "read": false
      },
@@ -109014,18 +109093,9 @@
       "body": "The work at (-3, 3) is done.",
       "createdAt": "2026-06-01T08:51:12.000Z",
       "read": false
-     },
-     {
-      "id": 12,
-      "kind": "build_done",
-      "tier": "digest",
-      "title": "The land near Vruchiy is reshaped",
-      "body": "The work at (-4, 3) is done.",
-      "createdAt": "2026-06-01T08:51:12.000Z",
-      "read": false
      }
     ],
-    "unread": 51,
+    "unread": 52,
     "serverTime": "2026-06-01T11:16:00.000Z"
    }
   }

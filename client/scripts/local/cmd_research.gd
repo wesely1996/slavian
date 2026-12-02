@@ -234,16 +234,18 @@ static func research_view(e: Dictionary) -> Dictionary:
 
 
 ## Rebuilds a razed village: pays a share of what stood, and it stands
-## again after the rebuild time.
+## again after the rebuild time. A player with no village standing rebuilds
+## one for free, over a little longer.
 static func rebuild(server: LocalServer, world: Dictionary, village: Dictionary, now: int) -> Dictionary:
 	if village.ruin == null:
 		return LocalVillage.rule("%s is not in ruins" % village.name)
 	if village.ruin.rebuildingUntil != null:
 		return LocalVillage.rule("%s is already being rebuilt" % village.name)
-	var ledger := LocalLedger.spend(village.state.ledger, now, LocalHorde.rebuild_cost(server.data, village.ruin.plots))
+	var free: bool = village.get("ownerAccountId") != null and LocalHorde.rebuilds_free(world.villages, int(village.ownerAccountId))
+	var ledger: Dictionary = village.state.ledger if free else LocalLedger.spend(village.state.ledger, now, LocalHorde.rebuild_cost(server.data, village.ruin.plots))
 	if ledger.has("missing"):
 		return ledger
-	var until := LocalTime.ms(now + LocalHorde.rebuild_ms(server.data, world.speed))
+	var until := LocalTime.ms(now + LocalHorde.rebuild_ms(server.data, world.speed, free))
 	village.ruin.rebuildingUntil = LocalTime.iso(until)
 	server.schedule(world, until, "village_rebuilt", {"villageId": village.id})
 	var state: Dictionary = village.state.duplicate()

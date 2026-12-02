@@ -328,6 +328,8 @@
        "villageId": 1,
        "completesAt": "2026-06-01T08:01:41.520Z"
       },
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -3376,6 +3378,8 @@
        }
       },
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -6642,6 +6646,8 @@
        }
       },
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 0,
@@ -10061,6 +10067,8 @@
        }
       },
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 20,

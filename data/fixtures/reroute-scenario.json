@@ -994,6 +994,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 8,
@@ -4498,6 +4500,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 8,
@@ -7952,6 +7956,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 0,
       "armySlots": {
        "used": 8,
@@ -11576,6 +11582,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 1,
       "armySlots": {
        "used": 6,
@@ -15207,6 +15215,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 1,
       "armySlots": {
        "used": 0,
@@ -15499,10 +15509,10 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 187.5,
-        "wood": 562.5,
-        "grain": 306.6666666666667,
-        "stone": 375
+        "iron": 267.25,
+        "wood": 801.75,
+        "grain": 412.99999999999994,
+        "stone": 534.5
        },
        "ratesPerHour": {
         "iron": 150,
@@ -15674,10 +15684,10 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 1033.5,
-        "wood": 2046.5,
-        "grain": 2026.333333333333,
-        "stone": 2022
+        "iron": 1046.375,
+        "wood": 2084.125,
+        "grain": 2053.666666666667,
+        "stone": 2047.75
        },
        "ratesPerHour": {
         "iron": 150,
@@ -16233,10 +16243,10 @@
        }
       ],
       "loot": {
-       "iron": 326,
-       "wood": 645,
-       "grain": 639,
-       "stone": 638
+       "iron": 330,
+       "wood": 657,
+       "grain": 648,
+       "stone": 646
       },
       "decision": {
        "choice": "raid",
@@ -16287,10 +16297,10 @@
        }
       ],
       "loot": {
-       "iron": 429,
-       "wood": 849,
-       "grain": 841,
-       "stone": 840
+       "iron": 434,
+       "wood": 865,
+       "grain": 852,
+       "stone": 850
       },
       "decision": {
        "choice": "raid",
@@ -16341,10 +16351,10 @@
        }
       ],
       "loot": {
-       "iron": 564,
-       "wood": 1117,
-       "grain": 1107,
-       "stone": 1105
+       "iron": 571,
+       "wood": 1138,
+       "grain": 1122,
+       "stone": 1119
       },
       "decision": {
        "choice": "raid",
@@ -20530,6 +20540,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 1,
       "armySlots": {
        "used": 0,
@@ -20821,10 +20833,10 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 260,
-        "wood": 780,
-        "grain": 693.3333333333334,
-        "stone": 520
+        "iron": 339.75,
+        "wood": 1019.25,
+        "grain": 799.6666666666666,
+        "stone": 679.5
        },
        "ratesPerHour": {
         "iron": 150,
@@ -20995,10 +21007,10 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 856.5,
-        "wood": 1555.5,
-        "grain": 1540.333333333333,
-        "stone": 1537
+        "iron": 861,
+        "wood": 1584.125,
+        "grain": 1561.666666666667,
+        "stone": 1556.75
        },
        "ratesPerHour": {
         "iron": 150,
@@ -21744,10 +21756,10 @@
        }
       ],
       "loot": {
-       "iron": 262,
-       "wood": 491,
-       "grain": 486,
-       "stone": 485
+       "iron": 264,
+       "wood": 500,
+       "grain": 492,
+       "stone": 491
       },
       "decision": {
        "choice": "raid",
@@ -21798,10 +21810,10 @@
        }
       ],
       "loot": {
-       "iron": 326,
-       "wood": 645,
-       "grain": 639,
-       "stone": 638
+       "iron": 330,
+       "wood": 657,
+       "grain": 648,
+       "stone": 646
       },
       "decision": {
        "choice": "raid",
@@ -21852,10 +21864,10 @@
        }
       ],
       "loot": {
-       "iron": 429,
-       "wood": 849,
-       "grain": 841,
-       "stone": 840
+       "iron": 434,
+       "wood": 865,
+       "grain": 852,
+       "stone": 850
       },
       "decision": {
        "choice": "raid",
@@ -21906,10 +21918,10 @@
        }
       ],
       "loot": {
-       "iron": 564,
-       "wood": 1117,
-       "grain": 1107,
-       "stone": 1105
+       "iron": 571,
+       "wood": 1138,
+       "grain": 1122,
+       "stone": 1119
       },
       "decision": {
        "choice": "raid",
@@ -26255,6 +26267,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 1,
       "armySlots": {
        "used": 0,
@@ -26546,10 +26560,10 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 260,
-        "wood": 780,
-        "grain": 693.3333333333334,
-        "stone": 520
+        "iron": 339.75,
+        "wood": 1019.25,
+        "grain": 799.6666666666666,
+        "stone": 679.5
        },
        "ratesPerHour": {
         "iron": 150,
@@ -26720,10 +26734,10 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 670.5,
-        "wood": 1182.5,
-        "grain": 1171.333333333333,
-        "stone": 1169
+        "iron": 674,
+        "wood": 1204.125,
+        "grain": 1187.666666666667,
+        "stone": 1183.75
        },
        "ratesPerHour": {
         "iron": 150,
@@ -27371,10 +27385,10 @@
        }
       ],
       "loot": {
-       "iron": 211,
-       "wood": 373,
-       "grain": 369,
-       "stone": 368
+       "iron": 212,
+       "wood": 380,
+       "grain": 374,
+       "stone": 373
       },
       "decision": {
        "choice": "raid",
@@ -27425,10 +27439,10 @@
        }
       ],
       "loot": {
-       "iron": 262,
-       "wood": 491,
-       "grain": 486,
-       "stone": 485
+       "iron": 264,
+       "wood": 500,
+       "grain": 492,
+       "stone": 491
       },
       "decision": {
        "choice": "raid",
@@ -27479,10 +27493,10 @@
        }
       ],
       "loot": {
-       "iron": 326,
-       "wood": 645,
-       "grain": 639,
-       "stone": 638
+       "iron": 330,
+       "wood": 657,
+       "grain": 648,
+       "stone": 646
       },
       "decision": {
        "choice": "raid",
@@ -27533,10 +27547,10 @@
        }
       ],
       "loot": {
-       "iron": 429,
-       "wood": 849,
-       "grain": 841,
-       "stone": 840
+       "iron": 434,
+       "wood": 865,
+       "grain": 852,
+       "stone": 850
       },
       "decision": {
        "choice": "raid",
@@ -27587,10 +27601,10 @@
        }
       ],
       "loot": {
-       "iron": 564,
-       "wood": 1117,
-       "grain": 1107,
-       "stone": 1105
+       "iron": 571,
+       "wood": 1138,
+       "grain": 1122,
+       "stone": 1119
       },
       "decision": {
        "choice": "raid",
@@ -31987,6 +32001,8 @@
       "merchantReadyAt": null,
       "smithing": {},
       "smithWork": null,
+      "mercyUntil": null,
+      "mercyPower": null,
       "embers": 1,
       "armySlots": {
        "used": 0,
@@ -32279,10 +32295,10 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 330,
-        "wood": 990,
-        "grain": 880,
-        "stone": 660
+        "iron": 409.75,
+        "wood": 1100,
+        "grain": 986.3333333333333,
+        "stone": 819.5
        },
        "ratesPerHour": {
         "iron": 150,
@@ -32454,10 +32470,10 @@
       "training": [],
       "resources": {
        "amounts": {
-        "iron": 700.5,
-        "wood": 1182.5,
-        "grain": 1171.333333333333,
-        "stone": 1169
+        "iron": 704,
+        "wood": 1204.125,
+        "grain": 1187.666666666667,
+        "stone": 1183.75
        },
        "ratesPerHour": {
         "iron": 150,
@@ -32990,10 +33006,10 @@
        }
       ],
       "loot": {
-       "iron": 211,
-       "wood": 373,
-       "grain": 369,
-       "stone": 368
+       "iron": 212,
+       "wood": 380,
+       "grain": 374,
+       "stone": 373
       },
       "decision": {
        "choice": "raid",
@@ -33044,10 +33060,10 @@
        }
       ],
       "loot": {
-       "iron": 262,
-       "wood": 491,
-       "grain": 486,
-       "stone": 485
+       "iron": 264,
+       "wood": 500,
+       "grain": 492,
+       "stone": 491
       },
       "decision": {
        "choice": "raid",
@@ -33098,10 +33114,10 @@
        }
       ],
       "loot": {
-       "iron": 326,
-       "wood": 645,
-       "grain": 639,
-       "stone": 638
+       "iron": 330,
+       "wood": 657,
+       "grain": 648,
+       "stone": 646
       },
       "decision": {
        "choice": "raid",
@@ -33152,10 +33168,10 @@
        }
       ],
       "loot": {
-       "iron": 429,
-       "wood": 849,
-       "grain": 841,
-       "stone": 840
+       "iron": 434,
+       "wood": 865,
+       "grain": 852,
+       "stone": 850
       },
       "decision": {
        "choice": "raid",
@@ -33416,10 +33432,10 @@
        }
       ],
       "loot": {
-       "iron": 564,
-       "wood": 1117,
-       "grain": 1107,
-       "stone": 1105
+       "iron": 571,
+       "wood": 1138,
+       "grain": 1122,
+       "stone": 1119
       },
       "decision": {
        "choice": "raid",
@@ -37702,7 +37718,7 @@
    "response": {
     "notifications": [
      {
-      "id": 80,
+      "id": 82,
       "kind": "season",
       "tier": "push",
       "title": "Winter has come",
@@ -37711,7 +37727,7 @@
       "read": false
      },
      {
-      "id": 79,
+      "id": 81,
       "kind": "event",
       "tier": "push",
       "title": "Captives are held at (5, 2)",
@@ -37720,7 +37736,7 @@
       "read": false
      },
      {
-      "id": 78,
+      "id": 80,
       "kind": "event",
       "tier": "push",
       "title": "The captives at (-3, -1) were taken away",
@@ -37729,7 +37745,7 @@
       "read": false
      },
      {
-      "id": 77,
+      "id": 79,
       "kind": "under_attack",
       "tier": "push",
       "title": "You's refuge is under attack",
@@ -37738,7 +37754,7 @@
       "read": false
      },
      {
-      "id": 76,
+      "id": 78,
       "kind": "battle_result",
       "tier": "push",
       "title": "The Holy City was struck",
@@ -37747,7 +37763,7 @@
       "read": false
      },
      {
-      "id": 75,
+      "id": 77,
       "kind": "leader",
       "tier": "digest",
       "title": "Brother Anselm grows stronger",
@@ -37756,7 +37772,7 @@
       "read": false
      },
      {
-      "id": 74,
+      "id": 76,
       "kind": "wave_soon",
       "tier": "push",
       "title": "A horde is coming to You's refuge",
@@ -37765,16 +37781,16 @@
       "read": false
      },
      {
-      "id": 73,
+      "id": 75,
       "kind": "battle_result",
       "tier": "digest",
       "title": "You's refuge was raided",
-      "body": "The horde carried off 1321 resources after 1 rounds.",
+      "body": "The horde carried off 1339 resources after 1 rounds.",
       "createdAt": "2026-06-01T13:04:49.627Z",
       "read": false
      },
      {
-      "id": 72,
+      "id": 74,
       "kind": "under_attack",
       "tier": "push",
       "title": "You's refuge is under attack",
@@ -37783,7 +37799,7 @@
       "read": false
      },
      {
-      "id": 71,
+      "id": 73,
       "kind": "wave_soon",
       "tier": "push",
       "title": "A horde is coming to You's refuge",
@@ -37792,7 +37808,7 @@
       "read": false
      },
      {
-      "id": 70,
+      "id": 72,
       "kind": "season",
       "tier": "push",
       "title": "Autumn has come",
@@ -37801,7 +37817,7 @@
       "read": false
      },
      {
-      "id": 69,
+      "id": 71,
       "kind": "event",
       "tier": "push",
       "title": "Captives are held at (2, 6)",
@@ -37810,7 +37826,7 @@
       "read": false
      },
      {
-      "id": 68,
+      "id": 70,
       "kind": "event",
       "tier": "push",
       "title": "The forbidding ruin at (4, 2) sank back into the earth",
@@ -37819,16 +37835,16 @@
       "read": false
      },
      {
-      "id": 67,
+      "id": 69,
       "kind": "battle_result",
       "tier": "digest",
       "title": "You's refuge was raided",
-      "body": "The horde carried off 1724 resources after 1 rounds.",
+      "body": "The horde carried off 1747 resources after 1 rounds.",
       "createdAt": "2026-06-01T12:44:12.616Z",
       "read": false
      },
      {
-      "id": 66,
+      "id": 68,
       "kind": "under_attack",
       "tier": "push",
       "title": "You's refuge is under attack",
@@ -37837,7 +37853,7 @@
       "read": false
      },
      {
-      "id": 65,
+      "id": 67,
       "kind": "wave_soon",
       "tier": "push",
       "title": "A horde is coming to You's refuge",
@@ -37846,16 +37862,16 @@
       "read": false
      },
      {
-      "id": 64,
+      "id": 66,
       "kind": "battle_result",
       "tier": "digest",
       "title": "You's refuge was raided",
-      "body": "The horde carried off 2248 resources after 1 rounds.",
+      "body": "The horde carried off 2281 resources after 1 rounds.",
       "createdAt": "2026-06-01T12:20:45.778Z",
       "read": false
      },
      {
-      "id": 63,
+      "id": 65,
       "kind": "season",
       "tier": "push",
       "title": "Summer has come",
@@ -37864,7 +37880,7 @@
       "read": false
      },
      {
-      "id": 62,
+      "id": 64,
       "kind": "event",
       "tier": "push",
       "title": "Captives are held at (-3, -1)",
@@ -37873,7 +37889,7 @@
       "read": false
      },
      {
-      "id": 61,
+      "id": 63,
       "kind": "event",
       "tier": "push",
       "title": "The captives at (2, 6) were taken away",
@@ -37882,7 +37898,7 @@
       "read": false
      },
      {
-      "id": 60,
+      "id": 62,
       "kind": "under_attack",
       "tier": "push",
       "title": "You's refuge is under attack",
@@ -37891,7 +37907,7 @@
       "read": false
      },
      {
-      "id": 59,
+      "id": 61,
       "kind": "wave_soon",
       "tier": "push",
       "title": "A horde is coming to You's refuge",
@@ -37900,16 +37916,25 @@
       "read": false
      },
      {
-      "id": 58,
+      "id": 60,
+      "kind": "event",
+      "tier": "digest",
+      "title": "Mokosh's mercy has passed",
+      "body": "Your villages stand on their own again.",
+      "createdAt": "2026-06-01T12:02:00.000Z",
+      "read": false
+     },
+     {
+      "id": 59,
       "kind": "battle_result",
       "tier": "digest",
       "title": "You's refuge was raided",
-      "body": "The horde carried off 2959 resources after 1 rounds.",
+      "body": "The horde carried off 3001 resources after 1 rounds.",
       "createdAt": "2026-06-01T11:58:28.350Z",
       "read": false
      },
      {
-      "id": 57,
+      "id": 58,
       "kind": "season",
       "tier": "push",
       "title": "Spring has come",
@@ -37918,7 +37943,7 @@
       "read": false
      },
      {
-      "id": 56,
+      "id": 57,
       "kind": "event",
       "tier": "push",
       "title": "A forbidding ruin rises at (4, 2)",
@@ -37927,7 +37952,7 @@
       "read": false
      },
      {
-      "id": 55,
+      "id": 56,
       "kind": "event",
       "tier": "push",
       "title": "The captives at (0, 7) were taken away",
@@ -37936,7 +37961,7 @@
       "read": false
      },
      {
-      "id": 54,
+      "id": 55,
       "kind": "under_attack",
       "tier": "push",
       "title": "You's refuge is under attack",
@@ -37945,7 +37970,7 @@
       "read": false
      },
      {
-      "id": 53,
+      "id": 54,
       "kind": "wave_soon",
       "tier": "push",
       "title": "A horde is coming to You's refuge",
@@ -37954,7 +37979,7 @@
       "read": false
      },
      {
-      "id": 52,
+      "id": 53,
       "kind": "under_attack",
       "tier": "push",
       "title": "A horde is at the Holy City",
@@ -37963,16 +37988,16 @@
       "read": false
      },
      {
-      "id": 51,
+      "id": 52,
       "kind": "battle_result",
       "tier": "digest",
       "title": "You's refuge was raided",
-      "body": "The horde carried off 3893 resources after 1 rounds.",
+      "body": "The horde carried off 3950 resources after 1 rounds.",
       "createdAt": "2026-06-01T11:32:55.200Z",
       "read": false
      },
      {
-      "id": 50,
+      "id": 51,
       "kind": "battle_result",
       "tier": "digest",
       "title": "The Holy City held",
@@ -37981,7 +38006,7 @@
       "read": false
      },
      {
-      "id": 49,
+      "id": 50,
       "kind": "achievement",
       "tier": "push",
       "title": "Achievement: Godslayer",
@@ -37990,7 +38015,7 @@
       "read": false
      },
      {
-      "id": 48,
+      "id": 49,
       "kind": "event",
       "tier": "push",
       "title": "The Avatar of Černobog is slain",
@@ -37999,7 +38024,7 @@
       "read": false
      },
      {
-      "id": 47,
+      "id": 48,
       "kind": "under_attack",
       "tier": "push",
       "title": "You's refuge is under attack",
@@ -38008,7 +38033,7 @@
       "read": false
      },
      {
-      "id": 46,
+      "id": 47,
       "kind": "season",
       "tier": "push",
       "title": "Winter has come",
@@ -38017,7 +38042,7 @@
       "read": false
      },
      {
-      "id": 45,
+      "id": 46,
       "kind": "event",
       "tier": "push",
       "title": "Captives are held at (2, 6)",
@@ -38026,7 +38051,7 @@
       "read": false
      },
      {
-      "id": 44,
+      "id": 45,
       "kind": "event",
       "tier": "push",
       "title": "The boatwrights at (-8, 2) gave up and left",
@@ -38035,7 +38060,7 @@
       "read": false
      },
      {
-      "id": 43,
+      "id": 44,
       "kind": "wave_soon",
       "tier": "push",
       "title": "A horde is coming to You's refuge",
@@ -38044,25 +38069,16 @@
       "read": false
      },
      {
-      "id": 42,
+      "id": 43,
       "kind": "under_attack",
       "tier": "push",
       "title": "A horde is at the Holy City",
       "body": "13 of them against its guard of 37.",
       "createdAt": "2026-06-01T11:05:36.000Z",
       "read": false
-     },
-     {
-      "id": 41,
-      "kind": "refuge",
-      "tier": "push",
-      "title": "A refuge by the Holy City",
-      "body": "You's refuge takes in your people at (-1, 2).",
-      "createdAt": "2026-06-01T11:04:24.000Z",
-      "read": false
      }
     ],
-    "unread": 80,
+    "unread": 82,
     "serverTime": "2026-06-01T13:21:30.000Z"
    }
   }

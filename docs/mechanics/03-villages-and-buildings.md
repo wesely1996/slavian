@@ -163,6 +163,10 @@ A horde that **razes** a village leaves a **ruin** ([page 9](09-hordes-and-threa
 - **Stores** in the village are lost.
 - **Rebuilding** costs **40%** of everything that stood there and takes 6 game
   hours, after which the village returns as it was.
+- **Rebuilding for free.** A player with **no village standing** (only
+  ruins, and the refugee camp) rebuilds one of their ruins **for free**,
+  over **8 game hours**. One at a time: while it is being rebuilt, the
+  others cost as usual.
 - **Room for it.** Until it is rebuilt, a ruin's stores hold at least what
   rebuilding it costs, however small its storehouse is now.
 - **Sending help.** Caravans can carry resources to a ruin, yours or a
@@ -172,7 +176,8 @@ A horde that **razes** a village leaves a **ruin** ([page 9](09-hordes-and-threa
   roads, bridges and terraforming can still be sent from it.
 - **The refugee camp.** A player left with nothing but ruins gets one on the
   nearest free settleable hex at least 2 hexes from the Holy City. Hordes
-  raid refugee camps but never raze them.
+  raid refugee camps but never raze them. They are also blessed with
+  [Mokosh's mercy](13-events-and-raids.md#mokoshs-mercy) for a while.
 
 ## The garrison
 

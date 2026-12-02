@@ -1,3 +1,4 @@
+import { mercyBonuses } from '../sim/mercy.js';
 import { ruinStorage } from '../sim/horde.js';
 import { smithingBonuses } from '../sim/smithing.js';
 import { findBridge } from '../db/bridges.js';
@@ -44,7 +45,9 @@ export async function playerBonuses(client: DbClient, data: GameData, worldId: n
   const gods = shrineBonuses(data, (await listVillages(client, worldId)).filter((v) => v.ownerAccountId === accountId && !v.ruin).map((v) => v.state));
   // What their Blacksmith has forged, for their units.
   const forged = smithingBonuses(data, member?.smithing ?? {});
-  return combine(combine(combine(combine(combine(bonusesOf(data, known), loreBonuses(data, scrolls)), blessed), own), gods), forged);
+  // Mokosh's mercy, while it lasts.
+  const mercy = mercyBonuses(data, member?.mercyUntil ? member.mercyPower : null);
+  return combine(combine(combine(combine(combine(combine(bonusesOf(data, known), loreBonuses(data, scrolls)), blessed), own), gods), forged), mercy);
 }
 
 // Gives every village of `accountIds` its owner's current bonuses.

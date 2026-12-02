@@ -449,6 +449,10 @@ func _update_season() -> void:
 	var now := Game.server_now()
 	var at := SeasonText.at(Game.data, Game.world, now)
 	_season_label.text = SeasonText.line(Game.data, Game.world, now)
+	# Mokosh's mercy on you, while it lasts.
+	var mercy: Variant = Game.my_member().get("mercyUntil")
+	if mercy != null and TimeUtil.parse_iso(mercy) > now:
+		_season_label.text += "  ✦ " + tr("Mokosh's mercy %s") % TimeUtil.format_duration(TimeUtil.parse_iso(mercy) - now)
 	var season: String = at.get("season", "spring")
 	if season == _shown_season:
 		return

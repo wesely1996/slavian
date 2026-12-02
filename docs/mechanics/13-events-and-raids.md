@@ -181,6 +181,33 @@ world**, for **every player**, and lasts the rest of the run.
   more **for good**. Every North horde from then on takes it, on top of the
   hatred it spends ([page 9](09-hordes-and-threats.md#hatred)).
 
+### Mokosh's mercy
+
+A blessing for **one player**, for a while, to catch up. Mokosh blesses:
+
+- a player who **joins a run under way** ([page 1](01-world-and-run.md#solo-and-co-op));
+- a player left with **no village standing**, only ruins and the refugee
+  camp ([page 3](03-villages-and-buildings.md#ruins-and-rebuilding)).
+
+The older the run, the stronger and longer it is. On game day *d* of the
+run (from 0):
+
+| | |
+|---|---|
+| Power | 0.25 + 0.05 × *d*, at most 1.5 |
+| Lasts | 24 + 4 × *d* game hours, at most 144 |
+| While it lasts, every village of theirs | **+100% × power** of every resource, builds and trains **40% × power** faster |
+
+- **Example.** Joining on day 10: power 0.75 for 64 game hours: +75% of
+  everything, building and training 30% faster.
+- **Blessed again** while it lasts, the stronger power and the later end
+  are kept.
+- **No offence taken.** Unlike the world's blessings, it makes no front
+  hate the more.
+- **Seen** in the top bar beside the season, with the time it has left; a
+  push says when it begins, the digest when it passes.
+- **Numbers** are in `data/events.json` (`blessings.mercy`).
+
 ## Raids beyond the edge
 
 An army can march to the map's edge on a front's side and **raid into the
