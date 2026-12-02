@@ -3285,71 +3285,71 @@ msgstr ""
 msgid "Your Svarog's Embers: found in ancient sites and lairs, spent on the bridge, the Shrine and the mightiest research."
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:580
+#: client/scripts/screens/game_screen_base.gd:588
 msgid "Inbox"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:580
+#: client/scripts/screens/game_screen_base.gd:588
 msgid "Inbox and chat"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:668
+#: client/scripts/screens/game_screen_base.gd:669
 msgid "Tutorial hidden. More → Tutorial brings it back."
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:707
+#: client/scripts/screens/game_screen_base.gd:708
 msgid "Map"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:707
+#: client/scripts/screens/game_screen_base.gd:708
 msgid "Village"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:707
+#: client/scripts/screens/game_screen_base.gd:708
 msgid "More"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:921
+#: client/scripts/screens/game_screen_base.gd:918
 msgid "Show the sheet"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:921
+#: client/scripts/screens/game_screen_base.gd:918
 msgid "Fold the sheet away"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1238
+#: client/scripts/screens/game_screen_base.gd:1235
 msgid "Come home when done"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1249
+#: client/scripts/screens/game_screen_base.gd:1246
 msgid "Cross frozen lakes (winter)"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1254
+#: client/scripts/screens/game_screen_base.gd:1251
 msgid "In winter the lakes freeze, and the march may go over them. Every lake hex it enters is a risk: %d%% for each soldier in the army that the ice gives way and all of them drown. Off: it goes round the lakes."
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1267
+#: client/scripts/screens/game_screen_base.gd:1264
 msgid "Set out later"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1270
+#: client/scripts/screens/game_screen_base.gd:1267
 msgid "The army sets out at the time you pick (your clock), as if you sent it then: from the troops at home then. If it can't, you are told why."
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1283
+#: client/scripts/screens/game_screen_base.gd:1280
 msgid "At"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1288
+#: client/scripts/screens/game_screen_base.gd:1285
 msgid "in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1515
+#: client/scripts/screens/game_screen_base.gd:1512
 msgid "No troops"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1544
+#: client/scripts/screens/game_screen_base.gd:1541
 msgid "No troops yet."
 msgstr ""
 

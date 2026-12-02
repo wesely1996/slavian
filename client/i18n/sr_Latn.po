@@ -3306,71 +3306,71 @@ msgstr "Mokošina milost %s"
 msgid "Your Svarog's Embers: found in ancient sites and lairs, spent on the bridge, the Shrine and the mightiest research."
 msgstr "Tvoj Svarogov žar: nalazi se u drevnim mestima i jazbinama, troši se na most, svetilište i najmoćnija istraživanja."
 
-#: client/scripts/screens/game_screen_base.gd:580
+#: client/scripts/screens/game_screen_base.gd:588
 msgid "Inbox"
 msgstr "Prijemno sanduče"
 
-#: client/scripts/screens/game_screen_base.gd:580
+#: client/scripts/screens/game_screen_base.gd:588
 msgid "Inbox and chat"
 msgstr "Obaveštenja i ćaskanje"
 
-#: client/scripts/screens/game_screen_base.gd:668
+#: client/scripts/screens/game_screen_base.gd:669
 msgid "Tutorial hidden. More → Tutorial brings it back."
 msgstr "Uputstvo je sakriveno. Više → Uputstvo ga vraća."
 
-#: client/scripts/screens/game_screen_base.gd:707
+#: client/scripts/screens/game_screen_base.gd:708
 msgid "Map"
 msgstr "Mapa"
 
-#: client/scripts/screens/game_screen_base.gd:707
+#: client/scripts/screens/game_screen_base.gd:708
 msgid "Village"
 msgstr "Selo"
 
-#: client/scripts/screens/game_screen_base.gd:707
+#: client/scripts/screens/game_screen_base.gd:708
 msgid "More"
 msgstr "Više"
 
-#: client/scripts/screens/game_screen_base.gd:921
+#: client/scripts/screens/game_screen_base.gd:918
 msgid "Show the sheet"
 msgstr "Prikaži list"
 
-#: client/scripts/screens/game_screen_base.gd:921
+#: client/scripts/screens/game_screen_base.gd:918
 msgid "Fold the sheet away"
 msgstr "Skloni list"
 
-#: client/scripts/screens/game_screen_base.gd:1238
+#: client/scripts/screens/game_screen_base.gd:1235
 msgid "Come home when done"
 msgstr "Vrati se kad završi"
 
-#: client/scripts/screens/game_screen_base.gd:1249
+#: client/scripts/screens/game_screen_base.gd:1246
 msgid "Cross frozen lakes (winter)"
 msgstr "Preko zaleđenih jezera (zimi)"
 
-#: client/scripts/screens/game_screen_base.gd:1254
+#: client/scripts/screens/game_screen_base.gd:1251
 msgid "In winter the lakes freeze, and the march may go over them. Every lake hex it enters is a risk: %d%% for each soldier in the army that the ice gives way and all of them drown. Off: it goes round the lakes."
 msgstr "Zimi se jezera zalede i vojska može da pređe preko njih. Svako polje jezera na koje stupi je rizik: %d%% za svakog vojnika u vojsci da led popusti i da se svi udave. Isključeno: obilazi jezera."
 
-#: client/scripts/screens/game_screen_base.gd:1267
+#: client/scripts/screens/game_screen_base.gd:1264
 msgid "Set out later"
 msgstr "Kreni kasnije"
 
-#: client/scripts/screens/game_screen_base.gd:1270
+#: client/scripts/screens/game_screen_base.gd:1267
 msgid "The army sets out at the time you pick (your clock), as if you sent it then: from the troops at home then. If it can't, you are told why."
 msgstr "Vojska kreće u vreme koje izabereš (po tvom satu), kao da si je tada poslao: od trupa koje su tada kod kuće. Ako ne može, saznaćeš zašto."
 
-#: client/scripts/screens/game_screen_base.gd:1283
+#: client/scripts/screens/game_screen_base.gd:1280
 msgid "At"
 msgstr "U"
 
-#: client/scripts/screens/game_screen_base.gd:1288
+#: client/scripts/screens/game_screen_base.gd:1285
 msgid "in %s"
 msgstr "za %s"
 
-#: client/scripts/screens/game_screen_base.gd:1515
+#: client/scripts/screens/game_screen_base.gd:1512
 msgid "No troops"
 msgstr "Nema trupa"
 
-#: client/scripts/screens/game_screen_base.gd:1544
+#: client/scripts/screens/game_screen_base.gd:1541
 msgid "No troops yet."
 msgstr "Još nema trupa."
 
