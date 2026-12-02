@@ -1,4 +1,5 @@
 import { setRitualHourCommand } from '../scheduler/ritual.js';
+import { buildWorkCommand } from '../scheduler/cityWorks.js';
 import { markSeen } from '../scheduler/caretaker.js';
 import { withWorld } from '../scheduler/world.js';
 import { startSmithingCommand } from '../commands/smithing.js';
@@ -233,6 +234,7 @@ const clanBody = z.object({ clan: z.string().min(1).max(32) });
 const heroPickBody = z.object({ kind: z.string().min(1).max(32) });
 const claimBody = z.object({ step: z.string().min(1).max(32) });
 const ritualHourBody = z.object({ at: z.string().datetime() });
+const cityWorkBody = z.object({ work: z.string().min(1).max(16) });
 const delegateBody = z.object({ to: z.number().int().positive(), days: z.number().int() });
 const endDelegationBody = z.object({ owner: z.number().int().positive().optional() });
 // A player's rally point: one of their villages or forts, or null for none.
@@ -596,6 +598,15 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     const { id } = idParams.parse(request.params);
     const skipped = await skipOnboardingCommand(db, scheduler, { account, worldId: id, now: clock() });
     return { ...(await fullWorldView(id)), skipped };
+  });
+
+  // Raise a Holy City work's next level from the vault (horde.json holyCity.works).
+  app.post('/v1/worlds/:id/holy-city/works', async (request) => {
+    const account = await authenticate(db, request);
+    const { id } = idParams.parse(request.params);
+    const { work } = cityWorkBody.parse(request.body);
+    await buildWorkCommand(db, scheduler, { account, worldId: id, work, now: clock() });
+    return fullWorldView(id);
   });
 
   // Choose the hour Ritual Night begins (bridge.json ritualNight.chooseHours).

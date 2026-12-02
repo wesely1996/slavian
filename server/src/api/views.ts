@@ -691,6 +691,9 @@ export function worldSummary(world: World) {
     ritualCalledAt: world.ritualCalledAt?.toISOString() ?? null,
     // The run's patron god (events.json blessings.patrons; null: none yet).
     patron: world.patron,
+    // The Holy City's works (horde.json holyCity.works): each one's level,
+    // and the one being built ({work, level, until}).
+    cityWorks: { levels: world.cityWorks.levels ?? {}, building: world.cityWorks.building ?? null },
     victory: world.victory,
   };
 }

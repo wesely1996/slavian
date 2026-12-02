@@ -924,6 +924,19 @@ const fieldFileSchema = z.object({
 export type BuildingDef = z.infer<typeof buildingSchema>;
 export type FieldData = z.infer<typeof fieldFileSchema>;
 
+const cityWorkSchema = z.object({
+  name: z.string(),
+  description: z.string(),
+  maxLevel: z.number().int().positive(),
+  cost: resourcesSchema,
+  costGrowth: z.number().positive(),
+  hours: z.number().positive(),
+  hoursGrowth: z.number().positive(),
+  perLevel: z.number().nonnegative(),
+});
+export const CITY_WORKS = ['walls', 'towers', 'fire', 'hall'] as const;
+export type CityWork = (typeof CITY_WORKS)[number];
+
 const hordeFileSchema = z.object({
   version: z.number().int(),
   // How much stronger a horde grows for ambushes and harassment.
@@ -968,6 +981,14 @@ const hordeFileSchema = z.object({
     damagePerUnit: z.number().nonnegative(),
     // Sanctity a survivor takes by its tier (1-4).
     damageByTier: z.array(z.number().nonnegative()).length(4),
+    // The Holy City's works (scheduler/cityWorks.ts), paid from the vault.
+    works: z.object({
+      minStages: z.number().int().nonnegative(),
+      walls: cityWorkSchema,
+      towers: cityWorkSchema,
+      fire: cityWorkSchema,
+      hall: cityWorkSchema,
+    }),
   }),
 });
 export type HordeData = z.infer<typeof hordeFileSchema>;

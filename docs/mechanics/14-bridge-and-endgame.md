@@ -79,6 +79,27 @@ The blessings add to every member's bonuses like research.
 - **Bigger waves.** Every finished stage makes waves **10% bigger**
   ([page 9](09-hordes-and-threats.md#wave-size)).
 
+## The Holy City's works
+
+Once the bridge's **first stage** stands, the group can raise works in the
+Holy City itself, paid **in full from the vault** when begun. One work is
+built at a time; any member can begin one, from the Holy City's panel.
+
+| Work | Levels | Each level | Level 1 cost (w / s / g / i) | Cost growth | Time |
+|---|---|---|---|---|---|
+| The city walls | 5 | Its guard, and every army standing in the city, defend **10%** better | 2,000 / 4,000 / 500 / 1,000 | ×1.4 | 8 game h, ×1.2 a level |
+| The temple towers | 5 | **3%** of each horde attacking the city (of each kind, rounded down; at most half) falls before the battle | 2,500 / 3,000 / 500 / 2,000 | ×1.4 | 8 game h, ×1.2 |
+| The sacred fire | 3 | Restores **10 Sanctity** once, when done (never above 100) | 3,000 / 1,000 / 4,000 / 500 | ×1.5 | 6 game h, ×1.2 |
+| The guard hall | 3 | **25%** more of the city's own guard | 2,500 / 2,500 / 3,000 / 1,500 | ×1.5 | 10 game h, ×1.2 |
+
+- **Example.** The walls' level 3 costs 2,000 × 1.4² = 3,920 wood and takes
+  8 × 1.2² = 11.5 game hours.
+- **Every night counts.** They fight in every battle at the Holy City, not
+  only on Ritual Night. The towers' strike is told in the alarm.
+- **Sanctity** is otherwise never restored: the sacred fire is the only
+  way back up ([page 1](01-world-and-run.md#the-holy-city-and-sanctity)).
+- **Numbers** are in `data/horde.json` (`holyCity.works`).
+
 ## Ritual Night
 
 When the Ritual Arch stands, or [the Black Moon](#the-black-moon) rises

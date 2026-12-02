@@ -160,7 +160,7 @@ func _terrain_panel() -> Array:
 		_panel_body.add_child(UI.label(tr("Hordes fear this place: they were beaten here (%.0f).") % Game.fear[_selected], UI.SMALL_SIZE, UI.MUTED))
 	if id == "holy_city":
 		_panel_body.add_child(UI.label(HordeText.sanctity(Game.world, Game.data), UI.SMALL_SIZE, UI.MUTED))
-		return [["bridge", "ui/hero", tr("Kalinov Bridge"), _bridge_panel], ["vault", "icon/coin", tr("Vault"), _vault_panel]]
+		return [["bridge", "ui/hero", tr("Kalinov Bridge"), _bridge_panel], ["works", "icon/village", tr("The city's works"), _works_panel], ["vault", "icon/coin", tr("Vault"), _vault_panel]]
 	# The enemy lands beyond the edge: only armies go there.
 	var band := Game.enemy_band(_selected)
 	if band > 0:
@@ -448,6 +448,54 @@ func _forge_torc() -> void:
 		_status.text = response.error
 		return
 	Game.set_world(response.data)
+
+
+## The Holy City's works (data/horde.json holyCity.works): each one's
+## level, what its next costs from the vault, and raising it.
+func _works_panel() -> void:
+	var rules: Dictionary = Game.data.horde.holyCity.works
+	_panel_body.add_child(UI.with_info(UI.label(tr("The city's works"), UI.HEADING_SIZE), tr("Paid from the vault, one at a time, once the bridge's first stage stands. They fight for the Holy City on Ritual Night and every night before it.")))
+	var works: Dictionary = Game.world.get("cityWorks", {})
+	var building: Variant = works.get("building")
+	var open := WorksText.open(Game.data, Game.bridge)
+	if not open:
+		_panel_body.add_child(UI.label(tr("They begin once the bridge's first stage stands."), UI.SMALL_SIZE, UI.MUTED))
+	if building is Dictionary:
+		var line := UI.label("", UI.SMALL_SIZE, UI.ACCENT)
+		_panel_body.add_child(line)
+		var done_at := TimeUtil.parse_iso(building.until)
+		var name := tr(rules[building.work].name)
+		var level := int(building.level)
+		_tick(line, func() -> String: return tr("%s level %d · done in %s") % [name, level, TimeUtil.format_duration(done_at - Game.server_now())])
+	for work in WorksText.WORKS:
+		var def: Dictionary = rules[work]
+		var level := WorksText.level(works, work)
+		var head := UI.label(tr("%s  Lv %d/%d") % [tr(def.name), level, int(def.maxLevel)])
+		_panel_body.add_child(UI.with_info(head, tr(def.description)))
+		if level >= int(def.maxLevel):
+			continue
+		var next := WorksText.cost(Game.data, work, level + 1, float(Game.world.get("speed", 1.0)))
+		var row := UI.hbox(8)
+		var cost_label := UI.label(tr("%s · %s") % [WorksText.cost_line(next.cost), TimeUtil.format_duration(next.seconds)], UI.SMALL_SIZE, UI.MUTED)
+		cost_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cost_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.add_child(cost_label)
+		var raise := UI.button(tr("Build") if level == 0 else tr("Upgrade"), func() -> void: _build_work(work))
+		raise.disabled = not open or building is Dictionary or not WorksText.affordable(Game.vault.get("amounts", {}), next.cost)
+		row.add_child(raise)
+		_panel_body.add_child(row)
+
+
+func _build_work(work: String) -> void:
+	_status.text = ""
+	var response := await Api.post_json("/v1/worlds/%d/holy-city/works" % Game.world_id(), {"work": work})
+	if not response.ok:
+		_status.text = response.error
+		Sound.effect("error")
+		return
+	Sound.effect("coins")
+	Game.set_world(response.data)
+	_rebuild_panel()
 
 
 ## The group's vault in the Holy City: what it holds, and enlarging it.

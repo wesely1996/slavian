@@ -34,6 +34,7 @@ The Holy City stands at the centre of the map, `(0, 0)`.
 | The guard's stance | Defensive |
 | Damage from a horde that wins there | By what survives, by each soldier's tier ([below](#sanctity-damage)) |
 | Rebuilding | Impossible: a fallen Holy City ends the run |
+| Its works | Walls, temple towers, the sacred fire (Sanctity back) and a guard hall, paid from the vault once the bridge's first stage stands ([page 14](14-bridge-and-endgame.md#the-holy-citys-works)) |
 
 - Every horde counts the Holy City as a possible target, as if it were the
   nearest settlement on its road ([page 9](09-hordes-and-threats.md#choosing-a-target)).

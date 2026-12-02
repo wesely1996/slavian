@@ -1,4 +1,5 @@
 import type { Smithing, SmithWork } from '../sim/smithing.js';
+import type { CityWorks } from '../sim/cityWorks.js';
 import type { Difficulty, TerrainId } from '../data/index.js';
 import type { QuietWindow } from '../sim/difficulty.js';
 import type { Front, WorldMap } from '../sim/mapgen.js';
@@ -48,6 +49,8 @@ export interface World {
   victory: 'full' | 'lesser' | null;
   // The run's patron god (events.json blessings.patrons; null: not drawn yet).
   patron: string | null;
+  // The Holy City's works (sim/cityWorks.ts).
+  cityWorks: CityWorks;
   // Each front's hatred (horde.json hatred), taken by its next horde to set out.
   hatred: Partial<Record<Front, number>>;
   // Players may attack each other's villages (armies.json pvp).
@@ -112,7 +115,7 @@ const COLUMNS = `id, name, seed, speed, status, invite_code AS "inviteCode", hos
   max_players AS "maxPlayers", radius, active_fronts AS "activeFronts", started_at AS "startedAt", sanctity,
   (SELECT COALESCE(sum(m.embers), 0) FROM world_members m WHERE m.world_id = worlds.id AND m.left_at IS NULL)::int AS embers,
   difficulty, quiet_start AS "quietStart", quiet_end AS "quietEnd", quiet_utc_offset AS "quietUtcOffset",
-  ritual_at AS "ritualAt", ritual_called_at AS "ritualCalledAt", ritual_watch AS "ritualWatch", ended_at AS "endedAt", black_moon_at AS "blackMoonAt", victory, patron, hatred, pvp, solo, elites_unlocked_at AS "elitesUnlockedAt", legacy_unlocks AS "legacyUnlocks", blessings, enemy_sight AS "enemySight"`;
+  ritual_at AS "ritualAt", ritual_called_at AS "ritualCalledAt", ritual_watch AS "ritualWatch", ended_at AS "endedAt", black_moon_at AS "blackMoonAt", victory, patron, city_works AS "cityWorks", hatred, pvp, solo, elites_unlocked_at AS "elitesUnlockedAt", legacy_unlocks AS "legacyUnlocks", blessings, enemy_sight AS "enemySight"`;
 
 export async function createWorld(client: DbClient, world: NewWorld): Promise<World> {
   const { rows } = await client.query<World>(
@@ -386,6 +389,19 @@ export async function setRitualWatch(client: DbClient, worldId: number, watch: W
 // The Holy City outlasted Ritual Night, with the Arch standing or without.
 export async function markWon(client: DbClient, worldId: number, at: Date, victory: 'full' | 'lesser' = 'full'): Promise<void> {
   await client.query("UPDATE worlds SET status = 'won', ended_at = $2, victory = $3 WHERE id = $1 AND status = 'running'", [worldId, at, victory]);
+}
+
+export async function saveCityWorks(client: DbClient, worldId: number, works: CityWorks): Promise<void> {
+  await client.query('UPDATE worlds SET city_works = $2 WHERE id = $1', [worldId, JSON.stringify(works)]);
+}
+
+// Restores Sanctity, up to `max`.
+export async function restoreSanctity(client: DbClient, worldId: number, amount: number, max: number): Promise<number> {
+  const { rows } = await client.query<{ sanctity: number }>(
+    'UPDATE worlds SET sanctity = LEAST($3, sanctity + $2) WHERE id = $1 RETURNING sanctity',
+    [worldId, amount, max],
+  );
+  return rows[0]!.sanctity;
 }
 
 export async function setPatron(client: DbClient, worldId: number, patron: string): Promise<boolean> {

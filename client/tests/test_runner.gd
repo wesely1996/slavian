@@ -642,6 +642,13 @@ func _test_run() -> void:
 	data.events = {"blessings": {"patrons": {"perun": {"god": "Perun", "name": "Perun's thunder", "story": "…", "effects": {"attack.all": 0.1}}}}}
 	_check(RunText.patron_line(data, {"patron": "perun"}) == "Patron of the run: Perun's thunder (+10% attack)", "the run's patron: %s" % RunText.patron_line(data, {"patron": "perun"}))
 	_check(RunText.patron_line(data, {"patron": null}) == "", "no patron yet")
+	var works_data := {"horde": {"holyCity": {"works": {"minStages": 1, "walls": {"cost": {"wood": 100, "stone": 200, "grain": 0, "iron": 10}, "costGrowth": 2.0, "hours": 8, "hoursGrowth": 1.5}}}}}
+	var walls := WorksText.cost(works_data, "walls", 2, 2.0)
+	_check(walls.cost == {"wood": 200, "stone": 400, "grain": 0, "iron": 20} and is_equal_approx(walls.seconds, 8.0 * 1.5 * 3600.0 / 2.0), "a work's second level")
+	_check(WorksText.cost_line(walls.cost) == "Wood 200, Stone 400, Iron 20", "a work's cost: %s" % WorksText.cost_line(walls.cost))
+	_check(WorksText.level({"levels": {"walls": 2}}, "walls") == 2 and WorksText.level({}, "fire") == 0, "work levels")
+	_check(not WorksText.open(works_data, {"stage": 0}) and WorksText.open(works_data, {"stage": 1}), "the works open with the first stage")
+	_check(WorksText.affordable({"wood": 200, "stone": 400, "grain": 0, "iron": 20}, walls.cost) and not WorksText.affordable({"wood": 199}, walls.cost), "the vault holds it, or not")
 	data.bridge.blackMoon = {"omens": [{"daysLeft": 42, "title": "A moon foretold"}, {"daysLeft": 7, "title": "Seven nights"}, {"daysLeft": 1, "title": "The last night"}]}
 	_check(RunText.ending(data, {"status": "won", "victory": "lesser"}).title == "The city holds", "the lesser victory")
 	var moon := {"status": "running", "ritualAt": null, "speed": 2.0, "blackMoonAt": "2026-01-03T00:00:00.000Z"}
