@@ -326,8 +326,8 @@ static func merchant_earnings(data: Dictionary, path: Array) -> Dictionary:
 	return LocalVillage.resources(func(k: String) -> float: return float(data.logistics.merchant.perHex[k]) * hexes)
 
 
-## merchantCaravanCommand: a merchant caravan to another settlement (or the
-## Holy City, null), one a player every so often.
+## merchantCaravanCommand: a merchant caravan to another player's
+## settlement (or the Holy City, null), one a player every so often.
 static func merchant_caravan(server: LocalServer, world: Dictionary, village: Dictionary, body: Dictionary, now: int) -> Dictionary:
 	if not body.has("destinationVillageId") or not (body.destinationVillageId == null or body.destinationVillageId is float or body.destinationVillageId is int):
 		return {"error": "✖ Invalid input: expected number, received undefined\n  → at destinationVillageId", "kind": "invalid"}
@@ -341,6 +341,8 @@ static func merchant_caravan(server: LocalServer, world: Dictionary, village: Di
 		var destination := server.find_village(world, int(body.destinationVillageId))
 		if not destination.is_empty() and destination.get("ruin") != null:
 			return LocalVillage.rule("Pick a settlement that stands")
+		if not destination.is_empty() and (destination.get("ownerAccountId") == null or int(destination.ownerAccountId) == int(village.ownerAccountId)):
+			return LocalVillage.rule("Merchants trade with another player's settlement or the Holy City")
 	var order := {"destinationVillageId": int(body.destinationVillageId) if body.destinationVillageId != null else null, "load": {"wood": 0, "stone": 0, "grain": 0, "iron": 0}, "escort": {}}
 	var caravan := dispatch(server, world, village, "merchant", order, now)
 	if caravan.has("error"):
@@ -467,6 +469,19 @@ static func find_caravan(world: Dictionary, id: int) -> Dictionary:
 	return {}
 
 
+## scheduler/caravans.ts merchantsTraded: the settlement merchants traded
+## at gets what they earned (as far as its stores hold); its owner hears.
+static func _merchants_traded(server: LocalServer, world: Dictionary, caravan: Dictionary, earned: Dictionary, at: int) -> void:
+	var village := server.find_village(world, int(caravan.destinationVillageId))
+	if village.is_empty() or village.get("ruin") != null or village.get("ownerAccountId") == null:
+		return
+	var received := receive(village.state.ledger, at, earned)
+	village.state.ledger = received.ledger
+	var sender := server.find_village(world, int(caravan.villageId))
+	LocalInbox.tell(server, world, village.ownerAccountId, {"kind": "caravan_delivered", "tier": "digest", "title": "Merchants from {sender} traded at {village}",
+		"body": "Their trade left {amount} resources.", "vars": {"sender": sender.get("name", ""), "village": village.name, "amount": total(earned) - total(received.leftover)}}, at)
+
+
 static func on_caravan_arrive(server: LocalServer, world: Dictionary, event: Dictionary, changed: Array) -> void:
 	var data := server.data
 	var caravan := find_caravan(world, int(event.payload.caravanId))
@@ -475,8 +490,11 @@ static func on_caravan_arrive(server: LocalServer, world: Dictionary, event: Dic
 		return
 	var carried_back := {"wood": 0, "stone": 0, "grain": 0, "iron": 0}
 	if caravan.kind == "merchant":
-		# Merchants deliver nothing: they traded along the road, and bring it home.
+		# Merchants deliver nothing: they traded along the road, and bring it
+		# home. The player they traded with gets as much.
 		carried_back = merchant_earnings(data, caravan.path)
+		if caravan.destinationVillageId != null:
+			_merchants_traded(server, world, caravan, carried_back, int(event.dueAt))
 	elif caravan.get("destinationFortId") != null:
 		# A supply route: grain goes into the store as far as it fits; the
 		# rest (everything, if the store is gone) comes back.

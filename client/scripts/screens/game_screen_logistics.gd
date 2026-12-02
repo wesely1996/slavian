@@ -23,9 +23,10 @@ func _caravans_section(village: Dictionary) -> void:
 	_side_tabs("caravans", tabs, VILLAGE_TOP)
 
 
-## A merchant caravan: to any other settlement (or the Holy City), trading
-## along the fastest road; it brings home some of each resource for every
-## hex out and back. Once a player's merchants set out, they rest a while.
+## A merchant caravan: to another player's settlement (or the Holy City),
+## trading along the fastest road; it brings home some of each resource for
+## every hex out and back, and leaves as much with the player it traded
+## with. Once a player's merchants set out, they rest a while.
 func _merchant_tab(village: Dictionary) -> void:
 	var village_id := int(village.id)
 	var merchant: Dictionary = Game.data.logistics.merchant
@@ -33,14 +34,14 @@ func _merchant_tab(village: Dictionary) -> void:
 	var yard := int(village.levels.get("caravan_yard", 0))
 	var hours := CaravanMath.merchant_cooldown_hours(Game.data, yard)
 	_panel_body.add_child(UI.with_info(UI.label(tr("Merchant caravan"), UI.HEADING_SIZE),
-		tr("Merchants carry nothing there: they trade along the fastest road and bring home %d of each resource for every hex out and back. Then your merchants rest %s game hours, %s fewer for every Caravan Yard level above the first, never under %s.") % [
+		tr("Merchants carry nothing there: they trade with another player's settlement or the Holy City along the fastest road and bring home %d of each resource for every hex out and back. The player they trade with gets as much. Then your merchants rest %s game hours, %s fewer for every Caravan Yard level above the first, never under %s.") % [
 			per_hex, _hours_text(float(merchant.cooldownHours)), _hours_text(float(merchant.cooldownPerYardLevel)), _hours_text(float(merchant.minCooldownHours))]))
 	if yard < 1:
 		_panel_body.add_child(UI.label(tr("Needs a Caravan Yard"), UI.SMALL_SIZE, UI.MUTED))
 		return
-	# Where they go: anywhere standing but here.
+	# Where they go: another player's settlement that stands, or the Holy City.
 	var target_gone: bool = _merchant_target.get("kind") == "village" and (int(_merchant_target.id) == village_id or _caravan_limits(_merchant_target).is_empty()
-		or Game.villages.get(int(_merchant_target.id), {}).get("ruin") != null)
+		or Game.villages.get(int(_merchant_target.id), {}).get("ruin") != null or Game.is_mine(Game.villages.get(int(_merchant_target.id), {})))
 	if target_gone:
 		_merchant_target = {"kind": "vault"}
 	_panel_body.add_child(UI.label(tr("To %s") % CaravanText.target_name(_merchant_target)))

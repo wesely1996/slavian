@@ -9,6 +9,9 @@ import { loadCaravan, markCaravanDone, markReturning, saveCaravanRoute, type Car
 import { notifyWorld } from '../db/notify.js';
 import { loadVault, saveVault } from '../db/vaults.js';
 import { loadVillage, saveVillageState } from '../db/villages.js';
+import type { DbClient } from '../db/pool.js';
+import type { World } from '../db/worlds.js';
+import type { Resources } from '../sim/resources.js';
 import { merchantEarnings, receive, store, total, vaultCapacity, withdraw, withoutHalts } from '../sim/logistics.js';
 import { amountsAt, emptyResources, mapResources, spend } from '../sim/resources.js';
 import { loadShipyard } from '../db/shipyards.js';
@@ -23,6 +26,24 @@ import { scheduleEvent, type HandlerRegistry } from './events.js';
 export const caravanPayload = z.object({ caravanId: z.number().int() });
 export type CaravanPayload = z.infer<typeof caravanPayload>;
 
+// Merchants reached another player's settlement: it gets what they earned
+// (as far as its stores hold), and its owner hears of it.
+async function merchantsTraded(client: DbClient, world: World, caravan: Caravan, earned: Resources, at: Date): Promise<void> {
+  const village = await loadVillage(client, caravan.destinationVillageId!).catch(() => null);
+  if (!village || village.ruin || village.ownerAccountId === null) return;
+  const received = receive(village.state.ledger, at, earned);
+  await saveVillageState(client, village.id, { ...village.state, ledger: received.ledger });
+  await notifyWorld(client, { worldId: world.id, type: 'village', villageId: village.id });
+  const sender = await loadVillage(client, caravan.villageId);
+  await tell(client, world, village.ownerAccountId, {
+    kind: 'caravan_delivered',
+    tier: 'digest',
+    title: 'Merchants from {sender} traded at {village}',
+    body: 'Their trade left {amount} resources.',
+    vars: { sender: sender.name, village: village.name, amount: total(earned) - total(received.leftover) },
+  }, at);
+}
+
 export const caravanHandlers: HandlerRegistry = {
   async caravan_arrive({ client, data, world }, event) {
     const caravan = await loadCaravan(client, caravanPayload.parse(event.payload).caravanId);
@@ -30,8 +51,10 @@ export const caravanHandlers: HandlerRegistry = {
     if (caravan.status !== 'outbound' || caravan.arrivesAt.getTime() !== event.dueAt.getTime()) return;
     let carriedBack = emptyResources();
     if (caravan.kind === 'merchant') {
-      // Merchants deliver nothing: they traded along the road, and bring it home.
+      // Merchants deliver nothing: they traded along the road, and bring it
+      // home. The player they traded with gets as much.
       carriedBack = merchantEarnings(data, caravan.path);
+      if (caravan.destinationVillageId !== null) await merchantsTraded(client, world, caravan, carriedBack, event.dueAt);
     } else if (caravan.destinationFortId !== null) {
       // A supply route: grain goes into the store as far as it fits; the
       // rest (everything, if the store is gone) comes back.
