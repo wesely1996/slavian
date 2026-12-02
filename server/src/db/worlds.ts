@@ -39,6 +39,11 @@ export interface World {
   pvp: boolean;
   // A solo world: one player, started at once, nobody can join.
   solo: boolean;
+  // When an army brought home the secrets of an enemy stronghold: the elite
+  // troops unlocked for the group (null: not yet).
+  elitesUnlockedAt: Date | null;
+  // A run from before the unlocks: everything unlocked.
+  legacyUnlocks: boolean;
   // The gods' blessings (events.json blessings): when each came (ISO), and
   // the longest river line the players have dug.
   blessings: Blessings;
@@ -92,7 +97,7 @@ const COLUMNS = `id, name, seed, speed, status, invite_code AS "inviteCode", hos
   max_players AS "maxPlayers", radius, active_fronts AS "activeFronts", started_at AS "startedAt", sanctity,
   (SELECT COALESCE(sum(m.embers), 0) FROM world_members m WHERE m.world_id = worlds.id AND m.left_at IS NULL)::int AS embers,
   difficulty, quiet_start AS "quietStart", quiet_end AS "quietEnd", quiet_utc_offset AS "quietUtcOffset",
-  ritual_at AS "ritualAt", ended_at AS "endedAt", hatred, pvp, solo, blessings, enemy_sight AS "enemySight"`;
+  ritual_at AS "ritualAt", ended_at AS "endedAt", hatred, pvp, solo, elites_unlocked_at AS "elitesUnlockedAt", legacy_unlocks AS "legacyUnlocks", blessings, enemy_sight AS "enemySight"`;
 
 export async function createWorld(client: DbClient, world: NewWorld): Promise<World> {
   const { rows } = await client.query<World>(
@@ -122,6 +127,12 @@ export async function listWorldsForAccount(client: DbClient, accountId: number):
     [accountId],
   );
   return rows;
+}
+
+// The group's elite troops unlocked (an enemy stronghold's secrets brought home).
+export async function unlockElites(client: DbClient, worldId: number, at: Date): Promise<boolean> {
+  const { rowCount } = await client.query('UPDATE worlds SET elites_unlocked_at = $2 WHERE id = $1 AND elites_unlocked_at IS NULL', [worldId, at]);
+  return (rowCount ?? 0) > 0;
 }
 
 // The worlds a player has under way (in the lobby or running), solo and in

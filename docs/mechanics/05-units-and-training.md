@@ -18,6 +18,16 @@ Every unit belongs to a **family**, which decides the counters in battle
   family's. A Horse Cutter, for example, strikes cavalry ×2.
 - **Tiers.** A unit's `requiresLevel` is the level its building needs to train
   it. Levels 1–3 are the first tier, 4–6 the second, 7–9 the third.
+- **The third tier** waits for research besides its building's level
+  ([page 11](11-research-faith-smithing.md#the-tree)): **Veteran Drill** for
+  the Barracks', **Master Fletchers** for the Shooting Range's, **Heavy
+  Horse** for the Stables'. Clan units never do.
+- **The elite**: Chosen Shield, Warlord's Guard, Perun's Thunder Thrower and
+  Svarog's Raider. They also wait until an army of the group has **sacked an
+  enemy stronghold and made it home**
+  ([page 13](13-events-and-raids.md#raids-beyond-the-edge)). From then on any
+  member may train them, for the rest of the run.
+- **Runs already under way** when this came in have every unit open.
 
 ## Stats
 
@@ -52,11 +62,11 @@ Cost is wood / stone / grain / iron. "Bldg" is the building level needed.
 | Battering Ram | 5 | 300/40/80/140 | 380 s | 25 | 70 | 360 | 3 | 3 | 2 | Siege engine; breaches stronghold walls |
 | Large Shield | 6 | 80/60/50/70 | 160 s | 47 | 90 | 1115 | 4 | 2 | 2 |  |
 | Noble Spearman | 6 | 70/50/60/90 | 170 s | 75 | 75 | 830 | 5 | 2 | 2 | ×1.8 cavalry |
-| Champion of Perun | 7 | 140/90/120/180 | 300 s | 225 | 70 | 970 | 5 | 3 | 3 |  |
-| Perun's Axe | 8 | 150/80/120/200 | 320 s | 355 | 55 | 1090 | 5 | 3 | 3 |  |
-| Veles' Chosen | 8 | 130/120/130/150 | 320 s | 195 | 100 | 1380 | 5 | 3 | 3 |  |
-| Chosen Shield | 9 | 150/140/120/180 | 360 s | 165 | 140 | 2385 | 4 | 3 | 3 | ×1.8 cavalry |
-| Warlord's Guard | 9 | 180/140/160/240 | 400 s | 350 | 100 | 1750 | 5 | 4 | 3 |  |
+| Champion of Perun | 7 | 110/70/95/145 | 300 s | 225 | 70 | 970 | 5 | 3 | 3 |  |
+| Perun's Axe | 8 | 120/65/95/160 | 320 s | 355 | 55 | 1090 | 5 | 3 | 3 |  |
+| Veles' Chosen | 8 | 105/95/105/120 | 320 s | 195 | 100 | 1380 | 5 | 3 | 3 |  |
+| Chosen Shield | 9 | 120/110/95/145 | 360 s | 165 | 140 | 2385 | 4 | 3 | 3 | ×1.8 cavalry |
+| Warlord's Guard | 9 | 145/110/130/190 | 400 s | 350 | 100 | 1750 | 5 | 4 | 3 |  |
 
 ### Archers (Shooting Range)
 
@@ -70,8 +80,8 @@ Cost is wood / stone / grain / iron. "Bldg" is the building level needed.
 | Noble Skirmisher | 5 | 80/40/60/80 | 150 s | 80 | 40 | 445 | 7 | 2 | 2 | ×1.5 infantry, ×1.3 cavalry |
 | Poison Hunter | 5 | 90/30/60/80 | 160 s | 100 | 25 | 395 | 6 | 2 | 2 | **Poisons**; ×1.9 infantry, ×1.5 cavalry |
 | Onager | 6 | 250/200/80/120 | 400 s | 90 | 20 | 165 | 3 | 3 | 2 | Siege engine; ×1.8 infantry, ×1.2 archers |
-| Devana's Hunter | 7 | 130/50/100/140 | 280 s | 195 | 45 | 665 | 7 | 2 | 3 | ×1.5 infantry, ×1.3 cavalry; +20% attack in woods |
-| Perun's Thunder Thrower | 9 | 200/120/150/260 | 450 s | 140 | 40 | 285 | 4 | 4 | 2 | Siege engine; ×1.6 inf, ×1.4 cav, ×1.2 archers |
+| Devana's Hunter | 7 | 105/40/80/110 | 280 s | 195 | 45 | 665 | 7 | 2 | 3 | ×1.5 infantry, ×1.3 cavalry; +20% attack in woods |
+| Perun's Thunder Thrower | 9 | 160/95/120/210 | 450 s | 140 | 40 | 285 | 4 | 4 | 2 | Siege engine; ×1.6 inf, ×1.4 cav, ×1.2 archers |
 
 ### Cavalry (Stables)
 
@@ -83,7 +93,7 @@ Cost is wood / stone / grain / iron. "Bldg" is the building level needed.
 | Horse Archer | 4 | 70/30/80/90 | 180 s | 75 | 30 | 310 | 11 | 2 | 2 | ×1.5 archers, ×1.3 infantry; +10% attack on open ground |
 | Large Military Caravan | 4 | 260/40/80/70 | 300 s | 0 | 80 | 600 | 7 | 1 | 1 | Support (wagon): +300 grain; carries 1 engine or 10 foot soldiers; carries 600 loot |
 | Bear Rider | 6 | 80/60/160/140 | 300 s | 115 | 70 | 555 | 7 | 4 | 2 | ×1.5 archers, ×1.2 infantry; +10% defense in woods |
-| Svarog's Raider | 8 | 150/90/180/260 | 420 s | 250 | 80 | 860 | 11 | 4 | 3 |  |
+| Svarog's Raider | 8 | 120/70/145/210 | 420 s | 250 | 80 | 860 | 11 | 4 | 3 |  |
 
 ### Scouts (Scout Lodge)
 

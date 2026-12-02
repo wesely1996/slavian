@@ -67,6 +67,20 @@ Negative `buildTime` bonuses speed building up:
 - **Buildings:** the Masons' Guild −4% a level, the Water Wheel −3% a level.
 - **The bridge:** the second stage's blessing, −20%.
 
+### Levels past 6
+
+Every building rises to **level 6** freely. Higher levels wait for the
+group's research ([page 11](11-research-faith-smithing.md#the-tree)):
+
+| Levels | Research |
+|---|---|
+| 7 and 8 | Timber Framing |
+| 9 | Stone Masonry |
+| 10 | Masters' Lodge |
+
+Buildings whose last level is 5 never need them. Runs that were already under
+way when this came in have every level open.
+
 ## Building list
 
 Costs are wood / stone / grain / iron at level 1, then ×growth each level.
@@ -75,42 +89,42 @@ Costs are wood / stone / grain / iron at level 1, then ×growth each level.
 
 | Building | Max | Level 1 cost | Growth | Time | What it does |
 |---|---|---|---|---|---|
-| Elder's Hall | 10 | 240/240/120/96 | ×1.6 | 180 s ×1.5 | Slots, build speed, queue, outposts, army slots (above) |
-| Woodcutter (field) | 10 | 48/72/36/24 | ×1.6 | 90 s ×1.55 | 15 wood/h at level 1, ×1.35 a level |
-| Quarry (field) | 10 | 84/36/36/24 | ×1.6 | 90 s ×1.55 | 12 stone/h, ×1.35 a level |
-| Farm (field) | 10 | 60/48/24/12 | ×1.6 | 75 s ×1.55 | 15 grain/h, ×1.35 a level |
-| Iron Mine (field) | 10 | 96/96/48/0 | ×1.65 | 120 s ×1.6 | 8 iron/h, ×1.35 a level |
-| Storehouse | 10 | 144/120/48/24 | ×1.5 | 100 s ×1.5 | Storage for every resource (several allowed) |
-| Grain Silo | 10 | 168/144/24/24 | ×1.5 | 110 s ×1.5 | Storage for grain alone (several allowed) |
+| Elder's Hall | 10 | 240/240/120/96 | ×1.48 | 180 s ×1.5 | Slots, build speed, queue, outposts, army slots (above) |
+| Woodcutter (field) | 10 | 48/72/36/24 | ×1.48 | 90 s ×1.55 | 15 wood/h at level 1, ×1.35 a level |
+| Quarry (field) | 10 | 84/36/36/24 | ×1.48 | 90 s ×1.55 | 12 stone/h, ×1.35 a level |
+| Farm (field) | 10 | 60/48/24/12 | ×1.48 | 75 s ×1.55 | 15 grain/h, ×1.35 a level |
+| Iron Mine (field) | 10 | 96/96/48/0 | ×1.52 | 120 s ×1.6 | 8 iron/h, ×1.35 a level |
+| Storehouse | 10 | 144/120/48/24 | ×1.4 | 100 s ×1.5 | Storage for every resource (several allowed) |
+| Grain Silo | 10 | 168/144/24/24 | ×1.4 | 110 s ×1.5 | Storage for grain alone (several allowed) |
 
 ### Military
 
 | Building | Max | Level 1 cost | Growth | What it does |
 |---|---|---|---|---|
-| Barracks | 10 | 180/144/72/72 | ×1.6 | Trains infantry; faster each level; higher levels open stronger troops |
-| Shooting Range | 10 | 204/108/72/60 | ×1.6 | Trains archers, skirmishers, throwers and engines |
-| Stables | 10 | 192/120/144/84 | ×1.6 | Trains riders and military caravans |
-| Scout Lodge | 10 | 120/96/48/24 | ×1.6 | Trains scouts, pathfinders, assassins |
-| Hospital | 10 | 216/192/144/48 | ×1.6 | 5% a level of a garrison's fallen get up again when it holds its village; trains the Shaman |
-| Hero's Hall | 10 | 216/192/120/96 | ×1.6 | Recruits generals; heals the hero 8% faster a level there |
-| Blacksmith | 10 | 240/216/72/264 | ×1.6 | Forges unit improvements, 6% faster a level ([page 11](11-research-faith-smithing.md#the-blacksmith)) |
+| Barracks | 10 | 180/144/72/72 | ×1.48 | Trains infantry; faster each level; higher levels open stronger troops |
+| Shooting Range | 10 | 204/108/72/60 | ×1.48 | Trains archers, skirmishers, throwers and engines |
+| Stables | 10 | 192/120/144/84 | ×1.48 | Trains riders and military caravans |
+| Scout Lodge | 10 | 120/96/48/24 | ×1.48 | Trains scouts, pathfinders, assassins |
+| Hospital | 10 | 216/192/144/48 | ×1.48 | 5% a level of a garrison's fallen get up again when it holds its village; trains the Shaman |
+| Hero's Hall | 10 | 216/192/120/96 | ×1.48 | Recruits generals; heals the hero 8% faster a level there |
+| Blacksmith | 10 | 240/216/72/264 | ×1.48 | Forges unit improvements, 6% faster a level ([page 11](11-research-faith-smithing.md#the-blacksmith)) |
 | Walls and towers | 10 | see [page 7](07-walls-and-sieges.md) | | |
 
 ### Economy and growth
 
 | Building | Max | Level 1 cost | Growth | What it does |
 |---|---|---|---|---|
-| Caravan Yard | 10 | 144/120/72/48 | ×1.55 | One caravan per level; merchants ([page 4](04-economy-and-logistics.md#caravans)) |
-| Market | 10 | 192/144/120/48 | ×1.6 | Trades resources; bounty board; buys spare gear |
-| Academy | 5 | 250/300/150/150 | ×1.7 | Research 30/h at level 1, ×1.35 a level ([page 11](11-research-faith-smithing.md)) |
-| Settlers' Lodge | 5 | 300/250/200/100 | ×1.6 | Trains settlers |
-| Shrine | 5 | 60/100/500/20 + 1 Ember a level | ×1.45 | A god's blessing for all your villages; needs Elder's Hall 3 |
-| Masons' Guild | 10 | 240/288/96/72 | ×1.6 | Every building 4% faster a level |
-| Workers' Huts | 10 | 264/192/168/48 | ×1.6 | +4% of every resource a level |
-| Forester | 5 | 160/120/60/40 | ×1.7 | +5% wood a level; needs a Woodcutter of level 5 |
-| Stonemason | 5 | 120/160/60/40 | ×1.7 | +5% stone a level; needs a Quarry of level 5 |
-| Mill | 5 | 140/120/60/40 | ×1.7 | +5% grain a level; needs a Farm of level 5 |
-| Smelter | 5 | 160/140/60/60 | ×1.7 | +5% iron a level; needs an Iron Mine of level 5 |
+| Caravan Yard | 10 | 144/120/72/48 | ×1.44 | One caravan per level; merchants ([page 4](04-economy-and-logistics.md#caravans)) |
+| Market | 10 | 192/144/120/48 | ×1.48 | Trades resources; bounty board; buys spare gear |
+| Academy | 5 | 250/300/150/150 | ×1.56 | Research 30/h at level 1, ×1.35 a level ([page 11](11-research-faith-smithing.md)) |
+| Settlers' Lodge | 5 | 300/250/200/100 | ×1.48 | Trains settlers |
+| Shrine | 5 | 60/100/500/20 + 1 Ember a level | ×1.36 | A god's blessing for all your villages; needs Elder's Hall 3 |
+| Masons' Guild | 10 | 240/288/96/72 | ×1.48 | Every building 4% faster a level |
+| Workers' Huts | 10 | 264/192/168/48 | ×1.48 | +4% of every resource a level |
+| Forester | 5 | 160/120/60/40 | ×1.56 | +5% wood a level; needs a Woodcutter of level 5 |
+| Stonemason | 5 | 120/160/60/40 | ×1.56 | +5% stone a level; needs a Quarry of level 5 |
+| Mill | 5 | 140/120/60/40 | ×1.56 | +5% grain a level; needs a Farm of level 5 |
+| Smelter | 5 | 160/140/60/60 | ×1.56 | +5% iron a level; needs an Iron Mine of level 5 |
 
 Forester, Stonemason, Mill and Smelter may stand in more than one slot, and
 their effects add up.

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_comment": "Shared research in the Academy: the group researches together, one tech at a time, and every finished tech's effects reach every member's villages. A member starts a tech from a village with an Academy of `academyLevel` once the group knows every tech in `requires` (and has found its lore scroll, `requiresScroll`): it costs `researchPerSecond` research for every second it lasts, taken from what the members' Academies have brought in (the group's pool, from the members in turn). Its `cost` in resources is then gathered from the members: any of them sends from any village what they can of what it still needs; once it is all paid the research begins and lasts `seconds` game seconds (divided by world speed). Effects add up across the group's techs: production.<resource>/production.all, outpostYield, storage (+share of capacity), buildTime/trainTime (negative = faster), upkeep (negative = less grain), attack.<family>/attack.all, defense.<family>/defense.all, homeDefense (defenders in their own village), lootTaken (negative = raiders take less), caravanSpeed, caravanCapacity, scoutSpeed, scoutSurvival (added to the survival chance). The mightiest techs also take `embers`: that many of the group's Svarog's Embers, spent when the tech is started.",
+  "_comment": "Shared research in the Academy: the group researches together, one tech at a time, and every finished tech's effects reach every member's villages. A member starts a tech from a village with an Academy of `academyLevel` once the group knows every tech in `requires` (and has found its lore scroll, `requiresScroll`): it costs `researchPerSecond` research for every second it lasts, taken from what the members' Academies have brought in (the group's pool, from the members in turn). Its `cost` in resources is then gathered from the members: any of them sends from any village what they can of what it still needs; once it is all paid the research begins and lasts `seconds` game seconds (divided by world speed). Effects add up across the group's techs: production.<resource>/production.all, outpostYield, storage (+share of capacity), buildTime/trainTime (negative = faster), upkeep (negative = less grain), attack.<family>/attack.all, defense.<family>/defense.all, homeDefense (defenders in their own village), lootTaken (negative = raiders take less), caravanSpeed, caravanCapacity, scoutSpeed, scoutSurvival (added to the survival chance). The mightiest techs also take `embers`: that many of the group's Svarog's Embers, spent when the tech is started. Some techs unlock rather than boost: `buildLevelCap` lets every building rise that many levels past 6 (Timber Framing to 8, Stone Masonry to 9, the Masters' Lodge to 10), and `unlock.<building>` lets that Barracks, Shooting Range or Stables train its third-tier troops (building level 7 and up). The elite among those (units.json `elite`) need besides an enemy stronghold sacked by an army that made it home.",
   "researchPerSecond": 0.1,
   "branches": {
     "economy": "Economy",
@@ -855,6 +855,120 @@
         "upkeep": -0.1
       },
       "description": "The god's own fire burns in every forge and hearth: build and train 15% faster, and troops eat 10% less."
+    },
+    "timber_framing": {
+      "name": "Timber Framing",
+      "branch": "economy",
+      "academyLevel": 3,
+      "requires": [
+        "master_builders"
+      ],
+      "cost": {
+        "wood": 1500,
+        "stone": 1200,
+        "grain": 600,
+        "iron": 600
+      },
+      "seconds": 4800,
+      "effects": {
+        "buildLevelCap": 2
+      },
+      "description": "Oak frames that carry more: every building can rise to levels 7 and 8."
+    },
+    "stone_masonry": {
+      "name": "Stone Masonry",
+      "branch": "economy",
+      "academyLevel": 4,
+      "requires": [
+        "timber_framing"
+      ],
+      "cost": {
+        "wood": 1200,
+        "stone": 2400,
+        "grain": 900,
+        "iron": 900
+      },
+      "seconds": 7200,
+      "effects": {
+        "buildLevelCap": 1
+      },
+      "description": "Dressed stone and lime: every building can rise to level 9."
+    },
+    "masters_lodge": {
+      "name": "Masters' Lodge",
+      "branch": "economy",
+      "academyLevel": 5,
+      "requires": [
+        "stone_masonry"
+      ],
+      "cost": {
+        "wood": 2400,
+        "stone": 3000,
+        "grain": 1500,
+        "iron": 1500
+      },
+      "seconds": 9600,
+      "effects": {
+        "buildLevelCap": 1
+      },
+      "description": "The masters' secrets, shared at last: every building can rise to level 10."
+    },
+    "veteran_drill": {
+      "name": "Veteran Drill",
+      "branch": "military",
+      "academyLevel": 4,
+      "requires": [
+        "shield_wall"
+      ],
+      "cost": {
+        "wood": 1200,
+        "stone": 900,
+        "grain": 1200,
+        "iron": 1500
+      },
+      "seconds": 7200,
+      "effects": {
+        "unlock.barracks": 1
+      },
+      "description": "Old soldiers teach the young: the Barracks can train its third-tier troops."
+    },
+    "master_fletchers": {
+      "name": "Master Fletchers",
+      "branch": "military",
+      "academyLevel": 4,
+      "requires": [
+        "composite_bows"
+      ],
+      "cost": {
+        "wood": 1500,
+        "stone": 600,
+        "grain": 1200,
+        "iron": 1200
+      },
+      "seconds": 7200,
+      "effects": {
+        "unlock.shooting_range": 1
+      },
+      "description": "Yew, horn and sinew: the Shooting Range can train its third-tier troops."
+    },
+    "heavy_horse": {
+      "name": "Heavy Horse",
+      "branch": "military",
+      "academyLevel": 4,
+      "requires": [
+        "horse_breeding"
+      ],
+      "cost": {
+        "wood": 1200,
+        "stone": 600,
+        "grain": 1800,
+        "iron": 1500
+      },
+      "seconds": 7200,
+      "effects": {
+        "unlock.stables": 1
+      },
+      "description": "Great horses bred for war: the Stables can train their third-tier troops."
     }
   }
 }

@@ -56,7 +56,7 @@
         "grain": 120,
         "iron": 96
       },
-      "costGrowth": 1.6,
+      "costGrowth": 1.48,
       "buildSeconds": 180,
       "timeGrowth": 1.5
     },
@@ -70,7 +70,7 @@
         "grain": 36,
         "iron": 24
       },
-      "costGrowth": 1.6,
+      "costGrowth": 1.48,
       "buildSeconds": 90,
       "timeGrowth": 1.55,
       "production": {
@@ -90,7 +90,7 @@
         "grain": 36,
         "iron": 24
       },
-      "costGrowth": 1.6,
+      "costGrowth": 1.48,
       "buildSeconds": 90,
       "timeGrowth": 1.55,
       "production": {
@@ -110,7 +110,7 @@
         "grain": 24,
         "iron": 12
       },
-      "costGrowth": 1.6,
+      "costGrowth": 1.48,
       "buildSeconds": 75,
       "timeGrowth": 1.55,
       "production": {
@@ -130,7 +130,7 @@
         "grain": 48,
         "iron": 0
       },
-      "costGrowth": 1.65,
+      "costGrowth": 1.52,
       "buildSeconds": 120,
       "timeGrowth": 1.6,
       "production": {
@@ -151,7 +151,7 @@
         "grain": 48,
         "iron": 24
       },
-      "costGrowth": 1.5,
+      "costGrowth": 1.4,
       "buildSeconds": 100,
       "timeGrowth": 1.5,
       "capacityGrowth": 1.3,
@@ -167,7 +167,7 @@
         "grain": 72,
         "iron": 72
       },
-      "costGrowth": 1.6,
+      "costGrowth": 1.48,
       "buildSeconds": 150,
       "timeGrowth": 1.55,
       "kind": "center"
@@ -182,7 +182,7 @@
         "grain": 144,
         "iron": 84
       },
-      "costGrowth": 1.6,
+      "costGrowth": 1.48,
       "buildSeconds": 180,
       "timeGrowth": 1.55,
       "kind": "center"
@@ -197,7 +197,7 @@
         "grain": 72,
         "iron": 60
       },
-      "costGrowth": 1.6,
+      "costGrowth": 1.48,
       "buildSeconds": 160,
       "timeGrowth": 1.55,
       "kind": "center"
@@ -212,7 +212,7 @@
         "grain": 120,
         "iron": 96
       },
-      "costGrowth": 1.6,
+      "costGrowth": 1.48,
       "buildSeconds": 200,
       "timeGrowth": 1.55,
       "kind": "center"
@@ -227,7 +227,7 @@
         "grain": 48,
         "iron": 24
       },
-      "costGrowth": 1.6,
+      "costGrowth": 1.48,
       "buildSeconds": 120,
       "timeGrowth": 1.55,
       "kind": "center"
@@ -243,7 +243,7 @@
         "grain": 72,
         "iron": 48
       },
-      "costGrowth": 1.55,
+      "costGrowth": 1.44,
       "buildSeconds": 150,
       "timeGrowth": 1.5
     },
@@ -258,7 +258,7 @@
         "grain": 200,
         "iron": 100
       },
-      "costGrowth": 1.6,
+      "costGrowth": 1.48,
       "buildSeconds": 300,
       "timeGrowth": 1.5
     },
@@ -268,7 +268,7 @@
       "kind": "center",
       "maxLevel": 5,
       "cost": { "wood": 60, "stone": 100, "grain": 500, "iron": 20 },
-      "costGrowth": 1.45,
+      "costGrowth": 1.36,
       "buildSeconds": 600,
       "timeGrowth": 1.5,
       "requires": { "elder_hall": 3 },
@@ -296,7 +296,7 @@
         "grain": 150,
         "iron": 150
       },
-      "costGrowth": 1.7,
+      "costGrowth": 1.56,
       "buildSeconds": 300,
       "timeGrowth": 1.6
     },
@@ -311,7 +311,7 @@
         "grain": 80,
         "iron": 40
       },
-      "costGrowth": 1.7,
+      "costGrowth": 1.56,
       "buildSeconds": 900,
       "timeGrowth": 1.6,
       "yields": {
@@ -355,7 +355,7 @@
       "kind": "center",
       "maxLevel": 10,
       "cost": { "wood": 180, "stone": 180, "grain": 72, "iron": 48 },
-      "costGrowth": 1.6,
+      "costGrowth": 1.48,
       "buildSeconds": 140,
       "timeGrowth": 1.55,
       "production": { "resource": "grain", "basePerHour": 12, "growth": 1.3 },
@@ -368,7 +368,7 @@
       "kind": "center",
       "maxLevel": 10,
       "cost": { "wood": 144, "stone": 312, "grain": 48, "iron": 96 },
-      "costGrowth": 1.6,
+      "costGrowth": 1.48,
       "buildSeconds": 180,
       "timeGrowth": 1.55,
       "effects": { "homeDefense": 0.04 }
@@ -380,7 +380,7 @@
       "kind": "center",
       "maxLevel": 10,
       "cost": { "wood": 240, "stone": 192, "grain": 72, "iron": 48 },
-      "costGrowth": 1.6,
+      "costGrowth": 1.48,
       "buildSeconds": 160,
       "timeGrowth": 1.55,
       "effects": { "upkeep": -0.03, "trainTime": -0.02 }
@@ -391,7 +391,7 @@
       "kind": "wall",
       "maxLevel": 10,
       "cost": { "wood": 216, "stone": 360, "grain": 48, "iron": 48 },
-      "costGrowth": 1.5,
+      "costGrowth": 1.4,
       "buildSeconds": 240,
       "timeGrowth": 1.45
     },
@@ -401,7 +401,7 @@
       "kind": "tower",
       "maxLevel": 10,
       "cost": { "wood": 192, "stone": 144, "grain": 36, "iron": 72 },
-      "costGrowth": 1.55,
+      "costGrowth": 1.44,
       "buildSeconds": 200,
       "timeGrowth": 1.5
     },
@@ -411,7 +411,7 @@
       "kind": "tower",
       "maxLevel": 10,
       "cost": { "wood": 144, "stone": 312, "grain": 36, "iron": 96 },
-      "costGrowth": 1.55,
+      "costGrowth": 1.44,
       "buildSeconds": 200,
       "timeGrowth": 1.5
     },
@@ -421,7 +421,7 @@
       "kind": "tower",
       "maxLevel": 10,
       "cost": { "wood": 264, "stone": 96, "grain": 36, "iron": 168 },
-      "costGrowth": 1.55,
+      "costGrowth": 1.44,
       "buildSeconds": 200,
       "timeGrowth": 1.5
     },
@@ -431,7 +431,7 @@
       "kind": "tower",
       "maxLevel": 10,
       "cost": { "wood": 120, "stone": 264, "grain": 48, "iron": 72 },
-      "costGrowth": 1.55,
+      "costGrowth": 1.44,
       "buildSeconds": 200,
       "timeGrowth": 1.5
     },
@@ -441,7 +441,7 @@
       "kind": "tower",
       "maxLevel": 10,
       "cost": { "wood": 96, "stone": 72, "grain": 96, "iron": 24 },
-      "costGrowth": 1.55,
+      "costGrowth": 1.44,
       "buildSeconds": 200,
       "timeGrowth": 1.5
     },
@@ -451,7 +451,7 @@
       "kind": "tower",
       "maxLevel": 10,
       "cost": { "wood": 216, "stone": 72, "grain": 36, "iron": 24 },
-      "costGrowth": 1.55,
+      "costGrowth": 1.44,
       "buildSeconds": 200,
       "timeGrowth": 1.5
     },
@@ -463,7 +463,7 @@
       "multiple": true,
       "requires": { "woodcutter": 5 },
       "cost": { "wood": 160, "stone": 120, "grain": 60, "iron": 40 },
-      "costGrowth": 1.7,
+      "costGrowth": 1.56,
       "buildSeconds": 240,
       "timeGrowth": 1.6,
       "effects": { "production.wood": 0.05 }
@@ -476,7 +476,7 @@
       "multiple": true,
       "requires": { "quarry": 5 },
       "cost": { "wood": 120, "stone": 160, "grain": 60, "iron": 40 },
-      "costGrowth": 1.7,
+      "costGrowth": 1.56,
       "buildSeconds": 240,
       "timeGrowth": 1.6,
       "effects": { "production.stone": 0.05 }
@@ -489,7 +489,7 @@
       "multiple": true,
       "requires": { "farm": 5 },
       "cost": { "wood": 140, "stone": 120, "grain": 60, "iron": 40 },
-      "costGrowth": 1.7,
+      "costGrowth": 1.56,
       "buildSeconds": 240,
       "timeGrowth": 1.6,
       "effects": { "production.grain": 0.05 }
@@ -502,7 +502,7 @@
       "multiple": true,
       "requires": { "iron_mine": 5 },
       "cost": { "wood": 160, "stone": 140, "grain": 60, "iron": 60 },
-      "costGrowth": 1.7,
+      "costGrowth": 1.56,
       "buildSeconds": 240,
       "timeGrowth": 1.6,
       "effects": { "production.iron": 0.05 }
@@ -513,27 +513,27 @@
       "kind": "center",
       "maxLevel": 10,
       "cost": { "wood": 216, "stone": 192, "grain": 144, "iron": 48 },
-      "costGrowth": 1.6,
+      "costGrowth": 1.48,
       "buildSeconds": 200,
       "timeGrowth": 1.55,
       "effects": { "hospital": 0.05 }
     },
-    "masons_guild": {"name": "Masons' Guild", "description": "Master builders who teach the village's hands the craft: every building goes up 4% faster per level.", "kind": "center", "maxLevel": 10, "cost": {"wood": 240, "stone": 288, "grain": 96, "iron": 72}, "costGrowth": 1.6, "buildSeconds": 240, "timeGrowth": 1.55, "effects": {"buildTime": -0.04}},
-    "workers_huts": {"name": "Workers' Huts", "description": "Homes for the hands who work the fields, woods, quarries and mines: 4% more of every resource per level.", "kind": "center", "maxLevel": 10, "cost": {"wood": 264, "stone": 192, "grain": 168, "iron": 48}, "costGrowth": 1.6, "buildSeconds": 220, "timeGrowth": 1.55, "effects": {"production.all": 0.04}},
-    "grain_silo": {"name": "Grain Silo", "description": "A tall store for grain alone: the village keeps more grain, for its people, its garrison and the armies it feeds. A village may build more than one.", "kind": "center", "multiple": true, "maxLevel": 10, "cost": {"wood": 168, "stone": 144, "grain": 24, "iron": 24}, "costGrowth": 1.5, "buildSeconds": 110, "timeGrowth": 1.5, "grainCapacityGrowth": 1.3},
-    "fisherman_hut": {"name": "Fisherman's Hut", "description": "Nets and weirs on the water beside the village bring in fish: grain every hour, more each level. Only for a village beside a lake or on a river.", "kind": "center", "site": "water", "maxLevel": 10, "cost": {"wood": 144, "stone": 72, "grain": 48, "iron": 24}, "costGrowth": 1.6, "buildSeconds": 120, "timeGrowth": 1.55, "production": {"resource": "grain", "basePerHour": 10, "growth": 1.3}},
-    "water_wheel": {"name": "Water Wheel", "description": "The river turns the wheel and the wheel turns the work: 3% more of every resource and 3% faster building per level. Only for a village beside a lake or on a river.", "kind": "center", "site": "water", "maxLevel": 5, "cost": {"wood": 200, "stone": 160, "grain": 60, "iron": 80}, "costGrowth": 1.7, "buildSeconds": 240, "timeGrowth": 1.6, "effects": {"production.all": 0.03, "buildTime": -0.03}},
-    "windmill": {"name": "Windmill", "description": "Sails on the hilltop grind the grain finer: 6% more grain per level. Only for a village on hills.", "kind": "center", "site": "hills", "maxLevel": 5, "cost": {"wood": 180, "stone": 120, "grain": 60, "iron": 40}, "costGrowth": 1.7, "buildSeconds": 240, "timeGrowth": 1.6, "effects": {"production.grain": 0.06}},
-    "ranch": {"name": "Ranch", "description": "Herds graze the open plains: grain every hour, more each level, and the village's riders come from better horses, 2% stronger per level (10% at the top). Only for a village on the plains.", "kind": "center", "site": "plains", "maxLevel": 5, "cost": {"wood": 180, "stone": 80, "grain": 120, "iron": 40}, "costGrowth": 1.7, "buildSeconds": 240, "timeGrowth": 1.6, "production": {"resource": "grain", "basePerHour": 12, "growth": 1.35}, "effects": {"attack.cavalry": 0.02, "defense.cavalry": 0.02}},
-    "mountain_lodge": {"name": "Mountain Lodge", "description": "Miners, quarrymen and woodcutters who know the mountain's slopes: 5% more wood, stone and iron per level. Only for a village next to a mountain.", "kind": "center", "site": "mountain", "maxLevel": 5, "cost": {"wood": 200, "stone": 160, "grain": 80, "iron": 60}, "costGrowth": 1.7, "buildSeconds": 240, "timeGrowth": 1.6, "effects": {"production.wood": 0.05, "production.stone": 0.05, "production.iron": 0.05}},
-    "blacksmith": { "name": "Blacksmith", "description": "Forges better arms, armor and harness for one kind of unit at a time: sharper attack, stouter defense, tougher troops, a faster march. What you forge serves all your villages. Each level forges 6% faster and higher levels forge the finer work.", "kind": "center", "maxLevel": 10, "cost": { "wood": 240, "stone": 216, "grain": 72, "iron": 264 }, "costGrowth": 1.6, "buildSeconds": 240, "timeGrowth": 1.55, "effects": { "smithTime": -0.06 } },
+    "masons_guild": {"name": "Masons' Guild", "description": "Master builders who teach the village's hands the craft: every building goes up 4% faster per level.", "kind": "center", "maxLevel": 10, "cost": {"wood": 240, "stone": 288, "grain": 96, "iron": 72}, "costGrowth": 1.48, "buildSeconds": 240, "timeGrowth": 1.55, "effects": {"buildTime": -0.04}},
+    "workers_huts": {"name": "Workers' Huts", "description": "Homes for the hands who work the fields, woods, quarries and mines: 4% more of every resource per level.", "kind": "center", "maxLevel": 10, "cost": {"wood": 264, "stone": 192, "grain": 168, "iron": 48}, "costGrowth": 1.48, "buildSeconds": 220, "timeGrowth": 1.55, "effects": {"production.all": 0.04}},
+    "grain_silo": {"name": "Grain Silo", "description": "A tall store for grain alone: the village keeps more grain, for its people, its garrison and the armies it feeds. A village may build more than one.", "kind": "center", "multiple": true, "maxLevel": 10, "cost": {"wood": 168, "stone": 144, "grain": 24, "iron": 24}, "costGrowth": 1.4, "buildSeconds": 110, "timeGrowth": 1.5, "grainCapacityGrowth": 1.3},
+    "fisherman_hut": {"name": "Fisherman's Hut", "description": "Nets and weirs on the water beside the village bring in fish: grain every hour, more each level. Only for a village beside a lake or on a river.", "kind": "center", "site": "water", "maxLevel": 10, "cost": {"wood": 144, "stone": 72, "grain": 48, "iron": 24}, "costGrowth": 1.48, "buildSeconds": 120, "timeGrowth": 1.55, "production": {"resource": "grain", "basePerHour": 10, "growth": 1.3}},
+    "water_wheel": {"name": "Water Wheel", "description": "The river turns the wheel and the wheel turns the work: 3% more of every resource and 3% faster building per level. Only for a village beside a lake or on a river.", "kind": "center", "site": "water", "maxLevel": 5, "cost": {"wood": 200, "stone": 160, "grain": 60, "iron": 80}, "costGrowth": 1.56, "buildSeconds": 240, "timeGrowth": 1.6, "effects": {"production.all": 0.03, "buildTime": -0.03}},
+    "windmill": {"name": "Windmill", "description": "Sails on the hilltop grind the grain finer: 6% more grain per level. Only for a village on hills.", "kind": "center", "site": "hills", "maxLevel": 5, "cost": {"wood": 180, "stone": 120, "grain": 60, "iron": 40}, "costGrowth": 1.56, "buildSeconds": 240, "timeGrowth": 1.6, "effects": {"production.grain": 0.06}},
+    "ranch": {"name": "Ranch", "description": "Herds graze the open plains: grain every hour, more each level, and the village's riders come from better horses, 2% stronger per level (10% at the top). Only for a village on the plains.", "kind": "center", "site": "plains", "maxLevel": 5, "cost": {"wood": 180, "stone": 80, "grain": 120, "iron": 40}, "costGrowth": 1.56, "buildSeconds": 240, "timeGrowth": 1.6, "production": {"resource": "grain", "basePerHour": 12, "growth": 1.35}, "effects": {"attack.cavalry": 0.02, "defense.cavalry": 0.02}},
+    "mountain_lodge": {"name": "Mountain Lodge", "description": "Miners, quarrymen and woodcutters who know the mountain's slopes: 5% more wood, stone and iron per level. Only for a village next to a mountain.", "kind": "center", "site": "mountain", "maxLevel": 5, "cost": {"wood": 200, "stone": 160, "grain": 80, "iron": 60}, "costGrowth": 1.56, "buildSeconds": 240, "timeGrowth": 1.6, "effects": {"production.wood": 0.05, "production.stone": 0.05, "production.iron": 0.05}},
+    "blacksmith": { "name": "Blacksmith", "description": "Forges better arms, armor and harness for one kind of unit at a time: sharper attack, stouter defense, tougher troops, a faster march. What you forge serves all your villages. Each level forges 6% faster and higher levels forge the finer work.", "kind": "center", "maxLevel": 10, "cost": { "wood": 240, "stone": 216, "grain": 72, "iron": 264 }, "costGrowth": 1.48, "buildSeconds": 240, "timeGrowth": 1.55, "effects": { "smithTime": -0.06 } },
     "market": {
       "name": "Market",
       "description": "Trades one resource for another, at better rates every level, and buys the hero's spare gear.",
       "kind": "center",
       "maxLevel": 10,
       "cost": { "wood": 192, "stone": 144, "grain": 120, "iron": 48 },
-      "costGrowth": 1.6,
+      "costGrowth": 1.48,
       "buildSeconds": 180,
       "timeGrowth": 1.55
     }

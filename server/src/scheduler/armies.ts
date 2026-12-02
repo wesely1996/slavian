@@ -23,7 +23,8 @@ import type { DbClient } from '../db/pool.js';
 import { listVillages, loadVillage, saveVillageState, type Village } from '../db/villages.js';
 import { heroFactor } from '../sim/heroes.js';
 import { loadWave, type Wave } from '../db/waves.js';
-import { loadHexes, rallyPoint, widenSight, type World } from '../db/worlds.js';
+import { listMembers, loadHexes, rallyPoint, unlockElites, widenSight, type World } from '../db/worlds.js';
+import { refreshBonuses } from './research.js';
 import type { TrainingBatch } from '../sim/training.js';
 import { RuleError } from '../errors.js';
 import { addUnits, approachAngle, armySpeed, fighters, joinBonus, terrainRelief, total, validateArmy, type ArmyOrders } from '../sim/armies.js';
@@ -884,6 +885,26 @@ export async function armyLosses(
   return { ...before, units };
 }
 
+// An army home from sacking an enemy stronghold brings its secrets: the
+// group's elite troops (units.json elite) are unlocked, once a run.
+export async function bringStrongholdHome(client: DbClient, data: GameData, world: World, army: Army, at: Date): Promise<void> {
+  if (!(await unlockElites(client, world.id, at))) return;
+  const members = await listMembers(client, world.id);
+  await refreshBonuses(client, data, world, members.map((m) => m.accountId), at);
+  const elites = Object.values(data.units.units).filter((u) => u.elite).map((u) => u.name).join(', ');
+  const player = members.find((m) => m.accountId === army.ownerAccountId)?.displayName ?? '';
+  for (const member of members) {
+    await tell(client, world, member.accountId, {
+      kind: 'event',
+      tier: 'push',
+      title: "The stronghold's secrets",
+      body: "{player}'s army came home from sacking an enemy stronghold with the secrets of its best warriors. Everyone may now train {units} (with their buildings' research).",
+      vars: { player, units: elites },
+    }, at);
+  }
+  await notifyWorld(client, { worldId: world.id, type: 'world' });
+}
+
 export const armyHandlers: HandlerRegistry = {
   async army_arrive({ client, data, world }, event) {
     const army = await loadArmy(client, armyPayload.parse(event.payload).armyId);
@@ -965,6 +986,8 @@ export const armyHandlers: HandlerRegistry = {
     // The troops join the garrison; loot from a cleared camp and what grain
     // is left go into the stores.
     await joinVillage(client, data, world, army, army.homeVillageId, event.dueAt);
+    // Home from sacking an enemy stronghold: its secrets unlock the elite troops.
+    if (army.raid?.battles.some((b) => b.stronghold && b.won)) await bringStrongholdHome(client, data, world, army, event.dueAt);
     await notifyWorld(client, { worldId: world.id, type: 'armies' });
   },
 

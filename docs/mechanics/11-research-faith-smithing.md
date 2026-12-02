@@ -46,6 +46,9 @@ tech helps every member's villages.
 | Royal Granaries | Economy | 4 | Granary Lofts | +25% storage |
 | Frontier Tithes | Economy | 5 | Frontier Steadings | Outposts +25% |
 | Rod's Abundance (2 Embers) | Economy | 5 | Frontier Tithes | +10% of everything |
+| Timber Framing | Economy | 3 | Master Builders | Buildings rise to levels 7 and 8 |
+| Stone Masonry | Economy | 4 | Timber Framing | Buildings rise to level 9 |
+| Masters' Lodge | Economy | 5 | Stone Masonry | Buildings rise to level 10 |
 | Spear Drill | Military | 1 | — | +10% infantry attack |
 | Shield Wall | Military | 2 | Spear Drill | +10% infantry defense |
 | Composite Bows | Military | 2 | — | +10% archer attack |
@@ -56,6 +59,9 @@ tech helps every member's villages.
 | Lance Charges | Military | 4 | Horse Breeding | +15% cavalry attack |
 | War Drums | Military | 5 | Drill Yards | +5% attack |
 | Sun-Forged Steel (2 Embers) | Military | 5 | War Drums, Iron Scale | +10% attack |
+| Veteran Drill | Military | 4 | Shield Wall | The Barracks trains its third tier |
+| Master Fletchers | Military | 4 | Composite Bows | The Shooting Range trains its third tier |
+| Heavy Horse | Military | 4 | Horse Breeding | The Stables train their third tier |
 | Wind Riders (rare) | Military | 3 | Winds of Stribog scroll | +15% cavalry attack, scouts +20% speed |
 | Ember-Forged Arms (rare) | Military | 4 | Rite of Svarog's Forge scroll | +10% infantry attack and defense |
 | Palisade Stakes | Fortification | 1 | — | +10% defense at home |

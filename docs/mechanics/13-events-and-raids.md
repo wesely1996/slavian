@@ -260,6 +260,10 @@ hex or fort where it stands ([expeditions](#expeditions-from-the-field)):
 - **Loot per kill:** 14 wood, 10 stone, 16 grain and 8 iron per enemy killed
   (×the front's greed).
 - **The stronghold** adds 500 / 400 / 500 / 300 when sacked.
+- **The stronghold's secrets.** The first army of the group to sack a
+  stronghold **and make it home** brings back the secrets of its best
+  warriors: everyone may train the elite troops from then on
+  ([page 5](05-units-and-training.md#families-and-tiers)).
 - **Deeper is richer.** All of it ×(1 + 0.5 × (stage − 1)): ×1.5 in the second
   field, ×2 in the third, ×2.5 at a stronghold after three fields.
 - **Hatred pays.** All of it ×(1 + the front's hatred): the hatred waiting for
