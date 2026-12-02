@@ -54,6 +54,18 @@ Horse Lord 3 on flat land, or Spearhead 3 on hills, lets the hero's side
 close a pincer. Shield Bearer 5 keeps a flank through a breakthrough and
 closes ranks when outmaneuvered.
 
+### Becoming a legend
+
+At **level 20** the hero chooses one of three legends, **once and for
+good**. Like skills, its effects count where the hero stands or leads; its
+own speed and healing count everywhere.
+
+| Legend | Effect |
+|---|---|
+| Bogatyr | +20% attack and defense to the army or garrison it leads |
+| Volkhv | Its village defends 25% better at home and loses 30% less to raids; the hero heals twice as fast |
+| Wanderer | The hero travels 50% faster; scouts from where it stands 30% faster and +20 points survival, caravans 20% faster |
+
 ### Gear
 
 - **Slots.** Five: weapon, armor, amulet, banner, mount.

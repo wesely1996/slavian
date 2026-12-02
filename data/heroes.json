@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_comment": "One hero per player. The hero leads the garrison of the village it stands in: its skills and gear add to that village's research effects (same keys as research.json) for battles there, and for scouts and caravans sent from there. XP comes from enemies killed in battles the hero fights in; level L needs `levelXp.base` x `levelXp.growth`^(L-1) more XP to reach L+1 and gives one skill point. A beaten horde may drop gear (`dropChance`); losing a battle wounds the hero for `woundHours` game hours. `speed` is hexes per hour on plains. Each player picks a hero from `roster` before the run (a hero not yet picked by someone else in the group); its `effects` are its strengths (positive) and weaknesses (negative), and each of its `traits` adds its own effects. Hero-only keys: `heroSpeed` (travel), `heroXp` (XP gained), `woundTime` (time spent wounded). In battle the hero also fights in the ranks as a champion (`champion`: attack, defense and health, `growthPerLevel` more each level above 1), one more warrior to strike and be struck; generals likewise with their own, lesser `generals.champion`. One commands a force: its hero, else its general, whose effects stand in for the hero's; a champion struck down falls (a hero is carried home wounded, and the general with it takes command; a general dies).",
+  "_comment": "One hero per player. The hero leads the garrison of the village it stands in: its skills and gear add to that village's research effects (same keys as research.json) for battles there, and for scouts and caravans sent from there. XP comes from enemies killed in battles the hero fights in; level L needs `levelXp.base` x `levelXp.growth`^(L-1) more XP to reach L+1 and gives one skill point. A beaten horde may drop gear (`dropChance`); losing a battle wounds the hero for `woundHours` game hours. `speed` is hexes per hour on plains. Each player picks a hero from `roster` before the run (a hero not yet picked by someone else in the group); its `effects` are its strengths (positive) and weaknesses (negative), and each of its `traits` adds its own effects. Hero-only keys: `heroSpeed` (travel), `heroXp` (XP gained), `woundTime` (time spent wounded). In battle the hero also fights in the ranks as a champion (`champion`: attack, defense and health, `growthPerLevel` more each level above 1), one more warrior to strike and be struck; generals likewise with their own, lesser `generals.champion`. One commands a force: its hero, else its general, whose effects stand in for the hero's; a champion struck down falls (a hero is carried home wounded, and the general with it takes command; a general dies). Legends (the hero's apotheosis): a hero at maxLevel chooses one of `legends`, once; its effects count where the hero stands or leads, like its skills and gear.",
   "speed": 6,
   "woundHours": 8,
   "maxLevel": 20,
@@ -94,6 +94,11 @@
     "warlord": "Warlord",
     "warden": "Warden",
     "wayfinder": "Wayfinder"
+  },
+  "legends": {
+    "bogatyr": {"name": "Bogatyr", "description": "A warrior of the old songs: +20% attack and defense to the army or garrison the hero leads.", "effects": {"attack.all": 0.2, "defense.all": 0.2}},
+    "volkhv": {"name": "Volkhv", "description": "A seer and priest who wards the village where the hero stands: it defends 25% better at home and loses 30% less to raids, and the hero heals twice as fast.", "effects": {"homeDefense": 0.25, "lootTaken": -0.3, "woundTime": -0.5}},
+    "wanderer": {"name": "Wanderer", "description": "A rider of every road: the hero travels half again as fast, and scouts and caravans from where it stands go 30% and 20% faster, and the scouts are 20 points likelier to come home.", "effects": {"heroSpeed": 0.5, "scoutSpeed": 0.3, "caravanSpeed": 0.2, "scoutSurvival": 0.2}}
   },
   "skills": {
     "battle_fury": {

@@ -59,14 +59,14 @@ export function nextOffersAt(data: GameData, world: Pick<QuestWorld, 'startedAt'
 export function questOffers(
   data: GameData,
   world: QuestWorld,
-  hero: { accountId: number; kind: string | null },
+  hero: { accountId: number; kind: string | null; legend?: string | null },
   home: Hex,
   at: Date,
   done: readonly string[] = [],
 ): QuestOffer[] {
   const slot = questSlot(data, world, at);
   const rng = createRng((world.seed ^ Math.imul(hero.accountId + 1, 0x85ebca6b) ^ Math.imul(slot + 1, 0xc2b2ae35)) >>> 0);
-  const speed = data.heroes.speed * heroFactor(data, hero.kind, 'heroSpeed');
+  const speed = data.heroes.speed * heroFactor(data, hero.kind, 'heroSpeed', hero.legend ?? null);
   const nearest = [...world.sites].sort((a, b) => hexDistance(home, a) - hexDistance(home, b) || a.id - b.id)[0];
   const open: QuestKind[] = QUEST_KINDS.filter((kind) => {
     if (kind === 'ambush' || kind === 'scout') return world.fronts.length > 0;

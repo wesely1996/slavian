@@ -116,6 +116,7 @@ func _hero_stats(hero: Dictionary) -> void:
 ## The skill tree, a branch to a page on a phone.
 func _hero_skills(hero: Dictionary) -> void:
 	var data: Dictionary = Game.data.heroes
+	_hero_legend(hero)
 	var skill_word := tr_n("skill point", "skill points", int(hero.skillPoints))
 	_panel_body.add_child(UI.label(tr("%d %s to spend") % [int(hero.skillPoints), skill_word], UI.SMALL_SIZE, UI.MUTED))
 	_paged("hero skills", data.branches.keys(), 1, func(branch: String) -> void:
@@ -148,6 +149,35 @@ func _hero_skills(hero: Dictionary) -> void:
 				learn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 				row.add_child(learn)
 			_panel_body.add_child(card))
+
+
+## The hero's apotheosis (data/heroes.json legends): the legend it became,
+## or at the highest level the three to choose from, once.
+func _hero_legend(hero: Dictionary) -> void:
+	var legends: Dictionary = Game.data.heroes.get("legends", {})
+	var chosen: Variant = hero.get("legend")
+	if chosen != null and legends.has(chosen):
+		var def: Dictionary = legends[chosen]
+		_panel_body.add_child(UI.with_info(UI.label(tr("A legend: %s") % tr(def.name), UI.HEADING_SIZE, UI.ACCENT), tr(def.description)))
+		_panel_body.add_child(UI.label(HeroText.effects(def.effects), UI.SMALL_SIZE, UI.GOOD))
+		return
+	if int(hero.level) < int(Game.data.heroes.maxLevel):
+		return
+	_panel_body.add_child(UI.with_info(UI.label(tr("Become a legend"), UI.HEADING_SIZE, UI.ACCENT), tr("At the highest level the hero becomes one of the legends of the old songs, once and for good.")))
+	for legend in legends:
+		var def: Dictionary = legends[legend]
+		var card := UI.card(10)
+		var row := UI.hbox()
+		card.add_child(row)
+		var info := UI.vbox(2)
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.add_child(UI.label(tr(def.name)))
+		info.add_child(UI.label(tr(def.description), UI.SMALL_SIZE, UI.MUTED))
+		row.add_child(info)
+		var pick := UI.primary(tr("Choose"), func() -> void: _hero_action("legend", {"legend": legend}))
+		pick.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(pick)
+		_panel_body.add_child(card)
 
 
 ## What the hero wears, and what it carries to wear.

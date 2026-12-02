@@ -10,7 +10,7 @@ import { scheduleEvent, type SchedulerDeps } from '../scheduler/events.js';
 import type { HeroPayload } from '../scheduler/heroes.js';
 import { startQuest, cancelQuest } from '../scheduler/quests.js';
 import { withWorld } from '../scheduler/world.js';
-import { equip, heroFactor, learnSkill, unequip } from '../sim/heroes.js';
+import { becomeLegend, equip, heroFactor, learnSkill, unequip } from '../sim/heroes.js';
 import { hex } from '../sim/hex.js';
 import { roadRoute } from '../sim/logistics.js';
 
@@ -66,7 +66,7 @@ export async function moveHeroCommand(
     if (!from) throw new RuleError(`${hero.name} has no village to leave from`);
     if (from.state.besieged) throw new RuleError(`${hero.name} won't leave ${from.name} in the middle of a battle`);
     const terrain = await loadLand(client, world.id);
-    const path = roadRoute(deps.data, terrain, hex(from.q, from.r), hex(destination.q, destination.r), deps.data.heroes.speed * heroFactor(deps.data, hero.kind, 'heroSpeed'), world.speed);
+    const path = roadRoute(deps.data, terrain, hex(from.q, from.r), hex(destination.q, destination.r), deps.data.heroes.speed * heroFactor(deps.data, hero.kind, 'heroSpeed', hero.legend), world.speed);
     const arrivesAt = new Date(input.now.getTime() + path.at(-1)!.atMs);
     const payload: HeroPayload = { accountId: input.accountId };
     await scheduleEvent(client, world.id, arrivesAt, 'hero_arrive', payload);
@@ -76,6 +76,11 @@ export async function moveHeroCommand(
 
 export async function learnSkillCommand(db: Db, deps: SchedulerDeps, input: HeroCommandInput & { skill: string }): Promise<Hero> {
   return heroCommand(db, deps, input, async ({ hero }) => ({ ...hero, ...learnSkill(deps.data, hero, input.skill) }));
+}
+
+// The hero's apotheosis: at the highest level it becomes a legend.
+export async function becomeLegendCommand(db: Db, deps: SchedulerDeps, input: HeroCommandInput & { legend: string }): Promise<Hero> {
+  return heroCommand(db, deps, input, async ({ hero }) => ({ ...hero, ...becomeLegend(deps.data, hero, input.legend) }));
 }
 
 export async function equipCommand(db: Db, deps: SchedulerDeps, input: HeroCommandInput & { item: string }): Promise<Hero> {

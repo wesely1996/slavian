@@ -458,6 +458,8 @@ export function heroView(data: GameData, hero: Hero, offers: readonly (QuestOffe
     xpToNext: hero.level >= data.heroes.maxLevel ? null : xpToNext(data, hero.level),
     skillPoints: hero.skillPoints,
     skills: hero.skills,
+    // The legend it became at the highest level (heroes.json legends; null: none).
+    legend: hero.legend ?? null,
     gear: hero.gear,
     inventory: hero.inventory,
     // What it adds to the village it stands in.

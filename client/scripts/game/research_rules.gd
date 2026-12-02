@@ -56,7 +56,7 @@ static func progress(research: Array, account_id: int) -> Dictionary:
 
 
 ## Why the tech can't be started ("" when it can).
-static func problem(data: Dictionary, tech: String, academy_level: int, done: Dictionary, researching: bool, scrolls: Dictionary = {}) -> String:
+static func problem(data: Dictionary, tech: String, academy_level: int, done: Dictionary, researching: bool, scrolls: Dictionary = {}, bridge_stages := 0) -> String:
 	var def: Dictionary = data.research.techs.get(tech, {})
 	if def.is_empty():
 		return UI.t("Unknown tech.")
@@ -69,6 +69,8 @@ static func problem(data: Dictionary, tech: String, academy_level: int, done: Di
 		return UI.t("Needs the %s scroll.") % UI.t(data.lore.scrolls.get(scroll, {}).get("name", scroll))
 	if academy_level < int(def.academyLevel):
 		return UI.t("Needs an Academy of level %d.") % int(def.academyLevel)
+	if def.get("bridgeStages") != null and bridge_stages < int(def.bridgeStages):
+		return UI.t("Opens once %d stages of the bridge stand.") % int(def.bridgeStages)
 	var missing := PackedStringArray()
 	for required in def.requires:
 		if not done.has(required):

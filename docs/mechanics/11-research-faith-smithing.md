@@ -84,8 +84,22 @@ tech helps every member's villages.
 | Dazhbog's Harvest | Faith | 5 | Mokosh's Blessing | +5% of everything |
 | Svarog's Living Flame (3 Embers) | Faith | 5 | Svarog's Forge, Dazhbog's Harvest | Build and train 15% faster, troops eat 10% less |
 
+#### Capstones
+
+The last tech of each branch. Each needs an Academy of level 5, the tech
+before it, **1 Svarog's Ember**, and opens only once **4 stages of the
+Kalinov Bridge** stand ([page 14](14-bridge-and-endgame.md)).
+
+| Tech | Branch | Needs | Effect |
+|---|---|---|---|
+| Rod's Bounty | Economy | Masters' Lodge | +15% of everything, +25% storage |
+| Perun's Wrath | Military | Veteran Drill | +15% attack |
+| Mokosh's Weave | Fortification | Kolovrat Wards | +10% defense, +15% at home, hordes carry off 25% less |
+| Veles' Paths | Scouting | Firebird Couriers | Caravans and scouts 30% faster, heroes 25% faster, scouts +20 points survival |
+| The Light of Prav | Faith | Svarog's Living Flame | Train 20% faster, troops eat 15% less, wounded heroes heal 30% faster |
+
 Studies last 20 minutes (Academy-1 techs) up to 4 hours (Svarog's Living
-Flame) of game time.
+Flame and the capstones) of game time.
 
 ## Lore scrolls
 

@@ -37,6 +37,7 @@ interface HeroRow {
   skills: Record<string, number>;
   gear: Partial<Record<HeroSlot, string>>;
   inventory: string[];
+  legend: string | null;
   path: PathStep[] | null;
   departs_at: Date | null;
   arrives_at: Date | null;
@@ -63,6 +64,7 @@ function fromRow(row: HeroRow): Hero {
     skills: row.skills,
     gear: row.gear,
     inventory: row.inventory,
+    legend: row.legend ?? null,
     path: row.path,
     departsAt: row.departs_at,
     arrivesAt: row.arrives_at,
@@ -149,7 +151,7 @@ export async function saveHero(client: DbClient, hero: Hero): Promise<void> {
   await client.query(
     `UPDATE heroes SET name = $3, status = $4, village_id = $5, level = $6, xp = $7, skill_points = $8, skills = $9,
        gear = $10, inventory = $11, path = $12, departs_at = $13, arrives_at = $14, wounded_until = $15, army_id = $16,
-       quest = $17, quests_done = $18
+       quest = $17, quests_done = $18, legend = $19
      WHERE world_id = $1 AND account_id = $2`,
     [
       hero.worldId,
@@ -170,6 +172,7 @@ export async function saveHero(client: DbClient, hero: Hero): Promise<void> {
       hero.armyId,
       hero.quest ? JSON.stringify(hero.quest) : null,
       JSON.stringify(hero.questsDone),
+      hero.legend ?? null,
     ],
   );
 }

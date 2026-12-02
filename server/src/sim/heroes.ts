@@ -20,6 +20,8 @@ export interface HeroState {
   readonly skills: Readonly<Record<string, number>>;
   readonly gear: Readonly<Partial<Record<HeroSlot, string>>>;
   readonly inventory: readonly string[];
+  // The legend it became at the highest level (heroes.json legends).
+  readonly legend?: string | null;
 }
 
 export function newHero(data: GameData, kind: string): HeroState {
@@ -41,10 +43,11 @@ export function rosterBonuses(data: GameData, kind: string | null): Record<strin
   return [def.effects, ...def.traits.map((t) => t.effects)].reduce<Record<string, number>>((sum, effects) => combine(sum, effects), {});
 }
 
-// 1 + a hero-only effect of the roster hero (heroSpeed, heroXp, woundTime),
-// never below a tenth.
-export function heroFactor(data: GameData, kind: string | null, key: 'heroSpeed' | 'heroXp' | 'woundTime'): number {
-  return Math.max(0.1, 1 + (rosterBonuses(data, kind)[key] ?? 0));
+// 1 + a hero-only effect of the roster hero (heroSpeed, heroXp, woundTime)
+// and of the legend it became, never below a tenth.
+export function heroFactor(data: GameData, kind: string | null, key: 'heroSpeed' | 'heroXp' | 'woundTime', legend: string | null = null): number {
+  const legendary = legend ? (data.heroes.legends[legend]?.effects[key] ?? 0) : 0;
+  return Math.max(0.1, 1 + (rosterBonuses(data, kind)[key] ?? 0) + legendary);
 }
 
 // XP needed to go from `level` to the next.
@@ -101,7 +104,18 @@ export function heroBonuses(data: GameData, hero: HeroState): Record<string, num
   const worn = new Set(Object.values(hero.gear));
   for (const item of worn) add(data.heroes.items[item]?.effects ?? {});
   for (const set of Object.values(data.heroes.sets)) if (set.items.every((item) => worn.has(item))) add(set.effects);
+  if (hero.legend) add(data.heroes.legends[hero.legend]?.effects ?? {});
   return bonuses;
+}
+
+// The hero's apotheosis: at the highest level it becomes one of the
+// legends, once and for good.
+export function becomeLegend(data: GameData, hero: HeroState, legend: string): HeroState {
+  const def = data.heroes.legends[legend];
+  if (!def) throw new RuleError(`Unknown legend "${legend}"`);
+  if (hero.legend) throw new RuleError(`${hero.name} is already a legend`);
+  if (hero.level < data.heroes.maxLevel) throw new RuleError(`A hero becomes a legend at level ${data.heroes.maxLevel}`);
+  return { ...hero, legend };
 }
 
 export function combine(a: Bonuses, b: Bonuses): Record<string, number> {
@@ -122,6 +136,6 @@ export function rollDrop(data: GameData, hero: HeroState, seed: number, battleId
 
 // How long a wound keeps the hero down; a Hero's Hall (of `hallLevel`) in
 // the village it lies in shortens it.
-export function woundMs(data: GameData, worldSpeed: number, kind: string | null = null, hallLevel = 0): number {
-  return Math.round((data.heroes.woundHours * 3_600_000 * heroFactor(data, kind, 'woundTime') * hallRecovery(data, hallLevel)) / worldSpeed);
+export function woundMs(data: GameData, worldSpeed: number, kind: string | null = null, hallLevel = 0, legend: string | null = null): number {
+  return Math.round((data.heroes.woundHours * 3_600_000 * heroFactor(data, kind, 'woundTime', legend) * hallRecovery(data, hallLevel)) / worldSpeed);
 }
