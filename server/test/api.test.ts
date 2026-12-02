@@ -1375,6 +1375,12 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
       `UPDATE waves SET target_village_id = $2, composition = '{"grey_wolf": 60}', arrives_at = GREATEST(arrives_at, $3) WHERE id = $1 RETURNING arrives_at`,
       [second.id, a.id, now],
     );
+    // (Its road, drawn by the world's seed, may cross the post: here it
+    // marches past it, to Vid's village.)
+    await db.query(
+      "UPDATE scheduled_events SET status = 'done' WHERE world_id = $1 AND type = 'field_intercept' AND status = 'pending' AND payload @> $2::jsonb",
+      [worldId, JSON.stringify({ waveId: second.id })],
+    );
     now = new Date(next[0]!.arrives_at);
     await tick(db, now, scheduler);
     w = await world();
