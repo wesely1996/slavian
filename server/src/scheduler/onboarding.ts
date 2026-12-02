@@ -1,7 +1,8 @@
-// The getting-started chain (data/onboarding.json): the first time a player
-// does each step it is marked done, and its reward waits on the quest card
-// until they claim it. It goes to their first village, and claiming the last
-// one brings the chain's own reward too.
+// The getting-started chains (data/onboarding.json, sim/onboarding.ts): the
+// first time a player does each step it is marked done, and its reward waits
+// on the quest card until they claim it (once its chain is open). It goes
+// to their first village, and claiming a chain's last one brings the
+// chain's own reward too, and opens the next.
 import type { GameData, OnboardingStep } from '../data/index.js';
 import { ForbiddenError, RuleError } from '../errors.js';
 import { notifyWorld } from '../db/notify.js';
@@ -11,6 +12,7 @@ import { listMembers, markClaimed, markOnboarding, type World } from '../db/worl
 import { mapResources, settle, type Resources } from '../sim/resources.js';
 import { grantBuilding } from '../sim/village.js';
 import { tell } from './notices.js';
+import { findStep, openChain } from '../sim/onboarding.js';
 
 export async function onboardingStep(
   client: DbClient,
@@ -21,8 +23,12 @@ export async function onboardingStep(
   at: Date,
 ): Promise<void> {
   if (accountId === null || world.status !== 'running') return;
-  const def = data.onboarding.steps.find((s) => s.id === step);
-  if (!def || !(await markOnboarding(client, world.id, accountId, step, at))) return;
+  const found = findStep(data, step);
+  if (!found || !(await markOnboarding(client, world.id, accountId, step, at))) return;
+  const def = found.def;
+  // A step of a later chain waits quietly until its chain opens.
+  const member = (await listMembers(client, world.id)).find((m) => m.accountId === accountId);
+  if (member && openChain(data, member.onboardingClaimed)?.id !== found.chain.id) return;
   await tell(client, world, accountId, {
     kind: 'onboarding',
     tier: 'digest',
@@ -44,16 +50,19 @@ export async function reward(client: DbClient, world: World, accountId: number, 
   return home.id;
 }
 
-// Skips the chain: every step and the finale count as done and claimed, and
-// what was not yet claimed comes now, a share of it (data/onboarding.json
-// `skip`), with a building raised in the player's first village to hold it.
+// Skips the open chain: its every step and its finale count as done and
+// claimed, and what was not yet claimed comes now, a share of it
+// (data/onboarding.json `skip`), with a building raised in the player's
+// first village to hold it.
 export async function skipOnboarding(client: DbClient, data: GameData, world: World, accountId: number, at: Date): Promise<{ villageId: number | null; reward: Resources; building: string | null }> {
   const member = (await listMembers(client, world.id)).find((m) => m.accountId === accountId);
   if (!member) throw new ForbiddenError('You are not in this world');
+  const chain = openChain(data, member.onboardingClaimed);
+  if (!chain) throw new RuleError('There is nothing left of the tutorial to skip');
   const sum = mapResources(() => 0);
   let any = false;
-  for (const def of [...data.onboarding.steps.map((s) => ({ id: s.id as string, reward: s.reward })), { id: 'finale', reward: data.onboarding.finale.reward }]) {
-    if (def.id !== 'finale') await markOnboarding(client, world.id, accountId, def.id, at);
+  for (const def of [...chain.steps.map((s) => ({ id: s.id as string, reward: s.reward, step: true })), { id: chain.finaleKey, reward: chain.finale.reward, step: false }]) {
+    if (def.step) await markOnboarding(client, world.id, accountId, def.id, at);
     if (!(await markClaimed(client, world.id, accountId, def.id, at))) continue;
     any = true;
     for (const kind of Object.keys(sum) as (keyof Resources)[]) sum[kind] += def.reward[kind];
@@ -75,19 +84,24 @@ export async function skipOnboarding(client: DbClient, data: GameData, world: Wo
   return { villageId, reward: amounts, building };
 }
 
-// Claims a done step's reward; with the last one, the chain's own reward too.
+// Claims a done step's reward (its chain open); with the chain's last one,
+// the chain's own reward too.
 export async function claimOnboarding(client: DbClient, data: GameData, world: World, accountId: number, step: string, at: Date): Promise<{ villageId: number | null; finale: boolean }> {
   const member = (await listMembers(client, world.id)).find((m) => m.accountId === accountId);
   if (!member) throw new ForbiddenError('You are not in this world');
-  const def = data.onboarding.steps.find((s) => s.id === step);
-  if (!def) throw new RuleError(`Unknown step "${step}"`);
+  const found = findStep(data, step);
+  if (!found) throw new RuleError(`Unknown step "${step}"`);
+  const { def, chain } = found;
+  if (openChain(data, member.onboardingClaimed)?.id !== chain.id && !member.onboardingClaimed[chain.finaleKey]) {
+    throw new RuleError('Finish the quests before it first');
+  }
   if (!member.onboarding[step]) throw new RuleError(`"${def.title}" is not done yet`);
   if (!(await markClaimed(client, world.id, accountId, step, at))) throw new RuleError('That reward is already claimed');
   const villageId = await reward(client, world, accountId, def.reward, at);
   const claimed = new Set([...Object.keys(member.onboardingClaimed), step]);
   let finale = false;
-  if (data.onboarding.steps.every((s) => claimed.has(s.id)) && (await markClaimed(client, world.id, accountId, 'finale', at))) {
-    await reward(client, world, accountId, data.onboarding.finale.reward, at);
+  if (chain.steps.every((s) => claimed.has(s.id)) && (await markClaimed(client, world.id, accountId, chain.finaleKey, at))) {
+    await reward(client, world, accountId, chain.finale.reward, at);
     finale = true;
   }
   await notifyWorld(client, { worldId: world.id, type: 'world' });

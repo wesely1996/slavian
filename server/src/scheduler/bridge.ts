@@ -1,3 +1,4 @@
+import { onboardingStep } from './onboarding.js';
 import { achieveAll } from './achievements.js';
 import { reward } from './onboarding.js';
 import { refreshBonuses } from './research.js';
@@ -98,6 +99,7 @@ export async function donateCommand(
     await saveVault(client, { ...vault, amounts: withdraw(vault.amounts, result.taken).amounts });
     if (result.embers > 0 && !(await spendEmbers(client, world.id, input.accountId, result.embers))) throw new RuleError("Not enough Svarog's Ember");
     await notifyWorld(client, { worldId: world.id, type: 'caravans' });
+    await onboardingStep(client, deps.data, world, input.accountId, 'bridge', input.now);
     return settleBridge(client, deps.data, world, result.bridge, input.now);
   });
 }

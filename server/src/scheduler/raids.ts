@@ -4,6 +4,7 @@
 // siege of the front's stronghold. Battles won bring loot (as much as it
 // can carry), the North's rare finds, and the front's hatred; a raid beaten,
 // or done, comes home with what it carries.
+import { onboardingStep } from './onboarding.js';
 import { seasonAt, seasonDefense } from '../sim/seasons.js';
 import { achieve } from './achievements.js';
 import { bridgeQuest } from './bridge.js';
@@ -427,6 +428,7 @@ export const raidHandlers: HandlerRegistry = {
     if (general && !result.fallen.includes('general')) await generalAfterBattle(client, data, world, general, { kills, won: result.won, at });
     const finds: string[] = [];
     if (result.won) {
+      await onboardingStep(client, data, world, army.ownerAccountId, 'raid', at);
       await angerFront(client, data, world, front, data.raids.hatred.perBattle + (stage.stronghold ? data.raids.hatred.stronghold : 0), at);
       // The North's stronghold sacked at the full depth: the Eye of Veles (a bridge quest).
       if (front === 'north' && stage.stronghold && raid.depth === data.raids.maxDepth) await bridgeQuest(client, data, world, 'artifact', at);

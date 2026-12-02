@@ -1,3 +1,4 @@
+import { onboardingStep } from './onboarding.js';
 import { mercyBonuses } from '../sim/mercy.js';
 import { notorietyBonuses } from '../sim/notoriety.js';
 import { allUnlocks, ELITE_KEY } from '../sim/unlocks.js';
@@ -122,6 +123,12 @@ export const researchHandlers: HandlerRegistry = {
     const members = (await listMembers(client, world.id)).map((m) => m.accountId);
     await refreshBonuses(client, data, world, members, event.dueAt);
     await notifyWorld(client, { worldId: world.id, type: 'research' });
+    // The group's quests: a fortification, Timber Framing.
+    const def = data.research.techs[tech];
+    for (const member of members) {
+      if (def?.branch === 'fortification') await onboardingStep(client, data, world, member, 'fortify', event.dueAt);
+      if (def?.effects.buildLevelCap) await onboardingStep(client, data, world, member, 'unlock', event.dueAt);
+    }
     for (const member of members) {
       await tell(client, world, member, {
         kind: 'research_done',

@@ -1,3 +1,4 @@
+import { onboardingStep } from './onboarding.js';
 import { z } from 'zod';
 import { notifyWorld } from '../db/notify.js';
 import { loadVillage, saveVillageState } from '../db/villages.js';
@@ -69,6 +70,8 @@ export const handlers: HandlerRegistry = {
     }
     const state = completeBuild(data, village.state, plot, payload.targetLevel, event.dueAt, world.speed);
     await saveVillageState(client, village.id, state);
+    // Walls raised: a step of the "Hold the line" quests.
+    if (data.buildings.buildings[payload.building]?.kind === 'wall') await onboardingStep(client, data, world, village.ownerAccountId, 'walls', event.dueAt);
     // A Shrine's new level: its god's blessing grows in all the owner's villages.
     if (data.buildings.buildings[payload.building]?.deities && village.ownerAccountId !== null) {
       await refreshBonuses(client, data, world, [village.ownerAccountId], event.dueAt);

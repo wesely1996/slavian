@@ -1129,26 +1129,34 @@ const clansFileSchema = z.object({
 });
 export type ClansData = z.infer<typeof clansFileSchema>;
 
-export const ONBOARDING_STEPS = ['build', 'train', 'outpost', 'scout', 'camp', 'gift'] as const;
+export const ONBOARDING_STEPS = [
+  'build', 'train', 'outpost', 'scout', 'camp', 'gift',
+  // Hold the line (chains[0]).
+  'walls', 'scout_horde', 'defend', 'hold', 'fortify',
+  // Grow the realm (chains[1]).
+  'second_village', 'unlock', 'raid', 'bridge', 'forge',
+] as const;
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
+const onboardingStepSchema = z.object({
+  id: z.enum(ONBOARDING_STEPS),
+  title: z.string(),
+  hint: z.string(),
+  story: z.string(),
+  // What to tap, step by step, and what the quest card's Show me points at.
+  how: z.array(z.string()).min(1),
+  show: z.enum(['village', 'troops', 'outpost', 'threats', 'camp', 'caravans']),
+  reward: resourcesSchema,
+  // Its words in a solo world, where there are no teammates.
+  solo: z.object({ title: z.string(), hint: z.string(), story: z.string(), how: z.array(z.string()).min(1) }).optional(),
+});
+const onboardingFinaleSchema = z.object({ title: z.string(), story: z.string(), reward: resourcesSchema });
 const onboardingFileSchema = z.object({
   version: z.number().int(),
-  steps: z.array(
-    z.object({
-      id: z.enum(ONBOARDING_STEPS),
-      title: z.string(),
-      hint: z.string(),
-      story: z.string(),
-      // What to tap, step by step, and what the quest card's Show me points at.
-      how: z.array(z.string()).min(1),
-      show: z.enum(['village', 'troops', 'outpost', 'threats', 'camp', 'caravans']),
-      reward: resourcesSchema,
-      // Its words in a solo world, where there are no teammates.
-      solo: z.object({ title: z.string(), hint: z.string(), story: z.string(), how: z.array(z.string()).min(1) }).optional(),
-    }),
-  ),
+  steps: z.array(onboardingStepSchema),
   // The reward for claiming every step.
-  finale: z.object({ title: z.string(), story: z.string(), reward: resourcesSchema }),
+  finale: onboardingFinaleSchema,
+  // The chains after the first, in order: each opens once the one before is over.
+  chains: z.array(z.object({ id: z.string(), title: z.string(), steps: z.array(onboardingStepSchema), finale: onboardingFinaleSchema })).default([]),
   // Skipping the chain: this share of every unclaimed reward at once, and
   // this building raised on a free slot of the player's first village.
   skip: z.object({ share: z.number().min(0).max(1), building: z.string(), level: z.number().int().positive() }),
