@@ -82,13 +82,25 @@ carved wood, ink lettering from Russian book printing, and the embroidered
 towel (*rushnyk*) that hangs in every Slavic house.
 
 - **The map is the hero.** Chrome sits at the screen's edges, never floating
-  over it: a band of dark wood along the top (the world, the resources, the
-  next threat) and a sheet of flax for whatever is picked. In landscape the
-  sheet stands on the right and the map keeps the rest; in portrait it sits
-  below. The map camera centres on the part left uncovered.
-- **One ornament.** A strip of cross-stitch embroidery (`Rushnyk`: madder
-  lozenges and ink hooks on flax) runs under the top band, and nowhere else.
-  Everything around it stays plain.
+  over it: a band along the top (the world, the resources, the next threat)
+  and a sheet of parchment for whatever is picked. In landscape the sheet
+  stands on the right and the map keeps the rest; in portrait it sits below.
+  The map camera centres on the part left uncovered.
+- **The game screen, after the mock-up of December 2026:**
+  - **The top band** is parchment (`ParchmentBand`), aged along its edges,
+    over a gold rail with rivets and corner plates. The village's name, your
+    Embers and the season sit on a small **plaque** of plated walnut at its
+    left. The resources follow in ink: the stock, the rate a minute (green,
+    red when it falls) and how full the store is.
+  - **The next threat** rides a **madder ribbon** (`Ribbon`) with
+    swallowtail ends folded behind it and gold threads along its edges.
+  - **A gold rail** (`GoldRail`: walnut between two gold rails, with rivets)
+    runs under the band. The cross-stitch embroidery (`Rushnyk`) is now only
+    the loading bar's.
+  - **The bar along the bottom** is walnut with five places (Map, Village,
+    Army, Hero, More), each a **round medallion** (`NavMedallion`) with a
+    gold rim around its picture and its name under it; the place you are in
+    is lit in a gold frame.
 - **Wood with gold plating** (`PlatedWood`, asked for on review):
   - The dark wood is real walnut: `ui/wood`, a seamless grain texture that `tools/art/wood.py` makes with numpy.
   - It is plated in gold: rails along its edges with domed rivets, and chamfered plates at the corners.
@@ -113,10 +125,11 @@ towel (*rushnyk*) that hangs in every Slavic house.
 
   | Name | Hex | Job |
   |---|---|---|
-  | Wood | `#2b211b` | the top band; the background |
+  | Wood | `#2b211b` | the plaque, buttons, the bottom bar; the background |
   | Parchment | `#ece0c2`–`#d6c296` | sheets: torn, aged paper (`Parchment`, art `ui/parchment`) |
   | Ink | `#2a221c` | lettering; muted `#6b5f52` |
-  | Malachite | `#2f6e55` | ours, done, and the main action (`UI.primary`) |
+  | Malachite | `#2f6e55` | ours, done, a rising rate |
+  | Stone | `#76695a` | the main action of a sheet (`UI.primary`) |
   | Madder | `#a8322b` | hordes, danger, the open tab, the embroidery |
   | Wheat | `#9a7424` | resources, levels, leaders |
 
@@ -129,9 +142,12 @@ towel (*rushnyk*) that hangs in every Slavic house.
   `client/ui/fonts/` under the SIL Open Font License (the licence files sit
   beside them).
 - **Controls.**
-  - Buttons are flax-deep with an ink hairline; the main action of a sheet
-    is malachite with flax lettering.
-  - Tabs stay quiet until open, then take a madder underline.
+  - Buttons are plated walnut (a thin gold rim and small corner plates)
+    with flax lettering; the main action of a sheet is carved stone
+    (`UiTheme.STONE`) with flax lettering. Icon-only buttons stay bare, in
+    ink.
+  - Tabs stay quiet until open, then take a madder underline. Side tabs
+    are framed squares; the open one is lit in wheat under a madder frame.
   - Fields are a lighter page with a malachite caret.
   - Keyboard focus shows a malachite ring.
   - Buttons on the wood (`WoodButton`, `WoodIconButton`) have flax

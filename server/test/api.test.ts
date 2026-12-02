@@ -1375,6 +1375,12 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
       `UPDATE waves SET target_village_id = $2, composition = '{"grey_wolf": 60}', arrives_at = GREATEST(arrives_at, $3) WHERE id = $1 RETURNING arrives_at`,
       [second.id, a.id, now],
     );
+    // (Its road, drawn by the world's seed, may cross the post: here it
+    // marches past it, to Vid's village.)
+    await db.query(
+      "UPDATE scheduled_events SET status = 'done' WHERE world_id = $1 AND type = 'field_intercept' AND status = 'pending' AND payload @> $2::jsonb",
+      [worldId, JSON.stringify({ waveId: second.id })],
+    );
     now = new Date(next[0]!.arrives_at);
     await tick(db, now, scheduler);
     w = await world();
@@ -2306,9 +2312,13 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
       expect(battle.attackerInitial[front.engine!]).toBeGreaterThanOrEqual(battle.setup.siege.count);
       now = new Date(battle.setup.siege.readyAt);
     }
-    for (let round = 0; round < 12; round++) {
+    // Volleys shot while engines are built don't count against the battle's
+    // length (battle.json maxRounds), so how long it lasts depends on the
+    // front and the map the world's seed drew: round on until it is over.
+    for (let round = 0; round < 4 * scheduler.data.battle.maxRounds; round++) {
       now = new Date(now.getTime() + scheduler.data.battle.roundMinutes * 60_000);
       await tick(db, now, scheduler);
+      if ((await db.query('SELECT status FROM battles WHERE id = $1', [battle.id])).rows[0].status !== 'ongoing') break;
     }
     world = (await call('GET', `/v1/worlds/${worldId}`, zora.token)).body;
     const fought = world.battles[0];

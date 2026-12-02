@@ -421,7 +421,7 @@ func _process(delta: float) -> void:
 			# (Only when it turns: an override set again lays the label out again.)
 			if _rate_negative.get(kind) != (rate < 0):
 				_rate_negative[kind] = rate < 0
-				_rate_labels[kind].add_theme_color_override("font_color", NEGATIVE if rate < 0 else UI.MUTED)
+				_rate_labels[kind].add_theme_color_override("font_color", NEGATIVE if rate < 0 else UI.GOOD)
 		_fit_resources()
 	_threat_button.text = _threat_summary()
 	# Nothing threatening: no line at all.
@@ -478,8 +478,8 @@ func _build_ui() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(root)
 
-	# The top band of wood: the world and its buttons, the resources, the
-	# next threat.
+	# The top band of parchment: the village on its wood plaque, the
+	# resources, the messages, the next threat on its ribbon.
 	var top := UI.wood(14)
 	top.add_theme_stylebox_override("panel", _top_style())
 	_top = top
@@ -498,7 +498,7 @@ func _build_ui() -> void:
 	bar.add_child(_resources)
 	_stores_button = UI.button("", _next_village)
 	_stores_button.theme_type_variation = "WoodIconButton"
-	_stores_button.add_theme_font_size_override("font_size", 18)
+	_stores_button.add_theme_font_size_override("font_size", 17)
 	_stores_button.custom_minimum_size = Vector2(104, 0)
 	_stores_button.clip_text = true
 	_stores_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -524,7 +524,17 @@ func _build_ui() -> void:
 	_season_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_season_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	whose.add_child(_season_label)
-	_resources.add_child(whose)
+	# On a plaque of walnut with gold corners.
+	var plaque := PanelContainer.new()
+	var plaque_style := PlatedWood.new(6)
+	plaque_style.rails = [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]
+	plaque_style.rail_width = 2.0
+	plaque_style.rivet_every = 0.0
+	plaque_style.plate_size = 14.0
+	plaque.add_theme_stylebox_override("panel", plaque_style)
+	plaque.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	plaque.add_child(whose)
+	_resources.add_child(plaque)
 	for kind in Ledger.KINDS:
 		var cell := UI.hbox(8)
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -532,17 +542,15 @@ func _build_ui() -> void:
 		var numbers := UI.vbox(0)
 		var stock := UI.hbox(2)
 		var label := UI.label("", 26)
-		label.theme_type_variation = "OnWoodStrong"
+		label.theme_type_variation = "Strong"
 		label.autowrap_mode = TextServer.AUTOWRAP_OFF
 		stock.add_child(label)
-		var most := UI.label("", 16)
-		most.theme_type_variation = "OnWoodMuted"
+		var most := UI.label("", 16, UI.MUTED)
 		most.autowrap_mode = TextServer.AUTOWRAP_OFF
 		most.size_flags_vertical = Control.SIZE_SHRINK_END
 		stock.add_child(most)
 		numbers.add_child(stock)
-		var rate := UI.label("", 18)
-		rate.theme_type_variation = "OnWoodMuted"
+		var rate := UI.label("", 18, UI.GOOD)
 		rate.autowrap_mode = TextServer.AUTOWRAP_OFF
 		# Never wider than the screen: in the last resort the rate trims.
 		rate.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -552,10 +560,10 @@ func _build_ui() -> void:
 		full.custom_minimum_size = Vector2(70, 5)
 		full.max_value = 1.0
 		full.step = 0.0
-		# The theme's ink groove vanishes on the wood: a darker one here.
+		# An ink groove on the parchment.
 		var groove := StyleBoxFlat.new()
-		groove.bg_color = Color(0, 0, 0, 0.45)
-		groove.border_color = Color(UiTheme.ON_WOOD, 0.35)
+		groove.bg_color = Color(UiTheme.INK, 0.18)
+		groove.border_color = Color(UiTheme.INK, 0.35)
 		groove.set_border_width_all(1)
 		groove.set_corner_radius_all(3)
 		full.add_theme_stylebox_override("background", groove)
@@ -576,33 +584,26 @@ func _build_ui() -> void:
 	# Notices and the group chat share one button: it opens whichever has
 	# something new (the chat first), and the sheet switches between them.
 	_inbox_button = UI.button("", _show_messages, "icon/inbox")
-	_inbox_button.theme_type_variation = "WoodIconButton"
+	_inbox_button.theme_type_variation = "IconButton"
 	_inbox_button.tooltip_text = tr("Inbox") if Game.is_solo() else tr("Inbox and chat")
 	bar.add_child(_inbox_button)
-	# The next threat: madder on the wood, opens the threats sheet.
+	# The next threat: on a madder ribbon, opens the threats sheet.
 	_threat_button = UI.button("", _show_threats, "icon/threat")
-	_threat_button.custom_minimum_size.y = 56
+	_threat_button.custom_minimum_size.y = 58
 	_threat_button.add_theme_font_size_override("font_size", UI.SMALL_SIZE + 2)
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		_threat_button.add_theme_color_override(state, UiTheme.ON_WOOD)
 	for state in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color"]:
-		_threat_button.add_theme_color_override(state, Color("#e58a7d"))
-	for state in ["normal", "hover", "pressed", "hover_pressed"]:
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color(UiTheme.MADDER, 0.12 if state == "normal" else 0.3)
-		style.border_color = UiTheme.MADDER
-		style.border_width_left = 5
-		style.set_corner_radius_all(2)
-		style.content_margin_left = 16
-		style.content_margin_right = 12
-		_threat_button.add_theme_stylebox_override(state, style)
+		_threat_button.add_theme_color_override(state, Color("#f0c869"))
+	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		_threat_button.add_theme_stylebox_override(state, Ribbon.new(0.0 if state in ["normal", "focus"] else (0.08 if state == "hover" else -0.1)))
 	_threat_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_threat_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	top_rows.add_child(_threat_button)
-	_status = UI.label("", UI.SMALL_SIZE, Color("#e58a7d"))
+	_status = UI.label("", UI.SMALL_SIZE, UiTheme.MADDER)
 	top_rows.add_child(_status)
 	_on_live_connection(Live.connected)
-	root.add_child(Rushnyk.new())
+	root.add_child(GoldRail.new())
 
 	# Under the band: the map (or the village, or a battle), and the sheet
 	# for what is picked, on the right in landscape and below in portrait.
@@ -706,14 +707,10 @@ func _build_nav() -> void:
 	_nav.add_child(row)
 	for place in [["map", tr("Map"), "icon/map"], ["village", tr("Village"), "icon/village"], ["army", tr("Army"), "icon/troops"], ["hero", tr("Hero"), "icon/profile"], ["more", tr("More"), "icon/settings"]]:
 		var key := String(place[0])
-		var b := UI.button(String(place[1]), _go.bind(key), String(place[2]))
-		b.theme_type_variation = "NavButton"
+		var b := NavMedallion.new(String(place[1]), String(place[2]))
+		b.pressed.connect(_go.bind(key))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		b.expand_icon = true
-		b.custom_minimum_size.y = 92
-		b.clip_text = true
+		b.custom_minimum_size.y = 112
 		row.add_child(b)
 		_nav_buttons[key] = b
 	_root.add_child(_nav)
@@ -972,7 +969,7 @@ func _next_village() -> void:
 
 ## The wood band, with room at the top for a phone's status bar.
 func _top_style() -> StyleBox:
-	var style := UiTheme.wood_style(14)
+	var style := ParchmentBand.new(14)
 	style.content_margin_top = 26
 	style.content_margin_left = 18
 	style.content_margin_right = 18
