@@ -123,8 +123,9 @@ describe.skipIf(!TEST_DATABASE_URL)('sieges at edge walls (postgres)', () => {
     await db.query(`UPDATE villages SET garrison = '{}' WHERE id = $1`, [w.village.id]);
     await db.query(
       `INSERT INTO armies (world_id, owner_account_id, home_village_id, status, orders, target_q, target_r, units, path, departs_at, arrives_at)
-       VALUES ($1, $2, $3, 'stationed', 'hold', $4, $5, '{"spearman": 30}', '[]', $6, $6)`,
-      [w.worldId, w.owner, w.village.id, w.behind.q, w.behind.r, now],
+       VALUES ($1, $2, $3, 'stationed', 'hold', $4, $5, '{"spearman": 30}', $6, $7, $7)`,
+      // Its road out from home (the way it comes back).
+      [w.worldId, w.owner, w.village.id, w.behind.q, w.behind.r, JSON.stringify([{ q: w.village.q, r: w.village.r, atMs: 0 }, { q: w.behind.q, r: w.behind.r, atMs: 3_600_000 }]), now],
     );
     now = w.wallAt;
     await tick(db, now, scheduler);

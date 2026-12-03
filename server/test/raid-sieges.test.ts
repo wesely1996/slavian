@@ -98,8 +98,9 @@ describe.skipIf(!TEST_DATABASE_URL)('sieges on a raid road (postgres)', () => {
     // The raid, on its road at the edge.
     const { rows } = await db.query<{ id: number }>(
       `INSERT INTO armies (world_id, owner_account_id, home_village_id, status, orders, target_q, target_r, units, path, departs_at, arrives_at)
-       VALUES ($1, $2, $3, 'stationed', 'raid', $4, $5, $6, '[]', $7, $7) RETURNING id`,
-      [worldId, started.members[0].accountId, village.id, from.q, from.r, JSON.stringify(units), now],
+       VALUES ($1, $2, $3, 'stationed', 'raid', $4, $5, $6, $7, $8, $8) RETURNING id`,
+      // Its road out to the edge (the way it comes home).
+      [worldId, started.members[0].accountId, village.id, from.q, from.r, JSON.stringify(units), JSON.stringify([{ q: village.q, r: village.r, atMs: 0 }, { q: from.q, r: from.r, atMs: 3_600_000 }]), now],
     );
     const armyId = rows[0]!.id;
     await inTransaction(db, async (c) => {
@@ -128,10 +129,11 @@ describe.skipIf(!TEST_DATABASE_URL)('sieges on a raid road (postgres)', () => {
   });
 
   it('goes home beaten when the garrison holds', async () => {
-    const r = await raidAtTheWalls('Beaten', { axe_levy: 1 });
+    // Too few to win, enough that some come home.
+    const r = await raidAtTheWalls('Beaten', { axe_levy: 25 });
     const army = await inTransaction(db, (c) => loadArmy(c, r.armyId));
-    // Beaten: home with what is left (or nothing left).
-    expect(['returning', 'done']).toContain(army.status);
+    // Beaten: home with what is left, by the road it came.
+    expect(army.status).toBe('returning');
     const [seat] = await inTransaction(db, (c) => listEnemySettlements(c, r.worldId));
     expect(seat!.sackedUntil).toBeNull();
     expect((await inTransaction(db, (c) => edgeWallAt(c, r.worldId, r.from, r.into, 0)))?.tier).toBe(2);
