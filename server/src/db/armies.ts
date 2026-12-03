@@ -76,6 +76,8 @@ export interface RaidBattleEntry {
   stage: number;
   name: string;
   stronghold: boolean;
+  // A siege at the enemy's walls on its road (scheduler/raids.ts raid_wall).
+  siege?: boolean;
   won: boolean;
   battleId: number;
   kills: number;

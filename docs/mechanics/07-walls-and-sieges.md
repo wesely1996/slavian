@@ -170,7 +170,8 @@ village builds them out in the land, and raises each one tier by tier.
   down. If that is quicker than the way round, the horde marches up to the
   wall, spends those hours, and the wall is **gone** once it is through. The
   owner hears of it. A wall finished across a marching horde's road makes it
-  plan its road again from the hex it is heading for.
+  plan its road again from the hex it is heading for. With defenders behind
+  the wall, it is a siege instead ([below](#sieges-at-the-edge-walls)).
 - **Tearing your own down.** The owner can tear a wall down at any time.
   Nothing comes back.
 - **A gatehouse on a fort's hex** becomes that fort's outermost wall ring
@@ -179,6 +180,35 @@ village builds them out in the land, and raises each one tier by tier.
 The map draws each tier differently: sharpened stakes, timber posts on a
 stone footing, or crenellated stone. A gatehouse shows iron gates between
 two towers.
+
+### Sieges at the edge walls
+
+When a horde comes up to a wall (or a gatehouse) with someone standing
+behind it, it doesn't just tear it down: it lays **siege**. Who stands
+behind it is checked as the horde reaches the hex before the wall.
+
+- **Who makes it a siege:**
+  - an army holding the hex behind the wall
+    ([page 8](08-armies-and-field.md#field-battles));
+  - a manned fort there ([page 17](17-forts.md));
+  - a village there with troops at home or an army stationed in it, when the
+    village is the horde's target;
+  - the Holy City, always.
+- **With nobody behind it,** the horde tears the wall down as before.
+- **The wall is the outer wall line.** It fights like a village's walls of
+  the level its tier gives (the same as a fort's
+  [gatehouse ring](17-forts.md#the-gatehouse-ring)): level **3**, **6** or
+  **10** for tiers 1, 2 and 3. Its towers aren't there, but its walls
+  shelter the defenders and hold back climbers.
+- **Two wall lines.** A village with its own walls behind an edge wall has
+  **two lines**. The horde batters the edge wall down first, then the
+  village's walls. On a river edge with a wall on each bank, the wall on
+  the horde's bank comes first, then the other.
+- **Battered down,** an edge wall loses **1 tier** when the battle ends.
+  Breached at tier 1, it is gone. A wall the horde never broke still
+  stands.
+- **A fort's own gatehouse** is met once: a horde that came over it doesn't
+  batter it again as the fort's ring.
 
 ## The Holy City
 

@@ -1,12 +1,14 @@
 // Raids beyond the map's edge (data/raids.json): an army marches to the
 // edge on a front's side, fights `depth` field battles in the enemy's lands
 // and then besieges the front's stronghold, carrying home what it takes.
+import { gateRingLevel, wallBreakHours } from './edgeWalls.js';
+import { bandLand } from './enemyForces.js';
 import type { GameData, Stance, TerrainId } from '../data/index.js';
 import { linesFor, linesLog, type LineSetup, type LineState, type Move, type SideId } from './lines.js';
 import { battleOutcome, battleRng, enemyStats, NO_AFFLICTIONS, resolveRound, subtractUnits, total, type Champion, type UnitStats } from './battle.js';
 import { findPath, hex, hexDistance, hexKey, ring, type Hex } from './hex.js';
 import { bandOf as enemyBand, enemyLands } from './enemyLands.js';
-import { fastestStep, moveCostOn, type Land } from './land.js';
+import { edgeKey, fastestStep, moveCostOn, type Land } from './land.js';
 import { frontOf, type Front } from './mapgen.js';
 import { mapResources, type Resources } from './resources.js';
 import { createRng } from './rng.js';
@@ -87,6 +89,12 @@ export function strikeStage(data: GameData, composition: Units, share: number): 
 // A raid battle: the army attacks, round by round, until one side breaks or
 // the last round passes (the army falls back). On a field the terrain
 // scales both sides; the stronghold's defenders fight from behind its walls.
+// The enemy's stance in a raid battle: behind a stronghold's walls, behind
+// other walls (a siege), or in the field.
+export function raidStance(data: GameData, stage: { stronghold: boolean }, wallDefense = 0): Stance {
+  return stage.stronghold ? data.raids.stronghold.stance : wallDefense > 0 ? data.raids.siege.stance : data.raids.fieldStance;
+}
+
 export function raidBattle(
   data: GameData,
   input: {
@@ -105,6 +113,11 @@ export function raidBattle(
     lines?: LineSetup;
     // The season's toughness for everyone (sim/seasons.ts seasonDefense).
     season?: number;
+    // A siege at the enemy's walls (siegeWallDefense): the defense they
+    // give the enemy, and its stance behind them.
+    wallDefense?: number | undefined;
+    // A hero or general fighting with the enemy (sim/enemyChampions.ts).
+    enemyFactors?: { attack: number; defense: number } | undefined;
   },
 ): { won: boolean; rounds: { round: number; maneuver?: { by: SideId; kind: Move }; breakthrough?: { by: SideId; kind: Move }; attackerLosses: Units; defenderLosses: Units; attackerLeft: number; defenderLeft: number }[]; armyNow: Units; enemyNow: Units; fallen: string[] } {
   const rules = data.raids;
@@ -112,13 +125,15 @@ export function raidBattle(
   // Battering rams take the stronghold's walls off its defenders, a share each.
   let breach = 0;
   for (const [unit, n] of Object.entries(input.army)) breach += (data.units.units[unit]?.breach ?? 0) * n;
-  const walls = input.stage.stronghold ? 1 + rules.stronghold.walls * Math.max(0, 1 - breach) : 1;
+  const sheltered = input.stage.stronghold || (input.wallDefense ?? 0) > 0;
+  const walls = 1 + (input.stage.stronghold ? rules.stronghold.walls : (input.wallDefense ?? 0)) * Math.max(0, 1 - breach);
+  const led = input.enemyFactors ?? { attack: 1, defense: 1 };
   const base = enemyStats(data, input.front);
   // The deeper, the tougher.
   const tough = 1 + rules.enemy.toughnessPerStage * Math.max(0, input.stage.stage - 1);
   const enemyStatsAt = (unit: string): UnitStats => {
     const s = base(unit);
-    return { ...s, attack: s.attack * (field?.enemy.attack ?? 1) * tough, defense: s.defense * (field?.enemy.defense ?? 1) * walls * tough };
+    return { ...s, attack: s.attack * (field?.enemy.attack ?? 1) * tough * led.attack, defense: s.defense * (field?.enemy.defense ?? 1) * walls * tough * led.defense };
   };
   let champions = [...(input.champions ?? [])];
   const fallen: string[] = [];
@@ -126,19 +141,19 @@ export function raidBattle(
     const s = (fallen.includes('hero') && input.statsWithoutHero ? input.statsWithoutHero : input.armyStats)(unit);
     return { ...s, attack: s.attack * (field?.army.attack ?? 1), defense: s.defense * (field?.army.defense ?? 1) };
   };
-  const enemyStance = input.stage.stronghold ? rules.stronghold.stance : rules.fieldStance;
+  const enemyStance = raidStance(data, input.stage, input.wallDefense);
   let armyNow = { ...input.army };
   let enemyNow = { ...input.stage.enemy };
   const rounds = [];
   // Burning and poison carry from round to round.
   let afflictions = NO_AFFLICTIONS;
   let lineState: LineState | undefined;
-  const lines = input.lines ? { ...input.lines, still: input.stage.stronghold } : undefined;
+  const lines = input.lines ? { ...input.lines, still: sheltered } : undefined;
   for (let round = 1; round <= data.battle.maxRounds; round++) {
     const result = resolveRound(
       data,
       { units: armyNow, stance: input.armyStance, stats: armyStatsAt, home: false, champions },
-      { units: enemyNow, stance: enemyStance, stats: enemyStatsAt, home: input.stage.stronghold },
+      { units: enemyNow, stance: enemyStance, stats: enemyStatsAt, home: sheltered },
       battleRng(input.seed, input.id + 0x30000, round),
       afflictions,
       undefined,
@@ -164,6 +179,12 @@ export function raidBattle(
     if (outcome !== 'ongoing') return { won: outcome === 'raided', rounds, armyNow, enemyNow, fallen };
   }
   return { won: false, rounds, armyNow, enemyNow, fallen };
+}
+
+// The defense the enemy's walls on an edge give it in a siege: each as a
+// village's walls (walls.json defensePerLevel) at its fort ring level.
+export function siegeWallDefense(data: GameData, walls: readonly { tier: number }[]): number {
+  return walls.reduce((sum, w) => sum + data.walls.defensePerLevel * gateRingLevel(data, w.tier), 0);
 }
 
 // How much an army can carry home: each unit's own carry (units.json),
@@ -248,10 +269,18 @@ export function raidRoad(
   const lands = enemyLands(data, world.seed, world.radius, world.activeFronts as Front[]);
   const bandAt = new Map(lands.map((e) => [hexKey(e.cell), e.band]));
   const moveCost = moveCostOn(data, input.land);
+  // The enemy's walls it breaks through (field.json edgeWalls breakHours),
+  // weighed against going round, like a horde at the players' walls.
+  const open = moveCostOn(data, bandLand(input.land));
   const fog = fogFactor(data, input.scouts);
   const cost = (p: Hex, q: Hex): number | null => {
-    const c = moveCost(p, q);
-    if (c === null) return null;
+    let c = moveCost(p, q);
+    if (c === null) {
+      const walls = input.land.walls?.get(edgeKey(p, q)) ?? [];
+      const through = walls.length && walls.every((w) => w.enemy) ? open(p, q) : null;
+      if (through === null) return null;
+      c = through + wallBreakHours(data, walls) * input.hexesPerHour;
+    }
     return (bandAt.get(hexKey(q)) ?? 0) > input.sight ? c * fog : c;
   };
   const goals = lands

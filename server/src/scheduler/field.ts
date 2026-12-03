@@ -15,13 +15,14 @@ import { againstFront, villageBonuses } from '../sim/clans.js';
 import { bonus } from '../sim/research.js';
 import { z } from 'zod';
 import type { GameData, Stance } from '../data/index.js';
-import { armiesHolding, armiesInBattle, saveArmy, type Army } from '../db/armies.js';
+import { armiesAt, armiesHolding, armiesInBattle, saveArmy, type Army } from '../db/armies.js';
+import type { EdgeWall } from '../db/edgeWalls.js';
 import { insertBattle, recordRound, saveSetup, type Battle, type BattleSetup, type RoundLog } from '../db/battles.js';
 import { ballistaKills, heldBack, overTheWalls, siegeDamage, wallFactors, wallIntegrity } from '../sim/walls.js';
 import { GATE_RING, gateRingPlots } from '../sim/edgeWalls.js';
 import { createRng } from '../sim/rng.js';
 import { forceSeed, hordeScouts, scoutsIn, spotChance } from '../sim/enemyForces.js';
-import { breachGatehouse, fortGatehouse } from './edgeWalls.js';
+import { breachEdgeWall, fortGatehouse, gateRing, wallRingsInto, type WallRing } from './edgeWalls.js';
 import { inFortZone, levelOf, ringPlots, standingRings, startingPlots } from '../sim/forts.js';
 import { fortAt, insertFort, listForts, loadFort, manned, setFortDefenders, saveFortBuildings, markFortStanding, type Fort, type FortKind } from '../db/forts.js';
 import { campAt } from '../db/camps.js';
@@ -45,7 +46,7 @@ import { cameOverRiver, setupAt, setupFactors, stepInto, wagonFortBonus, type Se
 import { sanctityDamage } from '../sim/horde.js';
 import { combine, heroBonuses } from '../sim/heroes.js';
 import { championsFall, championsOf, commandBonuses } from './champions.js';
-import { hex, hexDistance, hexKey, type Hex } from '../sim/hex.js';
+import { hex, hexDistance, hexEquals, hexKey, type Hex } from '../sim/hex.js';
 import { mapResources, spend, type Resources } from '../sim/resources.js';
 import { groundOf, roadAt } from './ground.js';
 import { commandOf, linesFor, linesLog, withLines } from '../sim/lines.js';
@@ -58,7 +59,7 @@ import { personality } from './battles.js';
 import { hordeBeaten, joinHordeBattle } from './horde.js';
 import { hordeStats, leaderAfter } from './leaders.js';
 import { finishWave, planFortCheck } from './camps.js';
-import { holdForQuiet } from './waves.js';
+import { arrive, holdForQuiet } from './waves.js';
 import { bridgeQuest } from './bridge.js';
 import { tell, tellOwner } from './notices.js';
 import { planRaids, supplyPointPlaced } from './outposts.js';
@@ -67,7 +68,24 @@ import { record } from '../db/telemetry.js';
 export const interceptPayload = z.object({ waveId: z.number().int(), q: z.number().int(), r: z.number().int(), atMs: z.number() });
 export type InterceptPayload = z.infer<typeof interceptPayload>;
 export const fortPayload = z.object({ fortId: z.number().int() });
+export const wallSiegePayload = z.object({ waveId: z.number().int(), q: z.number().int(), r: z.number().int() });
+
+// Whether a village has anyone to man its walls: troops at home, or
+// armies standing there to defend it.
+async function defended(client: DbClient, data: GameData, villageId: number): Promise<boolean> {
+  const village = await loadVillage(client, villageId);
+  if (village.ruin) return false;
+  return total(combatants(data, village.state.garrison)) > 0 || (await armiesAt(client, villageId, ['stationed'])).length > 0;
+}
+
 export type FortPayload = z.infer<typeof fortPayload>;
+
+// Walls battered down in a siege lose a tier (the last: gone).
+export async function breachWallRings(client: DbClient, worldId: number, rings: readonly WallRing[]): Promise<void> {
+  for (const r of rings) {
+    if (r.ring === GATE_RING && r.edge && r.integrity <= 0) await breachEdgeWall(client, worldId, hex(r.edge.aq, r.edge.ar), hex(r.edge.bq, r.edge.br), r.edge.side ?? 0);
+  }
+}
 
 // Schedules a field_intercept for when `wave` enters each held hex at or
 // after `fromMs` into its march. The end of its road (a village or the
@@ -124,7 +142,7 @@ export async function interceptAt(client: DbClient, _data: GameData, world: Worl
 export async function cancelPlans(client: DbClient, worldId: number, waveId: number): Promise<void> {
   await client.query(
     `UPDATE scheduled_events SET status = 'done', processed_at = now(), error = 'superseded'
-     WHERE world_id = $1 AND status = 'pending' AND type IN ('outpost_raid', 'supply_raid', 'field_intercept', 'wall_breach') AND payload @> $2::jsonb`,
+     WHERE world_id = $1 AND status = 'pending' AND type IN ('outpost_raid', 'supply_raid', 'field_intercept', 'wall_breach', 'wall_siege') AND payload @> $2::jsonb`,
     [worldId, JSON.stringify({ waveId })],
   );
 }
@@ -143,7 +161,10 @@ async function owners(armies: readonly Army[]): Promise<number[]> {
 // wagons fight, as a wall before its archers.
 const ringedAt = (at: Date) => (a: Army) => !!a.wagonFortAt && a.wagonFortAt.getTime() <= at.getTime();
 
-async function startFieldBattle(client: DbClient, data: GameData, world: World, wave: Wave, cell: Hex, at: Date): Promise<Battle | null> {
+// A horde runs into the armies holding `cell` (or the fort's defenders
+// there): a battle in the field, or a siege of the fort's wall rings, with
+// `outer` (the walls it came up against, wallRingsInto) outermost.
+async function startFieldBattle(client: DbClient, data: GameData, world: World, wave: Wave, cell: Hex, at: Date, outer: readonly WallRing[] = []): Promise<Battle | null> {
   const ringed = ringedAt(at);
   const holders = await armiesHolding(client, world.id, cell.q, cell.r, ['stationed']);
   // A fort's own defenders hold it with or without an army (forts.json garrison).
@@ -169,20 +190,22 @@ async function startFieldBattle(client: DbClient, data: GameData, world: World, 
   }
   const ring = wagonFortBonus(data, holders, at);
   if (ring > 0) setup = { ...setup, wagonFort: ring };
-  // Its wall rings, outer to inner, each to be battered down in turn.
+  // Its wall rings, outer to inner, each to be battered down in turn: the
+  // walls the horde came up against, a gatehouse merged with the fort, the
+  // fort's own.
+  const rings: WallRing[] = [...outer];
   if (fort) {
-    const rings: NonNullable<BattleSetup['rings']> = standingRings(fort.plots).map((r) => {
-      const integrity = wallIntegrity(data, ringPlots(fort.plots, r));
-      return { ring: r, integrity, max: integrity };
-    });
-    // A gatehouse merged with it stands outermost.
+    // Unless the horde already came up against it.
     const gate = await fortGatehouse(client, world.id, cell, fort.ownerAccountId);
-    if (gate) {
-      const integrity = wallIntegrity(data, gateRingPlots(data, gate.tier));
-      rings.unshift({ ring: GATE_RING, integrity, max: integrity, tier: gate.tier, edge: { aq: gate.a.q, ar: gate.a.r, bq: gate.b.q, br: gate.b.r, side: gate.side } });
+    const met = (g: EdgeWall) => rings.some((r) => r.edge && edgeKey(hex(r.edge.aq, r.edge.ar), hex(r.edge.bq, r.edge.br)) === edgeKey(g.a, g.b) && (r.edge.side ?? 0) === g.side);
+    if (gate && !met(gate)) rings.push(gateRing(data, gate));
+    for (const r of standingRings(fort.plots)) {
+      const integrity = wallIntegrity(data, ringPlots(fort.plots, r));
+      rings.push({ ring: r, integrity, max: integrity });
     }
-    setup = { ...setup, fortId: fort.id, ...(rings.length ? { rings } : {}), ...(guard ? { guard } : {}) };
+    setup = { ...setup, fortId: fort.id, ...(guard ? { guard } : {}) };
   }
+  if (rings.length) setup = { ...setup, rings };
   await markBattling(client, wave.id);
   const battle = await insertBattle(client, {
     worldId: world.id,
@@ -298,8 +321,10 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
   // The ring standing: while it does it shelters the defenders like a
   // village's walls (sim/walls.ts), its ballistae smash engines and the
   // horde's fighters come to grips only where climbers carry them over.
+  // (A siege at a wall needs no fort: its rings are the walls themselves.)
   const rings = battle.setup.rings ?? [];
-  const ringAt = fort ? rings.find((r) => r.integrity > 0) : undefined;
+  const ringIndex = rings.findIndex((r) => r.integrity > 0 && (r.ring === GATE_RING || fort !== null));
+  const ringAt = ringIndex >= 0 ? rings[ringIndex] : undefined;
   const wallPlots = ringAt ? (ringAt.ring === GATE_RING ? gateRingPlots(data, ringAt.tier ?? 1) : ringPlots(fort!.plots, ringAt.ring)) : null;
   const smashed = wallPlots ? ballistaKills(data, wave.front, wave.composition, wallPlots, rng) : {};
   const assault = subtractUnits(wave.composition, smashed);
@@ -374,7 +399,7 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
   let ringLeft: number | undefined;
   if (ringAt && wallPlots) {
     ringLeft = Math.max(0, Math.round(ringAt.integrity - siegeDamage(data, wave.front, assault, wallPlots)));
-    ringsNow = rings.map((r) => (r.ring === ringAt.ring ? { ...r, integrity: ringLeft! } : r));
+    ringsNow = rings.map((r, i) => (i === ringIndex ? { ...r, integrity: ringLeft! } : r));
   }
   await setWaveStrength(client, wave.id, attackerNow);
   const shares = result.defenderGroupLosses!;
@@ -471,18 +496,15 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
       else if (won && total(army.units) && (await staysOut(client, world, army))) await saveArmy(client, { ...army, status: 'stationed', battleId: null, joinsRound: null, joinBonus: 0 });
       else await sendHome(client, world, army, at, data);
     }
+    // A wall or gatehouse battered down loses a tier (the last: it is gone).
+    await breachWallRings(client, world.id, ringsNow);
     if (fort) {
       // The defenders left go back to the fort; each ring battered down
       // loses walls.json breachLevelsLost levels.
       if (guard) await setFortDefenders(client, fort.id, Object.fromEntries(Object.entries(guardNow ?? {}).filter(([, n]) => n > 0)));
       const plots = { ...fort.plots };
       for (const r of ringsNow) {
-        if (r.integrity > 0) continue;
-        // A gatehouse battered down loses a tier (the last: it is gone).
-        if (r.ring === GATE_RING && r.edge) {
-          await breachGatehouse(client, world.id, hex(r.edge.aq, r.edge.ar), hex(r.edge.bq, r.edge.br), r.edge.side ?? 0);
-          continue;
-        }
+        if (r.integrity > 0 || r.ring === GATE_RING) continue;
         const level = levelOf(plots, `w${r.ring}`) - data.walls.breachLevelsLost;
         if (level > 0) plots[`w${r.ring}`] = { kind: 'wall', level };
         else delete plots[`w${r.ring}`];
@@ -709,6 +731,27 @@ export const fieldHandlers: HandlerRegistry = {
       }), event.dueAt);
     }
     await notifyWorld(client, { worldId: world.id, type: 'world' });
+  },
+
+  // A horde comes up to a wall on its road (planBreaches): with anyone
+  // standing behind it, a siege there, the wall its outermost ring; with
+  // nobody, it tears the wall down and marches on (wall_breach).
+  async wall_siege({ client, data, world }, event) {
+    const { waveId, q, r } = wallSiegePayload.parse(event.payload);
+    const wave = await loadWave(client, waveId);
+    if (wave.status !== 'marching' || !wave.path) return;
+    const cell = hex(q, r);
+    const outer = await wallRingsInto(client, data, world.id, wave.path, cell);
+    if (!outer.length) return;
+    const end = wave.path.at(-1)!;
+    // Its target, a village with troops or the Holy City: the battle there
+    // begins at its walls.
+    if (hexEquals(end, cell)) {
+      if (wave.targetVillageId === null || (await defended(client, data, wave.targetVillageId))) await arrive(client, data, world, wave, event.dueAt, outer);
+      return;
+    }
+    if (await joinHordeBattle(client, data, world, wave, cell, event.dueAt)) return;
+    await startFieldBattle(client, data, world, wave, cell, event.dueAt, outer);
   },
 
   async field_intercept({ client, data, world }, event) {

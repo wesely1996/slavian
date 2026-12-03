@@ -4,6 +4,7 @@
 // the nearest settlement and the front's patrols near it, who march on it
 // (band_arrive), fight it where they catch it, chase it a little and go
 // home. Patrols set out between settlements (enemy_patrol).
+import { sacked } from '../db/enemySettlements.js';
 import { z } from 'zod';
 import type { GameData } from '../data/index.js';
 import { loadArmy, listArmies, saveArmy, type Army } from '../db/armies.js';
@@ -221,7 +222,7 @@ export const enemyForceHandlers: HandlerRegistry = {
       let sent = 0;
       // A sally from the nearest settlement that can.
       const ready = settlements
-        .filter((s) => s.front === where.front && hexDistance(s.cell, cell) <= rules.pullRange && (!s.sallyReadyAt || s.sallyReadyAt.getTime() <= at.getTime()))
+        .filter((s) => s.front === where.front && hexDistance(s.cell, cell) <= rules.pullRange && (!s.sallyReadyAt || s.sallyReadyAt.getTime() <= at.getTime()) && !sacked(s, at))
         .sort((x, y) => hexDistance(x.cell, cell) - hexDistance(y.cell, cell) || x.id - y.id)[0];
       if (ready) {
         const path = bandRoute(data, land, world, ready.cell, cell);

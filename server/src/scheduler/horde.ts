@@ -4,6 +4,7 @@
 // into a bandit camp. Razed villages are ruins until rebuilt
 // (village_rebuilt); a player left with only ruins gets a refugee camp. A
 // horde reaching the Holy City fights its guard there (see field.ts).
+import type { WallRing } from './edgeWalls.js';
 import { addMoment } from '../db/chronicle.js';
 import { notorietyLure } from './pvp.js';
 import { grantMercy } from './mercy.js';
@@ -361,7 +362,7 @@ export async function joinHordeBattle(client: DbClient, data: GameData, world: W
   return true;
 }
 
-export async function startHolyCityBattle(client: DbClient, data: GameData, world: World, wave: Wave, at: Date): Promise<Battle> {
+export async function startHolyCityBattle(client: DbClient, data: GameData, world: World, wave: Wave, at: Date, outer: readonly WallRing[] = []): Promise<Battle> {
   world = await getWorld(client, world.id);
   // The guard (more of them with the guard hall); the temple towers strike
   // the horde before it reaches the walls.
@@ -389,6 +390,8 @@ export async function startHolyCityBattle(client: DbClient, data: GameData, worl
       home: { initial: guard },
       ...(cityWallsDefense(data, world.cityWorks) > 0 ? { cityWalls: cityWallsDefense(data, world.cityWorks) } : {}),
       ...(Object.keys(struck).length ? { towersStruck: struck } : {}),
+      // The walls on its edge the horde came up against, battered first.
+      ...(outer.length ? { rings: [...outer] } : {}),
     },
     attackerStance: wave.stance,
     attackerInitial: wave.composition,

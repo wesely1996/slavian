@@ -149,6 +149,30 @@ send out war bands.
 - **Scouts.** A settlement keeps 1 scout, +1 every 3 levels. A sally has 1,
   a patrol 3.
 
+### Champions
+
+A settlement may have a **hero** or a **general** of its front stationed in
+it, drawn when the run begins:
+
+| Kind | Hero | General |
+|---|---|---|
+| Seat | always | never |
+| Town | 35% | 45% |
+| Border fort | 15% | 50% |
+| War camp | never | 30% |
+| Monster lair | 20% | never |
+
+- **Names.** A hero bears one of its front's leaders' names. A general
+  bears one with a title: *Pack-Leader* (North), *Bey* (East), *Commander*
+  (South), *Marshal* (West).
+- **What they do.** The garrison fights with them when a raid storms the
+  settlement's walls ([below](#storming-their-walls)): **+20%** attack and
+  defense with a hero, **+10%** with a general.
+- **Slain** when the raid wins, for good.
+- **A hero's Ember.** A slain hero leaves a **Svarog's Ember** to the
+  raid's owner **half** the time.
+- **On the map,** the settlement's sheet names its champion.
+
 ### Being spotted
 
 Every game hour the scouts of each settlement and war band within **3
@@ -185,3 +209,29 @@ don't) to where the army was spotted.
   their strength, a hunting band's road dotted red. Those deeper than the
   bands you've seen aren't shown, unless they hunt your army.
 
+## Storming their walls
+
+A raid's road ([page 13](13-events-and-raids.md#raids-beyond-the-edge)) may
+run through the enemy's walls.
+
+- **Through or round.** Like a horde at the players' walls, the raid weighs
+  the hours it takes to break the walls (their tier's, ×1.5 for a gatehouse,
+  [page 7](07-walls-and-sieges.md#walls-along-the-edges)) against going
+  round, and takes the quicker.
+- **Nobody behind them.** It breaks them down as it comes up to them, and
+  they are gone.
+- **A siege.** With the settlement there (not sacked) or a war band on that
+  hex, the raid fights them at the walls:
+  - the settlement's whole garrison, its champion, and the war bands there;
+  - they fight **Defensive** with the home bonus, and the walls give them
+    **+3%** defense per level of the wall line the tier makes (levels 3, 6
+    and 10: **+9%**, **+18%**, **+30%**), a wall on each bank adding up;
+  - battering rams take a quarter of those walls off each, as at a
+    stronghold.
+- **Won.** Each wall loses **1 tier** (at tier 1, it is gone). The war bands
+  there are gone. The settlement is **sacked**: no garrison and no sallies
+  for **24 game hours**. Its champion is slain. The front's hatred rises
+  as for any battle won, and the raid marches on.
+- **Lost.** The war bands there keep what is left of them. The raid comes
+  home with what it carries.
+- **The report** lists the siege with the campaign's battles.

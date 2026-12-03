@@ -4497,251 +4497,271 @@ msgstr ", kopa šanac oko sebe"
 msgid "It grows a level every %s (up to level %d)."
 msgstr "Raste za nivo svakih %s (do nivoa %d)."
 
-#: client/scripts/screens/game_screen_map.gd:1022
+#: client/scripts/screens/game_screen_map.gd:1005
+msgid "Hero %s is stationed here"
+msgstr "Ovde je stacioniran junak %s"
+
+#: client/scripts/screens/game_screen_map.gd:1005
+msgid "%s commands here"
+msgstr "Ovde zapoveda %s"
+
+#: client/scripts/screens/game_screen_map.gd:1006
+msgid "Behind its walls the garrison fights %d%% harder with them. Beaten in a siege, they fall for good%s."
+msgstr "Iza zidina posada se s njima bori %d%% jače. Poraženi u opsadi, padaju zauvek%s."
+
+#: client/scripts/screens/game_screen_map.gd:1006
+msgid ", and a hero may leave a Svarog's Ember"
+msgstr ", a junak može ostaviti Svarogov žar"
+
+#: client/scripts/screens/game_screen_map.gd:1008
+msgid "Sacked by a raid: no garrison for %s."
+msgstr "Opljačkano u pohodu: bez posade još %s."
+
+#: client/scripts/screens/game_screen_map.gd:1031
 msgid " (being raised)"
 msgstr " (podiže se)"
 
-#: client/scripts/screens/game_screen_map.gd:1025
+#: client/scripts/screens/game_screen_map.gd:1034
 msgid " on this bank"
 msgstr " na ovoj obali"
 
-#: client/scripts/screens/game_screen_map.gd:1025
+#: client/scripts/screens/game_screen_map.gd:1034
 msgid " on the far bank"
 msgstr " na drugoj obali"
 
-#: client/scripts/screens/game_screen_map.gd:1026
+#: client/scripts/screens/game_screen_map.gd:1035
 msgid "Gatehouse"
 msgstr "Kapija"
 
-#: client/scripts/screens/game_screen_map.gd:1026
+#: client/scripts/screens/game_screen_map.gd:1035
 msgid "Wall"
 msgstr "Zid"
 
-#: client/scripts/screens/game_screen_map.gd:1037
+#: client/scripts/screens/game_screen_map.gd:1046
 msgid "A wall along an edge stops every army, caravan and scout. A gatehouse lets the players' own through. A horde tears a wall down if going round would take longer: %s for a palisade, timber-and-stone or stone wall, %d%% longer for a gatehouse. A gatehouse on the edge of your fort's hex becomes the fort's outermost wall ring."
 msgstr "Zid duž ivice zaustavlja svaku vojsku, karavan i izviđača. Kapija propušta igračeve. Horda ruši zid ako bi obilazak trajao duže: %s za palisadu, zid od drveta i kamena ili kameni zid, %d%% duže za kapiju. Kapija na ivici polja vašeg utvrđenja postaje njegov spoljni prsten zidina."
 
-#: client/scripts/screens/game_screen_map.gd:1039
+#: client/scripts/screens/game_screen_map.gd:1048
 msgid "Along a river, a wall stands on one bank: each bank can have its own, built from its side."
 msgstr "Uz reku zid stoji na jednoj obali: svaka obala može imati svoj, sagrađen sa svoje strane."
 
-#: client/scripts/screens/game_screen_map.gd:1041
+#: client/scripts/screens/game_screen_map.gd:1050
 msgid "Walls stand %s."
 msgstr "Zidovi stoje %s."
 
-#: client/scripts/screens/game_screen_map.gd:1068
+#: client/scripts/screens/game_screen_map.gd:1077
 msgid "Tear down"
 msgstr "Sruši"
 
-#: client/scripts/screens/game_screen_map.gd:1081
+#: client/scripts/screens/game_screen_map.gd:1090
 msgid "Make a gatehouse"
 msgstr "Napravi kapiju"
 
-#: client/scripts/screens/game_screen_map.gd:1091
+#: client/scripts/screens/game_screen_map.gd:1100
 msgid "%s to a gatehouse: %s · %s"
 msgstr "%s u kapiju: %s · %s"
 
-#: client/scripts/screens/game_screen_map.gd:1100
+#: client/scripts/screens/game_screen_map.gd:1109
 msgid "Build a wall"
 msgstr "Sagradi zid"
 
-#: client/scripts/screens/game_screen_map.gd:1100
+#: client/scripts/screens/game_screen_map.gd:1109
 msgid "Build a gatehouse"
 msgstr "Sagradi kapiju"
 
-#: client/scripts/screens/game_screen_map.gd:1105
+#: client/scripts/screens/game_screen_map.gd:1114
 msgid "Tap the hex across the edge the wall goes along."
 msgstr "Dodirnite polje preko ivice duž koje ide zid."
 
-#: client/scripts/screens/game_screen_map.gd:1108
+#: client/scripts/screens/game_screen_map.gd:1117
 msgid "A palisade"
 msgstr "Palisada"
 
-#: client/scripts/screens/game_screen_map.gd:1108
+#: client/scripts/screens/game_screen_map.gd:1117
 msgid "A gatehouse"
 msgstr "Kapija"
 
-#: client/scripts/screens/game_screen_map.gd:1113
+#: client/scripts/screens/game_screen_map.gd:1122
 msgid "%s: %s · %s"
 msgstr "%s: %s · %s"
 
-#: client/scripts/screens/game_screen_map.gd:1194
+#: client/scripts/screens/game_screen_map.gd:1203
 msgid "Grain the army takes from the granary to eat on the way. When it runs out the army goes hungry: it marches slower and then loses soldiers. It can fill up again in your villages, forts and supply points."
 msgstr "Žito koje vojska uzima iz žitnice da jede usput. Kad ga nestane, vojska gladuje: maršira sporije, a zatim gubi vojnike. Može se ponovo snabdeti u tvojim selima, utvrđenjima i tačkama snabdevanja."
 
-#: client/scripts/screens/game_screen_map.gd:1204
+#: client/scripts/screens/game_screen_map.gd:1213
 msgid "Grain for the march: pick the troops first."
 msgstr "Žito za marš: prvo izaberi trupe."
 
-#: client/scripts/screens/game_screen_map.gd:1205
+#: client/scripts/screens/game_screen_map.gd:1214
 msgid "Takes %d grain · lasts %s · they can carry %d"
 msgstr "Nosi %d žita · traje %s · mogu da ponesu %d"
 
-#: client/scripts/screens/game_screen_map.gd:1236
+#: client/scripts/screens/game_screen_map.gd:1245
 msgid "Nothing guards it: no fight."
 msgstr "Niko ga ne čuva: nema borbe."
 
-#: client/scripts/screens/game_screen_map.gd:1239
+#: client/scripts/screens/game_screen_map.gd:1248
 msgid "Danger unknown: nobody has seen what guards it."
 msgstr "Opasnost nepoznata: niko nije video šta ga čuva."
 
-#: client/scripts/screens/game_screen_map.gd:1240
+#: client/scripts/screens/game_screen_map.gd:1249
 msgid "Scouts sent alone count the guardians and turn back; then the odds show here."
 msgstr "Izviđači poslati sami prebroje čuvare i vrate se; tada se ovde vide izgledi."
 
-#: client/scripts/screens/game_screen_map.gd:1244
+#: client/scripts/screens/game_screen_map.gd:1253
 msgid "A guess from %d fights played out with what you know: the enemy's numbers (who exactly is among them is guessed from their front), your troops, their stance and your bonuses. Heroes and generals are not counted."
 msgstr "Procena iz %d odigranih borbi sa onim što znaš: broj neprijatelja (ko je tačno među njima pretpostavlja se po njihovom frontu), tvoje trupe, njihov stav i tvoji bonusi. Heroji i generali se ne računaju."
 
-#: client/scripts/screens/game_screen_map.gd:1249
+#: client/scripts/screens/game_screen_map.gd:1258
 msgid "%d enemies there."
 msgstr "Tamo je %d neprijatelja."
 
-#: client/scripts/screens/game_screen_map.gd:1262
+#: client/scripts/screens/game_screen_map.gd:1271
 msgid "Your armies standing elsewhere"
 msgstr "Tvoje vojske koje stoje drugde"
 
-#: client/scripts/screens/game_screen_map.gd:1270
+#: client/scripts/screens/game_screen_map.gd:1279
 msgid "Move here"
 msgstr "Pomeri ovamo"
 
-#: client/scripts/screens/game_screen_map.gd:1300
+#: client/scripts/screens/game_screen_map.gd:1309
 msgid "Settlers on their way to found %s · %s"
 msgstr "Doseljenici na putu da osnuju %s · %s"
 
-#: client/scripts/screens/game_screen_map.gd:1302
+#: client/scripts/screens/game_screen_map.gd:1311
 msgid "Settlers coming home (%s) · %s"
 msgstr "Doseljenici se vraćaju kući (%s) · %s"
 
-#: client/scripts/screens/game_screen_map.gd:1304
+#: client/scripts/screens/game_screen_map.gd:1313
 msgid "Founded %s"
 msgstr "Osnovano %s"
 
-#: client/scripts/screens/game_screen_map.gd:1305
+#: client/scripts/screens/game_screen_map.gd:1314
 msgid "Settlers came home from (%d, %d)"
 msgstr "Doseljenici su se vratili sa (%d, %d)"
 
-#: client/scripts/screens/game_screen_map.gd:1325
+#: client/scripts/screens/game_screen_map.gd:1334
 msgid "On fire: nothing gets through · out in %s"
 msgstr "Gori: ništa ne prolazi · gasi se za %s"
 
-#: client/scripts/screens/game_screen_map.gd:1326
+#: client/scripts/screens/game_screen_map.gd:1335
 msgid "Under way · done in %s"
 msgstr "U toku · gotovo za %s"
 
-#: client/scripts/screens/game_screen_map.gd:1347
+#: client/scripts/screens/game_screen_map.gd:1356
 msgid "A village reshapes the land within %d hexes of it, or in the zone of influence of a fort it built, where nothing stands: paid at once, mostly in grain to feed the workers, and done after a while."
 msgstr "Selo preoblikuje zemlju na %d polja od sebe, ili u zoni uticaja utvrde koju je izgradilo, gde ništa ne stoji: plaća se odmah, uglavnom žitom za radnike, i gotovo je posle nekog vremena."
 
-#: client/scripts/screens/game_screen_map.gd:1349
+#: client/scripts/screens/game_screen_map.gd:1358
 msgid "None of your villages is within %d hexes, nor any of your forts' zones."
 msgstr "Nijedno tvoje selo nije na %d polja, niti je ovo u zoni neke tvoje utvrde."
 
-#: client/scripts/screens/game_screen_map.gd:1371
+#: client/scripts/screens/game_screen_map.gd:1380
 msgid "brings %s"
 msgstr "donosi %s"
 
-#: client/scripts/screens/game_screen_map.gd:1372
+#: client/scripts/screens/game_screen_map.gd:1381
 msgid "%s → %s · %s · %s"
 msgstr "%s → %s · %s · %s"
 
-#: client/scripts/screens/game_screen_map.gd:1377
+#: client/scripts/screens/game_screen_map.gd:1386
 msgid "The camp burns: %d–%d%% of its troops flee at once and march on the nearest village, and its front's hatred rises by %d%%."
 msgstr "Logor gori: %d–%d%% njegovih trupa odmah beži i maršira na najbliže selo, a mržnja njegovog fronta raste za %d%%."
 
-#: client/scripts/screens/game_screen_map.gd:1386
+#: client/scripts/screens/game_screen_map.gd:1395
 msgid "No river here to dig on from"
 msgstr "Ovde nema reke koja bi se mogla produžiti"
 
-#: client/scripts/screens/game_screen_map.gd:1391
+#: client/scripts/screens/game_screen_map.gd:1400
 msgid "Toward (%d, %d) with a bridge"
 msgstr "Prema (%d, %d), s mostom"
 
-#: client/scripts/screens/game_screen_map.gd:1391
+#: client/scripts/screens/game_screen_map.gd:1400
 msgid "Toward (%d, %d)"
 msgstr "Prema (%d, %d)"
 
-#: client/scripts/screens/game_screen_map.gd:1394
+#: client/scripts/screens/game_screen_map.gd:1403
 msgid "A road crosses there: a bridge is built with the river. All in: %s"
 msgstr "Tuda prelazi put: uz reku se gradi i most. Ukupno: %s"
 
-#: client/scripts/screens/game_screen_map.gd:1412
+#: client/scripts/screens/game_screen_map.gd:1421
 msgid "Something stands there"
 msgstr "Tu nešto stoji"
 
-#: client/scripts/screens/game_screen_map.gd:1414
+#: client/scripts/screens/game_screen_map.gd:1423
 msgid "An army stands there: no fire can be set"
 msgstr "Tu stoji vojska: vatra se ne može podmetnuti"
 
-#: client/scripts/screens/game_screen_map.gd:1422
+#: client/scripts/screens/game_screen_map.gd:1431
 msgid "Blessed by the water god: along every river, travel is %d× as fast."
 msgstr "Blagoslov boga voda: duž svake reke putuje se %d× brže."
 
-#: client/scripts/screens/game_screen_map.gd:1424
+#: client/scripts/screens/game_screen_map.gd:1433
 msgid "Longest river line your group dug: %d of %d edges"
 msgstr "Najduža rečna linija koju je vaša grupa iskopala: %d od %d ivica"
 
-#: client/scripts/screens/game_screen_map.gd:1425
+#: client/scripts/screens/game_screen_map.gd:1434
 msgid "Dig a river line of %d edges (only rivers the players dug count; a lake between two dug rivers counts its fewest edges) and the water god blesses the world: along every river, armies, caravans and scouts travel %d× as fast, for everyone. The North hates you +%d%% the more for good."
 msgstr "Iskopajte rečnu liniju od %d ivica (računaju se samo reke koje su igrači iskopali; jezero između dve iskopane reke računa se svojim najmanjim brojem ivica) i bog voda blagosilja svet: duž svake reke vojske, karavani i izviđači putuju %d× brže, za sve. Sever vas zauvek mrzi +%d%% više."
 
-#: client/scripts/screens/game_screen_map.gd:1482
+#: client/scripts/screens/game_screen_map.gd:1491
 msgid "%d settlers from %s walk here and found it (%d at home). Train them in a Settlers' Lodge."
 msgstr "%d doseljenika iz %s ide ovamo i osniva ga (%d kod kuće). Obučavaj ih u Loži doseljenika."
 
-#: client/scripts/screens/game_screen_map.gd:1487
+#: client/scripts/screens/game_screen_map.gd:1496
 msgid "Send settlers"
 msgstr "Pošalji doseljenike"
 
-#: client/scripts/screens/game_screen_map.gd:1513
+#: client/scripts/screens/game_screen_map.gd:1522
 msgid "A %s here would gather %s."
 msgstr "Ovde (%s) bi se sakupljalo %s."
 
-#: client/scripts/screens/game_screen_map.gd:1531
+#: client/scripts/screens/game_screen_map.gd:1540
 msgid "Claim"
 msgstr "Prisvoji"
 
-#: client/scripts/screens/game_screen_map.gd:1572
+#: client/scripts/screens/game_screen_map.gd:1581
 msgid "Ally: %s"
 msgstr "Saveznik: %s"
 
-#: client/scripts/screens/game_screen_map.gd:1580
+#: client/scripts/screens/game_screen_map.gd:1589
 msgid "Hero %s (Lv %d) leads the garrison"
 msgstr "Junak %s (nivo %d) vodi posadu"
 
-#: client/scripts/screens/game_screen_map.gd:1583
+#: client/scripts/screens/game_screen_map.gd:1592
 msgid "Send resources"
 msgstr "Pošalji resurse"
 
-#: client/scripts/screens/game_screen_map.gd:1592
+#: client/scripts/screens/game_screen_map.gd:1601
 msgid "Hall %d · Building %d/%d · Outposts %d/%d"
 msgstr "Dom %d · Gradnja %d/%d · Ispostave %d/%d"
 
-#: client/scripts/screens/game_screen_map.gd:1595
+#: client/scripts/screens/game_screen_map.gd:1604
 msgid "Under siege: outposts produce nothing until the battle ends."
 msgstr "Pod opsadom: ispostave ne proizvode ništa dok se bitka ne završi."
 
-#: client/scripts/screens/game_screen_map.gd:1597
+#: client/scripts/screens/game_screen_map.gd:1606
 msgid "In ruins: rebuild it from the village view."
 msgstr "U ruševinama: obnovi ga iz prikaza sela."
 
-#: client/scripts/screens/game_screen_map.gd:1599
+#: client/scripts/screens/game_screen_map.gd:1608
 msgid "A refugee camp"
 msgstr "Izbeglički logor"
 
-#: client/scripts/screens/game_screen_map.gd:1599
+#: client/scripts/screens/game_screen_map.gd:1608
 msgid "Hordes raid a refugee camp but never burn it."
 msgstr "Horde pljačkaju izbeglički logor, ali ga nikad ne spale."
 
-#: client/scripts/screens/game_screen_map.gd:1603
+#: client/scripts/screens/game_screen_map.gd:1612
 msgid "Enter village"
 msgstr "Uđi u selo"
 
-#: client/scripts/screens/game_screen_map.gd:1618
+#: client/scripts/screens/game_screen_map.gd:1627
 msgid "Merchants trade with another player's village or outpost, or the Holy City."
 msgstr "Trgovci trguju sa selom ili ispostavom drugog igrača, ili sa Svetim gradom."
 
-#: client/scripts/screens/game_screen_map.gd:1633
+#: client/scripts/screens/game_screen_map.gd:1642
 msgid "A caravan can go to a village or outpost, the Holy City, a shipyard, or a fort or supply point."
 msgstr "Karavan može da ide u selo ili ispostavu, Sveti grad, brodogradilište, ili utvrdu ili tačku snabdevanja."
 

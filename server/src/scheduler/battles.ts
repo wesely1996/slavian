@@ -1,6 +1,9 @@
 // Battles on the scheduler: a horde reaching a village starts a battle; each
 // battle_round event fights one round, applies losses to the horde and the
 // garrison, and either schedules the next round or settles the outcome.
+import { breachWallRings } from './field.js';
+import type { WallRing } from './edgeWalls.js';
+import { GATE_RING, gateRingPlots } from '../sim/edgeWalls.js';
 import { seasonAt, seasonDefense } from '../sim/seasons.js';
 import { SETTLER } from '../sim/expansion.js';
 import { addBought } from '../db/worlds.js';
@@ -70,6 +73,9 @@ export async function startBattle(
   wave: Wave,
   villageId: number,
   at: Date,
+  // The walls on its edge the horde came up against: a wall line outside
+  // the village's own, battered first (scheduler/edgeWalls.ts wallRingsInto).
+  outer: readonly WallRing[] = [],
 ): Promise<void> {
   const village = await loadVillage(client, villageId);
   // Units that finished training by now stand with the garrison; the
@@ -85,10 +91,13 @@ export async function startBattle(
   let composition = wave.composition;
   const firstRound = at.getTime() + roundMs(data);
   const integrity = wallIntegrity(data, state.plots);
-  if (integrity > 0) {
+  if (outer.length) setup.rings = [...outer];
+  const outerIntegrity = outer.reduce((n, r) => n + r.integrity, 0);
+  if (integrity > 0 || outerIntegrity > 0) {
     const moat = towerLevel(state.plots, 'ditch');
-    setup.wall = { level: wallLevel(state.plots), integrity, max: integrity, ...(moat > 0 ? { moat } : {}) };
-    const works = siegeWorks(data, wave.front, composition, integrity, state.plots, world.speed);
+    if (integrity > 0) setup.wall = { level: wallLevel(state.plots), integrity, max: integrity, ...(moat > 0 ? { moat } : {}) };
+    // Engines enough for both wall lines.
+    const works = siegeWorks(data, wave.front, composition, integrity + outerIntegrity, integrity > 0 ? state.plots : gateRingPlots(data, outer[0]!.tier ?? 1), world.speed);
     if (works) {
       composition = addUnits(composition, { [works.engine]: works.count });
       setup.siege = { engine: works.engine, count: works.count, readyAt: new Date(at.getTime() + works.setupMs).toISOString() };
@@ -170,18 +179,25 @@ export const battleHandlers: HandlerRegistry = {
     // climbers carry them over.
     const rng = battleRng(world.seed, battle.id, round);
     const wall = battle.setup.wall;
-    // Once the defenders have charged out, the walls play no part.
-    const standing = !!wall && wall.integrity > 0 && !battle.setup.sally;
+    // Two wall lines: the walls on the edge the horde came over first, then
+    // the village's own. Once the defenders have charged out, neither plays
+    // a part.
+    const rings = battle.setup.rings ?? [];
+    const outerIndex = battle.setup.sally ? -1 : rings.findIndex((r) => r.integrity > 0);
+    const outerRing = outerIndex >= 0 ? rings[outerIndex] : undefined;
+    const standing = !battle.setup.sally && (!!outerRing || (!!wall && wall.integrity > 0));
+    // The line the horde is at: an edge wall has no towers.
+    const linePlots = outerRing ? gateRingPlots(data, outerRing.tier ?? 1) : state.plots;
     // While the horde still builds its engines before standing walls, only
     // the archers of both sides shoot: a volley round. An army reaching the
     // village then falls on the horde's back with all it has.
     const volley = standing && !!battle.setup.siege && at.getTime() < Date.parse(battle.setup.siege.readyAt);
-    const smashed = standing && !volley ? ballistaKills(data, wave.front, wave.composition, state.plots, rng) : {};
+    const smashed = standing && !volley ? ballistaKills(data, wave.front, wave.composition, linePlots, rng) : {};
     const assault = subtractUnits(wave.composition, smashed);
     const defenders = forces.reduce<Record<string, number>>((sum, f) => addUnits(sum, f), {});
     const archers = Object.entries(defenders).reduce((sum, [unit, n]) => sum + (data.units.units[unit]?.family === 'archers' ? n : 0), 0);
-    const over = standing && !volley ? overTheWalls(data, wave.front, assault, state.plots) : 0;
-    const walls = standing ? wallFactors(data, state.plots, archers, over) : { defense: 1, attack: 1, archers: 1 };
+    const over = standing && !volley ? overTheWalls(data, wave.front, assault, linePlots) : 0;
+    const walls = standing ? wallFactors(data, linePlots, archers, over) : { defense: 1, attack: 1, archers: 1 };
     const held = volley ? 0 : standing ? heldBack(data, over) : 1;
     // A horde that came over a river into the fight strikes weaker.
     const river = battle.setup.river ? data.field.river.attackerFactor : 1;
@@ -244,8 +260,13 @@ export const battleHandlers: HandlerRegistry = {
     // Burning and poison carry into the next round, and so do the lines.
     let setup: BattleSetup = withLines(withAfflictions(battle.setup, result.afflictions), result.lines);
     if (standing && !volley) {
-      wallLeft = Math.max(0, Math.round(wall.integrity - siegeDamage(data, wave.front, assault, state.plots)));
-      setup = { ...setup, wall: { ...wall, integrity: wallLeft } };
+      // The outer wall first, then the village's own.
+      const line = outerRing ?? wall;
+      if (line) {
+        const left = Math.max(0, Math.round(line.integrity - siegeDamage(data, wave.front, assault, linePlots)));
+        wallLeft = left;
+        setup = outerRing ? { ...setup, rings: rings.map((r, i) => (i === outerIndex ? { ...r, integrity: left } : r)) } : { ...setup, wall: { ...wall!, integrity: left } };
+      }
     }
     // Volleys don't count against the battle's length.
     const volleys = (battle.setup.volleys ?? 0) + (volley ? 1 : 0);
@@ -322,7 +343,7 @@ export const battleHandlers: HandlerRegistry = {
         : {}),
       ...(armies.some(breaks) ? { broke: armies.filter(breaks).map((a) => ({ armyId: a.id, villageId: a.homeVillageId, stance: a.stance, units: combatants(data, a.units) })) } : {}),
       ...(homeBroke ? { homeBroke: true } : {}),
-      ...(wallLeft !== undefined ? { wallLeft, breach: wallLeft === 0 } : {}),
+      ...(wallLeft !== undefined ? { wallLeft, breach: wallLeft === 0, ...(outerRing ? { ring: GATE_RING } : {}) } : {}),
       ...(volley ? { volley: true } : {}),
       ...(battle.setup.sally && !battle.rounds.some((r) => r.sally) ? { sally: true } : {}),
       ...(total(smashed) ? { smashed } : {}),
@@ -408,8 +429,9 @@ export const battleHandlers: HandlerRegistry = {
       await finishWave(client, data, world, wave.id, 'defeated', at, village.ownerAccountId);
     }
 
-    // A breach knocks the walls down a level.
-    if (outcome !== 'ongoing' && wall && (wallLeft ?? wall.integrity) === 0) villageState = breachWalls(data, villageState);
+    // A breach knocks the village's walls down a level, an edge wall a tier.
+    if (outcome !== 'ongoing' && wall && (setup.wall?.integrity ?? wall.integrity) === 0) villageState = breachWalls(data, villageState);
+    if (outcome !== 'ongoing') await breachWallRings(client, world.id, setup.rings ?? []);
     await saveVillageState(client, village.id, villageState);
     if (outcome !== 'ongoing') {
       await record(client, world.id, 'wave_result', {

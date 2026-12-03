@@ -3,6 +3,7 @@
 // winning a raid or a raze (horde.ts) and onward until its rampage clock
 // runs out and it settles into a camp. A spawn also plans the next wave, so `waves.upcoming` waves are
 // always announced ahead.
+import type { WallRing } from './edgeWalls.js';
 import { notorietyLure } from './pvp.js';
 import { assignLeader } from './leaders.js';
 import { loadLand } from '../db/rivers.js';
@@ -322,6 +323,27 @@ async function sendFromHex(client: DbClient, data: GameData, world: World, wave:
   await notifyWorld(client, { worldId: world.id, type: 'waves' });
 }
 
+// A horde reaches its target (or, besieging it, the walls on its edge:
+// `outer`, the battle's outer wall line): it joins a battle another horde
+// already fights there, or fights its own.
+export async function arrive(client: DbClient, data: GameData, world: World, wave: Wave, at: Date, outer: readonly WallRing[] = []): Promise<void> {
+  const target = wave.targetVillageId !== null ? await loadVillage(client, wave.targetVillageId) : null;
+  if (await joinHordeBattle(client, data, world, wave, target ? hex(target.q, target.r) : hex(0, 0), at)) return;
+  await beginRampage(client, data, world, wave, at);
+  if (target) {
+    if (target.ruin) {
+      // Another horde got here first: nothing left to fight for.
+      await markStruck(client, wave.id, target.id);
+      await moveOn(client, data, world, wave.id, hex(target.q, target.r), at);
+    } else {
+      await startBattle(client, data, world, wave, target.id, at, outer);
+    }
+  } else {
+    await startHolyCityBattle(client, data, world, wave, at, outer);
+  }
+  await notifyWorld(client, { worldId: world.id, type: 'waves' });
+}
+
 export const waveHandlers: HandlerRegistry = {
   async wave_spawn({ client, data, world }, event) {
     let wave = await loadWave(client, wavePayload.parse(event.payload).waveId);
@@ -375,23 +397,7 @@ export const waveHandlers: HandlerRegistry = {
     const wave = await loadWave(client, wavePayload.parse(event.payload).waveId);
     // A horde held up in a field battle arrives later than first planned.
     if (wave.status !== 'marching' || (wave.arrivesAt && event.dueAt < wave.arrivesAt)) return;
-    // Another horde already fighting there: it joins that battle.
-    const target = wave.targetVillageId !== null ? await loadVillage(client, wave.targetVillageId) : null;
-    if (await joinHordeBattle(client, data, world, wave, target ? hex(target.q, target.r) : hex(0, 0), event.dueAt)) return;
-    await beginRampage(client, data, world, wave, event.dueAt);
-    if (wave.targetVillageId !== null) {
-      const village = await loadVillage(client, wave.targetVillageId);
-      if (village.ruin) {
-        // Another horde got here first: nothing left to fight for.
-        await markStruck(client, wave.id, village.id);
-        await moveOn(client, data, world, wave.id, hex(village.q, village.r), event.dueAt);
-      } else {
-        await startBattle(client, data, world, wave, wave.targetVillageId, event.dueAt);
-      }
-    } else {
-      await startHolyCityBattle(client, data, world, wave, event.dueAt);
-    }
-    await notifyWorld(client, { worldId: world.id, type: 'waves' });
+    await arrive(client, data, world, wave, event.dueAt);
   },
 
   // Hordes that camped at the Holy City before it had a guard.
