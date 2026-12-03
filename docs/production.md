@@ -42,7 +42,7 @@ alerts and an uptime check. A deploy changes nothing in `.env` but
 `main` (the version defaults to `config/version` in `client/project.godot`;
 the workflow makes the tag), or push a version tag (`git tag v0.2.0
 origin/main && git push origin v0.2.0`). Either runs `release.yml`: CI, the
-release with the APK and the Windows build attached, the server image `slavian-server:v0.2.0`, and
+release with the APK, the Windows build and the Linux build attached, the server image `slavian-server:v0.2.0`, and
 then the **Deploy to production** job. Don't make the release by hand in
 GitHub's UI: a published release is immutable, so the APK can't be added to
 it. It SSHes to the VPS and runs `ops/production/deploy.sh
@@ -77,6 +77,8 @@ storage, with its progress, then:
   as `Slavian.new.exe`; the game quits and a hidden PowerShell moves it over
   `Slavian.exe` and starts it. A folder the game can't write to (such as
   Program Files) falls back to the browser download.
+- **Linux:** no self-update; the notice's Download opens the release page
+  for the new `slavian-<version>-linux.tar.gz`.
 
 Every start clears what updates left behind (the downloads in the app's
 storage, a leftover `Slavian.new.exe`) and old Slavian downloads in the

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Installs Godot (and, with --android or --windows, those export templates)
+# Installs Godot (and, with --android, --windows or --linux, those export
+# templates)
 # on a CI runner and puts `godot` on the PATH. Re-runs are cheap when ~/godot
 # and the templates directory are cached.
 #
-#   GODOT_VERSION=4.5.1 ops/ci/install-godot.sh [--android | --windows]
+#   GODOT_VERSION=4.5.1 ops/ci/install-godot.sh [--android | --windows | --linux]
 set -euo pipefail
 
 version=${GODOT_VERSION:?GODOT_VERSION is required}
@@ -26,6 +27,7 @@ templates="${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates/${version
 case "${1:-}" in
   --android) wanted=("android_debug.apk" 'templates/android_*') ;;
   --windows) wanted=("windows_release_x86_64.exe" 'templates/windows_*_x86_64*') ;;
+  --linux) wanted=("linux_release.x86_64" 'templates/linux_*.x86_64') ;;
   *) wanted=() ;;
 esac
 if (( ${#wanted[@]} )) && [[ ! -f "$templates/${wanted[0]}" ]]; then
