@@ -230,9 +230,7 @@ func _draw() -> void:
 		for road in Game.roads:
 			_draw_road(road, layer)
 	_banks.queue_redraw_banks()
-	for layer in 2:
-		for edge in Game.rivers:
-			_draw_river(edge, layer)
+	_draw_rivers()
 	if _frozen():
 		_draw_ice()
 	else:
@@ -347,7 +345,7 @@ func _draw_road(road: Array, layer: int) -> void:
 	var look: Dictionary = ROAD_TIERS[tier - 1]
 	var w := hex_size * float(look.width)
 	var bends: Array = []
-	var points := _road_points(from, to, w, bends)
+	var points := MapLines.rounded(_road_points(from, to, w, bends), w)
 	if status == "building":
 		if layer == 1:
 			_draw_road_dashed(points, look, w)
@@ -380,20 +378,20 @@ func _road_points(from: Vector2i, to: Vector2i, w: float, bends: Array) -> Packe
 	var b := HexMath.to_pixel(to, hex_size)
 	var mid := (a + b) / 2.0
 	if not _mountain(from) and not _mountain(to):
-		return _meander(a, b, hex_size * ROAD_MEANDER)
+		return MapLines.meander(a, b, hex_size * ROAD_MEANDER)
 	var points := PackedVector2Array([a])
 	if _mountain(from):
 		points.append_array(_switchbacks(a, mid, w, bends, from))
 		points.append(mid)
 	else:
-		points = _meander(a, mid, hex_size * ROAD_MEANDER * 0.5)
+		points = MapLines.meander(a, mid, hex_size * ROAD_MEANDER * 0.5)
 	if _mountain(to):
 		var climb := _switchbacks(b, mid, w, bends, to)
 		climb.reverse()
 		points.append_array(climb)
 		points.append(b)
 	else:
-		var rest := _meander(mid, b, hex_size * ROAD_MEANDER * 0.5)
+		var rest := MapLines.meander(mid, b, hex_size * ROAD_MEANDER * 0.5)
 		rest.remove_at(0)
 		points.append_array(rest)
 	return points
@@ -403,39 +401,15 @@ func _road_points(from: Vector2i, to: Vector2i, w: float, bends: Array) -> Packe
 ## the drawing: they still run centre to centre and along hex edges).
 const ROAD_MEANDER := 0.13
 const RIVER_MEANDER := 0.16
-const MEANDER_STEPS := 12
-
-
-## A line from `a` to `b` that winds a little either side, the same way
-## every time and from either end (seeded by its two ends), and meets them
-## exactly, so the stretches before and after join up: an arch, an S-bend
-## and a ripple of seeded sizes, all nothing at the ends.
-func _meander(a: Vector2, b: Vector2, amplitude: float) -> PackedVector2Array:
-	var first := a
-	var last := b
-	var flipped := a.x > b.x or (is_equal_approx(a.x, b.x) and a.y > b.y)
-	if flipped:
-		first = b
-		last = a
-	var h := hash(Vector4i(roundi(first.x), roundi(first.y), roundi(last.x), roundi(last.y)))
-	var arch := float(h % 201 - 100) / 100.0
-	var bend := float((h >> 8) % 201 - 100) / 100.0
-	var ripple := float((h >> 16) % 201 - 100) / 100.0
-	var along := last - first
-	var across := Vector2(-along.y, along.x).normalized()
-	var points := PackedVector2Array()
-	for i in MEANDER_STEPS + 1:
-		var t := float(i) / MEANDER_STEPS
-		var off := amplitude * (0.7 * arch * sin(PI * t) + 0.5 * bend * sin(TAU * t) + 0.2 * ripple * sin(3.0 * PI * t))
-		points.append(first + along * t + across * off)
-	if flipped:
-		points.reverse()
-	return points
+## The glint runs from this step of an edge's course to as many from its end.
+const GLINT_FROM := 2
 
 
 ## A dashed line along a line of points: `dash` on, `dash` off, carried on
 ## across the bends.
 func _dashed_polyline(points: PackedVector2Array, color: Color, width: float, dash: float) -> void:
+	# (All the dashes in one draw.)
+	var dashes := PackedVector2Array()
 	var on := true
 	var left := dash
 	for i in range(1, points.size()):
@@ -448,12 +422,15 @@ func _dashed_polyline(points: PackedVector2Array, color: Color, width: float, da
 			var p := a.lerp(b, done / length)
 			var q := a.lerp(b, (done + step) / length)
 			if on:
-				draw_line(p, q, color, width, true)
+				dashes.append(p)
+				dashes.append(q)
 			done += step
 			left -= step
 			if left <= 0.0:
 				on = not on
 				left = dash
+	if not dashes.is_empty():
+		draw_multiline(dashes, color, width, true)
 
 
 ## Land a road climbs into (terrain.json roadMoveCost: a mountain pass).
@@ -496,7 +473,7 @@ func _along(points: PackedVector2Array, t: float) -> Vector2:
 func _draw_road_edge(points: PackedVector2Array, look: Dictionary, w: float, tier: int) -> void:
 	var edge := w * (1.45 if tier == 3 else 1.3)
 	draw_polyline(points, look.edge, edge, true)
-	for p in points:
+	for p in MapLines.ends(points):
 		draw_circle(p, edge / 2.0, look.edge)
 
 
@@ -504,36 +481,49 @@ func _draw_road_edge(points: PackedVector2Array, look: Dictionary, w: float, tie
 ## detail along each stretch.
 func _draw_road_body(points: PackedVector2Array, look: Dictionary, w: float, tier: int) -> void:
 	draw_polyline(points, look.surface, w, true)
-	for p in points:
+	for p in MapLines.ends(points):
 		draw_circle(p, w / 2.0, look.surface)
-	for i in range(1, points.size()):
-		var a: Vector2 = points[i - 1]
-		var b: Vector2 = points[i]
-		var length := a.distance_to(b)
-		if length < 1.0:
-			continue
-		var dir := (b - a) / length
-		var across := Vector2(-dir.y, dir.x)
-		match tier:
-			1:
-				# Two wheel ruts.
-				for side in [-0.24, 0.24]:
-					draw_line(a + across * w * side, b + across * w * side, Color(look.detail, 0.75), maxf(1.0, w * 0.12), true)
-			2:
-				# Gravel: small stones scattered along it, the same each time.
+	match tier:
+		1:
+			# Two wheel ruts.
+			for side in [-0.24, 0.24]:
+				draw_polyline(MapLines.offset(points, w * side), Color(look.detail, 0.75), maxf(1.0, w * 0.12), true)
+		2:
+			# Gravel: small stones scattered along it, the same each time.
+			for i in range(1, points.size()):
+				var a: Vector2 = points[i - 1]
+				var b: Vector2 = points[i]
+				var length := a.distance_to(b)
+				if length < 1.0:
+					continue
+				var dir := (b - a) / length
+				var across := Vector2(-dir.y, dir.x)
 				var n := int(length / (w * 0.45))
 				for k in n:
 					var at := a + dir * (k + 0.5) * length / maxf(1, n)
 					var jitter := float((hash(Vector2i(int(at.x), int(at.y))) % 7) - 3) / 3.0
 					draw_circle(at + across * w * 0.27 * jitter, w * 0.1, look.detail)
-			_:
-				# Flagstones: joints across, and a line of kerb stones each side.
+		_:
+			# Flagstones: joints across (all in one draw), and a line of
+			# kerb stones each side.
+			var joints := PackedVector2Array()
+			for i in range(1, points.size()):
+				var a: Vector2 = points[i - 1]
+				var b: Vector2 = points[i]
+				var length := a.distance_to(b)
+				if length < 1.0:
+					continue
+				var dir := (b - a) / length
+				var across := Vector2(-dir.y, dir.x)
 				var n := int(length / (w * 0.75))
 				for k in range(1, n):
 					var at := a + dir * k * length / n
-					draw_line(at - across * w * 0.42, at + across * w * 0.42, Color(look.detail, 0.45), maxf(1.0, w * 0.06), true)
-				for side in [-0.42, 0.42]:
-					draw_line(a + across * w * side, b + across * w * side, Color(look.detail, 0.55), maxf(1.0, w * 0.08), true)
+					joints.append(at - across * w * 0.42)
+					joints.append(at + across * w * 0.42)
+			if not joints.is_empty():
+				draw_multiline(joints, Color(look.detail, 0.45), maxf(1.0, w * 0.06), true)
+			for side in [-0.42, 0.42]:
+				draw_polyline(MapLines.offset(points, w * side), Color(look.detail, 0.55), maxf(1.0, w * 0.08), true)
 
 
 ## A road a fire damaged: soot over the surface in patches and a few
@@ -647,33 +637,69 @@ func _draw_bar(at: Vector2, full: float, color: Color) -> void:
 	draw_rect(box, VILLAGE_OUTLINE_COLOR, false, 1.5)
 
 
-## A river along the edge between two hexes, and its bridge if one stands
-## (faded while being built). Its banks are drawn by RiverBanks, under it;
-## here in `layer`s (0 its water, 1 the glint, a boat's lane and the
-## bridge), each for every river before the next, so the stretches run
-## into each other.
-func _draw_river(edge: Array, layer: int) -> void:
+## Every river edge's course, winding along its edge (only the drawing: it
+## is still that edge): [{"edge", "course", "wide"}], wider below where
+## rivers meet (edge[5], the size: 1 from the source).
+func _river_courses() -> Array:
+	var out := []
+	for edge in Game.rivers:
+		var a := Vector2i(int(edge[0]), int(edge[1]))
+		var dir := RiverText.direction(a, Vector2i(int(edge[2]), int(edge[3])))
+		if dir < 0:
+			continue
+		var ends := _edge(HexMath.corners(HexMath.to_pixel(a, hex_size), hex_size), dir)
+		out.append({"edge": edge, "course": MapLines.meander(ends[0], ends[1], hex_size * RIVER_MEANDER), "wide": 1.0 + 0.4 * (RiverText.size_of(edge) - 1)})
+	return out
+
+
+## The rivers: the water, each river's edges of one width joined into one
+## band (few draws for the whole map), a glint down each edge, a boat lane's
+## golden thread and the bridges over them.
+func _draw_rivers() -> void:
+	var courses := _river_courses()
+	var runs := _river_runs(courses)
+	for run in runs:
+		_draw_stretch(self, run[0], RIVER_COLOR, hex_size * 0.13 * float(run[1]))
+	# The glint down the middle of each edge, fading out towards its corners:
+	# one line for each run (its edges' points follow on MEANDER_STEPS apart).
+	var clear := Color(RIVER_GLINT, 0.0)
+	for run in runs:
+		var points: PackedVector2Array = run[0]
+		var colors := PackedColorArray()
+		colors.resize(points.size())
+		for k in points.size():
+			var step := k % MapLines.MEANDER_STEPS
+			colors[k] = RIVER_GLINT if step >= GLINT_FROM and step <= MapLines.MEANDER_STEPS - GLINT_FROM else clear
+		draw_polyline_colors(points, colors, hex_size * 0.03 * float(run[1]), true)
+	for river in courses:
+		_draw_river_crossing(river.edge, river.course, river.wide)
+
+
+## A river's edges of one width joined end to end where they meet:
+## [[points, wide]].
+func _river_runs(courses: Array) -> Array:
+	var by_width := {}
+	for river in courses:
+		var lines: Array = by_width.get(river.wide, [])
+		lines.append(river.course)
+		by_width[river.wide] = lines
+	var out := []
+	for wide in by_width:
+		for line in MapLines.chain(by_width[wide]):
+			out.append([line, wide])
+	return out
+
+
+## A boat lane's golden thread down a river edge, and a bridge across it.
+func _draw_river_crossing(edge: Array, course: PackedVector2Array, wide: float) -> void:
 	var a := Vector2i(int(edge[0]), int(edge[1]))
 	var b := Vector2i(int(edge[2]), int(edge[3]))
-	var dir := RiverText.direction(a, b)
-	if dir < 0:
-		return
-	var ends := _edge(HexMath.corners(HexMath.to_pixel(a, hex_size), hex_size), dir)
-	# Wider below where rivers meet (edge[5], the size: 1 from the source).
-	var wide := 1.0 + 0.4 * (RiverText.size_of(edge) - 1)
-	# It winds along the edge (only the drawing: it is still that edge).
-	var course := _meander(ends[0], ends[1], hex_size * RIVER_MEANDER)
-	if layer == 0:
-		_draw_stretch(self, course, RIVER_COLOR, hex_size * 0.13 * wide)
-		return
-	var steps := course.size() - 1
-	draw_polyline(course.slice(roundi(steps * 0.15), roundi(steps * 0.85) + 1), RIVER_GLINT, hex_size * 0.03 * wide, true)
 	# A river a finished boat sails: a golden thread down it.
 	if Game.lanes.has(LandRules.edge_key(a, b)):
 		_dashed_polyline(course, LANE_COLOR, hex_size * 0.05 * wide, hex_size * 0.12)
 	if String(edge[4]) == "none":
 		return
-	var mid: Vector2 = course[steps / 2]
+	var mid: Vector2 = course[(course.size() - 1) / 2]
 	var across := (HexMath.to_pixel(b, hex_size) - HexMath.to_pixel(a, hex_size)).normalized()
 	var tint := Color.WHITE if String(edge[4]) == "standing" else Color(1, 1, 1, 0.5)
 	draw_line(mid - across * hex_size * 0.3, mid + across * hex_size * 0.3, VILLAGE_OUTLINE_COLOR * tint, hex_size * 0.3)
@@ -681,39 +707,44 @@ func _draw_river(edge: Array, layer: int) -> void:
 
 
 ## A band of `width` along a line of points on `canvas`, its ends and bends
-## rounded, so bands that meet run into each other.
-static func _draw_stretch(canvas: CanvasItem, points: PackedVector2Array, color: Color, width: float) -> void:
-	canvas.draw_polyline(points, color, width, true)
-	for p in points:
-		canvas.draw_circle(p, width / 2.0, color)
+## rounded, so bands that meet run into each other. A see-through one
+## (`clear`) is capped with half discs that don't lie over its own ends.
+static func _draw_stretch(canvas: CanvasItem, points: PackedVector2Array, color: Color, width: float, clear := false) -> void:
+	var line := MapLines.rounded(points, width)
+	canvas.draw_polyline(line, color, width, true)
+	if line.size() < 2:
+		return
+	if not clear:
+		for p in MapLines.ends(line):
+			canvas.draw_circle(p, width / 2.0, color)
+		return
+	var last := line.size() - 1
+	for end in [[line[0], line[0] - line[1]], [line[last], line[last] - line[last - 1]]]:
+		var out: Vector2 = (end[1] as Vector2).normalized()
+		var cap := PackedVector2Array()
+		for k in CAP_STEPS + 1:
+			cap.append(end[0] + out.rotated(-PI / 2.0 + PI * k / CAP_STEPS) * width / 2.0)
+		canvas.draw_colored_polygon(cap, color)
 
 
-## The rivers' banks: every river's drawn solid onto one layer, which is
-## then laid over the ground see-through as a whole (a CanvasGroup), so
-## where two stretches' banks overlap they don't darken: they run together.
-class RiverBanks extends CanvasGroup:
+## Steps round a half-disc cap.
+const CAP_STEPS := 10
+
+
+## The rivers' banks, see-through over the ground, under the water and the
+## roads. Each river's edges of one width are one band (HexMap._river_runs),
+## capped with half discs, so a bank never lies over itself and darkens:
+## only where two rivers meet, under the water. (Not a CanvasGroup, which
+## would draw the whole map's banks off screen again every frame.)
+class RiverBanks extends Node2D:
 	var map: HexMap
-	var _shape := Node2D.new()
-
-	func _ready() -> void:
-		self_modulate = Color(1, 1, 1, RIVER_BANK.a)
-		_shape.draw.connect(_draw_shape)
-		add_child(_shape)
 
 	func queue_redraw_banks() -> void:
-		_shape.queue_redraw()
+		queue_redraw()
 
-	func _draw_shape() -> void:
-		var solid := Color(RIVER_BANK, 1.0)
-		for edge in Game.rivers:
-			var a := Vector2i(int(edge[0]), int(edge[1]))
-			var b := Vector2i(int(edge[2]), int(edge[3]))
-			var dir := RiverText.direction(a, b)
-			if dir < 0:
-				continue
-			var ends := map._edge(HexMath.corners(HexMath.to_pixel(a, map.hex_size), map.hex_size), dir)
-			var wide := 1.0 + 0.4 * (RiverText.size_of(edge) - 1)
-			HexMap._draw_stretch(_shape, map._meander(ends[0], ends[1], map.hex_size * RIVER_MEANDER), solid, map.hex_size * 0.2 * wide)
+	func _draw() -> void:
+		for run in map._river_runs(map._river_courses()):
+			HexMap._draw_stretch(self, run[0], RIVER_BANK, map.hex_size * 0.2 * float(run[1]), true)
 
 
 ## Whether the lakes are frozen now (seasons.json ice).

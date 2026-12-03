@@ -50,32 +50,35 @@ func _draw(to: RID, rect: Rect2) -> void:
 				rs.canvas_item_add_texture_rect_region(to, Rect2(x, y, w, h), _grain.get_rid(), src)
 				x += w
 			y += h
+	# Everything over the grain in one draw (VectorBatch).
+	var batch := VectorBatch.new()
 	if lift > 0.0:
-		rs.canvas_item_add_rect(to, rect, Color(1, 0.9, 0.7, lift))
+		batch.rect(rect, Color(1, 0.9, 0.7, lift))
 	elif lift < 0.0:
-		rs.canvas_item_add_rect(to, rect, Color(0, 0, 0, -lift))
-	_gradient(to, rect, Color(1, 0.92, 0.78, 0.10), Color(0, 0, 0, 0.0), 0.0, 0.45)
-	_gradient(to, rect, Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.28), 0.55, 1.0)
+		batch.rect(rect, Color(0, 0, 0, -lift))
+	_gradient(batch, rect, Color(1, 0.92, 0.78, 0.10), Color(0, 0, 0, 0.0), 0.0, 0.45)
+	_gradient(batch, rect, Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.28), 0.55, 1.0)
 	# The rails.
 	for side in rails:
-		_rail(to, rect, side)
+		_rail(batch, rect, side)
 	# The corner plates.
 	for corner in plates:
-		_plate(to, rect, corner)
+		_plate(batch, rect, corner)
+	batch.draw(to)
 
 
 ## A band across the whole width from `from` to `to` (shares of the height),
 ## fading between the two colours.
-func _gradient(to: RID, rect: Rect2, a: Color, b: Color, from: float, until: float) -> void:
+func _gradient(batch: VectorBatch, rect: Rect2, a: Color, b: Color, from: float, until: float) -> void:
 	var y0 := rect.position.y + rect.size.y * from
 	var y1 := rect.position.y + rect.size.y * until
 	var points := PackedVector2Array([Vector2(rect.position.x, y0), Vector2(rect.end.x, y0), Vector2(rect.end.x, y1), Vector2(rect.position.x, y1)])
-	RenderingServer.canvas_item_add_polygon(to, points, PackedColorArray([a, a, b, b]))
+	batch.polygon(points, PackedColorArray([a, a, b, b]))
 
 
 ## A gold rail along `side`: lit on its outer half, shaded on its inner,
 ## with a dark line where it meets the wood, and rivets.
-func _rail(to: RID, rect: Rect2, side: int) -> void:
+func _rail(batch: VectorBatch, rect: Rect2, side: int) -> void:
 	var w := rail_width
 	var r: Rect2
 	match side:
@@ -88,7 +91,7 @@ func _rail(to: RID, rect: Rect2, side: int) -> void:
 		_:
 			r = Rect2(rect.end.x - w, rect.position.y, w, rect.size.y)
 	var across_y := side == SIDE_TOP or side == SIDE_BOTTOM
-	RenderingServer.canvas_item_add_rect(to, r.grow(1.0), EDGE)
+	batch.rect(r.grow(1.0), EDGE)
 	# Three bands of the plate's gold across the rail, lit from the top left.
 	var bands := 3
 	for i in bands:
@@ -105,7 +108,7 @@ func _rail(to: RID, rect: Rect2, side: int) -> void:
 			var x0 := r.position.x + r.size.x * t0
 			var x1 := r.position.x + r.size.x * t1
 			points = PackedVector2Array([Vector2(x0, r.position.y), Vector2(x0, r.end.y), Vector2(x1, r.end.y), Vector2(x1, r.position.y)])
-		RenderingServer.canvas_item_add_polygon(to, points, PackedColorArray([a, a, b, b]))
+		batch.polygon(points, PackedColorArray([a, a, b, b]))
 	if rivet_every <= 0.0:
 		return
 	var length := r.size.x if across_y else r.size.y
@@ -117,19 +120,19 @@ func _rail(to: RID, rect: Rect2, side: int) -> void:
 			at.x = r.position.x + length * t
 		else:
 			at.y = r.position.y + length * t
-		_rivet(to, at, w * 0.9)
+		_rivet(batch, at, w * 0.9)
 
 
 ## A domed rivet: a dark rim, gold, and a highlight towards the upper left.
-func _rivet(to: RID, at: Vector2, r: float) -> void:
-	RenderingServer.canvas_item_add_circle(to, at + Vector2(0.6, 0.8), r + 0.8, Color(0, 0, 0, 0.45))
-	RenderingServer.canvas_item_add_circle(to, at, r, GOLD[2])
-	RenderingServer.canvas_item_add_circle(to, at - Vector2(r, r) * 0.18, r * 0.72, GOLD[1])
-	RenderingServer.canvas_item_add_circle(to, at - Vector2(r, r) * 0.35, r * 0.3, GOLD[0])
+func _rivet(batch: VectorBatch, at: Vector2, r: float) -> void:
+	batch.circle(at + Vector2(0.6, 0.8), r + 0.8, Color(0, 0, 0, 0.45))
+	batch.circle(at, r, GOLD[2])
+	batch.circle(at - Vector2(r, r) * 0.18, r * 0.72, GOLD[1])
+	batch.circle(at - Vector2(r, r) * 0.35, r * 0.3, GOLD[0])
 
 
 ## A chamfered gold plate over `corner`, a cut lozenge in it and a rivet.
-func _plate(to: RID, rect: Rect2, corner: int) -> void:
+func _plate(batch: VectorBatch, rect: Rect2, corner: int) -> void:
 	var s := minf(plate_size, minf(rect.size.x, rect.size.y) * 0.5)
 	if s < 6.0:
 		return
@@ -154,18 +157,18 @@ func _plate(to: RID, rect: Rect2, corner: int) -> void:
 		face.append(v)
 		var t := clampf((v - lit_from).dot(light) / (s * 1.414), 0.0, 1.0)
 		colors.append(_gold_at(t))
-	RenderingServer.canvas_item_add_polygon(to, _shadowed(outline, Vector2(1.2, 1.6)), PackedColorArray([Color(0, 0, 0, 0.4)]))
-	RenderingServer.canvas_item_add_polygon(to, outline, PackedColorArray([EDGE]))
-	RenderingServer.canvas_item_add_polygon(to, face, colors)
+	batch.polygon(_shadowed(outline, Vector2(1.2, 1.6)), PackedColorArray([Color(0, 0, 0, 0.4)]))
+	batch.polygon(outline, PackedColorArray([EDGE]))
+	batch.polygon(face, colors)
 	# The cut lozenge and its gold seed.
 	var c := origin + Vector2(s * 0.36 * sx, s * 0.36 * sy)
 	var d := s * 0.17
-	RenderingServer.canvas_item_add_polygon(to, PackedVector2Array([c + Vector2(0, -d), c + Vector2(d, 0), c + Vector2(0, d), c + Vector2(-d, 0)]), PackedColorArray([EDGE]))
+	batch.polygon(PackedVector2Array([c + Vector2(0, -d), c + Vector2(d, 0), c + Vector2(0, d), c + Vector2(-d, 0)]), PackedColorArray([EDGE]))
 	var e := d * 0.45
-	RenderingServer.canvas_item_add_polygon(to, PackedVector2Array([c + Vector2(0, -e), c + Vector2(e, 0), c + Vector2(0, e), c + Vector2(-e, 0)]),
+	batch.polygon(PackedVector2Array([c + Vector2(0, -e), c + Vector2(e, 0), c + Vector2(0, e), c + Vector2(-e, 0)]),
 		PackedColorArray([GOLD[0], GOLD[1], GOLD[3], GOLD[2]]))
-	_rivet(to, origin + Vector2(s * 0.74 * sx, s * 0.14 * sy), maxf(1.6, s * 0.07))
-	_rivet(to, origin + Vector2(s * 0.14 * sx, s * 0.74 * sy), maxf(1.6, s * 0.07))
+	_rivet(batch, origin + Vector2(s * 0.74 * sx, s * 0.14 * sy), maxf(1.6, s * 0.07))
+	_rivet(batch, origin + Vector2(s * 0.14 * sx, s * 0.74 * sy), maxf(1.6, s * 0.07))
 
 
 static func _gold_at(t: float) -> Color:

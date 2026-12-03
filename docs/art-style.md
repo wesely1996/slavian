@@ -24,12 +24,18 @@ In the manner of modern grand strategy games ([`art/map-sample.png`](art/map-sam
   front; hexes with a settlement, camp, site or fort stay clear.
 - **Rivers and roads wind.** A river runs along a hex edge and a road from
   centre to centre, but each is drawn as a gentle meander either side of
-  that line (`HexMap._meander`: an arch, an S-bend and a ripple, seeded by its
+  that line (`MapLines.meander`: an arch, an S-bend and a ripple, seeded by its
   two ends), meeting the line exactly at its ends so stretches join up. They are drawn
-  in layers (every road's edge before any surface; every river's banks on
-  one see-through layer, `HexMap.RiverBanks`, then the water), so where two
-  stretches meet they run into each other with no edge between them. Only
-  the drawing bends; the rules still use the edge and the centres.
+  in layers (every road's edge before any surface; every river's banks,
+  see-through, then the water), so where two stretches meet they run into
+  each other with no edge between them. Only the drawing bends; the rules
+  still use the edge and the centres.
+- **Few draws.** A phone pays for every draw call, so the map and the
+  interface keep them few: a river's edges of one width are joined into one
+  band (`MapLines.chain`), sharp bends rounded off along the line
+  (`MapLines.rounded`) rather than with a disc at every point, and flat
+  shapes (rivets, rims, plates) gathered into one mesh (`VectorBatch`). No
+  `CanvasGroup` on the map: it draws its layer off screen again every frame.
 - **Hordes' roads** are red dots, with a target ring where they will strike:
   bold for a horde on the march, fainter for the next ones, whose road is a
   forecast (the server's `forecast` on a scheduled wave: its march planned

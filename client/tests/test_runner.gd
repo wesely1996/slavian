@@ -56,6 +56,7 @@ func _initialize() -> void:
 	_test_leaders()
 	_test_translation()
 	_test_walls()
+	_test_map_drawing()
 	_test_everything_loads("res://scripts")
 	_test_everything_loads("res://scenes")
 	print("%d checks, %d failures" % [_checks, _failures])
@@ -1033,3 +1034,43 @@ func _test_walls() -> void:
 	_check(clear, "walls and slots laid out clear of the rest, for any village")
 	_check(differ, "each village has its own outline")
 
+
+## The map's lines drawn in few draws (MapLines, VectorBatch): river edges
+## joined into runs, sharp bends rounded, flat shapes gathered into one.
+func _test_map_drawing() -> void:
+	var a := PackedVector2Array([Vector2(0, 0), Vector2(5, 1), Vector2(10, 0)])
+	var b := PackedVector2Array([Vector2(20, 0), Vector2(15, -1), Vector2(10, 0.2)])
+	var c := PackedVector2Array([Vector2(20, 0), Vector2(25, 1), Vector2(30, 0)])
+	var apart := PackedVector2Array([Vector2(100, 100), Vector2(110, 100)])
+	var runs := MapLines.chain([a, b, c, apart])
+	_check(runs.size() == 2, "lines meeting end to end join, whichever way round: %d runs" % runs.size())
+	var long: PackedVector2Array = runs[0] if runs[0].size() > runs[1].size() else runs[1]
+	_check(long.size() == 7 and long[0].is_equal_approx(Vector2(0, 0)) != long[6].is_equal_approx(Vector2(0, 0)), "a run keeps every point once: %s" % [long])
+	# Every edge's points follow on MEANDER_STEPS apart in a run, so the glint
+	# finds each edge's corners.
+	var edges := []
+	for i in 3:
+		var line := PackedVector2Array()
+		for k in MapLines.MEANDER_STEPS + 1:
+			line.append(Vector2(i * 12 + k, 0))
+		edges.append(line)
+	var joined: PackedVector2Array = MapLines.chain(edges)[0]
+	_check(joined.size() == MapLines.MEANDER_STEPS * 3 + 1 and is_equal_approx(fmod(absf(joined[MapLines.MEANDER_STEPS].x), 12.0), 0.0), "edges' corners MEANDER_STEPS apart in a run")
+	# A hex corner is rounded off; a gentle bend is left.
+	var corner := MapLines.rounded(PackedVector2Array([Vector2(0, 0), Vector2(10, 0), Vector2(15, 8.66)]), 2.0)
+	_check(corner.size() == 2 + MapLines.ROUNDING_STEPS + 1 and corner[0] == Vector2(0, 0) and corner[corner.size() - 1] == Vector2(15, 8.66), "a sharp bend rounded: %d points" % corner.size())
+	var bends_ok := true
+	for i in range(1, corner.size() - 1):
+		bends_ok = bends_ok and absf((corner[i] - corner[i - 1]).angle_to(corner[i + 1] - corner[i])) <= MapLines.SHARP_BEND + 0.01
+	_check(bends_ok, "no turn sharper than SHARP_BEND left")
+	_check(MapLines.rounded(PackedVector2Array([Vector2(0, 0), Vector2(10, 0.5), Vector2(20, 0)]), 2.0).size() == 3, "a gentle bend left as it is")
+	# Shapes gathered into one triangle list.
+	var batch := VectorBatch.new()
+	batch.rect(Rect2(0, 0, 10, 10), Color.RED)
+	batch.circle(Vector2(5, 5), 4.0, Color.WHITE, 1.0, 12)
+	batch.arc_band(Vector2.ZERO, 3.0, 5.0, 0.0, PI, 6, Color.WHITE, Color.BLACK)
+	var in_range := true
+	for i in batch.indices:
+		in_range = in_range and i >= 0 and i < batch.points.size()
+	_check(batch.indices.size() % 3 == 0 and in_range and batch.colors.size() == batch.points.size(), "a batch's triangles index its points")
+	_check(batch.indices.size() == (2 + 12 + 24 + 12) * 3, "a rect, a feathered disc and a band: %d triangles" % (batch.indices.size() / 3))
