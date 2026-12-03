@@ -7,7 +7,7 @@
 import { landAt, planWaveIce } from './ice.js';
 import { z } from 'zod';
 import type { GameData } from '../data/index.js';
-import { bankSide, deleteEdgeWall, edgeWallAt, insertEdgeWall, listEdgeWalls, saveEdgeWall, type EdgeWall, type EdgeWallKind, type WallSide } from '../db/edgeWalls.js';
+import { bankSide, deleteEdgeWall, edgeWallAt, edgeWallsAt, insertEdgeWall, listEdgeWalls, saveEdgeWall, type EdgeWall, type EdgeWallKind, type WallSide } from '../db/edgeWalls.js';
 import { listForts } from '../db/forts.js';
 import { notifyWorld } from '../db/notify.js';
 import type { DbClient } from '../db/pool.js';
@@ -16,9 +16,12 @@ import { loadVillage, saveVillageState } from '../db/villages.js';
 import { listActiveWaves, loadWave, marchOnward, type Wave } from '../db/waves.js';
 import type { World } from '../db/worlds.js';
 import { RuleError } from '../errors.js';
-import { gateConversion, wallsCrossed, wallTierCost, wallTierSeconds } from '../sim/edgeWalls.js';
+import { GATE_RING, gateConversion, gateRingPlots, wallsCrossed, wallTierCost, wallTierSeconds } from '../sim/edgeWalls.js';
+import { wallIntegrity } from '../sim/walls.js';
+import type { BattleSetup } from '../db/battles.js';
+import type { PathStep } from '../sim/waves.js';
 import { inFortZone } from '../sim/forts.js';
-import { hex, hexDistance, hexKey, neighbors, type Hex } from '../sim/hex.js';
+import { hex, hexDistance, hexEquals, hexKey, neighbors, type Hex } from '../sim/hex.js';
 import { edgeKey } from '../sim/land.js';
 import { spliceRoute } from '../sim/logistics.js';
 import { spend } from '../sim/resources.js';
@@ -104,25 +107,66 @@ export async function tearDownEdgeWall(client: DbClient, world: World, villageId
   await notifyWorld(client, { worldId: world.id, type: 'world' });
 }
 
-// A horde has set out (or set out again `fromMs` into its march): a breach
-// planned for every wall on the rest of its road, for when it is through.
+// The standing walls of the players on each edge (one on each bank of a
+// river), by edge key.
+async function playerWalls(client: DbClient, worldId: number): Promise<Map<string, EdgeWall[]>> {
+  const walls = new Map<string, EdgeWall[]>();
+  for (const w of await listEdgeWalls(client, worldId)) {
+    if (w.status !== 'building' && w.front === null) walls.set(edgeKey(w.a, w.b), [...(walls.get(edgeKey(w.a, w.b)) ?? []), w]);
+  }
+  return walls;
+}
+
+export type WallRing = NonNullable<BattleSetup['rings']>[number];
+
+// The walls standing on the edge a horde's road crosses into `cell`, as
+// the outer wall rings of a siege there, the first met first: a village-style
+// wall each (sim/edgeWalls.ts gateRingPlots), battered down in turn.
+export async function wallRingsInto(client: DbClient, data: GameData, worldId: number, path: readonly PathStep[], cell: Hex): Promise<WallRing[]> {
+  const i = path.findIndex((s) => hexEquals(s, cell));
+  if (i < 1) return [];
+  const from = hex(path[i - 1]!.q, path[i - 1]!.r);
+  const walls = (await edgeWallsAt(client, worldId, from, cell)).filter((w) => w.status !== 'building' && w.front === null);
+  // On a river, the wall on the horde's own bank is met first.
+  const ordered = walls.sort((x, y) => Number(bankSide(x.a, x.b, from) !== x.side) - Number(bankSide(y.a, y.b, from) !== y.side));
+  return ordered.map((w) => gateRing(data, w));
+}
+
+// An edge wall (or a fort's gatehouse) as a wall ring of a siege: a
+// village-style wall of its tier (sim/edgeWalls.ts gateRingPlots).
+export function gateRing(data: GameData, wall: EdgeWall): WallRing {
+  const integrity = wallIntegrity(data, gateRingPlots(data, wall.tier));
+  return { ring: GATE_RING, integrity, max: integrity, tier: wall.tier, edge: { ...ends(wall) } };
+}
+
+// A horde has set out (or set out again `fromMs` into its march): for every
+// wall on the rest of its road a siege, when it comes up to it, if anyone
+// stands behind it then (wall_siege, scheduler/field.ts), and a breach for
+// when it is through.
 export async function planBreaches(client: DbClient, world: World, wave: Wave, fromMs: number): Promise<void> {
   if (!wave.path) return;
-  const walls = new Map<string, EdgeWall[]>();
-  for (const w of await listEdgeWalls(client, world.id)) {
-    if (w.status !== 'building') walls.set(edgeKey(w.a, w.b), [...(walls.get(edgeKey(w.a, w.b)) ?? []), w]);
-  }
-  for (const { key, atMs } of wallsCrossed(wave.path, walls, fromMs)) {
+  const walls = await playerWalls(client, world.id);
+  const crossed = wallsCrossed(wave.path, walls, fromMs);
+  if (!crossed.length) return;
+  // What is planned for it already, so nothing is planned twice.
+  const { rows } = await client.query<{ type: string; payload: unknown }>(
+    `SELECT type, payload FROM scheduled_events WHERE world_id = $1 AND type IN ('wall_siege', 'wall_breach') AND status = 'pending' AND (payload->>'waveId')::bigint = $2`,
+    [world.id, wave.id],
+  );
+  // (jsonb keeps its keys in its own order.)
+  const keyOf = (type: string, payload: object): string => `${type}:${JSON.stringify(Object.entries(payload).sort(([a], [b]) => a.localeCompare(b)))}`;
+  const planned = new Set(rows.map((e) => keyOf(e.type, e.payload as object)));
+  const plan = async (atMs: number, type: 'wall_siege' | 'wall_breach', payload: object): Promise<void> => {
+    const key = keyOf(type, payload);
+    if (planned.has(key)) return;
+    planned.add(key);
+    await scheduleEvent(client, world.id, new Date(wave.spawnAt.getTime() + atMs), type, payload);
+  };
+  for (const { key, index, atMs } of crossed) {
+    const step = wave.path[index]!;
+    await plan(wave.path[index - 1]!.atMs + 1, 'wall_siege', { waveId: wave.id, q: step.q, r: step.r });
     // Every wall on the edge (one on each bank of a river) comes down.
-    for (const wall of walls.get(key)!) {
-      const payload = { waveId: wave.id, ...ends(wall) };
-      const { rows } = await client.query(
-        `SELECT 1 FROM scheduled_events WHERE world_id = $1 AND type = 'wall_breach' AND status = 'pending' AND payload @> $2::jsonb`,
-        [world.id, JSON.stringify(payload)],
-      );
-      if (rows.length) continue;
-      await scheduleEvent(client, world.id, new Date(wave.spawnAt.getTime() + atMs), 'wall_breach', payload);
-    }
+    for (const wall of walls.get(key)!) await plan(atMs, 'wall_breach', { waveId: wave.id, ...ends(wall) });
   }
 }
 
@@ -172,8 +216,9 @@ async function mergedWithFort(client: DbClient, worldId: number, wall: EdgeWall)
   return (await listForts(client, worldId)).some((f) => f.kind === 'fort' && f.status === 'standing' && f.ownerAccountId === wall.ownerAccountId && keys.has(hexKey(hex(f.q, f.r))));
 }
 
-// A fort's battle battered its gatehouse down: a tier lower, or gone.
-export async function breachGatehouse(client: DbClient, worldId: number, a: Hex, b: Hex, side: WallSide = 0): Promise<void> {
+// A battle battered an edge wall (or a fort's gatehouse) down: a tier
+// lower, or gone.
+export async function breachEdgeWall(client: DbClient, worldId: number, a: Hex, b: Hex, side: WallSide = 0): Promise<void> {
   const wall = await edgeWallAt(client, worldId, a, b, side);
   if (!wall) return;
   if (wall.tier <= 1) await deleteEdgeWall(client, worldId, a, b, side);
@@ -197,8 +242,9 @@ export const edgeWallHandlers: HandlerRegistry = {
     const { waveId, aq, ar, bq, br, side } = wallBreachPayload.parse(event.payload);
     const wave = await loadWave(client, waveId);
     // A horde that turned since had its breaches called off (cancelPlans);
-    // one through it may already be at its target, the same moment.
-    if (!THROUGH.has(wave.status)) return;
+    // one through it may already be at its target, the same moment. One
+    // fighting a siege batters the wall in the battle instead.
+    if (!THROUGH.has(wave.status) || wave.status === 'battling') return;
     const wall = await edgeWallAt(client, world.id, hex(aq, ar), hex(bq, br), side);
     if (!wall || wall.status === 'building' || (await mergedWithFort(client, world.id, wall))) return;
     await deleteEdgeWall(client, world.id, wall.a, wall.b, side);

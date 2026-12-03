@@ -40,6 +40,12 @@ export function breakHours(data: GameData, wall: { gate: boolean; tier: number }
   return wall.gate ? hours * data.field.edgeWalls.gatehouse.breakFactor : hours;
 }
 
+// The game hours it takes to break through every wall on an edge (one on
+// each bank of a river).
+export function wallBreakHours(data: GameData, walls: readonly { gate: boolean; tier: number }[]): number {
+  return walls.reduce((sum, w) => sum + breakHours(data, w), 0);
+}
+
 // The fort wall ring level a gatehouse of `tier` counts as.
 export function gateRingLevel(data: GameData, tier: number): number {
   const levels = data.field.edgeWalls.gatehouse.fortRingLevels;
@@ -54,15 +60,15 @@ export function gateRingPlots(data: GameData, tier: number): Record<string, { bu
   return { w: { building: 'wall', level: gateRingLevel(data, tier) } };
 }
 
-// The walls a road crosses from `fromMs` on: each edge key, with when the
-// step past it is done (ms after departure).
-export function wallsCrossed(path: readonly PathStep[], walls: ReadonlyMap<string, unknown>, fromMs = 0): { key: string; atMs: number }[] {
-  const out: { key: string; atMs: number }[] = [];
+// The walls a road crosses from `fromMs` on: each edge key, the index of
+// the step past it, and when that step is done (ms after departure).
+export function wallsCrossed(path: readonly PathStep[], walls: ReadonlyMap<string, unknown>, fromMs = 0): { key: string; index: number; atMs: number }[] {
+  const out: { key: string; index: number; atMs: number }[] = [];
   for (let i = 1; i < path.length; i++) {
     const step = path[i]!;
     if (step.atMs < fromMs) continue;
     const key = edgeKey(hex(path[i - 1]!.q, path[i - 1]!.r), hex(step.q, step.r));
-    if (walls.has(key)) out.push({ key, atMs: step.atMs });
+    if (walls.has(key)) out.push({ key, index: i, atMs: step.atMs });
   }
   return out;
 }

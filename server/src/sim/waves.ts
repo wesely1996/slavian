@@ -6,7 +6,7 @@
 // target: the cheapest by road, fear and faction (routeFrom; the Holy City
 // is always one). What it does there is the horde AI (horde.ts).
 import { edgeKey, fastestRoad, hordeCanCross, roadFactor, roadLevel, type Land } from './land.js';
-import { breakHours } from './edgeWalls.js';
+import { wallBreakHours } from './edgeWalls.js';
 import { crossedInTime, hordeIceRisk, hordeParties, iceSteps } from './ice.js';
 import { frontWeight, seasonAt } from './seasons.js';
 import type { GameData, Season, Stance, TerrainId } from '../data/index.js';
@@ -297,8 +297,7 @@ function routeOnce(
   const pace = marchSpeed(data, input.front, input.composition);
   const wallCost = (from: Hex, to: Hex): number => {
     // (A wall on each bank: both torn down.)
-    const walls = terrain.walls?.get(edgeKey(from, to)) ?? [];
-    return walls.reduce((sum, w) => sum + breakHours(data, w), 0) * pace;
+    return wallBreakHours(data, terrain.walls?.get(edgeKey(from, to)) ?? []) * pace;
   };
   const stepCost = (from: Hex, to: Hex): number | null => {
     const cost = hordeCanCross(terrain, from, to) ? moveCost(to) : null;

@@ -232,6 +232,13 @@ const enemyLandsFileSchema = z.object({
     sally: z.object({ share: z.number().positive(), cooldownHours: z.number().nonnegative(), chaseRange: z.number().int().nonnegative() }),
     patrols: z.object({ perFront: z.number().int().nonnegative(), everyHours: z.number().positive(), share: z.number().positive(), scouts: z.number().int().nonnegative(), restHours: z.number().nonnegative() }),
   }),
+  // A hero or general stationed in a settlement (sim/enemyChampions.ts).
+  champions: z.object({
+    chances: z.record(z.string(), z.object({ hero: z.number().min(0).max(1), general: z.number().min(0).max(1) })),
+    hero: z.object({ attack: z.number().nonnegative(), defense: z.number().nonnegative(), emberChance: z.number().min(0).max(1) }),
+    general: z.object({ attack: z.number().nonnegative(), defense: z.number().nonnegative() }),
+    generalTitles: z.record(z.string(), z.string()),
+  }),
 });
 export type EnemyLandsData = z.infer<typeof enemyLandsFileSchema>;
 
@@ -1038,6 +1045,8 @@ const raidsFileSchema = z.object({
   // Deeper enemies fight harder: attack and defense x (1 + toughnessPerStage x (stage - 1)).
   enemy: z.object({ baseUnits: z.number().positive(), growthPerStage: z.number().min(1), growthPerWave: z.number().min(1), toughnessPerStage: z.number().nonnegative() }),
   stronghold: z.object({ sizeFactor: z.number().positive(), walls: z.number().nonnegative(), stance: z.enum(STANCES) }),
+  // A siege at the enemy's walls on a raid's road (scheduler/raids.ts raid_wall).
+  siege: z.object({ sackHours: z.number().nonnegative(), stance: z.enum(STANCES) }),
   // Loot x (1 + perStage x (stage - 1)) x (1 + perHatred x the front's hatred).
   loot: z.object({ perKill: resourceAmounts, stronghold: resourceAmounts, perStage: z.number().nonnegative(), perHatred: z.number().nonnegative() }),
   // A battle won refills this share of the army's full supply (sim/raids.ts raidSupplies).

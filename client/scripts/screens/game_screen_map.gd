@@ -997,6 +997,15 @@ func _settlement_panel(s: Dictionary) -> void:
 			tr(", and digs a moat round it") if kind.get("moat", false) else "", EdgeWallText.tier_name(Game.data, cap).to_lower(), EdgeWallText.tier_name(Game.data, int(kind.wallTier)).to_lower()], UI.SMALL_SIZE))
 	if level < int(rules.maxLevel):
 		_panel_body.add_child(UI.label(tr("It grows a level every %s (up to level %d).") % [TimeUtil.format_duration(float(rules.growHours) * 3600.0 / float(Game.world.speed)), int(rules.maxLevel)], UI.SMALL_SIZE, UI.MUTED))
+	# Who is stationed there, and a raid's sack.
+	var champion: Variant = s.get("champion")
+	if champion is Dictionary:
+		var hero: bool = champion.kind == "hero"
+		var info: Dictionary = Game.data.enemyLands.champions[champion.kind]
+		_panel_body.add_child(UI.with_info(UI.label((tr("Hero %s is stationed here") if hero else tr("%s commands here")) % String(champion.name), UI.SMALL_SIZE, UI.ERROR),
+			tr("Behind its walls the garrison fights %d%% harder with them. Beaten in a siege, they fall for good%s.") % [roundi(float(info.attack) * 100.0), tr(", and a hero may leave a Svarog's Ember") if hero else ""]))
+	if s.get("sackedUntil") != null:
+		_panel_body.add_child(UI.label(tr("Sacked by a raid: no garrison for %s.") % TimeUtil.format_duration(TimeUtil.parse_iso(s.sackedUntil) - Game.server_now()), UI.SMALL_SIZE, UI.GOOD))
 
 
 ## Walls along the selected hex's edges (field.json edgeWalls): those

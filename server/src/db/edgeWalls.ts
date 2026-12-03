@@ -45,9 +45,8 @@ function ordered(a: Hex, b: Hex): [Hex, Hex] {
   return edgeKey(a, b).startsWith(`${a.q},${a.r}|`) ? [a, b] : [b, a];
 }
 
-export async function listEdgeWalls(client: DbClient, worldId: number): Promise<EdgeWall[]> {
-  const { rows } = await client.query<Row>('SELECT * FROM edge_walls WHERE world_id = $1 ORDER BY aq, ar, bq, br, side', [worldId]);
-  return rows.map((r) => ({
+function fromRow(r: Row): EdgeWall {
+  return {
     a: hex(r.aq, r.ar),
     b: hex(r.bq, r.br),
     kind: r.kind,
@@ -58,7 +57,12 @@ export async function listEdgeWalls(client: DbClient, worldId: number): Promise<
     completesAt: r.completes_at,
     front: r.front,
     side: r.side,
-  }));
+  };
+}
+
+export async function listEdgeWalls(client: DbClient, worldId: number): Promise<EdgeWall[]> {
+  const { rows } = await client.query<Row>('SELECT * FROM edge_walls WHERE world_id = $1 ORDER BY aq, ar, bq, br, side', [worldId]);
+  return rows.map(fromRow);
 }
 
 export async function edgeWallAt(client: DbClient, worldId: number, a: Hex, b: Hex, side: WallSide = 0): Promise<EdgeWall | null> {
@@ -68,8 +72,9 @@ export async function edgeWallAt(client: DbClient, worldId: number, a: Hex, b: H
 
 // Every wall along a|b (a river edge may hold one on each bank).
 export async function edgeWallsAt(client: DbClient, worldId: number, a: Hex, b: Hex): Promise<EdgeWall[]> {
-  const key = edgeKey(a, b);
-  return (await listEdgeWalls(client, worldId)).filter((w) => edgeKey(w.a, w.b) === key);
+  const [p, q] = ordered(a, b);
+  const { rows } = await client.query<Row>('SELECT * FROM edge_walls WHERE world_id = $1 AND aq = $2 AND ar = $3 AND bq = $4 AND br = $5 ORDER BY side', [worldId, p.q, p.r, q.q, q.r]);
+  return rows.map(fromRow);
 }
 
 export async function insertEdgeWall(client: DbClient, worldId: number, w: Omit<EdgeWall, 'tier' | 'status' | 'front'>): Promise<void> {

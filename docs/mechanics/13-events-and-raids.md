@@ -252,6 +252,9 @@ hex or fort where it stands ([expeditions](#expeditions-from-the-field)):
   to **2×** as long; each **scout** in the army cuts 10% of that extra (10
   scouts: no slower than in sight). As it fights in a band, the front's
   lands are seen one band past it.
+- **Their walls.** The road may break through the enemy's walls. With a
+  settlement or a war band behind them, that is a siege
+  ([page 18](18-enemy-lands.md#storming-their-walls)).
 - **No road.** Where no road leads in (walls, rivers), one battle comes every
   **3 game hours** instead, the first one stage after it reaches the edge.
 

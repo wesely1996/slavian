@@ -1,6 +1,6 @@
 # State machines
 
-Documented for version: 0.26.0
+Documented for version: 0.27.0
 
 Most things in a world move through a lifecycle kept in a `status` column
 (server `src/db/*.ts`). No single module owns these machines: each
@@ -47,6 +47,32 @@ stateDiagram-v2
 ```
 
 The worker runs no events for a world that is `won`, `lost` or `abandoned`.
+A `won` world records its `victory`: `full` with the Ritual Arch standing,
+`lesser` when the Black Moon (`black_moon_rise`, on the run's last day)
+called the night without it. A run that ends records its grade, the oaths it
+kept and its chronicle (the epilogue); none of them is a status.
+
+### Ritual Night
+
+While the world is `running`, Ritual Night moves through its watches
+(`worlds.ritual_watch`):
+
+```mermaid
+stateDiagram-v2
+  [*] --> called: the bridge's last stage raised, or black_moon_rise
+  called --> called: set the hour (a member; the old dusk goes stale)
+  called --> dusk: ritual_watch (dusk) at the chosen hour
+  dusk --> midnight: ritual_watch (midnight): each front's great host, the Avatar's last walk
+  midnight --> dawn: ritual_watch (dawn): a horde from each front whose great host is unbroken
+  dawn --> [*]: ritual_check (no night horde left; the world is won)
+```
+
+Hordes sent in a watch carry it (`waves.watch`). A world from before the
+watches has `ritual_watch` null and fights the night as one volley.
+
+**Members.** A member away **48 hours** gets a caretaker for their villages
+(`world_members.caretaker_since`, `caretaker_check`, `caretaker_turn`), and
+loses it when they return. That is a flag, not a state.
 
 ## Wave (horde)
 
@@ -55,7 +81,7 @@ stateDiagram-v2
   [*] --> scheduled: wave planned (or a hatred band / burnt camp's fleeing)
   scheduled --> marching: wave_spawn (after quiet hours)
   scheduled --> dispersed: Ritual Night replaces it, or no road / nothing left (strike)
-  marching --> battling: wave_arrive at a village or the Holy City, field_intercept
+  marching --> battling: wave_arrive at a village or the Holy City, field_intercept, wall_siege (defenders behind a wall)
   marching --> dispersed: joins another horde's battle on that hex, or wave_ice (every party fell through the ice)
   marching --> marching: a fire or new road on the way (detour)
   battling --> marching: field battle won (march resumes), raid done (moves on)
@@ -79,6 +105,11 @@ stateDiagram-v2
   `marching → dispersed` into the first, which fights on with both fronts'
   troops.
 - `settled` creates a [camp](#camp).
+- **Sieges at walls.** As a horde comes up to a player's edge wall, a
+  `wall_siege` checks who stands behind it. An army or manned fort holding
+  the hex, a defended target village or the Holy City make it a battle there
+  (`marching → battling`), the wall its outer wall ring. With nobody, its
+  `wall_breach` tears the wall down as it passes.
 - The **Avatar of Černobog** (errand `avatar`) and the **Leshen** (errand
   `leshen`) never settle. Their rampage has no end until no player village
   stands. They always raze, then march on the Holy City.
@@ -91,7 +122,7 @@ stateDiagram-v2
 
 ```mermaid
 stateDiagram-v2
-  [*] --> ongoing: a horde reaches a village, the Holy City, a holding army or a manned fort; an army storms a camp, a site or a raid stage; an enemy war band catches an army
+  [*] --> ongoing: a horde reaches a village, the Holy City, a holding army or a manned fort, or lays siege at a wall; an army storms a camp, a site, a raid stage or the enemy's walls on its road; an enemy war band catches an army
   ongoing --> ongoing: battle_round (every 10 real minutes, at most 12)
   ongoing --> defended: the horde breaks (village, field, Holy City)
   ongoing --> raided: the horde wins (then raid or raze)
@@ -105,7 +136,7 @@ stateDiagram-v2
   repelled --> [*]
 ```
 
-Fights resolved at once (camps, sites, raid stages, war bands) go from
+Fights resolved at once (camps, sites, raid stages, sieges at the enemy's walls, war bands) go from
 `ongoing` to their end in the same handler: a war band's is `defended` when
 the army beats it off, `raided` when the band wins. A maneuver under way and a breakthrough
 (battle.json lines) ride in the battle's setup (`lines`), not its status.
@@ -153,7 +184,11 @@ stateDiagram-v2
   war bands they send fight it where it stands ([below](#enemy-war-band)).
 - **Raids.** A raiding army stands `stationed` at the map's edge while it
   marches its road into the enemy lands (`raid.road`, `raid.stageAt`): its
-  stages come along the road, not as a status.
+  stages come along the road, not as a status, and so does a siege at the
+  enemy's walls on it (`raid_wall`). Beaten there, it goes
+  `stationed → returning`.
+- **Orders.** An army can be ordered to set out at a set time
+  (`order_march`): until then it is an order on the village, not an army.
 
 ## Hero
 
@@ -171,6 +206,9 @@ stateDiagram-v2
   questing --> wounded: the quest's fight is lost
   wounded --> home: hero_recover
 ```
+
+A hero at the highest level may choose a legend (`heroes.legend`: Bogatyr,
+Volkhv or Wanderer), once. That is a field, not a state.
 
 ## General
 
@@ -190,7 +228,7 @@ stateDiagram-v2
 
 ```mermaid
 stateDiagram-v2
-  [*] --> outbound: send (trade, supply route, vault)
+  [*] --> outbound: send (trade, with another player's settlement or the Holy City, supply route, vault)
   outbound --> outbound: turned on the road, caravan_ambush (goods lost, keeps on)
   outbound --> returning: caravan_arrive (unloads what fits), turned back home
   returning --> returning: caravan_ambush
@@ -257,13 +295,15 @@ stateDiagram-v2
   building --> standing: edge_wall_built (tier 1)
   standing --> upgrading: raise a tier (below 3)
   upgrading --> standing: edge_wall_built (tier + 1)
-  upgrading --> standing: a fort's battle batters its gatehouse (tier - 1, work lost)
-  standing --> standing: a fort's battle batters its gatehouse (tier - 1)
-  standing --> [*]: wall_breach (a horde through it), torn down, battered at tier 1
+  upgrading --> standing: a siege batters it (tier - 1, work lost)
+  standing --> standing: a siege batters it (tier - 1): a horde's at the wall or a fort's at its gatehouse, a raid's at the enemy's
+  standing --> [*]: wall_breach (a horde through it), raid_wall (a raid through the enemy's, nobody behind), torn down, battered at tier 1
   upgrading --> [*]: wall_breach, torn down, battered at tier 1
   building --> [*]: torn down
 ```
 
+The enemy's walls (`front` set) are built `standing` by `enemy_works` and
+raised a tier at a time the same way.
 `kind` (`wall` or `gate`) is fixed when it is first built. A wall still
 `building` stands in nobody's way. A river edge holds one on each bank
 (`side`), each with its own state; a horde crossing tears down both.
@@ -278,6 +318,8 @@ stateDiagram-v2
   hunting --> hunting: band_arrive (the army moved: it gives chase)
   hunting --> returning: band_arrive (battle won or lost, or the army got away)
   hunting --> [*]: band_arrive (battle: none of it left)
+  patrolling --> [*]: raid_wall (beaten behind a wall a raid stormed)
+  hunting --> [*]: raid_wall (beaten behind a wall a raid stormed)
   returning --> patrolling: band_arrive home (a patrol: its next leg)
   patrolling --> patrolling: band_arrive (its next leg)
   returning --> [*]: band_arrive home (a sally)
@@ -285,8 +327,11 @@ stateDiagram-v2
 
 A patrol rests at each settlement before its next leg (`departs_at` ahead
 of now, still `patrolling`). The settlements themselves (`enemy_settlements`)
-only stand for now: they are founded (`enemy_found`), grow a level a game
-day and build their works (`enemy_works`), with no other state.
+stand: they are founded (`enemy_found`), grow a level a game day and build
+their works (`enemy_works`). A raid that storms one's walls (`raid_wall`)
+**sacks** it until `sacked_until` (no garrison, no sallies) and slays its
+hero or general for good (`champion_slain_at`). These are timestamps, not a
+status.
 
 ## River crossing
 
@@ -352,6 +397,10 @@ stateDiagram-v2
   researching --> done: research_complete
 ```
 
+A branch's capstone can be picked only once four bridge stages stand, and
+costs a Svarog's Ember besides. The Holy City's works (`worlds.city_works`)
+are paid from the vault and raised a level at a time, with no status.
+
 ## Kalinov Bridge
 
 ```mermaid
@@ -393,7 +442,7 @@ stateDiagram-v2
   [*] --> standing: start of the run, settlers found it
   [*] --> refuge: last village razed (refugee camp)
   standing --> ruin: wave_raze, or razed by a player (PvP)
-  ruin --> rebuilding: rebuild (paid)
+  ruin --> rebuilding: rebuild (paid, or free with no village of the owner standing)
   rebuilding --> standing: village_rebuilt
 ```
 

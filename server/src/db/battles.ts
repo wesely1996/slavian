@@ -75,7 +75,7 @@ export interface BattleSetup {
   // The defenders charged out: the walls play no part any more.
   sally?: boolean;
   // A battle of a raid beyond the map's edge: the front, the field (or stronghold) and the stage.
-  raid?: { front: string; name: string; stronghold: boolean; stage: number; strike?: boolean; band?: boolean };
+  raid?: { front: string; name: string; stronghold: boolean; stage: number; strike?: boolean; band?: boolean; siege?: boolean };
   // The horde crossed a river (over a bridge) into the fight.
   river?: boolean;
   // The defense a wagon fort gives the holders (sim/field.ts).
