@@ -34,7 +34,9 @@ func _draw(to: RID, rect: Rect2) -> void:
 		var line := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position])
 		RenderingServer.canvas_item_add_polyline(to, line, PackedColorArray([Color(AGE, strength)]), 3.5, true)
 	# A soft shade under the band's top, as if lit from above.
-	_wood._gradient(to, rect, Color(1, 0.95, 0.85, 0.12), Color(0, 0, 0, 0), 0.0, 0.4)
-	_wood._rail(to, rect, SIDE_BOTTOM)
-	_wood._plate(to, rect, CORNER_BOTTOM_LEFT)
-	_wood._plate(to, rect, CORNER_BOTTOM_RIGHT)
+	var batch := VectorBatch.new()
+	_wood._gradient(batch, rect, Color(1, 0.95, 0.85, 0.12), Color(0, 0, 0, 0), 0.0, 0.4)
+	_wood._rail(batch, rect, SIDE_BOTTOM)
+	_wood._plate(batch, rect, CORNER_BOTTOM_LEFT)
+	_wood._plate(batch, rect, CORNER_BOTTOM_RIGHT)
+	batch.draw(to)

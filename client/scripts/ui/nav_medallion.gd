@@ -25,17 +25,21 @@ func lit() -> bool:
 func _draw() -> void:
 	var on := lit()
 	var c := Vector2(size.x * 0.5, 6.0 + radius)
-	# A soft shadow, the rim's gold from lit to shade, the walnut inside.
-	draw_circle(c + Vector2(1.5, 2.5), radius + 1.0, Color(0, 0, 0, 0.45))
-	draw_circle(c, radius, Color("#2a1a08"))
+	# A soft shadow, the rim's gold from lit to shade, the walnut inside:
+	# all in one draw (VectorBatch).
+	var batch := VectorBatch.new()
+	batch.circle(c + Vector2(1.5, 2.5), radius + 1.0, Color(0, 0, 0, 0.45), 1.0)
+	batch.circle(c, radius, Color("#2a1a08"), 1.0)
 	var steps := 6
 	for i in steps:
 		var t := float(i) / steps
 		var gold: Color = (RIM[0] as Color).lerp(RIM[3], t) if not on else (RIM[0] as Color).lerp(RIM[2], t)
-		draw_arc(c, radius - 2.5, PI * 1.25 + t * PI, PI * 1.25 + (t + 1.0 / steps) * PI, 8, gold, 4.0, true)
-		draw_arc(c, radius - 2.5, PI * 0.25 + t * PI, PI * 0.25 + (t + 1.0 / steps) * PI, 8, (RIM[3] as Color).lerp(RIM[1], t), 4.0, true)
-	draw_circle(c, radius - 5.0, Color("#3a2719") if not on else Color("#4a3120"))
-	draw_circle(c - Vector2(0, (radius - 5.0) * 0.35), (radius - 5.0) * 0.7, Color(1, 0.9, 0.7, 0.06))
+		var shade: Color = (RIM[3] as Color).lerp(RIM[1], t)
+		batch.arc_band(c, radius - 4.5, radius - 0.5, PI * 1.25 + t * PI, PI * 1.25 + (t + 1.0 / steps) * PI, 8, gold, gold)
+		batch.arc_band(c, radius - 4.5, radius - 0.5, PI * 0.25 + t * PI, PI * 0.25 + (t + 1.0 / steps) * PI, 8, shade, shade)
+	batch.circle(c, radius - 5.0, Color("#3a2719") if not on else Color("#4a3120"), 0.8)
+	batch.circle(c - Vector2(0, (radius - 5.0) * 0.35), (radius - 5.0) * 0.7, Color(1, 0.9, 0.7, 0.06))
+	batch.draw(get_canvas_item())
 	if picture != null:
 		var side := radius * 1.15
 		var tint: Color = UiTheme.NAV_LIT if on else UiTheme.ON_WOOD
