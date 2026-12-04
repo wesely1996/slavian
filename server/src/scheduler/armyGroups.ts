@@ -200,6 +200,15 @@ export async function groupTrained(client: DbClient, data: GameData, world: Worl
     } catch (error) {
       await client.query('ROLLBACK TO SAVEPOINT group_trained');
       if (!(error instanceof RuleError)) throw error;
+      // They can't set out as an army of their own (scouts with no soldier
+      // along, no way there): they stand here as the group's, counted as on
+      // their way (so not trained again), and join it when they can (each
+      // group check).
+      village = await loadVillage(client, villageId);
+      const here = await standHere(client, data, world, village, units, at);
+      await setArmyGroupTag(client, here.id, group.id);
+      await joinGroup(client, data, world, { ...here, groupId: group.id }, at);
+      await client.query('RELEASE SAVEPOINT group_trained');
     }
   }
   await notifyWorld(client, { worldId: world.id, type: 'armies' });
