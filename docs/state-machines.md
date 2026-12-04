@@ -1,6 +1,6 @@
 # State machines
 
-Documented for version: 0.27.2
+Documented for version: 0.27.3
 
 Most things in a world move through a lifecycle kept in a `status` column
 (server `src/db/*.ts`). No single module owns these machines: each
