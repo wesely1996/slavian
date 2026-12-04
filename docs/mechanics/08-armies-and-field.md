@@ -95,6 +95,10 @@ Make one in the Army sheet's **Army groups** tab with **Create army**.
   join it there; troops trained elsewhere march to where it stands, or where
   it is going, and join it when they reach it. If it has moved on meanwhile,
   they follow; if it is lost, the first to arrive become its new army.
+- **Troops that can't set out alone** (scouts with no soldier along, or no
+  way to the army) stand where they were trained as the group's, count as on
+  their way, and march to it at a later check, so they are never trained
+  twice.
 - **The army is an army.** Move it, merge it, split it or send it out like
   any other. Troops beyond the make-up stay in it. If the army is lost or
   joins a garrison, the group forms again at its home.
