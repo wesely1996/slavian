@@ -1217,24 +1217,17 @@ func _draw_fort_body(fort: Dictionary, c: Vector2) -> void:
 ## An enemy war band on the march: a pennant in its front's colour with its
 ## strength, its road ahead dotted (red when it hunts one of your armies).
 func _draw_band(band: Dictionary, now: float) -> void:
-	var path: Array = band.get("path", [])
-	if path.is_empty():
-		return
-	var steps: Array = path.map(func(s: Array) -> Dictionary: return {"q": int(s[0]), "r": int(s[1]), "atMs": int(s[2])})
-	var p := CaravanMath.progress({"status": "outbound", "departsAt": band.departsAt, "path": steps}, now)
-	var pos: Vector2
+	var p := WaveMath.band_progress(band, now)
 	if p.is_empty():
-		# Resting before it sets out, or at the end of its road.
-		var at: Dictionary = steps[0] if now < TimeUtil.parse_iso(String(band.departsAt)) else steps[-1]
-		pos = HexMath.to_pixel(Vector2i(int(at.q), int(at.r)), hex_size)
-	else:
-		pos = HexMath.to_pixel(p.from, hex_size).lerp(HexMath.to_pixel(p.to, hex_size), p.t)
+		return
+	var pos := HexMath.to_pixel(p.from, hex_size).lerp(HexMath.to_pixel(p.to, hex_size), p.t)
 	var color := WaveMath.front_color(String(band.front))
 	if band.status == "hunting":
 		var ahead := PackedVector2Array([pos])
-		for s in steps:
-			if int(s.atMs) > (now - TimeUtil.parse_iso(String(band.departsAt))) * 1000.0:
-				ahead.append(HexMath.to_pixel(Vector2i(int(s.q), int(s.r)), hex_size))
+		var elapsed_ms := (now - TimeUtil.parse_iso(String(band.departsAt))) * 1000.0
+		for step in band.path:
+			if float(step[2]) > elapsed_ms:
+				ahead.append(HexMath.to_pixel(Vector2i(int(step[0]), int(step[1])), hex_size))
 		if ahead.size() > 1:
 			_draw_dots(ahead, HORDE_PATH_COLOR, hex_size * 0.07)
 	var r := hex_size * 0.2

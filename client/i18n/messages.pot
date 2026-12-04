@@ -2277,7 +2277,7 @@ msgstr ""
 msgid "The walls hold: %d of %d left."
 msgstr ""
 
-#: client/scripts/game/wave_math.gd:130
+#: client/scripts/game/wave_math.gd:137
 msgid "%s (%s): %s"
 msgstr ""
 

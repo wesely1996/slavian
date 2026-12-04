@@ -82,6 +82,13 @@ static func progress(wave: Dictionary, at_unix: float, battles: Array = []) -> D
 	return {"from": start, "to": start, "t": 0.0}
 
 
+## Where an enemy war band is, like progress: its path is the server's
+## ([q, r, atMs] steps from departsAt), so it rests on its first step before
+## it sets out and on its last once there; {} without a road.
+static func band_progress(band: Dictionary, at_unix: float) -> Dictionary:
+	return progress({"status": "marching", "spawnAt": band.get("departsAt", ""), "path": band.get("path")}, at_unix)
+
+
 ## The hex the horde currently stands on (or is about to leave).
 static func current_hex(wave: Dictionary, at_unix: float, battles: Array = []) -> Vector2i:
 	var p := progress(wave, at_unix, battles)

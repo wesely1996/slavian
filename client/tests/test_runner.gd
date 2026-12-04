@@ -1038,6 +1038,19 @@ func _test_walls() -> void:
 ## The map's lines drawn in few draws (MapLines, VectorBatch): river edges
 ## joined into runs, sharp bends rounded, flat shapes gathered into one.
 func _test_map_drawing() -> void:
+	# An enemy war band as the server sends it ([q, r, atMs] steps): where it
+	# is before it sets out, on its road and once there. (Its steps made into
+	# dictionaries crashed the exported game, which doesn't check types.)
+	var departs := 1_800_000_000.0
+	var band := {"departsAt": TimeUtil.to_iso(departs), "path": [[0, 0, 0], [1, 0, 3_600_000], [2, 0, 7_200_000]]}
+	var resting := WaveMath.band_progress(band, departs - 600.0)
+	_check(resting.get("from") == Vector2i(0, 0) and float(resting.get("t", -1.0)) == 0.0, "a war band rests on its first step before it sets out: %s" % [resting])
+	var on := WaveMath.band_progress(band, departs + 5400.0)
+	_check(on.get("from") == Vector2i(1, 0) and on.get("to") == Vector2i(2, 0) and is_equal_approx(float(on.get("t", -1.0)), 0.5), "a war band halfway along its second leg: %s" % [on])
+	var there := WaveMath.band_progress(band, departs + 9000.0)
+	_check(there.get("from") == Vector2i(2, 0) and float(there.get("t", -1.0)) == 1.0, "a war band at the end of its road: %s" % [there])
+	_check(WaveMath.band_progress({"departsAt": band.departsAt, "path": []}, departs).is_empty(), "a war band without a road isn't placed")
+
 	var a := PackedVector2Array([Vector2(0, 0), Vector2(5, 1), Vector2(10, 0)])
 	var b := PackedVector2Array([Vector2(20, 0), Vector2(15, -1), Vector2(10, 0.2)])
 	var c := PackedVector2Array([Vector2(20, 0), Vector2(25, 1), Vector2(30, 0)])
