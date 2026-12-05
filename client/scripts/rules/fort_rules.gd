@@ -4,6 +4,10 @@ extends RefCounted
 ## sim_forts.gd (the server decides). Kept from the local engine.
 
 
+## The fort's inner buildings, inside its walls (server FORT_INNER).
+const INNER := ["garrison", "range", "storage", "smithy", "yard"]
+
+
 static func level_of(plots: Dictionary, plot: String) -> int:
 	return int(plots.get(plot, {}).get("level", 0))
 
@@ -25,7 +29,7 @@ static func ring_of(plot: String) -> int:
 
 ## The building a plot holds or would hold (fortBuildingDef), or {}.
 static func building_def(data: Dictionary, plot: String, kind: String) -> Dictionary:
-	if plot == "keep" or plot == "storage" or plot == "garrison":
+	if plot == "keep" or plot in INNER:
 		return data.forts.buildings[plot] if kind == plot else {}
 	var ring := ring_of(plot)
 	if ring < 0:
@@ -69,7 +73,9 @@ static func build_problem(data: Dictionary, plots: Dictionary, work: Variant, pl
 	if ring >= 0:
 		var rule: Dictionary = data.forts.rings[ring]
 		if level_of(plots, "keep") < int(rule.keepLevel):
-			return "The %s needs the Keep at level %d" % [String(rule.name).to_lower(), int(rule.keepLevel)]
+			var tiers: Array = data.forts.tiers
+			var needs: String = String(tiers[int(rule.keepLevel) - 1].name) if int(rule.keepLevel) <= tiers.size() else "higher tier"
+			return "The %s needs a %s: raise the Keep" % [String(rule.name).to_lower(), needs]
 		if not _is_wall(plot):
 			var wall := level_of(plots, "w%d" % ring)
 			if wall == 0:
@@ -78,7 +84,31 @@ static func build_problem(data: Dictionary, plots: Dictionary, work: Variant, pl
 				return "A tower cannot rise above its wall"
 			if int(plot.substr(3)) >= int(rule.slots):
 				return "That cannot be built there"
+	# The tier caps every building but the Keep.
+	if plot != "keep":
+		var tier := tier_of(data, plots)
+		if level > int(tier.buildingCap):
+			return "A %s lets its buildings rise to level %d: raise the Keep" % [tier.name, int(tier.buildingCap)]
 	return ""
+
+
+## The fort's tier by its Keep (forts.json tiers): Camp, Fort, Fortress, Castle.
+static func tier_of(data: Dictionary, plots: Dictionary) -> Dictionary:
+	var tiers: Array = data.forts.tiers
+	return tiers[clampi(level_of(plots, "keep"), 1, tiers.size()) - 1]
+
+
+## What the fort's inner buildings give at the fort only (effectsPerLevel).
+static func bonuses(data: Dictionary, plots: Dictionary) -> Dictionary:
+	var out := {}
+	for plot in INNER:
+		var level := level_of(plots, plot)
+		if level == 0:
+			continue
+		var effects: Dictionary = data.forts.buildings[plot].get("effectsPerLevel", {})
+		for key in effects:
+			out[key] = float(out.get(key, 0.0)) + float(effects[key]) * level
+	return out
 
 
 ## How far the Keep's zone of influence reaches.
@@ -98,10 +128,8 @@ static func in_zone(data: Dictionary, forts: Array, village_id: int, cell: Vecto
 	return false
 
 
-## The grain a fort or supply point keeps at most.
+## The grain a fort keeps at most, by its Granary.
 static func grain_capacity(data: Dictionary, fort: Dictionary) -> float:
-	if fort.get("kind", "fort") == "supply":
-		return float(data.field.supplyPoint.grainCapacity)
 	return float(data.forts.storage.grainBase) + float(data.forts.storage.grainPerLevel) * level_of(fort.get("plots", {}), "storage")
 
 
@@ -113,7 +141,7 @@ static func upkeep(data: Dictionary, plots: Dictionary, defenders := {}) -> floa
 	return float(data.forts.upkeep.grainPerHour) + float(data.forts.upkeep.perKeepLevel) * level_of(plots, "keep") + float(data.forts.upkeep.perDefender) * men
 
 
-## The defenders the Fort Garrison keeps at its level.
+## The defenders the Militia Garrison keeps at its level.
 static func defenders_wanted(data: Dictionary, plots: Dictionary) -> Dictionary:
 	var level := level_of(plots, "garrison")
 	var out := {}

@@ -1,10 +1,10 @@
-// Supply points, grain in forts and supply routes in a solo session: a
-// supply point built (and the ones refused), a supply route that waits for
-// it to stand and then sends grain by caravan; an army standing on it that
-// fills up there, leaves grain and takes it back, and eats it empty once
-// the route is stopped; a supply point on the first horde's road burned as it
-// passes; and grain left in a fort.
-import { hex, hexDistance, neighbors } from '../src/sim/hex.js';
+// Grain in forts and supply routes in a solo session: a fort (a Camp) built
+// beside the village (and the ones refused; supply points are no more), a
+// supply route that waits for it to stand and then sends grain by caravan;
+// an army standing on it that fills up there, leaves grain and takes it
+// back, and eats it empty once the route is stopped while the first horde
+// comes by; and grain left in a second fort.
+import { hex, neighbors } from '../src/sim/hex.js';
 import { MINUTE, scenario, scheduler } from './scenario.js';
 
 const START = { seed: 4242, at: '2026-06-01T08:00:00.000Z', name: 'Supply', displayName: 'You', speed: 50, difficulty: 'baron' };
@@ -31,25 +31,27 @@ scenario('supply-scenario', START, async ({ started, now, play }) => {
   await play({ method: 'POST', path: '/v1/villages/1/train', body: { unit: 'spearman', count: 6 } });
   await play({ advance: 20 * MINUTE });
 
-  // A supply point beside the village; too far, on the village, or taken: refused.
-  await play({ method: 'POST', path: '/v1/villages/1/supply-points', body: { q: home.q + 9, r: home.r } });
-  await play({ method: 'POST', path: '/v1/villages/1/supply-points', body: { q: home.q, r: home.r } });
-  const point = (await play({ method: 'POST', path: '/v1/villages/1/supply-points', body: { q: first.q, r: first.r } })).body.fort;
-  await play({ method: 'POST', path: '/v1/villages/1/supply-points', body: { q: first.q, r: first.r } });
+  // A fort beside the village; too far, on the village, or taken: refused.
+  // Supply points are no more.
+  await play({ set: { amounts: { wood: 3000, stone: 3000, grain: 3000, iron: 3000 } } });
+  await play({ method: 'POST', path: '/v1/villages/1/forts', body: { q: home.q + 9, r: home.r } });
+  await play({ method: 'POST', path: '/v1/villages/1/forts', body: { q: home.q, r: home.r } });
+  const point = (await play({ method: 'POST', path: '/v1/villages/1/forts', body: { q: first.q, r: first.r } })).body.fort;
   await play({ method: 'POST', path: '/v1/villages/1/forts', body: { q: first.q, r: first.r } });
+  await play({ method: 'POST', path: '/v1/villages/1/supply-points', body: { q: second.q, r: second.r } });
 
   // A supply route: refused for a store that isn't there or too small a
-  // target; placed, it waits until the supply point stands, then sends grain.
+  // target; placed, it waits until the fort stands, then sends grain.
   await play({ method: 'POST', path: '/v1/villages/1/orders', body: { kind: 'supply', fortId: 99, target: 1000 } });
   await play({ method: 'POST', path: '/v1/villages/1/orders', body: { kind: 'supply', fortId: point.id, target: 10 } });
   const route = (await play({ method: 'POST', path: '/v1/villages/1/orders', body: { kind: 'supply', fortId: point.id, target: 400 } })).body.order;
   await play({ method: 'POST', path: '/v1/villages/1/orders', body: { kind: 'supply', fortId: point.id, target: 300 } });
   // A caravan sent to the store itself takes grain only.
   await play({ method: 'POST', path: '/v1/villages/1/caravans', body: { destinationFortId: point.id, load: { wood: 50, stone: 0, grain: 50, iron: 0 } } });
-  await play({ advance: 3 * MINUTE });
+  await play({ advance: (scheduler.data.field.fort.buildSeconds * 1000) / 50 + 3 * MINUTE });
   await play({ method: 'GET', path: world });
 
-  // An army holds the supply point and fills up there; it leaves grain, and
+  // An army holds the fort and fills up there; it leaves grain, and
   // takes it back. One on open ground has no store to use.
   const holder = (await army({ orders: 'hold', target: { q: first.q, r: first.r }, units: { spearman: 3 } })).body.army;
   const open = (await army({ orders: 'hold', target: { q: second.q, r: second.r }, units: { spearman: 2 } })).body.army;
@@ -63,26 +65,20 @@ scenario('supply-scenario', START, async ({ started, now, play }) => {
   await play({ method: 'POST', path: `/v1/armies/${open.id}/resupply`, body: {} });
   await play({ method: 'POST', path: `/v1/armies/${open.id}/move`, body: { villageId: 1 } });
 
-  // The route stops. The first horde sets out; a supply point on its road,
-  // with no army on it, burns as it passes. The army on the first one eats
-  // from its stores whenever its own grain runs out, until they are empty
-  // and it starves.
+  // The route stops. The first horde sets out and comes by. The army on the
+  // fort eats from its stores whenever its own grain runs out, until they
+  // are empty and it starves.
   await play({ method: 'POST', path: `/v1/villages/1/orders/${route.id}/cancel`, body: {} });
   await play({ advance: Math.max(MINUTE, spawnAt - now().getTime() + 2 * MINUTE) });
   const wave = (await play({ method: 'GET', path: world })).body.waves[0];
-  const road = (wave.path ?? []) as [number, number, number][];
-  const onRoad = road.find(([q, r]) => {
-    const d = hexDistance(hex(q, r), hex(home.q, home.r));
-    return d >= 2 && d <= scheduler.data.field.supplyPoint.range && passable(q, r);
-  });
-  if (onRoad) await play({ method: 'POST', path: '/v1/villages/1/supply-points', body: { q: onRoad[0], r: onRoad[1] } });
   await play({ advance: (wave.arrivesAt ? at(wave.arrivesAt) - now().getTime() : 60 * MINUTE) + 3 * MINUTE });
   await play({ method: 'GET', path: world });
 
   // Grain in a fort: an army holding one leaves some there and takes it back.
   await play({ advance: 15 * MINUTE });
+  await play({ set: { amounts: { wood: 3000, stone: 3000, grain: 3000, iron: 3000 } } });
   await play({ method: 'POST', path: '/v1/villages/1/forts', body: { q: third.q, r: third.r } });
-  await play({ advance: 2 * MINUTE });
+  await play({ advance: (scheduler.data.field.fort.buildSeconds * 1000) / 50 + MINUTE });
   const keeper = (await army({ orders: 'hold', target: { q: third.q, r: third.r }, units: { spearman: 1 } })).body.army;
   await play({ advance: 2 * MINUTE });
   if (keeper) {

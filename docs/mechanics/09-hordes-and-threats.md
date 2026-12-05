@@ -187,8 +187,8 @@ hasn't hit. Then it settles into a bandit camp. A horde also ends when wiped
 out, or when it reaches the Holy City.
 
 **On the road,** a marching horde burns an outpost it marches onto down one
-level, and a supply point it marches onto that nobody stands on
-([below](#outposts-and-supplies)).
+level ([below](#outposts-and-supplies)). It doesn't burn forts: those it
+fights ([page 17](17-forts.md#sieges)).
 
 ## Outposts and supplies
 

@@ -15,8 +15,7 @@ static func describe(order: Dictionary, units: Dictionary, forts: Array = [], bu
 		"supply":
 			for f in forts:
 				if int(f.id) == int(order.fortId):
-					var place := UI.t("the supply point") if f.get("kind", "fort") == "supply" else UI.t("the fort")
-					return UI.t("Keep %d grain in %s at (%d, %d)") % [int(order.target), place, int(f.q), int(f.r)]
+					return UI.t("Keep %d grain in %s at (%d, %d)") % [int(order.target), UI.t("the fort"), int(f.q), int(f.r)]
 			return UI.t("Keep %d grain in a store that is gone") % int(order.target)
 		"build":
 			var building: Variant = order.get("building")

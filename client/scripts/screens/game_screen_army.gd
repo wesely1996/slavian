@@ -810,7 +810,7 @@ func _army_tab_supply(army: Dictionary) -> void:
 			return tr("Grain %d of %d · eats %s an hour") % [floori(left), floori(full), eats_text])
 		if army.get("quarteredAt") != null:
 			_panel_body.add_child(UI.with_info(UI.label(tr("Quartered: fed from the stores where it stands, %s grain an hour; its own grain keeps.") % UI.number(TimeUtil.per_real_hour(eats * speed * float(data.armies.quarters.upkeep))), UI.SMALL_SIZE, UI.ACCENT),
-				tr("An army standing in a settlement, fort or supply point eats half its upkeep from its stores, never below the floor set there. Once the floor is reached it eats its own grain again.")))
+				tr("An army standing in a settlement or fort eats half its upkeep from its stores, never below the floor set there. Once the floor is reached it eats its own grain again.")))
 		var lasts := UI.label("", UI.SMALL_SIZE, UI.MUTED)
 		_panel_body.add_child(lasts)
 		_tick(lasts, func() -> String: return ArmyText.supply_text(data, army, speed, Game.server_now()))
@@ -829,8 +829,7 @@ func _army_tab_supply(army: Dictionary) -> void:
 	# The store where it stands.
 	var store := Game.fort_at(ArmyText.held_hex(army)) if army.status in ["stationed", "engaged"] else {}
 	if not store.is_empty() and store.status == "standing":
-		var place := tr("Supply point") if store.get("kind", "fort") == "supply" else tr("Fort")
-		_panel_body.add_child(UI.label(tr("%s here: %d of %d grain") % [place, floori(float(store.get("grain", 0))), int(FieldRules.grain_capacity(data, store))], UI.SMALL_SIZE))
+		_panel_body.add_child(UI.label(tr("%s here: %d of %d grain") % [tr(String(FortRules.tier_of(data, store.get("plots", {})).name)), floori(float(store.get("grain", 0))), int(FieldRules.grain_capacity(data, store))], UI.SMALL_SIZE))
 		_store_floor_rows(store)
 	# Its wagons drawn into a ring.
 	if army.get("wagonFortAt") != null and army.status in ["stationed", "engaged"]:
@@ -863,7 +862,7 @@ func _army_tab_settings(army: Dictionary) -> void:
 	_army_settings(army)
 
 
-## A fort's or supply point's floor: how low its grain may fall for armies
+## A fort's floor: how low its grain may fall for armies
 ## (its owner sets it; by default to the last grain).
 func _store_floor_rows(store: Dictionary) -> void:
 	var floor_value: Variant = store.get("armyFloor")
@@ -1050,7 +1049,7 @@ func _wagon_row(army: Dictionary) -> void:
 		int(rules.menPerWagon), roundi(float(rules.maxBonus) * 100.0)]))
 
 
-## For your army standing on a fort or supply point: take on grain from
+## For your army standing on a fort: take on grain from
 ## its store, or leave half of what it carries there.
 func _store_row(army: Dictionary) -> void:
 	var store := Game.fort_at(ArmyText.held_hex(army))
@@ -1085,7 +1084,7 @@ func _recall_army(army_id: int) -> void:
 	_sync_after_command()
 
 
-## How low a settlement's, fort's or supply point's grain may fall for
+## How low a settlement's or fort's grain may fall for
 ## armies (null: the default).
 func _set_floor(path: String, grain: Variant) -> void:
 	_status.text = ""

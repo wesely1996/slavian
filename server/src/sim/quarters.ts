@@ -1,7 +1,7 @@
-// Armies quartered in a settlement, fort or supply point (data/armies.json
+// Armies quartered in a settlement or fort (data/armies.json
 // `quarters`): the place feeds them `quarters.upkeep` of their upkeep from
 // its granary, and their own grain keeps. It feeds them down to its floor:
-// forts and supply points to the last grain, settlements to
+// forts to the last grain, settlements to
 // `quarters.settlementFloor` of their grain storage, unless the owner sets
 // another floor. An army setting off from such a place fills up to its full
 // supply, down to the same floor.
@@ -17,7 +17,7 @@ export function settlementFloor(data: GameData, floor: number | null | undefined
   return floor ?? Math.floor(grainCapacity * data.armies.quarters.settlementFloor);
 }
 
-// How low a fort's or supply point's grain may fall for armies.
+// How low a fort's grain may fall for armies.
 export function storeFloor(floor: number | null | undefined): number {
   return floor ?? 0;
 }

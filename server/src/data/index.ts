@@ -828,7 +828,7 @@ const armiesFileSchema = z.object({
     scale: z.number().nonnegative(),
     lossFactor: z.number().min(0).max(1),
   }),
-  // Quartered in a settlement, fort or supply point: the share of its
+  // Quartered in a settlement or fort: the share of its
   // upkeep the place feeds it, and how low a settlement's grain may fall for
   // armies (a share of its grain storage) unless its owner sets a floor.
   quarters: z.object({ upkeep: z.number().min(0).max(1), settlementFloor: z.number().min(0).max(1) }),
@@ -879,13 +879,6 @@ const fieldFileSchema = z.object({
     defenseBonus: z.number().nonnegative(),
     attackBonus: z.number().nonnegative(),
     zoneDetour: z.number().nonnegative(),
-  }),
-  // Supply points: grain stores on the map, built like forts.
-  supplyPoint: z.object({
-    range: z.number().int().positive(),
-    cost: resourcesSchema,
-    buildSeconds: z.number().positive(),
-    grainCapacity: z.number().int().positive(),
   }),
   // Bridges players build over river edges (M5 step 3).
   bridge: z.object({
@@ -1495,10 +1488,25 @@ const fortBuildingSchema = z.object({
   costGrowth: z.number().positive(),
   buildSeconds: z.number().positive(),
   timeGrowth: z.number().positive(),
+  // What each level gives at the fort only: its battles' fighters, or the
+  // caravans bringing its grain.
+  effectsPerLevel: z.record(z.string(), z.number()).default({}),
 });
+// The fort's buildings besides the Keep and its walls, by plot.
+export const FORT_INNER = ['garrison', 'range', 'storage', 'smithy', 'yard'] as const;
 const fortsFileSchema = z.object({
   version: z.number().int(),
-  buildings: z.object({ keep: fortBuildingSchema, garrison: fortBuildingSchema, storage: fortBuildingSchema }),
+  buildings: z.object({
+    keep: fortBuildingSchema,
+    garrison: fortBuildingSchema,
+    range: fortBuildingSchema,
+    storage: fortBuildingSchema,
+    smithy: fortBuildingSchema,
+    yard: fortBuildingSchema,
+  }),
+  // The Keep's levels: Camp, Fort, Fortress, Castle; the highest level the
+  // fort's other buildings may reach at each.
+  tiers: z.array(z.object({ name: z.string(), buildingCap: z.number().int().positive() })).min(1),
   // The wall rings, inner to outer.
   rings: z
     .array(z.object({ name: z.string(), keepLevel: z.number().int().positive(), slots: z.number().int().nonnegative(), costFactor: z.number().positive() }))
@@ -1508,7 +1516,7 @@ const fortsFileSchema = z.object({
   zone: z.object({ base: z.number().int().nonnegative(), every: z.number().int().positive() }),
   storage: z.object({ grainBase: z.number().nonnegative(), grainPerLevel: z.number().nonnegative() }),
   upkeep: z.object({ everyHours: z.number().positive(), grainPerHour: z.number().nonnegative(), perKeepLevel: z.number().nonnegative(), perDefender: z.number().nonnegative() }),
-  // The Fort Garrison's defenders (by unit, per level), their muster and stance.
+  // The Militia Garrison's defenders (by unit, per level), their muster and stance.
   garrison: z.object({ perLevel: z.record(z.string(), z.number().int().nonnegative()), musterHours: z.number().positive(), stance: z.enum(STANCES) }),
   takeoverHours: z.number().positive(),
   banditUnits: z.number().int().positive(),

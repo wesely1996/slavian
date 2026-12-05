@@ -23,7 +23,7 @@ import { GATE_RING, gateRingPlots } from '../sim/edgeWalls.js';
 import { createRng } from '../sim/rng.js';
 import { forceSeed, hordeScouts, scoutsIn, spotChance } from '../sim/enemyForces.js';
 import { breachEdgeWall, fortGatehouse, gateRing, wallRingsInto, type WallRing } from './edgeWalls.js';
-import { inFortZone, levelOf, ringPlots, standingRings, startingPlots } from '../sim/forts.js';
+import { fortBonuses, inFortZone, levelOf, ringPlots, standingRings, startingPlots } from '../sim/forts.js';
 import { fortAt, insertFort, listForts, loadFort, manned, setFortDefenders, saveFortBuildings, markFortStanding, type Fort, type FortKind } from '../db/forts.js';
 import { campAt } from '../db/camps.js';
 import { siteAt } from '../db/sites.js';
@@ -62,7 +62,7 @@ import { finishWave, planFortCheck } from './camps.js';
 import { arrive, holdForQuiet } from './waves.js';
 import { bridgeQuest } from './bridge.js';
 import { tell, tellOwner } from './notices.js';
-import { planRaids, supplyPointPlaced } from './outposts.js';
+import { planRaids } from './outposts.js';
 import { record } from '../db/telemetry.js';
 
 export const interceptPayload = z.object({ waveId: z.number().int(), q: z.number().int(), r: z.number().int(), atMs: z.number() });
@@ -142,14 +142,14 @@ export async function interceptAt(client: DbClient, _data: GameData, world: Worl
 export async function cancelPlans(client: DbClient, worldId: number, waveId: number): Promise<void> {
   await client.query(
     `UPDATE scheduled_events SET status = 'done', processed_at = now(), error = 'superseded'
-     WHERE world_id = $1 AND status = 'pending' AND type IN ('outpost_raid', 'supply_raid', 'field_intercept', 'wall_breach', 'wall_siege') AND payload @> $2::jsonb`,
+     WHERE world_id = $1 AND status = 'pending' AND type IN ('outpost_raid', 'field_intercept', 'wall_breach', 'wall_siege') AND payload @> $2::jsonb`,
     [worldId, JSON.stringify({ waveId })],
   );
 }
 
-// A standing fort (not a supply point) on the hex.
+// A standing fort on the hex.
 async function standingFort(client: DbClient, worldId: number, cell: Hex): Promise<Fort | null> {
-  const fort = await fortAt(client, worldId, cell.q, cell.r, 'fort');
+  const fort = await fortAt(client, worldId, cell.q, cell.r);
   return fort?.status === 'standing' ? fort : null;
 }
 
@@ -296,7 +296,8 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
     const g = await generalWithArmy(client, army.id);
     if (g && (!general || g.level > general.level)) general = g;
   }
-  const research = againstFront(leader ? villageBonuses(data, leader.state) : {}, wave.front);
+  // The fort's Shooting Range and Blacksmith count for whoever fights there.
+  const research = againstFront(combine(leader ? villageBonuses(data, leader.state) : {}, fort ? fortBonuses(data, fort.plots) : {}), wave.front);
   // The hero commands, else the best general (who takes over when the hero falls).
   const bonuses = commandBonuses(data, research, hero, general);
   // Each army's hero and general fight in its ranks.
@@ -595,37 +596,34 @@ export function fortCost(data: GameData, bonuses: Record<string, number>): Resou
   return mapResources((kind) => Math.round(data.field.fort.cost[kind] * factor));
 }
 
-// Builds a fort (or a supply point) on a hex near the village, paid from its stores.
-export async function buildFort(client: DbClient, data: GameData, world: World, villageId: number, cell: Hex, at: Date, kind: FortKind = 'fort'): Promise<Fort> {
-  const rules = kind === 'supply' ? data.field.supplyPoint : data.field.fort;
-  const what = kind === 'supply' ? 'supply point' : 'fort';
+// Builds a fort (a Camp to begin with) on a hex near the village, paid from its stores.
+export async function buildFort(client: DbClient, data: GameData, world: World, villageId: number, cell: Hex, at: Date): Promise<Fort> {
+  const rules = data.field.fort;
   const village = await loadVillage(client, villageId);
   const distance = hexDistance(cell, hex(village.q, village.r));
-  if (distance === 0 || distance > rules.range) throw new RuleError(kind === 'supply' ? `Supply points go within ${rules.range} hexes of the village` : `Forts go within ${rules.range} hexes of the village`);
+  if (distance === 0 || distance > rules.range) throw new RuleError(`Forts go within ${rules.range} hexes of the village`);
   const terrain = (await terrainOf(client, world.id)).get(`${cell.q},${cell.r}`);
-  if (!terrain || terrain === 'holy_city' || data.terrain.terrain[terrain].moveCost === null) throw new RuleError(`No ${what} can stand there`);
+  if (!terrain || terrain === 'holy_city' || data.terrain.terrain[terrain].moveCost === null) throw new RuleError('No fort can stand there');
   const villages = await listVillages(client, world.id);
   if (villages.some((v) => v.q === cell.q && v.r === cell.r)) throw new RuleError('There is a village there');
-  // A fort, a supply point and an outpost may share a hex.
-  if (await fortAt(client, world.id, cell.q, cell.r, kind)) throw new RuleError(kind === 'supply' ? 'There is a supply point there already' : 'There is a fort there already');
+  // A fort and an outpost may share a hex.
+  if (await fortAt(client, world.id, cell.q, cell.r)) throw new RuleError('There is a fort there already');
   if (await campAt(client, world.id, cell.q, cell.r)) throw new RuleError('A camp stands there; clear it first');
   if ((await siteAt(client, world.id, cell.q, cell.r))?.status === 'unexplored') throw new RuleError('An ancient site lies there');
-  const cost = kind === 'supply' ? data.field.supplyPoint.cost : fortCost(data, village.state.bonuses);
+  const cost = fortCost(data, village.state.bonuses);
   await saveVillageState(client, village.id, { ...village.state, ledger: spend(village.state.ledger, at, cost) });
   const fort = await insertFort(client, {
-    kind,
+    kind: 'fort',
     worldId: world.id,
     ownerAccountId: village.ownerAccountId,
     villageId: village.id,
     q: cell.q,
     r: cell.r,
     completesAt: new Date(at.getTime() + (rules.buildSeconds * 1000) / world.speed),
-    plots: kind === 'fort' ? startingPlots() : {},
+    plots: startingPlots(),
   });
   const payload: FortPayload = { fortId: fort.id };
   await scheduleEvent(client, world.id, fort.completesAt, 'fort_complete', payload);
-  // Hordes on the march may pass it and burn it.
-  if (kind === 'supply') await supplyPointPlaced(client, data, world, fort, at);
   await notifyWorld(client, { worldId: world.id, type: 'village', villageId: village.id });
   await notifyWorld(client, { worldId: world.id, type: 'armies' });
   return fort;
@@ -768,23 +766,12 @@ export const fieldHandlers: HandlerRegistry = {
     const fort = await loadFort(client, fortPayload.parse(event.payload).fortId);
     if (!fort || fort.status !== 'building') return;
     await markFortStanding(client, fort.id);
-    if (fort.kind === 'supply') {
-      await tell(client, world, fort.ownerAccountId, {
-        kind: 'build_done',
-        tier: 'digest',
-        title: 'Supply point at ({q}, {r}) finished',
-        body: 'Armies standing there fill up from its grain; supply routes keep it stocked.',
-        vars: { q: fort.q, r: fort.r },
-      }, event.dueAt);
-      await notifyWorld(client, { worldId: world.id, type: 'armies' });
-      return;
-    }
     await planFortCheck(client, data, world, fort.id, event.dueAt);
     await tell(client, world, fort.ownerAccountId, {
       kind: 'build_done',
       tier: 'digest',
-      title: 'Fort at ({q}, {r}) finished',
-      body: 'Armies holding it fight from behind its walls.',
+      title: 'Camp at ({q}, {r}) finished',
+      body: 'Armies holding it are quartered there; raise its Keep to a Fort for its first wall.',
       vars: { q: fort.q, r: fort.r },
     }, event.dueAt);
     await achieve(client, data, world, fort.ownerAccountId, 'fort_built', event.dueAt);

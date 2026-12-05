@@ -1,26 +1,59 @@
 # Forts
 
 A fort is a stronghold of its own out on the map. It has its own buildings
-round a Keep, it eats grain, and it can fall to bandits. How a fort is
+round a Keep, grows from a Camp to a Castle, eats grain, and can fall to
+bandits. How a fort is
 first built, the defense it gives the armies holding it, and its zone of
 control over hordes are on [page 8](08-armies-and-field.md#forts). The
 numbers here come from [`data/forts.json`](../../data/forts.json).
 
+## Tiers
+
+The **Keep** is the fort's main building. It has only **four levels**, the
+fort's tiers:
+
+| Keep level | Tier | Wall rings | Other buildings up to level | Zone |
+|---|---|---|---|---|
+| 1 | Camp | none | 3 | 1 hex |
+| 2 | Fort | inner | 5 | 2 hexes |
+| 3 | Fortress | inner, middle | 8 | 3 hexes |
+| 4 | Castle | inner, middle, outer | 10 | 4 hexes |
+
+- **A Camp has no walls**, but it has all its inner buildings.
+- **Each tier after the Camp** adds a wall ring and raises the highest
+  level the fort's other buildings (walls and towers too) may reach.
+
 ## Buildings
 
 A fort has its own view, like a village's but smaller. In the middle
-stand the **Keep**, the **Storage** and the **Fort Garrison**, with three
-wall rings round them.
+stand the **Keep** and the **inner buildings**, with up to three wall
+rings round them.
+
+| Building | What it does |
+|---|---|
+| Keep | The fort's tier (above) |
+| Militia Garrison | Keeps the fort's own defenders ([below](#defenders)) |
+| Shooting Range | +4% archer attack a level, for the troops fighting at the fort |
+| Granary | Keeps the fort's grain ([below](#grain-and-upkeep)) |
+| Blacksmith | +2% attack and +2% defense a level, for the troops fighting at the fort |
+| Caravan Yard | Caravans bringing the fort grain carry 10% more a level |
+
+- **Only at the fort.** The Shooting Range and the Blacksmith count only
+  in the fort's battles, for every army and defender fighting there. Your
+  village Blacksmith's forging counts everywhere
+  ([page 11](11-research-faith-smithing.md)); the fort's does not add to it
+  elsewhere.
+
 Each ring has its **wall** at the bottom and its **tower slots** along it:
 
-| Ring | Opens at Keep level | Tower slots | Cost of its wall and towers |
+| Ring | Opens at | Tower slots | Cost of its wall and towers |
 |---|---|---|---|
-| Inner wall | 1 | 1 | 50% of a village's |
-| Middle wall | 4 | 3 | 75% of a village's |
-| Outer wall | 7 | 4 | 100% of a village's |
+| Inner wall | Fort | 1 | 50% of a village's |
+| Middle wall | Fortress | 3 | 75% of a village's |
+| Outer wall | Castle | 4 | 100% of a village's |
 
-- **A new fort** starts with the Keep and the Storage at level 1 and
-  nothing else.
+- **A new fort** starts as a Camp with the Granary at level 1 and nothing
+  else.
 - **One at a time.** A fort raises one building at a time. The village
   that built the fort pays, and the work takes real time, divided by world
   speed.
@@ -29,9 +62,12 @@ Each ring has its **wall** at the bottom and its **tower slots** along it:
 
 | Building | Base cost (wood / stone / grain / iron) | Cost growth | Base time | Time growth | Highest level |
 |---|---|---|---|---|---|
-| Keep | 300 / 500 / 100 / 100 | 1.45 | 15 min | 1.35 | 10 |
-| Storage | 250 / 150 / 0 / 20 | 1.4 | 10 min | 1.3 | 10 |
-| Fort Garrison | 200 / 150 / 150 / 100 | 1.45 | 15 min | 1.35 | 10 |
+| Keep | 800 / 1,200 / 300 / 300 | 2.2 | 40 min | 1.8 | 4 |
+| Militia Garrison | 200 / 150 / 150 / 100 | 1.45 | 15 min | 1.35 | 10 |
+| Shooting Range | 220 / 80 / 80 / 60 | 1.45 | 12 min | 1.35 | 10 |
+| Granary | 250 / 150 / 0 / 20 | 1.4 | 10 min | 1.3 | 10 |
+| Blacksmith | 180 / 160 / 40 / 180 | 1.45 | 15 min | 1.35 | 10 |
+| Caravan Yard | 200 / 120 / 60 / 40 | 1.4 | 10 min | 1.3 | 10 |
 | Wall (outer ring) | 180 / 300 / 40 / 40 | 1.5 | 4 min | 1.45 | 10 |
 | Archer Tower (outer ring) | 160 / 120 / 30 / 60 | 1.55 | 3 min 20 s | 1.5 | 10 |
 
@@ -48,7 +84,7 @@ Each ring has its **wall** at the bottom and its **tower slots** along it:
 
 ## Defenders
 
-The **Fort Garrison** keeps the fort's own defenders. They never leave
+The **Militia Garrison** keeps the fort's own defenders. They never leave
 the fort.
 
 - **How many.** Each Garrison level keeps **2 spearmen, 2 archers and 1
@@ -63,7 +99,8 @@ the fort.
   ([page 8](08-armies-and-field.md#forts)). A horde that marches on it
   fights the defenders.
 - **In battle** they fight beside any armies holding the fort, in the
-  defensive stance, with the fort's research and walls. Like a garrison,
+  defensive stance, with the fort's research, its Shooting Range and
+  Blacksmith, and its walls. Like a garrison,
   they stop fighting once they break.
 
 ## Sieges
@@ -117,20 +154,18 @@ With several gatehouses on its edges, the strongest counts.
 
 The village that built the fort can reshape the land and build roads
 anywhere in the fort's zone, as if near its own walls
-([page 2](02-map-and-movement.md#terraforming)):
-
-| Keep level | 1–3 | 4–6 | 7–9 | 10 |
-|---|---|---|---|---|
-| Zone (hexes from the fort) | 1 | 2 | 3 | 4 |
+([page 2](02-map-and-movement.md#terraforming)): **1 hex** from a Camp, one
+more for each tier after it, **4 hexes** from a Castle
+([above](#tiers)).
 
 ## Grain and upkeep
 
-- **Storage.** Each Storage level holds more grain: 2,000 + 1,000 a level.
+- **Granary.** Each Granary level holds more grain: 2,000 + 1,000 a level.
   That is 3,000 at level 1 and 12,000 at level 10. The grain feeds the
-  armies holding the fort ([page 8](08-armies-and-field.md#supply-points)),
+  armies holding the fort ([page 8](08-armies-and-field.md#grain-in-forts)),
   and supply routes and caravans fill it.
-- **Upkeep.** A standing fort eats **5 grain a game hour, +2 for each Keep
-  level, +0.5 for each defender**. It is counted every 4 game hours.
+- **Upkeep.** A standing fort eats **5 grain a game hour, +5 for each tier
+  (Keep level), +0.5 for each defender**. It is counted every 4 game hours.
 - **Taken by bandits.** A fort with **no grain and no army** holding it for
   **12 game hours** is taken by bandits. It becomes a bandit camp of 8 units
   ([page 9](09-hordes-and-threats.md#camps-and-lairs)). An army arriving, or
@@ -138,8 +173,9 @@ anywhere in the fort's zone, as if near its own walls
 
 ## Sharing a hex
 
-A fort, a supply point and an outpost may stand on the same hex. Only one
-of each fits on a hex.
+A fort and an outpost may stand on the same hex. Only one fort fits on a
+hex. (Supply points, the bare grain stores of earlier versions, are no
+more: a Camp does their work.)
 
 ## Rally point
 
@@ -150,5 +186,5 @@ Troops trained for an army group go to the group instead
 
 ## Tearing down
 
-You can tear down any of your forts or supply points. Whatever grain it
+You can tear down any of your forts. Whatever grain it
 held is lost. Armies standing there stay on the open ground.

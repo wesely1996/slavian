@@ -61,7 +61,7 @@ async function comingTo(client: DbClient, world: World, group: ArmyGroup, villag
 
 // Where the group recruits for: its home while it has no army (if the home
 // stands), its army while that stands in one of its owner's settlements,
-// forts or supply points; null: not now.
+// forts; null: not now.
 async function recruitPoint(client: DbClient, group: ArmyGroup, army: Army | null): Promise<Hex | null> {
   if (!army) {
     const home = await loadVillage(client, group.homeVillageId).catch(() => null);

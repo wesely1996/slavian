@@ -241,7 +241,7 @@ Burning a forest is a weapon as well as a way to clear land.
   stops the fire.
 - **What burns.** On every hex the fire reaches:
   - **Outposts** are burnt to ruins, whoever owns them.
-  - **Forts** and **supply points** are destroyed, with their grain.
+  - **Forts** are destroyed, with their grain.
   - **Bandit camps and lairs** are destroyed, but not everyone in them dies:
     50–100% of the camp's troops (a seeded share) flee at once as a small
     horde of its front, marching from where it stood on the nearest player

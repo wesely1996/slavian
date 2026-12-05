@@ -2,9 +2,7 @@
 // finished while one is on the march), every outpost on its route gets an
 // outpost_raid event for when the horde marches onto it: it burns a level,
 // and its supplies swell the horde (horde.json outposts; hordes plan their
-// roads through outposts worth the detour, sim/waves.ts routeFrom). Supply
-// points on its route get a supply_raid: unless an army stands on one then,
-// the horde burns it with all its grain.
+// roads through outposts worth the detour, sim/waves.ts routeFrom).
 import { z } from 'zod';
 import type { GameData } from '../data/index.js';
 import { notifyWorld } from '../db/notify.js';
@@ -19,14 +17,10 @@ import { roadLink } from '../sim/land.js';
 import { damagedRoads, standingRoads } from '../db/roads.js';
 import { raidsAlong, type OutpostSite, type OutpostTarget } from '../sim/waves.js';
 import { tell } from './notices.js';
-import { armiesHolding } from '../db/armies.js';
-import { deleteFort, listForts, loadFort, type Fort } from '../db/forts.js';
 import { hex } from '../sim/hex.js';
 import { scheduleEvent, type HandlerRegistry } from './events.js';
 import { planBreaches } from './edgeWalls.js';
 
-export const supplyRaidPayload = z.object({ waveId: z.number().int(), fortId: z.number().int() });
-export type SupplyRaidPayload = z.infer<typeof supplyRaidPayload>;
 
 export const outpostRaidPayload = z.object({ waveId: z.number().int(), villageId: z.number().int(), plot: z.string() });
 export type OutpostRaidPayload = z.infer<typeof outpostRaidPayload>;
@@ -88,37 +82,12 @@ async function scheduleRaids(
   }
 }
 
-async function scheduleSupplyRaids(client: DbClient, data: GameData, world: World, wave: Wave, points: readonly Fort[], fromMs: number): Promise<void> {
-  if (!wave.path) return;
-  const targets = points.filter((f) => f.kind === 'supply' && !f.neutral).map((f) => ({ fortId: f.id, cell: hex(f.q, f.r) }));
-  for (const raid of raidsAlong(wave.path, targets, 0, fromMs)) {
-    const payload: SupplyRaidPayload = { waveId: wave.id, fortId: raid.fortId };
-    const { rows } = await client.query(
-      `SELECT 1 FROM scheduled_events
-       WHERE world_id = $1 AND type = 'supply_raid' AND status = 'pending' AND payload @> $2::jsonb`,
-      [world.id, JSON.stringify(payload)],
-    );
-    if (rows.length) continue;
-    await scheduleEvent(client, world.id, new Date(wave.spawnAt.getTime() + raid.atMs), 'supply_raid', payload);
-  }
-}
-
 // A horde has just set out (or set out again `fromMs` into its march): plan
-// raids on every standing outpost and every supply point near the rest of
-// its route.
+// raids on every standing outpost near the rest of its route.
 export async function planRaids(client: DbClient, data: GameData, world: World, waveId: number, fromMs = 0): Promise<void> {
   const wave = await loadWave(client, waveId);
   await scheduleRaids(client, data, world, wave, standingOutposts(await listVillages(client, world.id)), fromMs);
-  await scheduleSupplyRaids(client, data, world, wave, await listForts(client, world.id), fromMs);
   await planBreaches(client, world, wave, fromMs);
-}
-
-// A supply point has just been placed: hordes still on the march may pass it.
-export async function supplyPointPlaced(client: DbClient, data: GameData, world: World, point: Fort, at: Date): Promise<void> {
-  for (const wave of await listActiveWaves(client, world.id)) {
-    if (wave.status !== 'marching') continue;
-    await scheduleSupplyRaids(client, data, world, wave, [point], at.getTime() - wave.spawnAt.getTime());
-  }
 }
 
 // An outpost has just been (re)built: hordes still on the march may pass it.
@@ -136,25 +105,6 @@ export async function outpostStanding(
 }
 
 export const outpostHandlers: HandlerRegistry = {
-  // A horde comes by a supply point: with no army standing on it, it burns.
-  async supply_raid({ client, world }, event) {
-    const payload = supplyRaidPayload.parse(event.payload);
-    const wave = await loadWave(client, payload.waveId);
-    if (!RAIDING.has(wave.status)) return;
-    const point = await loadFort(client, payload.fortId);
-    if (!point || point.kind !== 'supply' || point.neutral) return;
-    if ((await armiesHolding(client, world.id, point.q, point.r, ['stationed', 'engaged'])).length) return;
-    await deleteFort(client, point.id);
-    await notifyWorld(client, { worldId: world.id, type: 'armies' });
-    await tell(client, world, point.ownerAccountId, {
-      kind: 'outpost_raided',
-      tier: 'push',
-      title: 'A horde burned the supply point at ({q}, {r})',
-      body: 'Its {grain} grain burned with it.',
-      vars: { q: point.q, r: point.r, grain: Math.floor(point.grain) },
-    }, event.dueAt);
-  },
-
   async outpost_raid({ client, data, world }, event) {
     const payload = outpostRaidPayload.parse(event.payload);
     const wave = await loadWave(client, payload.waveId);

@@ -7,7 +7,7 @@ static func describe(caravan: Dictionary, village_id: int, now: float) -> String
 	var outgoing := int(caravan.villageId) == village_id
 	var where := UI.t("the Holy City vault") if caravan.destinationVillageId == null else Game.village_name(caravan.destinationVillageId)
 	if caravan.get("destinationFortId") != null:
-		# A supply route: a fort or supply point (which may be gone by now).
+		# A supply route: a fort (which may be gone by now).
 		var store := Game.fort_at_id(int(caravan.destinationFortId))
 		where = UI.t("the store at (%d, %d)") % [int(store.q), int(store.r)] if not store.is_empty() else UI.t("a store that is gone")
 	if caravan.get("destinationShipyardId") != null:
@@ -78,9 +78,7 @@ static func target_name(target: Dictionary) -> String:
 			var fort := Game.fort_at_id(int(target.id))
 			if fort.is_empty():
 				return UI.t("a store that is gone")
-			if fort.get("neutral", false):
-				return UI.t("the mountain city's store at (%d, %d)") % [int(fort.q), int(fort.r)]
-			return (UI.t("the supply point at (%d, %d)") if fort.get("kind") == "supply" else UI.t("the fort at (%d, %d)")) % [int(fort.q), int(fort.r)]
+			return UI.t("the fort at (%d, %d)") % [int(fort.q), int(fort.r)]
 		"shipyard":
 			for yard in Game.shipyards:
 				if int(yard.id) == int(target.id):

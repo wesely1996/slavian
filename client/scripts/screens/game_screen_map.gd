@@ -9,7 +9,7 @@ func _picking_panel() -> void:
 	var army := _army_moving != 0 or _army_sending != 0
 	var text := UI.label(tr("Tap the hex for the army to march to.") if army else
 		tr("Tap the settlement the merchants trade with: another player's village or outpost, or the Holy City.") if _merchant_picking else
-		tr("Tap where the caravan goes: a village or outpost, the Holy City, a shipyard, or a fort or supply point."), UI.SMALL_SIZE)
+		tr("Tap where the caravan goes: a village or outpost, the Holy City, a shipyard, or a fort."), UI.SMALL_SIZE)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(text)
@@ -195,15 +195,12 @@ func _terrain_panel() -> Array:
 	elif not site.is_empty() and Art.has("site/%s" % site.kind):
 		hold_art = "site/%s" % site.kind
 	parts.append(["hold", hold_art, tr("Send an army"), _hold_panel.bind(id)])
-	# Your fort or supply point here: its buildings, rally point, tearing down.
+	# Your fort here: its buildings, rally point, tearing down.
 	for fort in Game.forts:
 		if Vector2i(int(fort.q), int(fort.r)) == _selected and fort.get("ownerAccountId") != null and int(fort.ownerAccountId) == Game.my_account_id():
-			var supply: bool = fort.get("kind", "fort") == "supply"
-			parts.append(["stronghold" if not supply else "store", "map/supply_point" if supply else "map/fort", tr("Supply point") if supply else tr("Fort"), _stronghold_panel.bind(int(fort.id))])
-	if Game.fort_at_kind(_selected, "fort").is_empty():
+			parts.append(["stronghold", "map/fort", tr(String(FortRules.tier_of(Game.data, fort.get("plots", {})).name)), _stronghold_panel.bind(int(fort.id))])
+	if Game.fort_at(_selected).is_empty():
 		parts.append(["fort", "map/fort", tr("Build a fort"), _fort_panel.bind(id)])
-	if Game.fort_at_kind(_selected, "supply").is_empty():
-		parts.append(["supply", "map/supply_point", tr("Build a supply point"), _fort_panel.bind(id, "supply")])
 	return parts
 
 
@@ -297,19 +294,11 @@ func _shipyard_panel(yard: Dictionary) -> void:
 		_panel_body.add_child(UI.with_info(UI.label(tr("Needs a Caravan Yard"), UI.SMALL_SIZE, UI.MUTED), tr("Build a Caravan Yard to send it resources by caravan (villages within %d hexes can send at once).") % int(rules.range)))
 
 
-## A built mountain city: its trade (stone for grain, by caravan) and its
-## store of grain for any army standing there (a neutral supply point).
+## A built mountain city: its trade (stone for grain, by caravan).
 func _city_trade(yard: Dictionary) -> void:
 	var rate := float(Game.data.events.kinds.mountain_city.stonePerGrain)
-	var cell := Vector2i(int(yard.q), int(yard.r))
-	var store := {}
-	for fort in Game.forts:
-		if fort.get("neutral", false) and Vector2i(int(fort.q), int(fort.r)) == cell:
-			store = fort
-	_panel_body.add_child(UI.with_info(UI.label(tr("Trade and supply"), UI.HEADING_SIZE),
-		tr("A caravan that brings the city grain brings back %s stone for each. Its store keeps grain for any army standing here, filled by anyone's caravans; hordes never come into the mountains, so nothing burns it.") % String.num(rate, 2)))
-	if not store.is_empty():
-		_panel_body.add_child(UI.label(tr("Its store: %d grain for armies standing here") % int(store.get("grain", 0)), UI.SMALL_SIZE))
+	_panel_body.add_child(UI.with_info(UI.label(tr("Trade"), UI.HEADING_SIZE),
+		tr("A caravan that brings the city grain brings back %s stone for each.") % String.num(rate, 2)))
 	var any := false
 	for village in Game.my_villages():
 		if village.get("ruin") != null or int(village.get("levels", {}).get("caravan_yard", 0)) < 1:
@@ -317,9 +306,6 @@ func _city_trade(yard: Dictionary) -> void:
 		var village_id := int(village.id)
 		var yard_id := int(yard.id)
 		_panel_body.add_child(UI.button(tr("Trade grain for stone from %s") % village.name, func() -> void: _open_caravans({"kind": "shipyard", "id": yard_id}, village_id), "icon/caravan"))
-		if not store.is_empty():
-			var store_id := int(store.id)
-			_panel_body.add_child(UI.button(tr("Send grain to its store from %s") % village.name, func() -> void: _open_caravans({"kind": "fort", "id": store_id}, village_id), "resource/grain"))
 		any = true
 	if not any:
 		_panel_body.add_child(UI.label(tr("Needs a Caravan Yard"), UI.SMALL_SIZE, UI.MUTED))
@@ -625,40 +611,35 @@ func _hold_panel(terrain_id: String) -> void:
 	_move_here_rows(cell)
 
 
-## A fort (or, with kind "supply", a supply point) on the selected open
-## hex, built from your village.
-func _fort_panel(terrain_id: String, kind := "fort") -> void:
+## A fort on the selected open hex, built from your village: it starts as
+## a Camp.
+func _fort_panel(terrain_id: String) -> void:
 	var home := _my_village()
 	var cell := _selected
-	var supply := kind == "supply"
 	if home.is_empty() or terrain_id == "holy_city" or not FieldRules.passable(Game.data, Game.terrain, cell):
 		return
-	if not Game.fort_at_kind(cell, kind).is_empty() or not Game.camp_at(cell).is_empty() or not Game.site_at(cell).is_empty():
+	if not Game.fort_at(cell).is_empty() or not Game.camp_at(cell).is_empty() or not Game.site_at(cell).is_empty():
 		return
 	var village_id := int(home.id)
-	_panel_body.add_child(UI.label(tr("Build a supply point") if supply else tr("Build a fort"), UI.HEADING_SIZE))
-	# A fort, a supply point and an outpost may share a hex.
+	_panel_body.add_child(UI.label(tr("Build a fort"), UI.HEADING_SIZE))
+	# A fort and an outpost may share a hex.
 	var taken := not Game.village_at(cell).is_empty()
-	var problem := FieldRules.fort_problem(Game.data, home, cell, terrain_id, taken, kind)
+	var problem := FieldRules.fort_problem(Game.data, home, cell, terrain_id, taken)
 	if problem != "":
 		_panel_body.add_child(UI.label(problem, UI.SMALL_SIZE, UI.MUTED))
 		return
-	var rules: Dictionary = Game.data.field.supplyPoint if supply else Game.data.field.fort
-	var cost: Dictionary = rules.cost if supply else FieldRules.fort_cost(Game.data, home.get("bonuses", {}))
+	var rules: Dictionary = Game.data.field.fort
+	var cost: Dictionary = FieldRules.fort_cost(Game.data, home.get("bonuses", {}))
 	var seconds := float(rules.buildSeconds) / float(Game.world.speed)
 	var row := UI.hbox()
 	var info := UI.vbox(2)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if supply:
-		info.add_child(UI.with_info(UI.label(tr("A grain store for armies (%d grain)") % int(rules.grainCapacity)),
-			tr("Armies standing here fill up from its grain, and can leave grain here. A supply route keeps it stocked by caravan. A horde passing close burns it unless an army stands on it.")))
-	else:
-		info.add_child(UI.with_info(UI.label(tr("Build a fort (+%d%% defense here)") % roundi(float(Game.data.field.fort.defenseBonus) * 100.0)),
-			tr("A fort starts with its Keep and Storage at level 1 and grows from there: walls in three rings and towers on them. It eats grain; with no grain and no army holding it for %d hours, bandits take it.") % int(Game.data.forts.takeoverHours)))
+	info.add_child(UI.with_info(UI.label(tr("Build a fort (+%d%% defense here)") % roundi(float(Game.data.field.fort.defenseBonus) * 100.0)),
+		tr("A fort starts as a Camp, with its Keep and Granary at level 1: no walls yet, but room for its Militia Garrison, Shooting Range, Blacksmith and Caravan Yard. Raising the Keep makes it a Fort, a Fortress and a Castle, each with one more wall ring and higher buildings. Armies standing here fill up from its grain, and a supply route keeps it stocked. It eats grain; with no grain and no army holding it for %d hours, bandits take it.") % int(Game.data.forts.takeoverHours)))
 	var cost_line := UI.rich()
 	info.add_child(cost_line)
 	row.add_child(info)
-	var button := UI.button(tr("Build supply point") if supply else tr("Build fort"), func() -> void: _build_fort(village_id, cell, kind))
+	var button := UI.button(tr("Build fort"), func() -> void: _build_fort(village_id, cell))
 	button.custom_minimum_size.x = 160
 	row.add_child(button)
 	_panel_body.add_child(row)
@@ -675,16 +656,16 @@ var _fort_plot := "keep"
 var _tearing := 0
 
 
-## One of your forts or supply points: a fort's buildings round its Keep
+## One of your forts: its tier and buildings round its Keep
 ## (data/forts.json), its grain and what it eats, the rally point, and
 ## tearing it down.
 func _stronghold_panel(fort_id: int) -> void:
 	var fort := Game.fort_at_id(fort_id)
 	if fort.is_empty():
 		return
-	var supply: bool = fort.get("kind", "fort") == "supply"
 	var speed := float(Game.world.speed)
-	_panel_body.add_child(UI.label((tr("Supply point at (%d, %d)") if supply else tr("Fort at (%d, %d)")) % [int(fort.q), int(fort.r)], UI.HEADING_SIZE))
+	var tier := FortRules.tier_of(Game.data, fort.get("plots", {}))
+	_panel_body.add_child(UI.label(tr("%s at (%d, %d)") % [tr(String(tier.name)), int(fort.q), int(fort.r)], UI.HEADING_SIZE))
 	if fort.status != "standing":
 		var built := UI.label("", UI.SMALL_SIZE, UI.MUTED)
 		_panel_body.add_child(built)
@@ -693,30 +674,27 @@ func _stronghold_panel(fort_id: int) -> void:
 	else:
 		var grain := floori(float(fort.get("grain", 0)))
 		var line := tr("Grain: %d of %d") % [grain, int(FortRules.grain_capacity(Game.data, fort))]
-		if not supply:
-			var eats := FortRules.upkeep(Game.data, fort.get("plots", {}))
-			_panel_body.add_child(UI.with_info(UI.label(tr("%s · eats %s a game hour") % [line, String.num(eats, 1)], UI.SMALL_SIZE),
-				tr("A fort eats grain every hour, more with a bigger Keep. Armies and caravans fill its Storage. With no grain and no army holding it for %d game hours, bandits take it.") % int(Game.data.forts.takeoverHours)))
-			var held := Game.armies.any(func(a: Dictionary) -> bool: return ArmyText.held_hex(a) == Vector2i(int(fort.q), int(fort.r)) and a.status in ["stationed", "engaged"])
-			if grain <= 0 and not held and fort.get("mannedAt") != null:
-				var falls := TimeUtil.parse_iso(String(fort.mannedAt)) + float(Game.data.forts.takeoverHours) * 3600.0 / speed
-				var warn := UI.label("", UI.SMALL_SIZE, UI.ERROR)
-				_panel_body.add_child(warn)
-				_tick(warn, func() -> String: return tr("No grain and nobody holds it: bandits take it in %s") % TimeUtil.format_duration(maxf(0.0, falls - Game.server_now())))
-			var wanted := FortRules.defenders_wanted(Game.data, fort.get("plots", {}))
-			if not wanted.is_empty():
-				var have: Dictionary = fort.get("defenders", {})
-				var parts := PackedStringArray()
-				for unit in wanted:
-					parts.append("%s %d/%d" % [tr(String(Game.data.units.units.get(unit, {}).get("name", unit))), int(have.get(unit, 0)), int(wanted[unit])])
-				_panel_body.add_child(UI.with_info(UI.label(tr("Defenders: %s") % " · ".join(parts), UI.SMALL_SIZE),
-					tr("The Fort Garrison's own defenders never leave the fort and fight in its battles, even with no army there. While the fort has grain, one fallen defender comes back every %s game hours; with no grain they desert.") % String.num(float(Game.data.forts.garrison.musterHours), 1)))
-			var zone := FortRules.zone_radius(Game.data, fort.get("plots", {}))
-			_panel_body.add_child(UI.with_info(UI.label(tr("Zone of influence: %d hexes") % zone, UI.SMALL_SIZE, UI.MUTED),
-				tr("Its village can reshape the land and build roads anywhere within this many hexes of the fort, as near its own walls. The Keep widens it.")))
-		else:
-			_panel_body.add_child(UI.label(line, UI.SMALL_SIZE))
-	if not supply and fort.status == "standing":
+		var eats := FortRules.upkeep(Game.data, fort.get("plots", {}))
+		_panel_body.add_child(UI.with_info(UI.label(tr("%s · eats %s a game hour") % [line, String.num(eats, 1)], UI.SMALL_SIZE),
+			tr("A fort eats grain every hour, more at each tier. Armies and caravans fill its Granary. With no grain and no army holding it for %d game hours, bandits take it.") % int(Game.data.forts.takeoverHours)))
+		var held := Game.armies.any(func(a: Dictionary) -> bool: return ArmyText.held_hex(a) == Vector2i(int(fort.q), int(fort.r)) and a.status in ["stationed", "engaged"])
+		if grain <= 0 and not held and fort.get("mannedAt") != null:
+			var falls := TimeUtil.parse_iso(String(fort.mannedAt)) + float(Game.data.forts.takeoverHours) * 3600.0 / speed
+			var warn := UI.label("", UI.SMALL_SIZE, UI.ERROR)
+			_panel_body.add_child(warn)
+			_tick(warn, func() -> String: return tr("No grain and nobody holds it: bandits take it in %s") % TimeUtil.format_duration(maxf(0.0, falls - Game.server_now())))
+		var wanted := FortRules.defenders_wanted(Game.data, fort.get("plots", {}))
+		if not wanted.is_empty():
+			var have: Dictionary = fort.get("defenders", {})
+			var parts := PackedStringArray()
+			for unit in wanted:
+				parts.append("%s %d/%d" % [tr(String(Game.data.units.units.get(unit, {}).get("name", unit))), int(have.get(unit, 0)), int(wanted[unit])])
+			_panel_body.add_child(UI.with_info(UI.label(tr("Defenders: %s") % " · ".join(parts), UI.SMALL_SIZE),
+				tr("The Militia Garrison's own defenders never leave the fort and fight in its battles, even with no army there. While the fort has grain, one fallen defender comes back every %s game hours; with no grain they desert.") % String.num(float(Game.data.forts.garrison.musterHours), 1)))
+		var zone := FortRules.zone_radius(Game.data, fort.get("plots", {}))
+		_panel_body.add_child(UI.with_info(UI.label(tr("Zone of influence: %d hexes") % zone, UI.SMALL_SIZE, UI.MUTED),
+			tr("Its village can reshape the land and build roads anywhere within this many hexes of the fort, as near its own walls. Each tier widens it.")))
+	if fort.status == "standing":
 		_fort_buildings(fort)
 		var rallied := Game.rally_fort() == fort_id
 		var row := UI.hbox(8)
@@ -726,7 +704,7 @@ func _stronghold_panel(fort_id: int) -> void:
 		row.add_child(label)
 		row.add_child(UI.button(tr("Stop rallying") if rallied else tr("Rally here"), func() -> void: _rally_fort(0 if rallied else fort_id)))
 		_panel_body.add_child(row)
-	var tear := UI.button(tr("Tap again to tear it down: its grain is lost") if _tearing == fort_id else (tr("Tear down the supply point") if supply else tr("Tear down the fort")), func() -> void:
+	var tear := UI.button(tr("Tap again to tear it down: its grain is lost") if _tearing == fort_id else tr("Tear down the fort"), func() -> void:
 		if _tearing != fort_id:
 			_tearing = fort_id
 			_rebuild_panel()
@@ -764,7 +742,7 @@ func _fort_buildings(fort: Dictionary) -> void:
 	var plot := _fort_plot
 	var ring := FortRules.ring_of(plot)
 	var kinds: Array = []
-	if plot == "keep" or plot == "storage" or plot == "garrison":
+	if plot == "keep" or plot in FortRules.INNER:
 		kinds = [plot]
 	elif plot.begins_with("w"):
 		kinds = ["wall"]
@@ -837,9 +815,9 @@ func _rally_fort(fort_id: int) -> void:
 	_rebuild_panel()
 
 
-func _build_fort(village_id: int, cell: Vector2i, kind := "fort") -> void:
+func _build_fort(village_id: int, cell: Vector2i) -> void:
 	_status.text = ""
-	var response := await Api.post_json("/v1/villages/%d/%s" % [village_id, "supply-points" if kind == "supply" else "forts"], {"q": cell.x, "r": cell.y})
+	var response := await Api.post_json("/v1/villages/%d/forts" % village_id, {"q": cell.x, "r": cell.y})
 	if not response.ok:
 		_status.text = response.error
 		return
@@ -1200,7 +1178,7 @@ func _grain_row(units_now: Callable, village: Dictionary) -> void:
 	_panel_body.add_child(row)
 	var line := UI.label("", UI.SMALL_SIZE, UI.MUTED)
 	_panel_body.add_child(UI.with_info(line,
-		tr("Grain the army takes from the granary to eat on the way. When it runs out the army goes hungry: it marches slower and then loses soldiers. It can fill up again in your villages, forts and supply points.")))
+		tr("Grain the army takes from the granary to eat on the way. When it runs out the army goes hungry: it marches slower and then loses soldiers. It can fill up again in your villages and forts.")))
 	_tick(line, func() -> String:
 		var units: Dictionary = units_now.call()
 		var most := _grain_most(units, village)
@@ -1617,7 +1595,7 @@ func _on_map_tapped(world_position: Vector2) -> void:
 	var local := hex_map.to_local(world_position)
 	var cell := hex_map.local_to_hex(local)
 	# Picking where a caravan goes: a village, an outpost (its village), the
-	# Holy City's vault, a shipyard or a fort or supply point.
+	# Holy City's vault, a shipyard or a fort.
 	if _caravan_picking != 0 and _merchant_picking:
 		var trade := _caravan_target_at(cell, _caravan_picking)
 		# (Nobody trades in ruins, nor with themselves.)
@@ -1639,7 +1617,7 @@ func _on_map_tapped(world_position: Vector2) -> void:
 	if _caravan_picking != 0:
 		var target := _caravan_target_at(cell, _caravan_picking)
 		if target.is_empty():
-			_status.text = tr("A caravan can go to a village or outpost, the Holy City, a shipyard, or a fort or supply point.")
+			_status.text = tr("A caravan can go to a village or outpost, the Holy City, a shipyard, or a fort.")
 			return
 		var from := _caravan_picking
 		_caravan_picking = 0

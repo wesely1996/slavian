@@ -34,9 +34,7 @@ static func ground(data: Dictionary, terrain: Dictionary, cell: Vector2i, fort: 
 	if is_choke_point(data, terrain, cell):
 		lines.append(UI.t("Choke point: the horde strikes at %d%%; the defensive stance adds +%d%% defense.") % [
 			roundi(float(data.field.choke.attackerFactor) * 100.0), roundi(float(data.field.choke.defensiveDefense) * 100.0)])
-	if not fort.is_empty() and fort.get("kind", "fort") == "supply":
-		lines.append(UI.t("Supply point: armies here fill up from its grain.") if fort.status == "standing" else UI.t("Supply point being built."))
-	elif not fort.is_empty():
+	if not fort.is_empty():
 		var bonus := roundi(float(data.field.fort.defenseBonus) * 100.0)
 		lines.append(UI.t("Fort: +%d%% defense.") % bonus if fort.status == "standing" else UI.t("Fort being built (+%d%% defense when done).") % bonus)
 	if not fort.is_empty() and fort.status == "standing":
@@ -46,16 +44,14 @@ static func ground(data: Dictionary, terrain: Dictionary, cell: Vector2i, fort: 
 	return lines
 
 
-## Why `village` can't build a fort (or, with kind "supply", a supply
-## point) on `cell` ("" if it can).
-static func fort_problem(data: Dictionary, village: Dictionary, cell: Vector2i, terrain_id: String, taken: bool, kind := "fort") -> String:
-	var supply := kind == "supply"
-	var range_ := int(data.field.supplyPoint.range if supply else data.field.fort.range)
+## Why `village` can't build a fort on `cell` ("" if it can).
+static func fort_problem(data: Dictionary, village: Dictionary, cell: Vector2i, terrain_id: String, taken: bool) -> String:
+	var range_ := int(data.field.fort.range)
 	var distance := HexMath.distance(cell, Vector2i(int(village.q), int(village.r)))
 	if distance == 0 or distance > range_:
-		return (UI.t("Supply points go within %d hexes of %s.") if supply else UI.t("Forts go within %d hexes of %s.")) % [range_, village.name]
+		return UI.t("Forts go within %d hexes of %s.") % [range_, village.name]
 	if terrain_id == "holy_city" or data.terrain.terrain.get(terrain_id, {}).get("moveCost") == null:
-		return UI.t("No supply point can stand here.") if supply else UI.t("No fort can stand here.")
+		return UI.t("No fort can stand here.")
 	if taken:
 		return UI.t("Something already stands here.")
 	return ""
@@ -98,7 +94,7 @@ static func village_spare(data: Dictionary, village: Dictionary, grain_now: floa
 	return maxf(0.0, grain_now - settlement_floor(data, village.get("armyFloor"), capacity))
 
 
-## The grain a fort or supply point keeps at most (a fort's by its Storage).
+## The grain a fort keeps at most, by its Granary.
 static func grain_capacity(data: Dictionary, fort: Dictionary) -> float:
 	return FortRules.grain_capacity(data, fort)
 

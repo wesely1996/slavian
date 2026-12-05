@@ -53,7 +53,7 @@ export interface Army {
   crossIce: boolean;
   // A raid beyond the map's edge (orders 'raid'; null otherwise).
   raid: ArmyRaid | null;
-  // Quartered in a settlement, fort or supply point: fed by it since then
+  // Quartered in a settlement or fort: fed by it since then
   // (null: it eats its own grain; sim/quarters.ts).
   quarteredAt: Date | null;
   // It answers battles nearby (data/armies.json respond.range).

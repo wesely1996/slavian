@@ -6,6 +6,7 @@ import { effectiveBonuses } from '../db/heroes.js';
 import { notifyWorld } from '../db/notify.js';
 import type { Db, DbClient } from '../db/pool.js';
 import { loadFort } from '../db/forts.js';
+import { fortBonuses } from '../sim/forts.js';
 import { loadShipyard } from '../db/shipyards.js';
 import { loadVault, saveVault, type Vault } from '../db/vaults.js';
 import { loadVillage, type Village } from '../db/villages.js';
@@ -35,7 +36,7 @@ import { sendAway, type VillageState } from '../sim/village.js';
 import { ownVillageCommand, type VillageCommandInput } from './village.js';
 
 // Where a caravan goes: an allied village, or the vault when null (or, on
-// a supply route, a fort or supply point).
+// a supply route, a fort).
 export interface CaravanOrder {
   destinationVillageId: number | null;
   destinationFortId?: number | undefined;
@@ -71,7 +72,11 @@ export async function dispatchCaravan(
 ): Promise<Caravan> {
   const yard = village.state.levels[CARAVAN_YARD] ?? 0;
   if (yard < 1) throw new RuleError('Build a Caravan Yard first');
-  const bonuses = await effectiveBonuses(client, data, village);
+  // A fort's Caravan Yard: the caravans bringing it grain carry the more.
+  const destinationFort = order.destinationFortId !== undefined ? await loadFort(client, order.destinationFortId) : null;
+  const own = await effectiveBonuses(client, data, village);
+  const yardBonus = destinationFort ? (fortBonuses(data, destinationFort.plots).caravanCapacity ?? 0) : 0;
+  const bonuses = yardBonus > 0 ? { ...own, caravanCapacity: (own.caravanCapacity ?? 0) + yardBonus } : own;
   const retrieve = order.retrieve && total(order.retrieve) > 0 ? order.retrieve : null;
   // As many caravans as the bigger of the two loads takes (one of them may be empty).
   // (A merchant goes empty, in one caravan.)
@@ -88,15 +93,15 @@ export async function dispatchCaravan(
 
   let to: Hex = HOLY_CITY;
   if (order.destinationFortId !== undefined) {
-    const fort = await loadFort(client, order.destinationFortId);
-    if (!fort || fort.worldId !== world.id) throw new NotFoundError('No such fort or supply point');
+    const fort = destinationFort;
+    if (!fort || fort.worldId !== world.id) throw new NotFoundError('No such fort');
     to = hex(fort.q, fort.r);
     if (RESOURCE_KINDS.some((k) => k !== 'grain' && (order.load[k] > 0 || (retrieve?.[k] ?? 0) > 0))) throw new RuleError("A fort's store keeps only grain");
-    if (retrieve && fort.ownerAccountId !== village.ownerAccountId) throw new RuleError('Caravans bring back only from your own settlements, forts and supply points');
+    if (retrieve && fort.ownerAccountId !== village.ownerAccountId) throw new RuleError('Caravans bring back only from your own settlements and forts');
   } else if (order.destinationShipyardId !== undefined) {
     const shipyard = await loadShipyard(client, order.destinationShipyardId);
     if (!shipyard || shipyard.worldId !== world.id) throw new NotFoundError('No such shipyard in this world');
-    if (retrieve) throw new RuleError('Caravans bring back only from your own settlements, forts and supply points');
+    if (retrieve) throw new RuleError('Caravans bring back only from your own settlements and forts');
     const project = shipyard.kind === 'mountain_city' ? 'The city' : 'The boat';
     if (shipyard.kind === 'mountain_city' && shipyard.status === 'done') {
       // A built city trades its stone for grain.
@@ -113,10 +118,10 @@ export async function dispatchCaravan(
     if (order.destinationVillageId === village.id) throw new RuleError('Send it to another village');
     const destination = await loadVillage(client, order.destinationVillageId).catch(() => null);
     if (!destination || destination.worldId !== world.id) throw new NotFoundError('No such village in this world');
-    if (retrieve && destination.ownerAccountId !== village.ownerAccountId) throw new RuleError('Caravans bring back only from your own settlements, forts and supply points');
+    if (retrieve && destination.ownerAccountId !== village.ownerAccountId) throw new RuleError('Caravans bring back only from your own settlements and forts');
     to = hex(destination.q, destination.r);
   } else if (retrieve && kind === 'deliver') {
-    throw new RuleError('Caravans bring back only from your own settlements, forts and supply points');
+    throw new RuleError('Caravans bring back only from your own settlements and forts');
   }
   const terrain = await loadLand(client, world.id);
   const path = caravanRoute(data, terrain, hex(village.q, village.r), to, world.speed, bonuses);

@@ -54,7 +54,7 @@ export async function placeOrderCommand(
     if (spec.kind === 'build' && existing.some((o) => o.spec.kind === 'build' && o.spec.plot === spec.plot)) throw new RuleError('That plot already has an order waiting; cancel it first');
     if (spec.kind === 'supply') {
       const fort = await loadFort(client, spec.fortId);
-      if (!fort || fort.worldId !== worldId || fort.ownerAccountId !== village.ownerAccountId) throw new RuleError('No fort or supply point of yours there');
+      if (!fort || fort.worldId !== worldId || fort.ownerAccountId !== village.ownerAccountId) throw new RuleError('No fort of yours there');
     }
     const same = !oneShot && existing.find(
       (o) =>

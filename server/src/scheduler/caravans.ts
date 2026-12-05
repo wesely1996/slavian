@@ -1,8 +1,8 @@
 // Caravans on the scheduler: caravan_arrive unloads (or loads, when
 // fetching from the vault, or bringing back from the owner's own
-// settlement, fort or supply point) at the far end; caravan_return brings home
+// settlement or fort) at the far end; caravan_return brings home
 // whatever the caravan carries back. vault_upgrade finishes a vault level.
-// A caravan on a supply route fills a fort or supply point's grain store;
+// A caravan on a supply route fills a fort's grain store;
 // one sent to a shipyard pays toward its boat.
 import { addTally } from '../db/chronicle.js';
 import { z } from 'zod';

@@ -521,7 +521,7 @@ export interface OutpostTarget {
   readonly cell: Hex;
 }
 
-// Outposts (or supply points) within `reach` hexes of a route, each with
+// Outposts within `reach` hexes of a route, each with
 // the time (ms after departure) the horde first comes that close. Steps
 // before `fromMs` are already behind it.
 export function raidsAlong<T extends { readonly cell: Hex }>(

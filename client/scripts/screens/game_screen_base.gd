@@ -177,7 +177,7 @@ var _caravan_pick_mode := ""
 
 var _caravan_load: Dictionary[String, int] = {"wood": 0, "stone": 0, "grain": 0, "iron": 0}
 
-# What the caravan brings back from your own settlement, fort or supply point.
+# What the caravan brings back from your own settlement or fort.
 var _caravan_back: Dictionary[String, int] = {"wood": 0, "stone": 0, "grain": 0, "iron": 0}
 
 ## Army form: the hex it marches to (MAX: none picked yet), troops, and
@@ -246,7 +246,7 @@ var _repeat_batch := 5
 
 var _surplus_share := 80
 
-## The supply route form: the fort or supply point picked, and how full to keep it.
+## The supply route form: the fort picked, and how full to keep it.
 var _supply_fort := 0
 
 var _supply_target := 1000

@@ -1,6 +1,6 @@
 // A fort's own defenders and its wall rings in a solo session (forts.json
 // garrison, rings): once the first horde is on its way, a fort goes up on
-// its road near the village, with a Fort Garrison and its defenders, an
+// its road near the village, with a Militia Garrison and its defenders, an
 // inner and a middle wall with towers on them, and grain; the horde runs
 // into the defenders with no army there, batters the rings one at a time,
 // round by round, and the survivors go back into the fort, where the

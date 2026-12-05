@@ -392,12 +392,12 @@ export async function disbandArmy(client: DbClient, data: GameData, world: World
   return gone;
 }
 
-// A standing army in a village, or on a fort or supply point, takes on
+// A standing army in a village, or on a fort, takes on
 // what grain it can carry from its stores, down to the place's floor.
 export async function resupplyArmy(client: DbClient, data: GameData, world: World, army: Army, at: Date): Promise<Army> {
   standing(army);
   const place = await placeOf(client, army);
-  if (!place) throw new RuleError('They stand in no village, fort or supply point');
+  if (!place) throw new RuleError('They stand in no village or fort');
   if (!supplied(army)) throw new RuleError('Their village feeds them');
   const filled = await fillUp(client, data, world, army, place, at);
   return planHunger(client, data, world, filled, at);
@@ -411,18 +411,18 @@ export async function circleWagons(client: DbClient, data: GameData, world: Worl
   if (army.orders !== 'hold' || army.targetVillageId !== null) throw new RuleError('Only an army holding open ground circles its wagons');
   if (wagonsIn(data, army.units) === 0) throw new RuleError('They have no wagons');
   if (army.wagonFortAt) throw new RuleError('Their wagons are already in a ring');
-  if (await fortAt(client, world.id, army.targetQ, army.targetR)) throw new RuleError('There is a fort or supply point there already');
+  if (await fortAt(client, world.id, army.targetQ, army.targetR)) throw new RuleError('There is a fort there already');
   const ringed: Army = { ...army, wagonFortAt: new Date(at.getTime() + Math.round((data.field.wagonFort.setupMinutes * 60_000) / world.speed)) };
   await saveArmy(client, ringed);
   return ringed;
 }
 
-// A standing army on a fort or supply point leaves up to `grain` of its own
+// A standing army on a fort leaves up to `grain` of its own
 // supply in its stores (as much as it has, and as fits).
 export async function stockStore(client: DbClient, data: GameData, world: World, army: Army, grain: number, at: Date): Promise<Army> {
   standing(army);
   const store = await storeHere(client, army);
-  if (!store) throw new RuleError('They stand on no fort or supply point');
+  if (!store) throw new RuleError('They stand on no fort');
   const fed = supplied(army);
   if (!fed) throw new RuleError('Their village feeds them');
   const room = grainCapacity(data, store) - store.grain;
@@ -434,7 +434,7 @@ export async function stockStore(client: DbClient, data: GameData, world: World,
   return planHunger(client, data, world, { ...settled, supply: settled.supply - amount }, at);
 }
 
-// The standing fort or supply point an army stands on, out in the field.
+// The standing fort an army stands on, out in the field.
 async function storeHere(client: DbClient, army: Army): Promise<Fort | null> {
   if (army.targetVillageId !== null || (army.status !== 'stationed' && army.status !== 'engaged')) return null;
   const fort = await fortAt(client, army.worldId, army.targetQ, army.targetR);
@@ -442,7 +442,7 @@ async function storeHere(client: DbClient, army: Army): Promise<Fort | null> {
 }
 
 // Where an army standing (or fighting) can be fed: the village it stands
-// in, or the fort or supply point under it.
+// in, or the fort under it.
 export type Place = { kind: 'village'; village: Village } | { kind: 'store'; fort: Fort };
 
 export async function placeOf(client: DbClient, army: Army): Promise<Place | null> {
@@ -951,7 +951,7 @@ export const armyHandlers: HandlerRegistry = {
       }
       const fort = await fortAt(client, world.id, army.targetQ, army.targetR);
       if (fort) await markFortManned(client, fort.id, event.dueAt);
-      // On a fort or supply point it is quartered there.
+      // On a fort it is quartered there.
       const stationed = await quarter(client, data, world, { ...army, status: 'stationed' }, event.dueAt);
       // A battle on the hex: it joins it from the next round.
       const battle = await fieldBattleAt(client, world.id, hex(army.targetQ, army.targetR));
