@@ -32,8 +32,8 @@ static func ground(data: Dictionary, terrain: Dictionary, cell: Vector2i, fort: 
 		lines.append(UI.t("Ambush ground: +%d%% attack in the first round if your army is here %s before the horde.") % [
 			roundi(float(data.field.ambush.bonus) * 100.0), TimeUtil.format_duration(prep)])
 	if is_choke_point(data, terrain, cell):
-		lines.append(UI.t("Choke point: the horde strikes at %d%%; Hold the Line adds +%d%% defense.") % [
-			roundi(float(data.field.choke.attackerFactor) * 100.0), roundi(float(data.field.choke.holdTheLineDefense) * 100.0)])
+		lines.append(UI.t("Choke point: the horde strikes at %d%%; the defensive stance adds +%d%% defense.") % [
+			roundi(float(data.field.choke.attackerFactor) * 100.0), roundi(float(data.field.choke.defensiveDefense) * 100.0)])
 	if not fort.is_empty() and fort.get("kind", "fort") == "supply":
 		lines.append(UI.t("Supply point: armies here fill up from its grain.") if fort.status == "standing" else UI.t("Supply point being built."))
 	elif not fort.is_empty():

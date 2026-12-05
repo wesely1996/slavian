@@ -12,7 +12,7 @@ const led = (over: Partial<Command>): Command => ({ ...NO_COMMAND, ...over });
 
 describe('battle lines', () => {
   it('lets the smaller army set the width', () => {
-    const lines = battleLines(data, input({ attacker: led({ cap: 'none' }) }), c(100), c(25));
+    const lines = battleLines(data, input({ still: true }), c(100), c(25));
     expect(lines.attacker.dealt.infantry).toBeCloseTo(0.25);
     expect(lines.defender.dealt.infantry).toBe(1);
     expect(lines.maneuver).toBeNull();
@@ -68,8 +68,8 @@ describe('battle lines', () => {
     expect(around.attacker.dealt.infantry).toBe(rules.encircle.dealt);
     expect(around.attacker.taken).toBe(rules.encircle.taken);
     expect(battleLines(data, input({ fort: 'defender', ground: { flat: 1, water: 1 } }), c(60), c(20)).maneuver).toBeNull();
-    // A cap holds a side back.
-    expect(battleLines(data, input({ attacker: led({ cap: 'flank' }) }), c(60, 30), c(20, 10)).maneuver?.kind).toBe('flank');
+    // Nobody holds a side back: it takes the strongest maneuver it can.
+    expect(battleLines(data, input(), c(60, 30), c(20, 10)).maneuver?.kind).toBe('encircle');
   });
 
   it('turns into a breakthrough when the surplus is destroyed', () => {
@@ -122,13 +122,13 @@ describe('battle lines', () => {
   });
 
   it("takes a side's best ranks among its leaders", () => {
-    const command = commandOf(data, 'pincer', [{ hero: { skills: { battle_fury: 2 } } }, { hero: { skills: { battle_fury: 4 } }, general: { level: 3, id: 1 } }]);
-    expect(command).toMatchObject({ cap: 'pincer', general: 3, skills: { battle_fury: 4 }, leader: 0, road: false });
+    const command = commandOf(data, [{ hero: { skills: { battle_fury: 2 } } }, { hero: { skills: { battle_fury: 4 } }, general: { level: 3, id: 1 } }]);
+    expect(command).toMatchObject({ general: 3, skills: { battle_fury: 4 }, leader: 0, road: false });
   });
 
   it("lets commanders' traits strengthen one maneuver and weaken another", () => {
     // Dobrynya: his riders hit a flank harder; he is no hand at encircling.
-    const dobrynya = commandOf(data, 'encircle', [{ hero: { skills: {}, kind: 'dobrynya' } }]);
+    const dobrynya = commandOf(data, [{ hero: { skills: {}, kind: 'dobrynya' } }]);
     expect(dobrynya.power).toEqual({ flank: 0.2, encircle: -0.1 });
     const plain = battleLines(data, input(), c(20, 30), c(20, 20));
     const led = battleLines(data, input({ attacker: dobrynya }), c(20, 30), c(20, 20));
@@ -136,7 +136,7 @@ describe('battle lines', () => {
     const around = battleLines(data, input({ attacker: dobrynya }), c(60), c(20));
     expect(around.attacker.dealt.infantry).toBeCloseTo(rules.encircle.dealt * 0.9);
     // Traits add up, within the cap.
-    const stacked = commandOf(data, 'encircle', [{ hero: { skills: {}, kind: 'svyatogor' } }, { general: { level: 1, id: 5 } }, { general: { level: 1, id: 11 } }]);
+    const stacked = commandOf(data, [{ hero: { skills: {}, kind: 'svyatogor' } }, { general: { level: 1, id: 5 } }, { general: { level: 1, id: 11 } }]);
     expect(stacked.power?.encircle).toBe(rules.traitCap);
   });
 });

@@ -29,6 +29,7 @@ export interface MarchArmy {
   withHero?: boolean | undefined;
   generalId?: number | undefined;
   stance?: Stance | undefined;
+  lastStand?: boolean | undefined;
   returnHome?: boolean | undefined;
   crossIce?: boolean | undefined;
   grain?: number | undefined;

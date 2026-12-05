@@ -182,7 +182,7 @@ holds matters:
 | Setup | Requirement | Effect |
 |---|---|---|
 | **Ambush** | Forest, hills, wooded hills or swamp, with the army in place 60 game minutes before the horde arrives | The army's first round hits +30% harder (Rys and Vasilisa more), and the horde fights it without its stance |
-| **Choke point** | A passable hex with at least 3 impassable neighbours | The horde strikes at 70%; Hold the Line gains +30% defense |
+| **Choke point** | A passable hex with at least 3 impassable neighbours | The horde strikes at 70%; holders in the Defensive stance gain +30% defense |
 | **River** | The horde crossed a river (over a bridge) into the hex | The horde strikes at 80%, and the fight is on a narrow front ([page 16](16-battle-lines.md#ground-that-shapes-the-line)) |
 | **Fort** | A fort on the hex | +30% defense and +30% attack for armies holding it; easier maneuvers ([page 16](16-battle-lines.md#ground-that-shapes-the-line)) |
 | **Wagon fort** | The army circled its wagons ([below](#wagon-fort)) | Up to +30% defense |

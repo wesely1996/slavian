@@ -110,8 +110,7 @@ static func loot_estimate(data: Dictionary, front: String, depth: int, waves: in
 		var size := float(rules.enemy.baseUnits) * pow(float(rules.enemy.growthPerStage), stage - 1) * pow(float(rules.enemy.growthPerWave), waves) \
 			* (float(rules.stronghold.sizeFactor) if stronghold else 1.0)
 		var stance := String(rules.stronghold.stance) if stronghold else String(rules.fieldStance)
-		var retreat: Variant = data.battle.stances[stance].retreatAt
-		var share := 1.0 if retreat == null else minf(0.95, float(retreat) * nerve)
+		var share := minf(0.95, float(data.battle.stances[stance].retreatAt) * nerve)
 		var gain := RaidRules.loot(data, front, roundi(maxf(1.0, roundf(size)) * share), stronghold, stage, hatred)
 		for kind in sum:
 			sum[kind] = float(sum[kind]) + float(gain[kind])

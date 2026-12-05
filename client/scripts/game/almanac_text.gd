@@ -142,8 +142,11 @@ static func _stances(data: Dictionary) -> Array:
 	var stances: Dictionary = data.battle.stances
 	for id in stances:
 		var s: Dictionary = stances[id]
-		var retreat := UI.t("never breaks") if s.retreatAt == null else UI.t("breaks at %d%% losses") % roundi(float(s.retreatAt) * 100.0)
-		out.append([UI.t(s.name), UI.t("attack ×%.2f · defense ×%.2f · %s") % [float(s.attack), float(s.defense), retreat], ""])
+		var text := UI.t("attack ×%.2f · defense ×%.2f · breaks at %d%% losses") % [float(s.attack), float(s.defense), roundi(float(s.retreatAt) * 100.0)]
+		if s.get("charge", false):
+			text += UI.t(" · charges in the opening round")
+		out.append([UI.t(s.name), text, ""])
+	out.append([UI.t("To the last man"), UI.t("An army or a garrison may fight to the last man in any stance: it never breaks. The North always does, and other hordes once their hatred passes %d%%.") % roundi(float(data.get("horde", {}).get("hatred", {}).get("lastStandAbove", 1.0)) * 100.0), ""])
 	var counters := PackedStringArray()
 	for family in data.battle.counters:
 		for target in data.battle.counters[family]:

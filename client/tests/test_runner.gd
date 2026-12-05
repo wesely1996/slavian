@@ -324,8 +324,8 @@ func _test_battle_text() -> void:
 	_check(BattleText.outcome(raided, "Mila's village").ends_with("Taken: Wood 120, Grain 30."), "raided text: %s" % BattleText.outcome(raided, "Mila's village"))
 	_check(BattleText.raid({"q": 3, "r": -2, "levelAfter": 0}, "Vesna's village") == "A horde burned the outpost of Vesna's village at (3, -2) to ruins.", "raid to ruins")
 	_check(BattleText.raid({"q": 3, "r": -2, "levelAfter": 2}, "Vesna's village").ends_with("down to level 2."), "raid down a level")
-	var stanced := {"sent": 4, "survivors": 4, "dispersed": false, "tier": "detailed", "stance": "hold_the_line", "size": {"min": 9, "max": 11}, "units": [{"unit": "grey_wolf", "name": "Grey Wolf", "min": 5, "max": 7}]}
-	_check(ScoutText.describe(stanced) == "9–11 units, hold the line stance: Grey Wolf 5–7", "scout report shows stance: %s" % ScoutText.describe(stanced))
+	var stanced := {"sent": 4, "survivors": 4, "dispersed": false, "tier": "detailed", "stance": "defensive", "size": {"min": 9, "max": 11}, "units": [{"unit": "grey_wolf", "name": "Grey Wolf", "min": 5, "max": 7}]}
+	_check(ScoutText.describe(stanced) == "9–11 units, defensive stance: Grey Wolf 5–7", "scout report shows stance: %s" % ScoutText.describe(stanced))
 
 
 func _test_caravans() -> void:
@@ -477,7 +477,7 @@ func _test_field() -> void:
 		"terrain": {"terrain": {"plains": {"moveCost": 1}, "forest": {"moveCost": 2}, "mountain": {"moveCost": null}}},
 		"field": {
 			"ambush": {"terrain": ["forest"], "prepMinutes": 60, "bonus": 0.3},
-			"choke": {"minBlockedNeighbors": 3, "attackerFactor": 0.7, "holdTheLineDefense": 0.3},
+			"choke": {"minBlockedNeighbors": 3, "attackerFactor": 0.7, "defensiveDefense": 0.3},
 			"fort": {"range": 4, "defenseBonus": 0.3},
 			"supplyPoint": {"range": 5, "grainCapacity": 6000},
 		},
@@ -826,14 +826,15 @@ func _test_onboarding_almanac() -> void:
 	var full := {
 		"units": {"units": {"spearman": {"name": "Spearman", "family": "infantry", "building": "barracks", "requiresLevel": 1, "attack": 20, "defense": 40, "health": 285, "speed": 5, "carry": 40, "upkeepPerHour": 1}}},
 		"buildings": {"buildings": {"barracks": {"name": "Barracks", "kind": "center", "maxLevel": 10}}},
-		"battle": {"stances": {"hold_the_line": {"name": "Hold the Line", "attack": 0.9, "defense": 1.15, "retreatAt": null}}, "counters": {"infantry": {"cavalry": 1.5}}},
+		"battle": {"stances": {"offensive": {"name": "Offensive", "attack": 1.2, "defense": 0.85, "retreatAt": 0.45, "charge": true}}, "counters": {"infantry": {"cavalry": 1.5}}},
 	}
 	var units := AlmanacText.entries(full, "Units")
 	_check(units[0][0] == "Spearman" and units[0][1].begins_with("Infantry · attack 20 · defense 40 · health 285"), "almanac unit: %s" % units[0][1])
 	_check(AlmanacText.entries(full, "Buildings")[0][1] == "Building in the village · up to level 10", "almanac building")
 	var stances := AlmanacText.entries(full, "Stances")
-	_check(stances[0][1] == "attack ×0.90 · defense ×1.15 · never breaks", "almanac stance: %s" % stances[0][1])
-	_check(stances[1][1] == "Infantry beat cavalry (×1.5)", "almanac counters")
+	_check(stances[0][1] == "attack ×1.20 · defense ×0.85 · breaks at 45% losses · charges in the opening round", "almanac stance: %s" % stances[0][1])
+	_check(stances[1][0] == "To the last man" and stances[1][1].ends_with("passes 100%."), "almanac last stand: %s" % stances[1][1])
+	_check(stances[2][1] == "Infantry beat cavalry (×1.5)", "almanac counters")
 
 
 func _test_art() -> void:

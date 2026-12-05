@@ -210,13 +210,7 @@ function kills(
     // Champions stand among their men: each is one more to strike at.
     ...groups.flatMap((g, i) => (g.champions ?? []).map((c) => ({ i, unit: c.id, n: 1, champion: c }))),
   ];
-  // The opening volley falls on the front line, the infantry, while it stands.
-  if (plight.opening) {
-    const front = targets.filter((t) => !t.champion && (groups[t.i]!.stats ?? to.stats)(t.unit).family === 'infantry');
-    if (front.length > 0) targets.splice(0, targets.length, ...front);
-  }
-  const targetTotal = targets.reduce((sum, t) => sum + t.n, 0);
-  if (targetTotal === 0) return { losses: result, fallen, burnHit, poisons: false };
+  if (targets.length === 0) return { losses: result, fallen, burnHit, poisons: false };
   // Wagons in a ring (units.json wagon; only a wagon fort's fight) stand as a
   // wall before their side's archers: the blows aimed at the archers fall on
   // the wagons, each kind by its share of them, while any stand.
@@ -232,6 +226,12 @@ function kills(
     for (const k of wagons) weights[k] = targets[k]!.n + (shield * targets[k]!.n) / wall;
   }
 
+  // The opening volley falls on the front line, the infantry, while it
+  // stands; a side that charges (battle.json stances charge) falls on all.
+  const front = targets.map((t) => !t.champion && (groups[t.i]!.stats ?? to.stats)(t.unit).family === 'infantry');
+  const frontTotal = front.some(Boolean) ? targets.reduce((sum, _t, k) => sum + (front[k] ? weights[k]! : 0), 0) : 0;
+  const weightTotal = weights.reduce((sum, w) => sum + w, 0);
+
   // Attack is a range: each unit type strikes this round with its own roll.
   const rolled = strikers.map((striker) =>
     Object.fromEntries(Object.entries(striker.units).filter(([, count]) => count > 0).map(([unit]) => [unit, 1 + battle.statSpread * (rng() * 2 - 1)])),
@@ -241,31 +241,36 @@ function kills(
     if (weights[k] === 0) continue;
     const group = groups[i]!;
     const stats = champion ? championStats(champion) : (group.stats ?? to.stats)(target);
+    // In the opening only archers shoot, at the front line, unless their
+    // side charges: then everyone strikes at everyone.
+    const share = weights[k]! / weightTotal;
+    const volleyShare = frontTotal > 0 ? (front[k] ? weights[k]! / frontTotal : 0) : share;
     let damage = 0;
     let burning = 0;
     for (const [s, striker] of strikers.entries()) {
       const fromStance = battle.stances[striker.stance];
       const matchup = battle.matchups[striker.stance]?.[group.stance] ?? 1;
+      const charging = !plight.opening || fromStance.charge === true;
+      const reach = charging ? share : volleyShare;
       for (const [unit, count] of Object.entries(striker.units)) {
         if (count <= 0) continue;
         const attacker = (striker.stats ?? from.stats)(unit);
-        if (plight.opening && attacker.family !== 'archers') continue;
+        if (!charging && attacker.family !== 'archers') continue;
         const counter = (attacker.counters ?? battle.counters[attacker.family])?.[stats.family] ?? 1;
         const onGround = groundFactors(data, plight.ground, attacker.family, attacker.terrain).attack;
         const inLine = plight.from?.dealt[attacker.family as LineFamily] ?? 1;
-        const blow = count * attacker.attack * onGround * inLine * rolled[s]![unit]! * fromStance.attack * matchup * counter * plight.fromWeak;
+        const blow = count * attacker.attack * onGround * inLine * rolled[s]![unit]! * fromStance.attack * matchup * counter * plight.fromWeak * reach;
         damage += blow;
         if ((attacker.inflicts ?? []).includes('burn')) burning += blow;
       }
       // Its champions strike too, at no family's weakness.
-      for (const c of plight.opening ? [] : (striker.champions ?? [])) damage += c.attack * fromStance.attack * matchup * plight.fromWeak;
+      for (const c of charging ? (striker.champions ?? []) : []) damage += c.attack * fromStance.attack * matchup * plight.fromWeak * share;
     }
     // What still burns from earlier rounds, spread like any blow.
-    damage += plight.burning;
+    damage += plight.burning * share;
     // Of what is aimed at the side, its line lets this much land.
     damage *= plight.to?.taken ?? 1;
-    const share = weights[k]! / targetTotal;
-    burnHit += burning * share;
+    burnHit += burning;
     // Defense is a range too: this target's roll for the round.
     const guard = 1 + battle.statSpread * (rng() * 2 - 1);
     // Defense is armor, as in an RPG: k / (k + armor) of the damage lands.
@@ -274,7 +279,7 @@ function kills(
     const held = (champion ? 1 : groundFactors(data, plight.ground, stats.family, stats.terrain).defense) * plight.season;
     const lands = battle.armorConstant / (battle.armorConstant + Math.max(0, stats.defense * held * plight.toWeak) * guard);
     const toughness = Math.max(1, stats.health) * battle.stances[group.stance].defense * (to.home ? battle.homeBonus : 1);
-    const expected = (damage * share * battle.casualtyScale * lands) / toughness;
+    const expected = (damage * battle.casualtyScale * lands) / toughness;
     // Round randomly so small fights still take losses on average.
     const whole = Math.floor(expected) + (rng() < expected - Math.floor(expected) ? 1 : 0);
     const dead = Math.min(targetCount, whole);
@@ -383,12 +388,21 @@ export function subtractUnits(units: Units, losses: Units): Record<string, numbe
   return left;
 }
 
-// `nerve` scales the stance's retreat threshold (a faction's discipline).
-export function broken(data: GameData, stance: Stance, initial: Units, now: Units, nerve = 1): boolean {
-  const base = data.battle.stances[stance].retreatAt;
-  const retreatAt = base === null ? null : Math.min(MAX_RETREAT_AT, base * nerve);
+// `nerve` scales the stance's retreat threshold (a faction's discipline);
+// a side that fights to the last man (`lastStand`) never breaks.
+export function broken(data: GameData, stance: Stance, initial: Units, now: Units, nerve = 1, lastStand = false): boolean {
+  if (lastStand) return false;
+  const retreatAt = Math.min(MAX_RETREAT_AT, data.battle.stances[stance].retreatAt * nerve);
   const start = total(initial);
-  return retreatAt !== null && start > 0 && (start - total(now)) / start >= retreatAt;
+  return start > 0 && (start - total(now)) / start >= retreatAt;
+}
+
+// Whether a horde of `front` fights to the last man: its faction always
+// does (enemies.json personality lastStand), or it carries more hatred than
+// horde.json hatred.lastStandAbove. Camps and the enemy's own lands break as
+// their stance does.
+export function enemyLastStand(data: GameData, front: Front, hatred = 0): boolean {
+  return data.enemies.fronts[front]?.personality.lastStand === true || hatred > data.horde.hatred.lastStandAbove;
 }
 
 // Checked after each round. The defenders hold if both sides fall at once.
@@ -403,17 +417,20 @@ export function battleOutcome(
     defenderInitial: Units;
     defenderNow: Units;
     attackerNerve?: number;
+    // Fighting to the last man: never breaks.
+    attackerLastStand?: boolean;
+    defenderLastStand?: boolean;
     // Defenders fighting in groups, each breaking on its own (in place of
     // defenderStance and defenderInitial): they lose once none still stands.
-    defenderGroups?: readonly { stance: Stance; initial: Units; now: Units }[];
+    defenderGroups?: readonly { stance: Stance; initial: Units; now: Units; lastStand?: boolean }[];
   },
 ): Outcome {
   if (total(input.attackerNow) === 0) return 'defended';
   if (total(input.defenderNow) === 0) return 'raided';
-  if (broken(data, input.attackerStance, input.attackerInitial, input.attackerNow, input.attackerNerve)) return 'defended';
+  if (broken(data, input.attackerStance, input.attackerInitial, input.attackerNow, input.attackerNerve, input.attackerLastStand)) return 'defended';
   if (input.defenderGroups) {
-    if (input.defenderGroups.every((g) => total(g.now) === 0 || broken(data, g.stance, g.initial, g.now))) return 'raided';
-  } else if (broken(data, input.defenderStance, input.defenderInitial, input.defenderNow)) return 'raided';
+    if (input.defenderGroups.every((g) => total(g.now) === 0 || broken(data, g.stance, g.initial, g.now, 1, g.lastStand))) return 'raided';
+  } else if (broken(data, input.defenderStance, input.defenderInitial, input.defenderNow, 1, input.defenderLastStand)) return 'raided';
   return input.round >= data.battle.maxRounds ? 'defended' : 'ongoing';
 }
 

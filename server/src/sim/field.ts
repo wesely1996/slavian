@@ -61,7 +61,7 @@ export function setupFactors(
   let holderDefense = 1;
   if (setup.fort) holderDefense += data.field.fort.defenseBonus;
   holderDefense += setup.wagonFort ?? 0;
-  if (setup.choke && input.holdersStance === 'hold_the_line') holderDefense += data.field.choke.holdTheLineDefense;
+  if (setup.choke && input.holdersStance === 'defensive') holderDefense += data.field.choke.defensiveDefense;
   return {
     holderAttack: (setup.ambush && first ? 1 + data.field.ambush.bonus + (input.ambushBonus ?? 0) : 1) + (setup.fort ? data.field.fort.attackBonus : 0),
     holderDefense,

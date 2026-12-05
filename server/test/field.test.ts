@@ -34,9 +34,9 @@ describe('field battles', () => {
   it('turn the setup into round multipliers', () => {
     const { ambush, choke, fort } = data.field;
     const all = { ambush: true, choke: true, fort: true };
-    expect(setupFactors(data, all, { round: 1, holdersStance: 'hold_the_line' })).toEqual({
+    expect(setupFactors(data, all, { round: 1, holdersStance: 'defensive' })).toEqual({
       holderAttack: 1 + ambush.bonus + fort.attackBonus,
-      holderDefense: 1 + fort.defenseBonus + choke.holdTheLineDefense,
+      holderDefense: 1 + fort.defenseBonus + choke.defensiveDefense,
       hordeAttack: choke.attackerFactor,
       hordeStanceless: true,
     });

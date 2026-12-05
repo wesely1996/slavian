@@ -49,6 +49,7 @@ export async function attackVillage(client: DbClient, data: GameData, world: Wor
   const attackerForce: PvpForce = {
     units: attackers,
     stance: army.stance,
+    lastStand: army.lastStand,
     stats: withIntel(data, army.units, playerStats(data, commandBonuses(data, owned, hero, general), false)),
     champions: championsOf(data, hero, general, owned),
   };
@@ -72,6 +73,7 @@ export async function attackVillage(client: DbClient, data: GameData, world: Wor
     {
       units: combatants(data, state.garrison),
       stance: state.stance,
+      lastStand: state.lastStand ?? false,
       stats: behindWalls(playerStats(data, commandBonuses(data, own, villageHero, villageGeneral), true)),
       champions: championsOf(data, villageHero, villageGeneral, own),
     },
@@ -85,6 +87,7 @@ export async function attackVillage(client: DbClient, data: GameData, world: Wor
     forces.push({
       units: combatants(data, a.units),
       stance: a.stance,
+      lastStand: a.lastStand,
       stats: behindWalls(withIntel(data, a.units, playerStats(data, commandBonuses(data, theirs, aHero, aGeneral), true))),
       champions: championsOf(data, aHero, aGeneral, theirs),
     });
@@ -99,10 +102,8 @@ export async function attackVillage(client: DbClient, data: GameData, world: Wor
     ground: await groundOf(client, data, world.id, { q: target.q, r: target.r }),
     // In lines; nobody maneuvers at standing walls.
     lines: {
-      attacker: commandOf(data, army.maneuver, [{ hero, general }]),
-      defender: commandOf(data, 
-        target.state.maneuver ?? 'encircle',
-        [{ hero: villageHero, general: villageGeneral }, ...leaders],
+      attacker: commandOf(data, [{ hero, general }]),
+      defender: commandOf(data, [{ hero: villageHero, general: villageGeneral }, ...leaders],
         await roadAt(client, world.id, { q: target.q, r: target.r }),
       ),
       still: standing > 0,

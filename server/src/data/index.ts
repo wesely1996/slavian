@@ -253,7 +253,7 @@ const terrainShares = z.partialRecord(z.enum(GROUND_FEATURES), z.object({ attack
 export const AFFLICTIONS = ['burn', 'poison'] as const;
 export type Affliction = (typeof AFFLICTIONS)[number];
 export type UnitFamily = (typeof UNIT_FAMILIES)[number];
-export const STANCES = ['defensive', 'balanced', 'offensive', 'hold_the_line'] as const;
+export const STANCES = ['defensive', 'balanced', 'offensive'] as const;
 // How far a side maneuvers in battle at most (battle.json lines).
 export const MANEUVERS = ['none', 'flank', 'pincer', 'encircle'] as const;
 export type Maneuver = (typeof MANEUVERS)[number];
@@ -380,6 +380,8 @@ const enemiesFileSchema = z.object({
         erratic: z.number().min(0).max(1),
         // How long it takes to build siege engines on site (x walls.siege.setupHours); 0: never.
         siegeCraft: z.number().nonnegative().default(1),
+        // It always fights to the last man (never breaks).
+        lastStand: z.boolean().optional(),
       }),
       // The engine it builds on site, one of its units.
       engine: z.string().optional(),
@@ -463,7 +465,9 @@ const battleFileSchema = z.object({
       name: z.string(),
       attack: z.number().positive(),
       defense: z.number().positive(),
-      retreatAt: z.number().positive().max(1).nullable(),
+      retreatAt: z.number().positive().max(1),
+      // Its infantry, cavalry and champions strike in the opening round too.
+      charge: z.boolean().optional(),
     }),
   ),
   matchups: z.partialRecord(z.enum(STANCES), stanceMultipliers),
@@ -848,7 +852,7 @@ const fieldFileSchema = z.object({
   choke: z.object({
     minBlockedNeighbors: z.number().int().min(1).max(6),
     attackerFactor: z.number().positive().max(1),
-    holdTheLineDefense: z.number().nonnegative(),
+    defensiveDefense: z.number().nonnegative(),
   }),
   // A horde that crossed a river (over a bridge) into the fight.
   river: z.object({ attackerFactor: z.number().positive().max(1) }),
@@ -951,7 +955,7 @@ export type CityWork = (typeof CITY_WORKS)[number];
 const hordeFileSchema = z.object({
   version: z.number().int(),
   // How much stronger a horde grows for ambushes and harassment.
-  hatred: z.object({ perAmbush: z.number().nonnegative(), perHarass: z.number().nonnegative(), campChance: z.number().nonnegative(), bandShare: z.number().min(0).max(1) }),
+  hatred: z.object({ perAmbush: z.number().nonnegative(), perHarass: z.number().nonnegative(), campChance: z.number().nonnegative(), bandShare: z.number().min(0).max(1), lastStandAbove: z.number().nonnegative() }),
   fear: z.object({
     perDefeat: z.number().nonnegative(),
     perUnitLost: z.number().nonnegative(),

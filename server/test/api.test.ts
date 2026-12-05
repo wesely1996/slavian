@@ -464,8 +464,13 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     expect(started.body.villages[0].stance).toBe('balanced');
 
     expect((await call('POST', `/v1/villages/${villageId}/stance`, dobran.token, { stance: 'reckless' })).status).toBe(400);
-    const stance = await call('POST', `/v1/villages/${villageId}/stance`, dobran.token, { stance: 'hold_the_line' });
-    expect(stance.body.village.stance).toBe('hold_the_line');
+    const stance = await call('POST', `/v1/villages/${villageId}/stance`, dobran.token, { stance: 'defensive' });
+    expect(stance.body.village.stance).toBe('defensive');
+    // Hold the Line is gone: fighting to the last man is a choice of its own.
+    expect((await call('POST', `/v1/villages/${villageId}/stance`, dobran.token, { stance: 'hold_the_line' })).status).toBe(400);
+    const lastMan = await call('POST', `/v1/villages/${villageId}/last-stand`, dobran.token, { lastStand: true });
+    expect(lastMan.body.village.lastStand).toBe(true);
+    expect((await call('POST', `/v1/villages/${villageId}/last-stand`, dobran.token, { lastStand: false })).body.village.lastStand).toBe(false);
 
     // Fill the stores so we can afford a proper garrison.
     await db.query(`UPDATE villages SET amounts = '{"wood": 9000, "stone": 9000, "grain": 9000, "iron": 9000}' WHERE id = $1`, [villageId]);

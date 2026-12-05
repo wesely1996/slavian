@@ -223,6 +223,9 @@ var _army_general := 0
 
 ## The stance picked for the next army sent ("": its village's).
 var _army_stance := ""
+## Whether the army being sent fights to the last man (-1: as the village's
+## garrison does).
+var _army_last_stand := -1
 
 ## Standing order forms: repeat training and the surplus share.
 ## The standing orders panel: making a new one (its village and kind).

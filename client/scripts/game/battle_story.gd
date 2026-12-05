@@ -177,6 +177,9 @@ static func narrate(data: Dictionary, battle: Dictionary, round: int, ctx: Dicti
 		lines.append(UI.t("The gates opened and our men charged out: the walls play no part any more."))
 	if round == 1 and not entry.get("volley", false):
 		lines.append(UI.t("It opened with an exchange of arrows at the front line."))
+		# An offensive stance charges at once (battle.json stances charge).
+		if data.get("battle", {}).get("stances", {}).get(String(battle.get("attackerStance", "")), {}).get("charge", false):
+			lines.append(UI.t("They didn't wait for the arrows: they charged at once."))
 	lines.append_array(maneuver_lines(battle, entry))
 	for army in entry.get("joined", []):
 		var how: String = {"harass": UI.t("harried the flank"), "pincer": UI.t("struck from behind"), "support": UI.t("joined the line")}.get(String(army.orders), UI.t("joined the fight"))

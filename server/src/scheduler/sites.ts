@@ -131,6 +131,7 @@ export async function arriveAtSite(client: DbClient, data: GameData, world: Worl
       statsWithoutHero: withIntel(data, army.units, playerStats(data, succession, false)),
       champions: championsOf(data, hero, general, owned),
       armyStance: army.stance,
+      armyLastStand: army.lastStand,
       camp: site.guardians,
       front: 'north',
       seed: world.seed,
@@ -138,8 +139,8 @@ export async function arriveAtSite(client: DbClient, data: GameData, world: Worl
       id: site.id + 0x5000,
       ground: await groundOf(client, data, world.id, { q: site.q, r: site.r }),
       lines: {
-        attacker: commandOf(data, army.maneuver, [{ hero, general }], await roadAt(client, world.id, { q: site.q, r: site.r })),
-        defender: commandOf(data, 'encircle', []),
+        attacker: commandOf(data, [{ hero, general }], await roadAt(client, world.id, { q: site.q, r: site.r })),
+        defender: commandOf(data, []),
       },
     });
     const battle = await insertBattle(client, {

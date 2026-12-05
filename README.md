@@ -115,7 +115,8 @@ The main routes; every route, with its body, is in `server/src/api/app.ts`.
 | `POST` | `/v1/villages/:id/train` | Train `{ unit, count }` units (needs the unit's building). |
 | `POST` | `/v1/villages/:id/scout` | Send `{ waveId, count }` scouts at a wave; the report is shared with the group. |
 | `POST` | `/v1/villages/:id/scout/ruins` | Send `{ count }` scouts (at least 2) to search around the village for a forgotten ruin; they come back with a new site or nothing. Searches are in the world's `ruinSearches`. |
-| `POST` | `/v1/villages/:id/stance` | Set the garrison's battle stance: `defensive`, `balanced`, `offensive` or `hold_the_line`. |
+| `POST` | `/v1/villages/:id/stance` | Set the garrison's battle stance: `defensive`, `balanced` or `offensive`. |
+| `POST` | `/v1/villages/:id/last-stand` | `{ lastStand }`: whether the garrison fights to the last man (never breaks). |
 | `GET` | `/v1/live` | WebSocket. Send `{"type":"subscribe","worldId":1}`; receive `village` / `world` / `waves` (with the enemy leaders) / `scouting` / `battles` / `raids` / `caravans` (caravans and the vault) / `expeditions` (settlers) / `research` / `heroes` / `orders` / `armies` (armies and forts) updates, and your own `notifications`. |
 
 ## Client

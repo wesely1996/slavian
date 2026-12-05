@@ -1,10 +1,10 @@
 // Army stances in a solo session: two armies hold the same hex on the first
 // horde's road, each in its own stance: one sent out Offensive, one sent
-// in the village's stance and set to Hold the Line where it stands. The
-// horde runs into them; the Offensive army breaks first and falls back
-// home while the other fights on. A stance can't be changed in the middle
-// of the battle, nor for an army on its way home. How far an army or the
-// garrison maneuvers is its own choice too.
+// in the village's stance and told where it stands to fight to the last
+// man. The horde runs into them; the Offensive army breaks first and falls
+// back home while the other fights on. A stance can't be changed in the
+// middle of the battle, nor for an army on its way home; fighting to the
+// last man can (the village's garrison too).
 import { hex, hexDistance, neighbors } from '../src/sim/hex.js';
 import { MINUTE, scenario, scheduler } from './scenario.js';
 
@@ -44,11 +44,8 @@ scenario('stance-scenario', START, async ({ started, now, play }) => {
   const steady = (await army({ orders: 'hold', target: cell, units: { spearman: 6 } })).body.army;
   const bold = (await army({ orders: 'hold', target: cell, units: { spearman: 2 }, stance: 'offensive' })).body.army;
   await play({ advance: 5 * MINUTE });
-  if (steady) await stance(steady.id, 'hold_the_line');
-  // How far they maneuver (battle.json lines): the bold one only flanks; the
-  // village's garrison doesn't maneuver at all.
-  if (bold) await play({ method: 'POST', path: `/v1/armies/${bold.id}/maneuver`, body: { maneuver: 'flank' } });
-  await play({ method: 'POST', path: '/v1/villages/1/maneuver', body: { maneuver: 'none' } });
+  if (steady) await play({ method: 'POST', path: `/v1/armies/${steady.id}/last-stand`, body: { lastStand: true } });
+  await play({ method: 'POST', path: '/v1/villages/1/last-stand', body: { lastStand: true } });
   await play({ method: 'GET', path: world });
 
   // The horde runs into them (when it reaches the hex): round by round.

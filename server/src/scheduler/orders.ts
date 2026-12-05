@@ -180,6 +180,7 @@ async function setOut(client: DbClient, data: GameData, world: World, orderId: n
       withHero: a.withHero,
       generalId: a.generalId,
       stance: a.stance,
+      lastStand: a.lastStand,
       returnHome: a.returnHome,
       crossIce: a.crossIce,
       grain: a.grain,

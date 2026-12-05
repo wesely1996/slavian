@@ -91,6 +91,8 @@ export interface ArmyOrder {
   generalId?: number | undefined;
   // Its battle stance (absent: the village's).
   stance?: Stance | undefined;
+  // It fights to the last man (absent: as the village's garrison does).
+  lastStand?: boolean | undefined;
   // It comes home by itself once its errand is done.
   returnHome?: boolean | undefined;
   // It walks over frozen lakes in winter (seasons.json ice).
@@ -193,6 +195,7 @@ export async function dispatchArmy(client: DbClient, data: GameData, world: Worl
     generalId,
     orders: input.orders,
     stance: input.stance ?? home.state.stance,
+    lastStand: input.lastStand ?? home.state.lastStand ?? false,
     returnHome: input.returnHome ?? false,
     crossIce: input.crossIce ?? false,
     units,
@@ -1274,6 +1277,7 @@ export async function splitArmy(
     generalId: general?.id ?? null,
     orders: army.orders === 'support' || army.orders === 'hold' ? army.orders : army.targetVillageId === null ? 'hold' : 'support',
     stance: army.stance,
+    lastStand: army.lastStand,
     returnHome: army.returnHome,
     respond: army.respond,
     units,

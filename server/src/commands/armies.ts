@@ -3,7 +3,7 @@ import type { Terraform } from '../db/terraforms.js';
 import { loadArmy, saveArmy, type Army } from '../db/armies.js';
 import type { StoredRiverEdge } from '../db/rivers.js';
 import { authorize } from '../db/delegations.js';
-import type { GameData, Maneuver, Stance } from '../data/index.js';
+import type { GameData, Stance } from '../data/index.js';
 import { notifyWorld } from '../db/notify.js';
 import { inTransaction, type Db, type DbClient } from '../db/pool.js';
 import { loadVillage, saveVillageState } from '../db/villages.js';
@@ -62,6 +62,7 @@ export async function sendArmyCommand(
     withHero?: boolean | undefined;
     generalId?: number | undefined;
     stance?: Stance | undefined;
+    lastStand?: boolean | undefined;
     returnHome?: boolean | undefined;
     crossIce?: boolean | undefined;
     grain?: number | undefined;
@@ -81,6 +82,7 @@ export async function sendArmyCommand(
       withHero: input.withHero,
       generalId: input.generalId,
       stance: input.stance,
+      lastStand: input.lastStand,
       returnHome: input.returnHome,
       crossIce: input.crossIce,
       grain: input.grain,
@@ -102,6 +104,7 @@ export async function raidCommand(
     withHero?: boolean | undefined;
     generalId?: number | undefined;
     stance?: Stance | undefined;
+    lastStand?: boolean | undefined;
     now: Date;
   },
 ): Promise<Army> {
@@ -117,6 +120,7 @@ export async function raidCommand(
       withHero: input.withHero,
       generalId: input.generalId,
       stance: input.stance,
+      lastStand: input.lastStand,
       at: input.now,
     });
   });
@@ -135,6 +139,7 @@ export async function strikeCommand(
     withHero?: boolean | undefined;
     generalId?: number | undefined;
     stance?: Stance | undefined;
+    lastStand?: boolean | undefined;
     now: Date;
   },
 ): Promise<Army> {
@@ -149,6 +154,7 @@ export async function strikeCommand(
       withHero: input.withHero,
       generalId: input.generalId,
       stance: input.stance,
+      lastStand: input.lastStand,
       at: input.now,
     });
   });
@@ -343,12 +349,12 @@ export async function armyStanceCommand(db: Db, deps: SchedulerDeps, input: { ac
   });
 }
 
-// How far an army maneuvers at most in battle (battle.json lines); it can
-// change its mind in the middle of one.
-export async function armyManeuverCommand(db: Db, deps: SchedulerDeps, input: { accountId: number; armyId: number; maneuver: Maneuver; now: Date }): Promise<Army> {
-  return armyCommand(db, deps, input, "set how far an army maneuvers", async ({ client, army }) => {
-    if (army.status === 'returning' || army.status === 'done') throw new RuleError('Only armies out in the field maneuver');
-    const next = { ...army, maneuver: input.maneuver };
+// Whether an army fights to the last man (never breaks); it can make up
+// its mind in the middle of a battle.
+export async function armyLastStandCommand(db: Db, deps: SchedulerDeps, input: { accountId: number; armyId: number; lastStand: boolean; now: Date }): Promise<Army> {
+  return armyCommand(db, deps, input, 'told an army how far to fight', async ({ client, army }) => {
+    if (army.status === 'returning' || army.status === 'done') throw new RuleError('Only armies out in the field make a last stand');
+    const next = { ...army, lastStand: input.lastStand };
     await saveArmy(client, next);
     return next;
   });

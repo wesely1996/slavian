@@ -6,9 +6,10 @@ extends RefCounted
 
 ## An army storms a camp (or a site's guardians): {cleared, rounds, armyNow,
 ## campNow, fallen}. `champions`: its hero and general fighting in its ranks;
-## `stats_without_hero`: its stats once the hero has fallen.
+## `stats_without_hero`: its stats once the hero has fallen; `army_last_stand`:
+## it fights to the last man.
 static func assault(data: Dictionary, army: Dictionary, army_stats: Callable, army_stance: String, camp: Dictionary, front: String, seed_value: int, id: int,
-		champions: Array = [], stats_without_hero: Callable = Callable(), ground: Variant = null, lines: Variant = null, season := 1.0) -> Dictionary:
+		champions: Array = [], stats_without_hero: Callable = Callable(), ground: Variant = null, lines: Variant = null, season := 1.0, army_last_stand := false) -> Dictionary:
 	var camp_stats := BattleRules.enemy_stats(data, front)
 	var stance: String = data.camps.assault.stance
 	var fallen: Array = []
@@ -37,7 +38,7 @@ static func assault(data: Dictionary, army: Dictionary, army_stats: Callable, ar
 			"attackerLeft": BattleRules.total(army_now), "defenderLeft": BattleRules.total(camp_now)})
 		rounds.append(entry)
 		var outcome := BattleRules.battle_outcome(data, {"round": round, "attackerStance": army_stance, "attackerInitial": army, "attackerNow": army_now,
-			"defenderStance": stance, "defenderInitial": camp, "defenderNow": camp_now})
+			"defenderStance": stance, "defenderInitial": camp, "defenderNow": camp_now, "attackerLastStand": army_last_stand})
 		# "raided": the defenders (the camp) broke; "defended": the army did.
 		if outcome != "ongoing":
 			return {"cleared": outcome == "raided", "rounds": rounds, "armyNow": army_now, "campNow": camp_now, "fallen": fallen}

@@ -19,6 +19,11 @@ only at the enemy's infantry (at anyone if it has none). Heroes, generals,
 infantry and cavalry strike from round 2. An [ambush](08-armies-and-field.md#field-setups)
 skips the volley: the ambushers fall on the horde at once.
 
+**An Offensive side charges.** It doesn't wait for the volley: its
+infantry, cavalry and champions strike in round 1 too, at all the enemy's
+troops ([page 6](06-battles.md#stances)). On the players' side each army
+charges or waits by its own stance.
+
 ## Maneuvers
 
 From round 2, the larger side may maneuver to bring its surplus (the troops
@@ -39,12 +44,11 @@ of the blows.
 Battle Fury 5, or on flat land Horse Lord 3, or on hills Spearhead 3. A
 horde needs a leader of level 5.
 
-**The best maneuver is taken, up to the side's cap.** Each army and each
-village garrison chooses how far it goes: *Hold the line* (no maneuver),
-*Flank*, *Pincer* or *Encircle* (the default). Set it on the army's sheet
-(also mid-battle) or under the village's stance. A field battle's holders
-follow the first army there; a village follows its garrison's choice.
-Hordes always go as far as they can.
+**Nobody picks a maneuver beforehand.** Each round the larger side takes
+the strongest one the battle allows it, by its numbers, the ground and its
+commanders: an encirclement if it can, else a pincer, else a flank. As the
+fight turns (losses, help arriving, a commander falling) it may make another
+in a later round. Players and hordes alike.
 
 **Nobody maneuvers** behind standing walls (a siege, a raid's stronghold)
 or at a bridge.

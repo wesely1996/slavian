@@ -47,6 +47,8 @@ export function checkAttack(
 export interface PvpForce {
   readonly units: Units;
   readonly stance: Stance;
+  // It fights to the last man.
+  readonly lastStand?: boolean;
   readonly stats: (unit: string) => UnitStats;
   readonly champions: readonly Champion[];
 }
@@ -153,7 +155,8 @@ export function pvpAssault(
         for (const [unit, n] of Object.entries(d)) sum[unit] = (sum[unit] ?? 0) + n;
         return sum;
       }, {}),
-      defenderGroups: input.defenders.map((d, i) => ({ stance: d.stance, initial: d.units, now: defendersNow[i]! })),
+      attackerLastStand: input.attacker.lastStand ?? false,
+      defenderGroups: input.defenders.map((d, i) => ({ stance: d.stance, lastStand: d.lastStand ?? false, initial: d.units, now: defendersNow[i]! })),
     });
     if (outcome === 'ongoing') continue;
     won = outcome === 'raided';

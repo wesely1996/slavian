@@ -91,7 +91,7 @@ The last bastion of Slavic faith and culture is the **Holy City**. A small group
 | **Rampage clock** | How long a horde can roam before it settles into a bandit camp. |
 | **Bandit camp / Lair** | Hostile map structures (human / monster) that reinforce the next wave if uncleared. |
 | **Ancient site** | Explorable map location yielding gear, resources, lore scrolls. |
-| **Stance** | An army's combat posture: Defensive, Balanced, Offensive, Hold the Line. |
+| **Stance** | An army's combat posture: Defensive, Balanced, Offensive; beside it, whether it fights to the last man. |
 | **Field setup** | A prepared position on a tile: Ambush, Fort, Choke Point. |
 | **Caravan** | A resource transport with capacity and travel time. |
 | **Vault** | Shared storage in the Holy City. |
@@ -217,10 +217,10 @@ Infantry trains in the **Barracks**, archers and throwers in the **Shooting Rang
 ### 6.2 Stances (Q22)
 | Stance | Effect *(tunable)* |
 |---|---|
-| **Offensive** | ×1.4 attack, ×0.9 defense; breaks at 35% losses |
-| **Defensive** | ×0.9 attack, ×1.35 defense; breaks at 45% losses |
+| **Offensive** | ×1.2 attack, ×0.85 defense; breaks at 45% losses; charges in the opening round |
+| **Defensive** | ×0.75 attack, ×1.3 defense; breaks at 55% losses; draws the fight out |
 | **Balanced** | No modifiers; breaks at 60% losses |
-| **Hold the Line** | ×0.9 attack, ×1.05 defense, bonus at choke points; never breaks |
+| **To the last man** | A choice beside the stance: never breaks (the North's hordes always, others above 100% hatred) |
 
 **Risk against reward:** the earlier a stance breaks, the more it gives. Hordes use the same table. **Every army has its own stance**: picked when it is sent (the village's stance to begin with) and changed while it is out, but not in the middle of a battle or on its way home. In a battle each army fights in its own stance and breaks on its own losses (since it joined): one that breaks falls back home beaten (its hero carried home wounded, its general killed) while the others fight on. A village's garrison fights in the village's stance (the Holy City's guard in its own); one that breaks fights no more. The defenders lose once every army and the garrison have broken or fallen.
 
