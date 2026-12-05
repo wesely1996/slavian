@@ -6,9 +6,11 @@ import { listVillages, loadVillage, type Village } from '../db/villages.js';
 import { getWorld } from '../db/worlds.js';
 import { RuleError } from '../errors.js';
 import { scheduleEvent, type SchedulerDeps } from '../scheduler/events.js';
-import type { GeneralPayload } from '../scheduler/generals.js';
+import type { HeroSlot } from '../data/index.js';
+import { listHeroes, saveHero } from '../db/heroes.js';
+import { returnGear, type GeneralPayload } from '../scheduler/generals.js';
 import { withWorld } from '../scheduler/world.js';
-import { checkRecruit, generalName, recruitCost, recruitMs } from '../sim/generals.js';
+import { checkRecruit, generalEquip, generalLearn, generalName, generalUnequip, recruitCost, recruitMs } from '../sim/generals.js';
 import { hex } from '../sim/hex.js';
 import { roadRoute } from '../sim/logistics.js';
 import { spend } from '../sim/resources.js';
@@ -93,7 +95,39 @@ export async function moveGeneralCommand(
 export async function dismissGeneralCommand(db: Db, deps: SchedulerDeps, input: { accountId: number; generalId: number; now: Date }): Promise<void> {
   await generalCommand(db, deps, input, async (general, _worldId, client) => {
     if (general.status === 'with_army') throw new RuleError(`${general.name} is leading an army; call it home first`);
+    await returnGear(client, general);
     await deleteGeneral(client, general.id);
     return null;
   });
+}
+
+// A rank more in one of the general's combat skills, for a skill point.
+export async function learnGeneralSkillCommand(
+  db: Db,
+  deps: SchedulerDeps,
+  input: { accountId: number; generalId: number; skill: string; now: Date },
+): Promise<General> {
+  return (await generalCommand(db, deps, input, async (general, _worldId, client) => {
+    const next = generalLearn(deps.data, general, input.skill);
+    await saveGeneral(client, next);
+    return next;
+  }))!;
+}
+
+// The general puts on an item from the hero's pack (wherever both are), or
+// takes one off back to it.
+export async function generalGearCommand(
+  db: Db,
+  deps: SchedulerDeps,
+  input: { accountId: number; generalId: number; now: Date } & ({ item: string } | { slot: HeroSlot }),
+): Promise<General> {
+  return (await generalCommand(db, deps, input, async (general, worldId, client) => {
+    const hero = (await listHeroes(client, worldId)).find((h) => h.accountId === input.accountId);
+    if (!hero) throw new RuleError('You have no hero in this world');
+    const done = 'item' in input ? generalEquip(deps.data, general, hero.inventory, input.item) : generalUnequip(general, hero.inventory, input.slot);
+    await saveGeneral(client, done.general);
+    await saveHero(client, { ...hero, inventory: done.pack });
+    await notifyWorld(client, { worldId, type: 'heroes' });
+    return done.general;
+  }))!;
 }

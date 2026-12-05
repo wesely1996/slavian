@@ -50,7 +50,7 @@ import {
   splitArmyCommand,
 } from '../commands/armies.js';
 import { createArmyGroupCommand, disbandArmyGroupCommand, updateArmyGroupCommand } from '../commands/armyGroups.js';
-import { dismissGeneralCommand, moveGeneralCommand, recruitGeneralCommand } from '../commands/generals.js';
+import { dismissGeneralCommand, generalGearCommand, learnGeneralSkillCommand, moveGeneralCommand, recruitGeneralCommand } from '../commands/generals.js';
 import { becomeLegendCommand, equipCommand, learnSkillCommand, moveHeroCommand, renameHeroCommand, startQuestCommand, unequipCommand, cancelQuestCommand } from '../commands/heroes.js';
 import { armyQuestOf, heroQuestOffers } from '../scheduler/quests.js';
 import { accountAchievements } from '../db/achievements.js';
@@ -1018,6 +1018,31 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     return { general: generalView(scheduler.data, general), serverTime: clock().toISOString() };
   });
 
+  // A general's combat skills and gear (from the hero's pack).
+  app.post('/v1/generals/:id/skills', async (request) => {
+    const account = await authenticate(db, request);
+    const { id } = idParams.parse(request.params);
+    const { skill } = heroSkillBody.parse(request.body);
+    const general = await learnGeneralSkillCommand(db, scheduler, { accountId: account.id, generalId: id, skill, now: clock() });
+    return { general: generalView(scheduler.data, general), serverTime: clock().toISOString() };
+  });
+
+  app.post('/v1/generals/:id/equip', async (request) => {
+    const account = await authenticate(db, request);
+    const { id } = idParams.parse(request.params);
+    const { item } = heroEquipBody.parse(request.body);
+    const general = await generalGearCommand(db, scheduler, { accountId: account.id, generalId: id, item, now: clock() });
+    return { general: generalView(scheduler.data, general), serverTime: clock().toISOString() };
+  });
+
+  app.post('/v1/generals/:id/unequip', async (request) => {
+    const account = await authenticate(db, request);
+    const { id } = idParams.parse(request.params);
+    const { slot } = heroUnequipBody.parse(request.body);
+    const general = await generalGearCommand(db, scheduler, { accountId: account.id, generalId: id, slot, now: clock() });
+    return { general: generalView(scheduler.data, general), serverTime: clock().toISOString() };
+  });
+
   app.post('/v1/generals/:id/dismiss', async (request) => {
     const account = await authenticate(db, request);
     const { id } = idParams.parse(request.params);
@@ -1247,7 +1272,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     return { army: armyView(army), serverTime: clock().toISOString() };
   });
 
-  // The hero joins (in the village where they stand) or leaves an army.
+  // The hero joins an army (at once where they stand, else on friendly ground by
+  // walking there) or leaves one.
   app.post('/v1/armies/:id/hero', async (request) => {
     const account = await authenticate(db, request);
     const { id } = idParams.parse(request.params);

@@ -420,8 +420,9 @@ func _test_movement_line() -> void:
 
 
 func _test_heroes() -> void:
-	# The hero's skills count in the screens' numbers only while it is at home
-	# in that village (effectiveBonuses): Quartermaster's caravan load.
+	# What the hero adds where it stands (its battle skills and gear) counts in
+	# the screens' numbers only while it is at home in that village
+	# (effectiveBonuses); its realm skills come with the village's own bonuses.
 	var game: Node = root.get_node("Game")
 	var kept: Array = game.heroes
 	game.heroes = [{"accountId": 1, "villageId": 5, "status": "home", "bonuses": {"caravanCapacity": 0.2}}]
@@ -432,6 +433,13 @@ func _test_heroes() -> void:
 	game.heroes[0].status = "with_army"
 	_check(game.village_bonuses(harnessed).caravanCapacity == 0.1, "not while away with an army")
 	game.heroes = kept
+	# Friendly ground: inside the heartland, within assignRange of a hold.
+	var hero_data := {"heroes": JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../data/heroes.json")))}
+	var reach := int(hero_data.heroes.assignRange)
+	_check(HeroRules.friendly_ground(hero_data, Vector2i(reach, 0), 20, [Vector2i.ZERO]), "an army within reach of a village")
+	_check(not HeroRules.friendly_ground(hero_data, Vector2i(reach + 1, 0), 20, [Vector2i.ZERO]), "an army beyond reach")
+	_check(not HeroRules.friendly_ground(hero_data, Vector2i(reach + 1, 0), reach, [Vector2i(reach, 0)]), "an army past the heartland")
+	_check(HeroRules.friendly_ground(hero_data, Vector2i(30, 0), -1, [Vector2i(28, 0)]), "an unbounded map")
 	_check(HeroText.effects({"attack.all": 0.08, "lootTaken": -0.15}) == "+8% attack, −15% loot taken", "hero effects: %s" % HeroText.effects({"attack.all": 0.08, "lootTaken": -0.15}))
 	_check(HeroText.effects({}) == "", "no effects")
 	var hero := {"name": "Vasilisa", "level": 3, "status": "home", "villageId": 4}

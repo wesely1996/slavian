@@ -9,6 +9,7 @@ import { RuleError } from '../errors.js';
 import { scheduleEvent, type SchedulerDeps } from '../scheduler/events.js';
 import type { HeroPayload } from '../scheduler/heroes.js';
 import { startQuest, cancelQuest } from '../scheduler/quests.js';
+import { refreshBonuses } from '../scheduler/research.js';
 import { withWorld } from '../scheduler/world.js';
 import { becomeLegend, equip, heroFactor, learnSkill, unequip } from '../sim/heroes.js';
 import { hex } from '../sim/hex.js';
@@ -75,7 +76,15 @@ export async function moveHeroCommand(
 }
 
 export async function learnSkillCommand(db: Db, deps: SchedulerDeps, input: HeroCommandInput & { skill: string }): Promise<Hero> {
-  return heroCommand(db, deps, input, async ({ hero }) => ({ ...hero, ...learnSkill(deps.data, hero, input.skill) }));
+  return heroCommand(db, deps, input, async ({ client, world, hero }) => {
+    const next = { ...hero, ...learnSkill(deps.data, hero, input.skill) };
+    // A realm skill counts in every village and army of the player's.
+    if (deps.data.heroes.skills[input.skill]?.scope === 'realm') {
+      await saveHero(client, next);
+      await refreshBonuses(client, deps.data, world, [hero.accountId], input.now);
+    }
+    return next;
+  });
 }
 
 // The hero's apotheosis: at the highest level it becomes a legend.

@@ -475,8 +475,10 @@ export function heroView(data: GameData, hero: Hero, offers: readonly (QuestOffe
     legend: hero.legend ?? null,
     gear: hero.gear,
     inventory: hero.inventory,
-    // What it adds to the village it stands in.
+    // What it adds to the troops it leads (battle skills, gear, legend), and
+    // to everything of its player's (realm skills).
     bonuses: heroBonuses(data, hero),
+    realmBonuses: heroBonuses(data, hero, 'realm'),
     path: hero.path?.map((step) => [step.q, step.r, step.atMs]) ?? null,
     departsAt: hero.departsAt?.toISOString() ?? null,
     arrivesAt: hero.arrivesAt?.toISOString() ?? null,
@@ -511,6 +513,10 @@ export function generalView(data: GameData, general: General) {
     level: general.level,
     xp: general.xp,
     xpToNext: general.level >= data.heroes.generals.maxLevel ? null : generalXpToNext(data, general.level),
+    // Its combat skills by rank, points left to spend, and what it wears.
+    skills: general.skills,
+    skillPoints: general.skillPoints,
+    gear: general.gear,
     // What it adds to the troops it leads.
     bonuses: generalBonuses(data, general),
     // Its trait: how it maneuvers (battle.json lines).

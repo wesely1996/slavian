@@ -73,14 +73,17 @@ func _hero_about(hero: Dictionary) -> void:
 		_panel_body.add_child(spend)
 	var effects := HeroText.effects(hero.bonuses)
 	if effects != "":
-		_panel_body.add_child(UI.label(tr("Adds where it stands: %s") % effects, UI.SMALL_SIZE, UI.MUTED))
+		_panel_body.add_child(UI.label(tr("Adds to the troops it leads: %s") % effects, UI.SMALL_SIZE, UI.MUTED))
+	var realm := HeroText.effects(hero.get("realmBonuses", {}))
+	if realm != "":
+		_panel_body.add_child(UI.label(tr("Adds in all your lands: %s") % realm, UI.SMALL_SIZE, UI.MUTED))
 
 
 ## What the hero adds, and from where: its own gifts (in all your
 ## villages), its skills and its gear (where it stands), and the total.
 func _hero_stats(hero: Dictionary) -> void:
 	_panel_body.add_child(UI.with_info(UI.label(tr("Stats"), UI.HEADING_SIZE),
-		tr("Its own gifts count in all your villages; what its skills and gear add counts where it stands, and for the army it leads.")))
+		tr("Its own gifts and its realm skills count in all your villages and armies; what its battle skills and gear add counts only where it stands, and for the army it leads.")))
 	var xp_text := tr("XP %d / %d") % [int(hero.xp), int(hero.xpToNext)] if hero.xpToNext != null else tr("Highest level")
 	_panel_body.add_child(UI.label(tr("Level %d · %s") % [int(hero.level), xp_text], UI.SMALL_SIZE, UI.MUTED))
 	_panel_body.add_child(_champion_line("hero", int(hero.level)))
@@ -135,6 +138,11 @@ func _hero_skills(hero: Dictionary) -> void:
 			var name := UI.label(tr(def.name))
 			name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			head.add_child(name)
+			# Battle skills count for the troops it leads; realm skills everywhere.
+			var realm: bool = def.get("scope", "battle") == "realm"
+			var scope := UI.label(tr("Realm") if realm else tr("Battle"), UI.SMALL_SIZE - 2, UI.GOOD if realm else UI.ACCENT)
+			scope.tooltip_text = tr("Counts for all your villages and armies") if realm else tr("Counts for the army or garrison the hero leads")
+			head.add_child(scope)
 			# Its ranks as pips: filled for those learned.
 			var pips := UI.label("●".repeat(rank) + "○".repeat(maxi(0, int(def.maxRank) - rank)), UI.SMALL_SIZE, UI.ACCENT if rank > 0 else UI.MUTED)
 			pips.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -310,6 +318,134 @@ func _quest_section(hero: Dictionary) -> void:
 		var card := UI.card(10)
 		card.add_child(row)
 		_panel_body.add_child(card))
+
+
+## One of your generals: its level, skills (a combat tree) and gear, worn
+## from the hero's pack.
+func _general_panel() -> void:
+	var found := Game.my_generals().filter(func(g: Dictionary) -> bool: return int(g.id) == _general_id)
+	if found.is_empty():
+		_panel_mode = "village"
+		_rebuild_panel()
+		return
+	var general: Dictionary = found[0]
+	var top := UI.hbox()
+	var title := UI.label(tr("%s  Lv %d") % [general.name, int(general.level)], UI.HEADING_SIZE)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(title)
+	_panel_body.add_child(top)
+	_side_tabs("general", [["about", "ui/hero", tr("General"), _general_about.bind(general)],
+		["skills", "icon/research", tr("Skills"), _general_skills.bind(general)],
+		["gear", "resource/iron", tr("Gear"), _general_gear.bind(general)]])
+
+
+func _general_about(general: Dictionary) -> void:
+	var xp_text := tr("XP %d / %d") % [int(general.xp), int(general.xpToNext)] if general.get("xpToNext") != null else tr("Highest level")
+	_panel_body.add_child(UI.with_info(UI.label(xp_text, UI.SMALL_SIZE, UI.MUTED), tr("XP comes from enemies slain in its battles; each level brings a skill point.")))
+	_panel_body.add_child(_champion_line("general", int(general.level)))
+	var trait_: Variant = general.get("trait")
+	if trait_ is Dictionary:
+		_panel_body.add_child(UI.label(tr("%s: %s (%s)") % [tr(trait_.name), tr(trait_.description), HeroText.effects(trait_.effects)], UI.SMALL_SIZE, UI.MUTED))
+	var where := UI.label("", UI.SMALL_SIZE)
+	_panel_body.add_child(where)
+	var place := Game.village_name(general.villageId)
+	_tick(where, func() -> String: return GeneralText.whereabouts(general, place, Game.server_now()))
+	var effects := GeneralText.bonuses(general)
+	if effects != "":
+		_panel_body.add_child(UI.label(tr("Adds to the troops it leads: %s") % effects, UI.SMALL_SIZE, UI.GOOD))
+
+
+func _general_skills(general: Dictionary) -> void:
+	var data: Dictionary = Game.data.heroes.generals
+	var points := int(general.get("skillPoints", 0))
+	_panel_body.add_child(UI.with_info(UI.label(tr("%d %s to spend") % [points, tr_n("skill point", "skill points", points)], UI.SMALL_SIZE, UI.MUTED),
+		tr("A general's skills count only for the troops it leads.")))
+	var ranks: Dictionary = general.get("skills", {})
+	_paged("general skills", data.get("branches", {}).keys(), 1, func(branch: String) -> void:
+		_panel_body.add_child(UI.label(tr(data.branches[branch]), UI.HEADING_SIZE))
+		for skill in data.get("skills", {}):
+			var def: Dictionary = data.skills[skill]
+			if def.branch != branch:
+				continue
+			var rank := int(ranks.get(skill, 0))
+			var card := UI.card(10)
+			var row := UI.hbox()
+			card.add_child(row)
+			var info := UI.vbox(2)
+			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var head := UI.hbox(10)
+			var name := UI.label(tr(def.name))
+			name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			head.add_child(name)
+			var pips := UI.label("●".repeat(rank) + "○".repeat(maxi(0, int(def.maxRank) - rank)), UI.SMALL_SIZE, UI.ACCENT if rank > 0 else UI.MUTED)
+			pips.autowrap_mode = TextServer.AUTOWRAP_OFF
+			head.add_child(pips)
+			info.add_child(head)
+			info.add_child(UI.label(tr(def.description), UI.SMALL_SIZE, UI.MUTED))
+			row.add_child(info)
+			if rank < int(def.maxRank) and points > 0:
+				var learn := UI.primary("+", func() -> void: _general_action("skills", {"skill": skill}))
+				learn.custom_minimum_size.x = 80
+				learn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				row.add_child(learn)
+			_panel_body.add_child(card))
+
+
+func _general_gear(general: Dictionary) -> void:
+	var data: Dictionary = Game.data.heroes
+	var gear: Dictionary = general.get("gear", {})
+	_panel_body.add_child(UI.with_info(UI.label(tr("Gear"), UI.HEADING_SIZE), tr("A general wears gear from your hero's pack; what it takes off, or wore when it falls, goes back to the pack.")))
+	var slots := GridContainer.new()
+	slots.columns = 2
+	slots.add_theme_constant_override("h_separation", 8)
+	slots.add_theme_constant_override("v_separation", 8)
+	for slot in data.slots:
+		var item: Variant = gear.get(slot)
+		var card := UI.card(8)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var worn := UI.vbox(2)
+		card.add_child(worn)
+		worn.add_child(UI.label(tr(String(slot).capitalize()), UI.SMALL_SIZE - 2, UI.MUTED))
+		worn.add_child(UI.label(tr(data.items[item].name) if item != null else tr("Empty"), UI.SMALL_SIZE, UiTheme.INK if item != null else UI.MUTED))
+		if item != null:
+			worn.add_child(UI.label(HeroText.effects(data.items[item].effects), UI.SMALL_SIZE - 2, UI.GOOD))
+			var off := UI.button(tr("Take off"), func() -> void: _general_action("unequip", {"slot": slot}))
+			off.add_theme_font_size_override("font_size", UI.SMALL_SIZE)
+			off.custom_minimum_size.y = 52
+			worn.add_child(off)
+		slots.add_child(card)
+	_panel_body.add_child(slots)
+	var pack: Array = Game.my_hero().get("inventory", [])
+	if pack.is_empty():
+		_panel_body.add_child(UI.label(tr("Your hero's pack is empty."), UI.SMALL_SIZE, UI.MUTED))
+	_paged("general gear", pack, 4 if _roomy() else 2, func(item: String) -> void:
+		var def: Dictionary = data.items[item]
+		var card := UI.card(8)
+		var row := UI.hbox()
+		card.add_child(row)
+		var info := UI.vbox(2)
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.add_child(UI.label(tr("%s (%s)") % [tr(def.name), def.slot]))
+		info.add_child(UI.label(HeroText.effects(def.effects), UI.SMALL_SIZE, UI.MUTED))
+		row.add_child(info)
+		var wear := UI.primary(tr("Wear"), func() -> void: _general_action("equip", {"item": item}))
+		wear.custom_minimum_size.x = 120
+		wear.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(wear)
+		_panel_body.add_child(card))
+
+
+## A change to the open general; the live updates bring the hero's pack.
+func _general_action(action: String, body: Dictionary) -> void:
+	_status.text = ""
+	var response := await Api.post_json("/v1/generals/%d/%s" % [_general_id, action], body)
+	if not response.ok:
+		_status.text = response.error
+		return
+	Game.note_server_time(response.data.serverTime)
+	var updated: Dictionary = response.data.general
+	Game.set_generals(Game.world_id(), Game.generals.map(func(g: Dictionary) -> Dictionary: return updated if int(g.id) == int(updated.id) else g))
+	_sync_after_command()
 
 
 ## True when the server took it.

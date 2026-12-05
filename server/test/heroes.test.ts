@@ -46,10 +46,16 @@ describe('heroes', () => {
     h = learnSkill(data, learnSkill(data, h, 'battle_fury'), 'battle_fury');
     expect(h.skills).toEqual({ battle_fury: 2 });
     expect(h.skillPoints).toBe(7);
-    expect(heroBonuses(data, h)['attack.all']).toBeCloseTo(0.08);
+    expect(heroBonuses(data, h)['attack.all']).toBeCloseTo(0.16);
     h = learnSkill(data, learnSkill(data, learnSkill(data, h, 'spearhead'), 'spearhead'), 'spearhead');
     expect(() => learnSkill(data, h, 'spearhead')).toThrow(/highest rank/);
     expect(() => learnSkill(data, h, 'flying')).toThrow(/Unknown skill/);
+    // Realm skills count everywhere, not only for the troops the hero leads.
+    h = learnSkill(data, h, 'pathfinder');
+    expect(heroBonuses(data, h)['scoutSpeed']).toBeUndefined();
+    expect(heroBonuses(data, h, 'realm')).toEqual({ scoutSpeed: 0.1 });
+    expect(heroBonuses(data, h, 'all')['scoutSpeed']).toBeCloseTo(0.1);
+    expect(heroBonuses(data, h, 'realm')['attack.all']).toBeUndefined();
   });
 
   it('wear gear, one item per slot, and gain set bonuses', () => {

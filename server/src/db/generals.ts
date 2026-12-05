@@ -1,4 +1,5 @@
 import { NotFoundError } from '../errors.js';
+import type { HeroSlot } from '../data/index.js';
 import type { GeneralStatus } from '../sim/generals.js';
 import type { PathStep } from '../sim/waves.js';
 import type { DbClient } from './pool.js';
@@ -19,6 +20,10 @@ export interface General {
   departsAt: Date | null;
   // Ready (recruiting) or arriving (traveling).
   until: Date | null;
+  // Its combat skills by rank, the points left to spend, and what it wears.
+  skills: Record<string, number>;
+  skillPoints: number;
+  gear: Partial<Record<HeroSlot, string>>;
 }
 
 interface GeneralRow {
@@ -34,6 +39,9 @@ interface GeneralRow {
   path: PathStep[] | null;
   departs_at: Date | null;
   until: Date | null;
+  skills: Record<string, number>;
+  skill_points: number;
+  gear: Partial<Record<HeroSlot, string>>;
 }
 
 function fromRow(row: GeneralRow): General {
@@ -50,6 +58,9 @@ function fromRow(row: GeneralRow): General {
     path: row.path,
     departsAt: row.departs_at,
     until: row.until,
+    skills: row.skills ?? {},
+    skillPoints: row.skill_points ?? 0,
+    gear: row.gear ?? {},
   };
 }
 
@@ -98,9 +109,24 @@ export async function generalWithArmy(client: DbClient, armyId: number): Promise
 
 export async function saveGeneral(client: DbClient, g: General): Promise<void> {
   await client.query(
-    `UPDATE generals SET name = $2, status = $3, village_id = $4, level = $5, xp = $6, army_id = $7, path = $8, departs_at = $9, until = $10
+    `UPDATE generals SET name = $2, status = $3, village_id = $4, level = $5, xp = $6, army_id = $7, path = $8, departs_at = $9, until = $10,
+       skills = $11, skill_points = $12, gear = $13
      WHERE id = $1`,
-    [g.id, g.name, g.status, g.villageId, g.level, g.xp, g.armyId, g.path ? JSON.stringify(g.path) : null, g.departsAt, g.until],
+    [
+      g.id,
+      g.name,
+      g.status,
+      g.villageId,
+      g.level,
+      g.xp,
+      g.armyId,
+      g.path ? JSON.stringify(g.path) : null,
+      g.departsAt,
+      g.until,
+      JSON.stringify(g.skills),
+      g.skillPoints,
+      JSON.stringify(g.gear),
+    ],
   );
 }
 

@@ -1,7 +1,8 @@
 {
   "version": 1,
-  "_comment": "One hero per player. The hero leads the garrison of the village it stands in: its skills and gear add to that village's research effects (same keys as research.json) for battles there, and for scouts and caravans sent from there. XP comes from enemies killed in battles the hero fights in; level L needs `levelXp.base` x `levelXp.growth`^(L-1) more XP to reach L+1 and gives one skill point. A beaten horde may drop gear (`dropChance`); losing a battle wounds the hero for `woundHours` game hours. `speed` is hexes per hour on plains. Each player picks a hero from `roster` before the run (a hero not yet picked by someone else in the group); its `effects` are its strengths (positive) and weaknesses (negative), and each of its `traits` adds its own effects. Hero-only keys: `heroSpeed` (travel), `heroXp` (XP gained), `woundTime` (time spent wounded). In battle the hero also fights in the ranks as a champion (`champion`: attack, defense and health, `growthPerLevel` more each level above 1), one more warrior to strike and be struck; generals likewise with their own, lesser `generals.champion`. One commands a force: its hero, else its general, whose effects stand in for the hero's; a champion struck down falls (a hero is carried home wounded, and the general with it takes command; a general dies). Legends (the hero's apotheosis): a hero at maxLevel chooses one of `legends`, once; its effects count where the hero stands or leads, like its skills and gear.",
+  "_comment": "One hero per player. The hero leads the garrison of the village it stands in, or the army it marches with. Each skill has a `scope`: a `battle` skill (and the hero's gear and legend) adds to the research effects (same keys as research.json) of the troops the hero leads only; a `realm` skill counts for every village, army, scout and caravan of the player's. The hero (or a general) can be sent to any standing army of its player's in friendly territory: inside the heartland, within `assignRange` hexes of a village of the group's; it travels there and takes command on arrival. XP comes from enemies killed in battles the hero fights in; level L needs `levelXp.base` x `levelXp.growth`^(L-1) more XP to reach L+1 and gives one skill point. A beaten horde may drop gear (`dropChance`); losing a battle wounds the hero for `woundHours` game hours. `speed` is hexes per hour on plains. Each player picks a hero from `roster` before the run (a hero not yet picked by someone else in the group); its `effects` are its strengths (positive) and weaknesses (negative), and each of its `traits` adds its own effects. Hero-only keys: `heroSpeed` (travel), `heroXp` (XP gained), `woundTime` (time spent wounded). In battle the hero also fights in the ranks as a champion (`champion`: attack, defense and health, `growthPerLevel` more each level above 1), one more warrior to strike and be struck; generals likewise with their own, lesser `generals.champion`. One commands a force: its hero, else its general, whose effects stand in for the hero's; a champion struck down falls (a hero is carried home wounded, and the general with it takes command; a general dies). Legends (the hero's apotheosis): a hero at maxLevel chooses one of `legends`, once; its effects count where the hero stands or leads, like its skills and gear.",
   "speed": 6,
+  "assignRange": 5,
   "woundHours": 8,
   "maxLevel": 20,
   "levelXp": {
@@ -12,12 +13,22 @@
   "champion": { "attack": 150, "defense": 80, "health": 1600, "growthPerLevel": 0.1 },
   "generals": {
     "champion": { "attack": 90, "defense": 55, "health": 1000, "growthPerLevel": 0.08 },
-    "_comment": "Generals (voivodes): lesser heroes recruited at a Hero's Hall. They have levels but no skills, gear or quests. A general leads an army it marches with, or commands the garrison of the village it stands in (the highest-level general at home there); `effectsPerLevel` x its level adds to the research effects of those troops when no hero leads them; each has one of `traits` (by its id), whose maneuver.* effects strengthen or weaken its side's maneuvers when it commands (battle.json lines); it takes command when the hero falls. XP comes from enemies killed in its battles (level L needs levelXp.base x growth^(L-1) to reach L+1). Only the hero is wounded: a general whose side loses a battle is killed. Recruiting costs `cost` x costGrowth^(generals the player already has) and takes recruitHours game hours. A player may have `perHall` generals for each Hero's Hall plus one more every `hallLevelsPerGeneral` levels of it. Each Hero's Hall level cuts the time the hero spends wounded in that village by `hallRecoveryPerLevel`.",
+    "_comment": "Generals (voivodes): lesser heroes recruited at a Hero's Hall. They have levels, a combat skill tree (`skills`, one point a level after the first, counted only for the troops the general leads) and gear (the hero's slots and items, taken from the hero's pack and given back to it), but no quests. A general leads an army it marches with, or commands the garrison of the village it stands in (the highest-level general at home there); `effectsPerLevel` x its level adds to the research effects of those troops when no hero leads them; each has one of `traits` (by its id), whose maneuver.* effects strengthen or weaken its side's maneuvers when it commands (battle.json lines); it takes command when the hero falls. XP comes from enemies killed in its battles (level L needs levelXp.base x growth^(L-1) to reach L+1). Only the hero is wounded: a general whose side loses a battle is killed. Recruiting costs `cost` x costGrowth^(generals the player already has) and takes recruitHours game hours. A player may have `perHall` generals for each Hero's Hall plus one more every `hallLevelsPerGeneral` levels of it. Each Hero's Hall level cuts the time the hero spends wounded in that village by `hallRecoveryPerLevel`.",
     "names": ["Radoslav", "Vyshata", "Putyata", "Svenald", "Pretich", "Volchy Khvost", "Blud", "Dobrogost", "Gostomysl", "Zhiroslav", "Velimir", "Rogvolod", "Tverdislav", "Ostromir", "Miroslava", "Dobrava"],
     "speed": 6,
     "maxLevel": 10,
     "levelXp": { "base": 40, "growth": 1.4 },
     "effectsPerLevel": { "attack.all": 0.02, "defense.all": 0.02 },
+    "branches": { "vanguard": "Vanguard", "bulwark": "Bulwark" },
+    "skills": {
+      "drillmaster":   { "name": "Drillmaster",   "branch": "vanguard", "maxRank": 5, "effectsPerRank": { "attack.all": 0.04 },      "description": "+4% attack for every troop the general leads, per rank." },
+      "pike_captain":  { "name": "Pike Captain",  "branch": "vanguard", "maxRank": 3, "effectsPerRank": { "attack.infantry": 0.08 }, "description": "+8% infantry attack in the troops the general leads, per rank." },
+      "rider_captain": { "name": "Rider Captain", "branch": "vanguard", "maxRank": 3, "effectsPerRank": { "attack.cavalry": 0.08 },  "description": "+8% cavalry attack in the troops the general leads, per rank." },
+      "bow_captain":   { "name": "Bow Captain",   "branch": "vanguard", "maxRank": 3, "effectsPerRank": { "attack.archers": 0.08 },  "description": "+8% archer attack in the troops the general leads, per rank." },
+      "shield_drill":  { "name": "Shield Drill",  "branch": "bulwark",  "maxRank": 5, "effectsPerRank": { "defense.all": 0.04 },     "description": "+4% defense for every troop the general leads, per rank." },
+      "iron_ranks":    { "name": "Iron Ranks",    "branch": "bulwark",  "maxRank": 3, "effectsPerRank": { "defense.infantry": 0.08 }, "description": "+8% infantry defense in the troops the general leads, per rank." },
+      "gatekeeper":    { "name": "Gatekeeper",    "branch": "bulwark",  "maxRank": 3, "effectsPerRank": { "homeDefense": 0.06 },     "description": "+6% for the defenders the general leads at home, per rank." }
+    },
     "traits": [
       {
         "name": "Horseman",
@@ -104,83 +115,92 @@
     "battle_fury": {
       "name": "Battle Fury",
       "branch": "warlord",
+      "scope": "battle",
       "maxRank": 5,
       "effectsPerRank": {
-        "attack.all": 0.04
+        "attack.all": 0.08
       },
-      "description": "+4% attack for every troop per rank."
+      "description": "+8% attack for every troop of the army or garrison the hero leads, per rank."
     },
     "spearhead": {
       "name": "Spearhead",
       "branch": "warlord",
+      "scope": "battle",
       "maxRank": 3,
       "effectsPerRank": {
-        "attack.infantry": 0.06
+        "attack.infantry": 0.12
       },
-      "description": "+6% infantry attack per rank."
+      "description": "+12% infantry attack in the army or garrison the hero leads, per rank."
     },
     "horse_lord": {
       "name": "Horse Lord",
       "branch": "warlord",
+      "scope": "battle",
       "maxRank": 3,
       "effectsPerRank": {
-        "attack.cavalry": 0.06
+        "attack.cavalry": 0.12
       },
-      "description": "+6% cavalry attack per rank."
+      "description": "+12% cavalry attack in the army or garrison the hero leads, per rank."
     },
     "shield_bearer": {
       "name": "Shield Bearer",
       "branch": "warden",
+      "scope": "battle",
       "maxRank": 5,
       "effectsPerRank": {
-        "defense.all": 0.04
+        "defense.all": 0.08
       },
-      "description": "+4% defense for every troop per rank."
+      "description": "+8% defense for every troop of the army or garrison the hero leads, per rank."
     },
     "hold_fast": {
       "name": "Hold Fast",
       "branch": "warden",
+      "scope": "battle",
       "maxRank": 3,
       "effectsPerRank": {
-        "homeDefense": 0.05
+        "homeDefense": 0.1
       },
-      "description": "+5% for defenders at home per rank."
+      "description": "+10% for the defenders the hero leads at home, per rank."
     },
     "iron_will": {
       "name": "Iron Will",
       "branch": "warden",
+      "scope": "realm",
       "maxRank": 3,
       "effectsPerRank": {
         "lootTaken": -0.08
       },
-      "description": "Raiders take 8% less per rank."
+      "description": "Raiders take 8% less from every village of yours, per rank."
     },
     "pathfinder": {
       "name": "Pathfinder",
       "branch": "wayfinder",
+      "scope": "realm",
       "maxRank": 3,
       "effectsPerRank": {
         "scoutSpeed": 0.1
       },
-      "description": "Scouts from the hero's village travel 10% faster per rank."
+      "description": "Every scout of yours travels 10% faster, per rank."
     },
     "keen_eyes": {
       "name": "Keen Eyes",
       "branch": "wayfinder",
+      "scope": "realm",
       "maxRank": 3,
       "effectsPerRank": {
         "scoutSurvival": 0.05
       },
-      "description": "Scouts from the hero's village are 5 points likelier to return per rank."
+      "description": "Every scout of yours is 5 points likelier to return, per rank."
     },
     "quartermaster": {
       "name": "Quartermaster",
       "branch": "wayfinder",
+      "scope": "realm",
       "maxRank": 3,
       "effectsPerRank": {
         "caravanCapacity": 0.1
       },
-      "description": "Caravans from the hero's village carry 10% more per rank."
+      "description": "Every caravan of yours carries 10% more, per rank."
     }
   },
   "slots": [

@@ -8,8 +8,12 @@ Every player has **one hero**, chosen before the run from a roster of ten.
 Within a group, each hero can be taken by only one player.
 
 - **Leading.** The hero leads the garrison of the village where it stands, or
-  the army it marches with. Its effects, skills and gear add to those troops'
-  bonuses for battles there, and to scouts and caravans sent from there.
+  the army it marches with. Its **battle skills**, gear and legend add to
+  those troops' bonuses only, and to scouts and caravans sent from there. Its
+  **realm skills** count for every village, army, scout and caravan of its
+  player's, wherever the hero is.
+- **Sent to an army.** The hero can be sent to any standing army of its
+  player's on [friendly ground](#friendly-ground); it takes command there.
 - **Fighting.** It also fights in the ranks as a **champion**: 150 attack,
   80 defense and 1,600 health at level 1, +10% a level
   ([page 6](06-battles.md#champions-heroes-and-generals-in-the-ranks)).
@@ -35,19 +39,21 @@ Within a group, each hero can be taken by only one player.
 - **XP** comes from enemies killed in the battles the hero fights in.
 - **Levelling.** Level L needs 30 × 1.35^(L−1) more XP to reach L + 1, up to
   level 20.
-- **Skill points.** Every level gives one, spent in three branches:
+- **Skill points.** Every level gives one, spent in three branches.
+- **Battle skills** are strong but count only for the army or garrison the
+  hero leads. **Realm skills** count for everything of its player's.
 
-| Branch | Skill | Per rank | Max |
-|---|---|---|---|
-| Warlord | Battle Fury | +4% attack for every troop | 5 |
-| Warlord | Spearhead | +6% infantry attack | 3 |
-| Warlord | Horse Lord | +6% cavalry attack | 3 |
-| Warden | Shield Bearer | +4% defense for every troop | 5 |
-| Warden | Hold Fast | +5% defense at home | 3 |
-| Warden | Iron Will | Raiders take 8% less | 3 |
-| Wayfinder | Pathfinder | Scouts from its village 10% faster | 3 |
-| Wayfinder | Keen Eyes | Scouts 5 points likelier to return | 3 |
-| Wayfinder | Quartermaster | Caravans carry 10% more | 3 |
+| Branch | Skill | Scope | Per rank | Max |
+|---|---|---|---|---|
+| Warlord | Battle Fury | Battle | +8% attack for every troop | 5 |
+| Warlord | Spearhead | Battle | +12% infantry attack | 3 |
+| Warlord | Horse Lord | Battle | +12% cavalry attack | 3 |
+| Warden | Shield Bearer | Battle | +8% defense for every troop | 5 |
+| Warden | Hold Fast | Battle | +10% defense at home | 3 |
+| Warden | Iron Will | Realm | Raiders take 8% less from every village | 3 |
+| Wayfinder | Pathfinder | Realm | Every scout 10% faster | 3 |
+| Wayfinder | Keen Eyes | Realm | Every scout 5 points likelier to return | 3 |
+| Wayfinder | Quartermaster | Realm | Every caravan carries 10% more | 3 |
 
 **Maneuvers** ([page 16](16-battle-lines.md#maneuvers)): Battle Fury 5, or
 Horse Lord 3 on flat land, or Spearhead 3 on hills, lets the hero's side
@@ -57,7 +63,7 @@ closes ranks when outmaneuvered.
 ### Becoming a legend
 
 At **level 20** the hero chooses one of three legends, **once and for
-good**. Like skills, its effects count where the hero stands or leads; its
+good**. Like battle skills, its effects count where the hero stands or leads; its
 own speed and healing count everywhere.
 
 | Legend | Effect |
@@ -145,9 +151,15 @@ Generals (voivodes) are lesser heroes recruited at a **Hero's Hall**.
   every 2 levels of it.
 - **Recruiting** takes 2 game hours. It costs 250 / 200 / 250 / 100, ×1.5 for
   every general the player already has. A recruit can be given a name.
-- **Levels, no skills.** Up to level 10, from kills: level L needs
-  40 × 1.4^(L−1) XP. Each level gives the troops it commands **+2% attack and
-  defense**. Generals have no skills, gear or quests.
+- **Levels.** Up to level 10, from kills: level L needs 40 × 1.4^(L−1) XP.
+  Each level gives the troops it commands **+2% attack and defense**, and a
+  skill point from level 2.
+- **Skills.** A combat-only tree, counted for the troops the general leads
+  (see [below](#general-skills)).
+- **Gear.** A general wears gear in the hero's five slots, put on from the
+  **hero's pack** and taken off back to it. Full sets count. When the general
+  falls or is dismissed, what it wore goes back to the pack. Generals go on
+  no quests.
 - **Pincer.** A general of level 5 can lead a pincer
   ([page 16](16-battle-lines.md#maneuvers)).
 - **Trait.** Each general has one trait that strengthens one maneuver and
@@ -161,7 +173,34 @@ Generals (voivodes) are lesser heroes recruited at a **Hero's Hall**.
 - **Generals die.** A general whose side loses a battle, or whose champion is
   struck down, is killed. When the hero falls, the general with it takes
   command.
-- **Moving.** Generals travel between your villages at 6 hexes an hour.
+- **Moving.** Generals travel between your villages at 6 hexes an hour, or to
+  a standing army on [friendly ground](#friendly-ground).
+
+### General skills
+
+| Branch | Skill | Per rank | Max |
+|---|---|---|---|
+| Vanguard | Drillmaster | +4% attack for every troop | 5 |
+| Vanguard | Pike Captain | +8% infantry attack | 3 |
+| Vanguard | Rider Captain | +8% cavalry attack | 3 |
+| Vanguard | Bow Captain | +8% archer attack | 3 |
+| Bulwark | Shield Drill | +4% defense for every troop | 5 |
+| Bulwark | Iron Ranks | +8% infantry defense | 3 |
+| Bulwark | Gatekeeper | +6% defense at home | 3 |
+
+## Friendly ground
+
+A hero or general can be sent to **any standing army** of its player's that
+stands on friendly ground: inside the heartland (the map's radius) and within
+**5 hexes** of a village or fort of the group's.
+
+- **Where it stands already** (in the army's village), it takes command at
+  once.
+- **From elsewhere** (its village, or another army it leaves, not in a
+  battle), it travels there and takes command on arrival. A general arriving
+  sends the one leading the army away, as if called off.
+- **If the army has moved on** (or already has a hero), it goes on to the
+  army's home village instead.
 
 ## Clans
 

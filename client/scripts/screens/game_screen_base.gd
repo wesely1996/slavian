@@ -257,6 +257,8 @@ var _panel_mode := "hex"
 ## The army whose sheet is open, and the one waiting for a hex to march to
 ## (0: none).
 var _army_id := 0
+## The general whose profile is open (panel mode "general").
+var _general_id := 0
 
 var _army_moving := 0
 
@@ -744,7 +746,7 @@ func _go(place: String) -> void:
 func _place() -> String:
 	if _panel_mode in ["forces", "army"]:
 		return "army"
-	if _panel_mode == "hero":
+	if _panel_mode in ["hero", "general"]:
 		return "hero"
 	if _panel_mode in ["more", "orders", "almanac", "threats", "report", "run"]:
 		return "more"
@@ -1097,6 +1099,9 @@ func _rebuild_panel() -> void:
 		return
 	if _panel_mode == "hero":
 		_hero_panel()
+		return
+	if _panel_mode == "general":
+		_general_panel()
 		return
 	if _panel_mode == "inbox":
 		_inbox_panel()
@@ -1743,6 +1748,9 @@ func _orders_panel() -> void:
 # game_screen_hero.gd
 
 func _hero_line(village_id: int) -> void:
+	pass
+
+func _general_panel() -> void:
 	pass
 
 func _hero_panel() -> void:

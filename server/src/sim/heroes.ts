@@ -1,11 +1,14 @@
 // Heroes: one per player, picked from the roster (data/heroes.json), leading
-// the garrison of the village they stand in. Skills and gear use the same
-// effect keys as research and count where the hero stands; the roster hero's
-// strengths, weaknesses and traits count in all of the player's villages.
+// the garrison of the village they stand in or the army they march with.
+// Skills and gear use the same effect keys as research: battle skills, gear
+// and the legend count for the troops the hero leads; realm skills, and the
+// roster hero's strengths, weaknesses and traits, in all of the player's
+// villages and armies.
 import type { GameData, HeroSlot } from '../data/index.js';
 import { RuleError } from '../errors.js';
 import { hallRecovery } from './generals.js';
 import { createRng } from './rng.js';
+import { hex, hexDistance, type Hex } from './hex.js';
 import type { Bonuses } from './research.js';
 
 export type HeroStatus = 'home' | 'traveling' | 'wounded' | 'with_army' | 'questing';
@@ -94,17 +97,32 @@ export function unequip(hero: HeroState, slot: HeroSlot): HeroState {
   return { ...hero, gear, inventory: [...hero.inventory, item] };
 }
 
-// What the hero adds: skills by rank, gear, and full sets.
-export function heroBonuses(data: GameData, hero: HeroState): Record<string, number> {
+// What the hero adds. `battle`: to the troops it leads (battle skills by
+// rank, gear and full sets, its legend); `realm`: to everything of its
+// player's (realm skills); `all`: both.
+export function heroBonuses(data: GameData, hero: HeroState, scope: 'battle' | 'realm' | 'all' = 'battle'): Record<string, number> {
   const bonuses: Record<string, number> = {};
   const add = (effects: Readonly<Record<string, number>>, times = 1) => {
     for (const [key, value] of Object.entries(effects)) bonuses[key] = (bonuses[key] ?? 0) + value * times;
   };
-  for (const [skill, rank] of Object.entries(hero.skills)) add(data.heroes.skills[skill]?.effectsPerRank ?? {}, rank);
-  const worn = new Set(Object.values(hero.gear));
-  for (const item of worn) add(data.heroes.items[item]?.effects ?? {});
+  for (const [skill, rank] of Object.entries(hero.skills)) {
+    const def = data.heroes.skills[skill];
+    if (def && (scope === 'all' || def.scope === scope)) add(def.effectsPerRank, rank);
+  }
+  if (scope === 'realm') return bonuses;
+  return combine(bonuses, gearBonuses(data, hero.gear, hero.legend ?? null));
+}
+
+// What worn gear gives: each item, each full set, and a legend.
+export function gearBonuses(data: GameData, gear: Readonly<Partial<Record<HeroSlot, string>>>, legend: string | null = null): Record<string, number> {
+  const bonuses: Record<string, number> = {};
+  const add = (effects: Readonly<Record<string, number>>) => {
+    for (const [key, value] of Object.entries(effects)) bonuses[key] = (bonuses[key] ?? 0) + value;
+  };
+  const worn = new Set(Object.values(gear));
+  for (const item of worn) add(data.heroes.items[item!]?.effects ?? {});
   for (const set of Object.values(data.heroes.sets)) if (set.items.every((item) => worn.has(item))) add(set.effects);
-  if (hero.legend) add(data.heroes.legends[hero.legend]?.effects ?? {});
+  if (legend) add(data.heroes.legends[legend]?.effects ?? {});
   return bonuses;
 }
 
@@ -138,4 +156,12 @@ export function rollDrop(data: GameData, hero: HeroState, seed: number, battleId
 // the village it lies in shortens it.
 export function woundMs(data: GameData, worldSpeed: number, kind: string | null = null, hallLevel = 0, legend: string | null = null): number {
   return Math.round((data.heroes.woundHours * 3_600_000 * heroFactor(data, kind, 'woundTime', legend) * hallRecovery(data, hallLevel)) / worldSpeed);
+}
+
+// Friendly ground: inside the heartland (the map's radius) and within
+// heroes.json `assignRange` hexes of a village or fort of the group's. A
+// hero or general can be sent to a standing army there.
+export function friendlyGround(data: GameData, cell: Hex, radius: number | null, holds: readonly Hex[]): boolean {
+  if (radius !== null && hexDistance(cell, hex(0, 0)) > radius) return false;
+  return holds.some((h) => hexDistance(cell, h) <= data.heroes.assignRange);
 }
