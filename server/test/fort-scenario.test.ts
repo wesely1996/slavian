@@ -1,12 +1,14 @@
 // Forts as strongholds in a solo session (forts.json): a fort two hexes
-// out starts with its Keep and Storage; the Keep rises a level, the inner
-// wall goes up and an archer tower on it, while the middle wall waits for
-// the Keep and a tower may not rise above its wall; a supply point and an
-// outpost share its hex; the village reshapes the land and builds a road in
+// out starts as a Camp with its Granary, no wall but its inner buildings,
+// none above the Camp's cap; the Keep rises to a Fort, the inner wall goes
+// up and an archer tower on it, while the middle wall waits for a Fortress
+// and a tower may not rise above its wall; an outpost shares its hex (supply
+// points are no more); the village reshapes the land and builds a road in
 // the fort's zone, beyond its own reach; the fort is the rally point, and
 // newly trained troops march there to hold it; it eats the grain an army
-// left there; the supply point is torn down; and once its grain is gone and
-// no army holds it, bandits take the fort.
+// left there; and once its grain is gone and no army holds it, bandits take
+// the fort.
+import { expect } from 'vitest';
 import { hex, hexDistance, hexKey, neighbors } from '../src/sim/hex.js';
 import { MINUTE, scenario, scheduler } from './scenario.js';
 
@@ -55,28 +57,49 @@ scenario('fort-scenario', START, async ({ started, play }) => {
   await play({ advance: 7 * MINUTE });
   await play({ method: 'GET', path: world });
 
-  // Its buildings.
-  await play({ method: 'POST', path: '/v1/forts/1/build', body: { plot: 'keep', kind: 'keep' } });
-  await play({ method: 'POST', path: '/v1/forts/1/build', body: { plot: 'w0', kind: 'wall' } });
+  // A Camp: no wall yet, but its inner buildings rise, no higher than the
+  // Camp allows.
+  const build = (plot: string, kind: string) => play({ method: 'POST', path: '/v1/forts/1/build', body: { plot, kind } });
+  const levels = async () => ((await play({ method: 'GET', path: world })).body.forts as { id: number; plots: Record<string, { level: number }> }[]).find((f) => f.id === 1)!.plots;
+  expect(await levels()).toEqual({ keep: { kind: 'keep', level: 1 }, storage: { kind: 'storage', level: 1 } });
+  expect((await build('w0', 'wall')).body.message).toMatch(/needs a Fort/);
+  for (const plot of ['range', 'smithy', 'yard', 'garrison']) {
+    expect((await build(plot, plot)).status).toBe(200);
+    expect((await build(plot, plot)).body.message).toMatch(/already being built/);
+    await play({ advance: 3 * MINUTE });
+  }
+  const cap = scheduler.data.forts.tiers[0]!.buildingCap;
+  for (let level = 2; level <= cap; level++) {
+    expect((await build('storage', 'storage')).status).toBe(200);
+    await play({ advance: 5 * MINUTE });
+  }
+  expect((await build('storage', 'storage')).body.message).toMatch(/Camp lets its buildings rise to level 3/);
+  // The Keep rises to a Fort: the inner wall goes up and an archer tower on
+  // it, while the middle wall waits for a Fortress and a tower may not rise
+  // above its wall.
+  expect((await build('keep', 'keep')).status).toBe(200);
+  await play({ advance: 10 * MINUTE });
+  expect((await levels()).keep).toEqual({ kind: 'keep', level: 2 });
+  expect((await build('w0', 'wall')).status).toBe(200);
   await play({ advance: 3 * MINUTE });
-  await play({ method: 'POST', path: '/v1/forts/1/build', body: { plot: 'w0', kind: 'wall' } });
-  await play({ method: 'POST', path: '/v1/forts/1/build', body: { plot: 'w1', kind: 'wall' } });
+  expect((await build('t0-0', 'archer_tower')).status).toBe(200);
   await play({ advance: MINUTE });
-  await play({ method: 'POST', path: '/v1/forts/1/build', body: { plot: 't0-0', kind: 'archer_tower' } });
-  await play({ advance: MINUTE });
-  await play({ method: 'POST', path: '/v1/forts/1/build', body: { plot: 't0-0', kind: 'archer_tower' } });
-  await play({ method: 'POST', path: '/v1/forts/1/build', body: { plot: 't0-1', kind: 'archer_tower' } });
-  await play({ method: 'POST', path: '/v1/forts/1/build', body: { plot: 'keep', kind: 'wall' } });
-  await play({ method: 'POST', path: '/v1/forts/1/build', body: { plot: 'storage', kind: 'storage' } });
-  await play({ advance: 2 * MINUTE });
-  // The middle wall waits for the Keep at level 4.
-  await play({ method: 'POST', path: '/v1/forts/1/build', body: { plot: 'w1', kind: 'wall' } });
+  expect((await build('t0-0', 'archer_tower')).body.message).toMatch(/above its wall/);
+  expect((await build('t0-1', 'archer_tower')).status).toBe(400);
+  expect((await build('keep', 'wall')).status).toBe(400);
+  expect((await build('w1', 'wall')).body.message).toMatch(/needs a Fortress/);
+  // Now the Granary may rise past the Camp's cap.
+  await play({ advance: 3 * MINUTE });
+  await play({ set: { amounts: { wood: 5000, stone: 5000, grain: 5000, iron: 5000 } } });
+  const raised = await build('storage', 'storage');
+  expect(raised.body.fort?.work).toMatchObject({ plot: 'storage', level: cap + 1 });
+  await play({ advance: 5 * MINUTE });
   await play({ method: 'GET', path: world });
 
-  // A supply point and an outpost on the same hex; not a second fort.
+  // An outpost on the same hex; not a second fort, and no supply point.
   await play({ set: { amounts: { wood: 5000, stone: 5000, grain: 5000, iron: 5000 } } });
-  await play({ method: 'POST', path: '/v1/villages/1/forts', body: { q: fort.q, r: fort.r } });
-  await play({ method: 'POST', path: '/v1/villages/1/supply-points', body: { q: fort.q, r: fort.r } });
+  expect((await play({ method: 'POST', path: '/v1/villages/1/forts', body: { q: fort.q, r: fort.r } })).status).toBe(400);
+  expect((await play({ method: 'POST', path: '/v1/villages/1/supply-points', body: { q: fort.q, r: fort.r } })).status).toBe(404);
   await play({ method: 'POST', path: '/v1/villages/1/outposts', body: { q: fort.q, r: fort.r } });
   // Reshaping and a road in its zone, beyond the village's reach.
   await play({ method: 'POST', path: '/v1/villages/1/terraform', body: { q: field.q, r: field.r, action: 'plant' } });
@@ -99,9 +122,6 @@ scenario('fort-scenario', START, async ({ started, play }) => {
     await play({ method: 'GET', path: world });
     await play({ method: 'POST', path: `/v1/armies/${army.id}/recall` });
   }
-  // The supply point is torn down.
-  await play({ method: 'DELETE', path: '/v1/forts/2' });
-  await play({ method: 'DELETE', path: '/v1/forts/2' });
   await play({ advance: 3 * HOUR });
   await play({ method: 'GET', path: world });
   // Unfed and empty: bandits take it.

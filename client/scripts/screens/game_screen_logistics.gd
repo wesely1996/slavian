@@ -205,7 +205,7 @@ func _caravan_what(village: Dictionary, limits: Dictionary, own_place: Dictionar
 		_tick(trade, func() -> String: return tr("The mountain city trades %s stone for each grain: this load brings back %d stone.") % [String.num(rate, 2), floori(float(_caravan_load.get("grain", 0)) * rate)])
 	elif limits.has("grain") and limits.size() == 1:
 		_panel_body.add_child(UI.label(tr("A store takes only grain."), UI.SMALL_SIZE, UI.MUTED))
-	# From your own settlement, fort or supply point it can bring back.
+	# From your own settlement or fort it can bring back.
 	if not own_place.is_empty():
 		_panel_body.add_child(UI.with_info(UI.label(tr("Bring back"), UI.HEADING_SIZE),
 			tr("On the way home it takes these from %s, as much as there is when it gets there.") % CaravanText.target_name(_caravan_target)))
@@ -300,8 +300,8 @@ func _caravan_confirm(village: Dictionary, free: int, to_step: Callable) -> void
 		return line)
 
 
-## What a caravan's destination holds, when it is your own settlement, fort
-## or supply point (it can bring back from there): {} otherwise.
+## What a caravan's destination holds, when it is your own settlement or
+## fort (it can bring back from there): {} otherwise.
 func _caravan_own_place(target: Dictionary) -> Dictionary:
 	match String(target.get("kind", "")):
 		"village":
@@ -373,7 +373,7 @@ func _reroute_caravan(caravan_id: int, body: Dictionary) -> void:
 
 
 ## Where a caravan from `from_village_id` goes when `cell` is tapped: the
-## vault (the Holy City), an open shipyard, a standing fort or supply point,
+## vault (the Holy City), an open shipyard, a standing fort,
 ## or a village (an outpost's village), a ruin too (to rebuild it); {} for
 ## anywhere else.
 func _caravan_target_at(cell: Vector2i, from_village_id: int) -> Dictionary:
@@ -610,26 +610,26 @@ func _surplus_order_form(village_id: int) -> void:
 	_panel_body.add_child(UI.primary(tr("Start"), func() -> void: _place_order(village_id, {"kind": "surplus", "share": _surplus_share / 100.0})))
 
 
-## Supply routes: keep one of your forts or supply points stocked with
+## Supply routes: keep one of your forts stocked with
 ## grain from this village, by caravan.
 func _supply_order_form(village_id: int) -> void:
-	_panel_body.add_child(UI.with_info(UI.label(tr("Keeps a fort or supply point fed"), UI.SMALL_SIZE, UI.MUTED), tr("Caravans from this village keep a fort or supply point of yours filled with grain up to the amount you set, whenever at least %d is missing.") % int(Game.data.orders.supplyMinLoad)))
+	_panel_body.add_child(UI.with_info(UI.label(tr("Keeps a fort fed"), UI.SMALL_SIZE, UI.MUTED), tr("Caravans from this village keep a fort of yours filled with grain up to the amount you set, whenever at least %d is missing.") % int(Game.data.orders.supplyMinLoad)))
 	var stores: Array = Game.forts.filter(func(f: Dictionary) -> bool:
 		return f.ownerAccountId != null and int(f.ownerAccountId) == Game.my_account_id())
 	if stores.is_empty():
-		_panel_body.add_child(UI.label(tr("Build a fort or a supply point on the map first."), UI.SMALL_SIZE, UI.MUTED))
+		_panel_body.add_child(UI.label(tr("Build a fort on the map first."), UI.SMALL_SIZE, UI.MUTED))
 		return
 	var ids: Array = stores.map(func(f: Dictionary) -> int: return int(f.id))
 	if not _supply_fort in ids:
 		_supply_fort = ids[0]
 	var labels: Array = stores.map(func(f: Dictionary) -> String:
-		return (tr("Supply point at (%d, %d)") if f.get("kind", "fort") == "supply" else tr("Fort at (%d, %d)")) % [int(f.q), int(f.r)])
+		return tr("%s at (%d, %d)") % [tr(String(FortRules.tier_of(Game.data, f.get("plots", {})).name)), int(f.q), int(f.r)])
 	var picker := UI.options(labels, ids.find(_supply_fort))
 	picker.item_selected.connect(func(i: int) -> void:
 		_supply_fort = ids[i]
 		_rebuild_panel())
 	_panel_body.add_child(picker)
-	var most := maxi(int(FortRules.grain_capacity(Game.data, {"kind": "fort", "plots": {"storage": {"kind": "storage", "level": int(Game.data.forts.buildings.storage.maxLevel)}}})), int(Game.data.field.supplyPoint.grainCapacity))
+	var most := int(FortRules.grain_capacity(Game.data, {"kind": "fort", "plots": {"storage": {"kind": "storage", "level": int(Game.data.forts.buildings.storage.maxLevel)}}}))
 	var row := UI.hbox(8)
 	row.add_child(UI.label(tr("Keep"), UI.SMALL_SIZE))
 	row.add_child(_number_field("supply", _supply_target, int(Game.data.orders.supplyMinLoad), most, func(n: int) -> void: _supply_target = n))

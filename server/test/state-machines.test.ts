@@ -25,7 +25,7 @@ const MACHINES: [string, string, RegExp][] = [
   ['Enemy war band', 'server/src/db/enemyBands.ts', /export type EnemyBandStatus = ([^;]+);/],
   ['Edge wall', 'server/src/db/edgeWalls.ts', /export type EdgeWallStatus = ([^;]+);/],
   ['River crossing', 'server/src/db/rivers.ts', /export type Crossing = ([^;]+);/],
-  ['Fort and supply point', 'server/src/db/forts.ts', /status: ('[^;]+);/],
+  ['Fort', 'server/src/db/forts.ts', /status: ('[^;]+);/],
   ['Camp', 'server/src/db/camps.ts', /status: ('[^;]+);/],
   ['Ancient site', 'server/src/db/sites.ts', /status: ('[^;]+);/],
   ['Shipyard and mountain city', 'server/src/db/shipyards.ts', /export type ShipyardStatus = ([^;]+);/],

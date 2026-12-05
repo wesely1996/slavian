@@ -1,6 +1,6 @@
 // Forts as strongholds on the scheduler (forts.json): a building rising a
-// level, paid from the village that built the fort, and tearing a fort or
-// supply point down.
+// level, paid from the village that built the fort, and tearing a fort
+// down.
 import { z } from 'zod';
 import type { GameData } from '../data/index.js';
 import { RuleError } from '../errors.js';
@@ -18,7 +18,6 @@ export const fortWorkPayload = z.object({ fortId: z.number().int(), plot: z.stri
 
 // Starts `kind` rising a level on the fort's `plot`.
 export async function buildInFort(client: DbClient, data: GameData, world: World, fort: Fort, plot: string, kind: string, at: Date): Promise<Fort> {
-  if (fort.kind !== 'fort') throw new RuleError('Only a fort has buildings');
   if (fort.status !== 'standing') throw new RuleError('The fort is not finished yet');
   if (fort.villageId === null) throw new RuleError('The village that built this fort is gone');
   const problem = fortBuildProblem(data, fort.plots, fort.work, plot, kind);
@@ -37,9 +36,8 @@ export async function buildInFort(client: DbClient, data: GameData, world: World
   return { ...fort, work };
 }
 
-// Tears a fort or supply point down: whatever it stored is lost.
+// Tears a fort down: whatever it stored is lost.
 export async function tearDownFort(client: DbClient, world: World, fort: Fort): Promise<void> {
-  if (fort.neutral) throw new RuleError('That is nobody\'s to tear down');
   await deleteFort(client, fort.id);
   await notifyWorld(client, { worldId: world.id, type: 'armies' });
 }

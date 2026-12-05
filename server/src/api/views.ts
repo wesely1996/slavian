@@ -341,7 +341,7 @@ export function caravanView(caravan: Caravan) {
     id: caravan.id,
     villageId: caravan.villageId,
     // null: the Holy City vault (unless destinationFortId names the fort
-    // or supply point it fills).
+    // it fills).
     destinationVillageId: caravan.destinationVillageId,
     destinationFortId: caravan.destinationFortId,
     // A shipyard it brings resources to.
@@ -603,7 +603,7 @@ export function armyView(army: Army) {
     crossIce: army.crossIce,
     // A raid beyond the map's edge: front, depth, stage reached, battles, finds.
     raid: army.raid,
-    // Quartered in a settlement, fort or supply point since then: the place
+    // Quartered in a settlement or fort since then: the place
     // feeds it, and its own grain keeps (null: it eats its own).
     quarteredAt: army.quarteredAt?.toISOString() ?? null,
     // It answers battles nearby; where it stood before it went to one.
@@ -638,7 +638,7 @@ export async function armyGroupsView(client: DbClient, worldId: number) {
 export function fortView(fort: Fort) {
   return {
     id: fort.id,
-    // 'fort', or 'supply' for a supply point; both keep grain for armies.
+    // Always 'fort' (a Camp, Fort, Fortress or Castle by its Keep).
     kind: fort.kind,
     ownerAccountId: fort.ownerAccountId,
     villageId: fort.villageId,
@@ -649,13 +649,11 @@ export function fortView(fort: Fort) {
     grain: fort.grain,
     // How low its grain may fall for armies, as its owner set it (null: 0).
     armyFloor: fort.armyFloor,
-    // Nobody's: a built mountain city's supply point.
-    neutral: fort.neutral,
     // A fort's buildings (forts.json; plot -> {kind, level}) and the one
     // rising ({plot, kind, level, completesAt}, or null).
     plots: fort.plots,
     work: fort.work,
-    // Its Fort Garrison's defenders (unit -> count), who never leave it.
+    // Its Militia Garrison's defenders (unit -> count), who never leave it.
     defenders: fort.defenders,
     // When an army last held it, or it last had grain (bandits take it
     // forts.json takeoverHours after, once it has neither).

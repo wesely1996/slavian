@@ -74,7 +74,7 @@ settled or built on, and no road runs into them.
 
 - **Armies can march in** with the *hold* order, like to any hex
   ([page 8](08-armies-and-field.md)). They pay grain as anywhere away from
-  home. No supply point or fort can be built there.
+  home. No fort can be built there.
 - **Hordes keep to the heartland.** They still set out from the edge belt,
   as before ([page 9](09-hordes-and-threats.md)).
 

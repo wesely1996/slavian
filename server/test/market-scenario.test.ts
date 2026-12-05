@@ -1,6 +1,6 @@
-// Caravans that bring back, in a solo session: a supply point next door
-// stocked by caravan, and caravans bringing grain back from it, refused
-// from the vault. (The Market's bounty board trades between players: a
+// Caravans that bring back, in a solo session: a fort next door stocked by
+// caravan, and caravans bringing grain back from it, refused from the
+// vault. (The Market's bounty board trades between players: a
 // solo world has none.)
 import { neighbors, hex } from '../src/sim/hex.js';
 import { MINUTE, scenario, scheduler } from './scenario.js';
@@ -24,10 +24,12 @@ scenario('market-scenario', START, async ({ started, play }) => {
   await play({ set: { amounts: { wood: 2000, stone: 2000, grain: 1000, iron: 1000 } } });
   await play({ method: 'GET', path: world });
 
-  // A supply point next door, stocked by caravan; then grain brought back from it.
+  // A fort next door, stocked by caravan; then grain brought back from it.
   const next = neighbors(hex(home.q, home.r)).find((n) => passable(n.q, n.r) && !(started.camps as { q: number; r: number }[]).some((c) => c.q === n.q && c.r === n.r))!;
-  await play({ method: 'POST', path: '/v1/villages/1/supply-points', body: { q: next.q, r: next.r } });
-  await play({ advance: 30 * MINUTE });
+  await play({ set: { amounts: { wood: 2000, stone: 2000, grain: 1000, iron: 1000 } } });
+  await play({ method: 'POST', path: '/v1/villages/1/forts', body: { q: next.q, r: next.r } });
+  await play({ advance: (scheduler.data.field.fort.buildSeconds * 1000) / 10 + MINUTE });
+  await play({ set: { amounts: { wood: 2000, stone: 2000, grain: 1000, iron: 1000 } } });
   await play({ method: 'POST', path: '/v1/villages/1/caravans', body: { destinationFortId: 1, destinationVillageId: null, load: load(0, 0, 300), retrieve: load(0, 100) } });
   await play({ method: 'POST', path: '/v1/villages/1/caravans', body: { destinationFortId: 1, destinationVillageId: null, load: load(0, 0, 300) } });
   await play({ advance: 30 * MINUTE });

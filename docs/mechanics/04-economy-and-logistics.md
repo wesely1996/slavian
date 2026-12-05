@@ -100,7 +100,7 @@ to 4 for the mightiest).
 | Where the unit is | Eats |
 |---|---|
 | In the garrison (home or in training) | 25% of its upkeep, from the village |
-| Quartered in a settlement, fort or supply point | 50%, from that place's granary |
+| Quartered in a settlement or fort | 50%, from that place's granary |
 | Marching, or standing on open ground | 100%, from the army's own grain |
 | Away on an errand (scouts, settlers, caravan escorts) | 100% |
 
@@ -161,7 +161,7 @@ The **Caravan Yard** gives one caravan per level.
 Caravans:
 
 - **Send.** Carry resources to a teammate's village, your own settlements,
-  your forts and supply points (grain only), or the Holy City vault.
+  your forts (grain only), or the Holy City vault.
 - **Bring back.** When sent to your own settlement or store, they can also
   carry something home.
 - **Turn on the road.** One going out finishes the hex it is crossing and
@@ -212,7 +212,7 @@ Rules that run by themselves every 20 game minutes, for villages that have any:
 | Repeat training | Keeps a unit topped up to a target number in the village |
 | Rebuild | Restores raided outposts to the best level they had |
 | Surplus | Sends whatever is above a chosen share of storage (30–95%) to the vault, at least 100 in all, with the caravans at home |
-| Supply route | Keeps one of the owner's forts or supply points stocked to N grain from the village, sending at least 50 at a time (counting grain already on the way) |
+| Supply route | Keeps one of the owner's forts stocked to N grain from the village, sending at least 50 at a time (counting grain already on the way) |
 
 A village keeps up to 3 standing orders, plus 1 every 3 Elder's Hall levels.
 

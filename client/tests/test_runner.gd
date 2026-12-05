@@ -487,7 +487,6 @@ func _test_field() -> void:
 			"ambush": {"terrain": ["forest"], "prepMinutes": 60, "bonus": 0.3},
 			"choke": {"minBlockedNeighbors": 3, "attackerFactor": 0.7, "defensiveDefense": 0.3},
 			"fort": {"range": 4, "defenseBonus": 0.3},
-			"supplyPoint": {"range": 5, "grainCapacity": 6000},
 		},
 		"forts": {"storage": {"grainBase": 2000, "grainPerLevel": 1000}},
 	}
@@ -501,18 +500,27 @@ func _test_field() -> void:
 	_check(not FieldRules.is_choke_point(data, open, Vector2i.ZERO), "open plains are no choke point")
 	var lines := FieldRules.ground(data, terrain, Vector2i.ZERO, {"status": "standing", "grain": 120.6, "plots": {"storage": {"kind": "storage", "level": 1}}}, 10.0)
 	_check(lines.size() == 4 and lines[0].begins_with("Ambush ground: +30%") and lines[2] == "Fort: +30% defense." and lines[3] == "Grain kept here: 120 of 3000.", "ground: %s" % lines)
-	var store := FieldRules.ground(data, open, Vector2i.ZERO, {"kind": "supply", "status": "standing", "grain": 0}, 10.0)
-	_check(store == PackedStringArray(["Supply point: armies here fill up from its grain.", "Grain kept here: 0 of 6000."]), "supply point ground: %s" % store)
-	_check(FieldRules.ground(data, open, Vector2i.ZERO, {"kind": "supply", "status": "building", "grain": 0}, 10.0) == PackedStringArray(["Supply point being built."]), "a supply point being built keeps no grain yet")
+	_check(FieldRules.ground(data, open, Vector2i.ZERO, {"status": "building", "grain": 0}, 10.0) == PackedStringArray(["Fort being built (+30% defense when done)."]), "a fort being built keeps no grain yet")
 	var village := {"q": 0, "r": 3, "name": "Vesna"}
 	_check(FieldRules.fort_problem(data, village, Vector2i(0, 3), "plains", false).begins_with("Forts go within 4"), "no fort on the village")
 	_check(FieldRules.fort_problem(data, village, Vector2i.ZERO, "mountain", false) == "No fort can stand here.", "no fort on a mountain")
 	_check(FieldRules.fort_problem(data, village, Vector2i.ZERO, "forest", false) == "", "fort in the forest")
-	_check(FieldRules.fort_problem(data, village, Vector2i(0, -2), "plains", false, "supply") == "", "supply points reach five hexes")
 	_check(FieldRules.fort_problem(data, village, Vector2i(0, -2), "plains", false).begins_with("Forts go within 4"), "forts only four")
-	var stores := [{"id": 3, "kind": "supply", "q": 1, "r": -2}]
-	_check(OrderText.describe({"kind": "supply", "fortId": 3, "target": 900}, {}, stores) == "Keep 900 grain in the supply point at (1, -2)", "supply route words")
+	var stores := [{"id": 3, "kind": "fort", "q": 1, "r": -2}]
+	_check(OrderText.describe({"kind": "supply", "fortId": 3, "target": 900}, {}, stores) == "Keep 900 grain in the fort at (1, -2)", "supply route words")
 	_check(OrderText.describe({"kind": "supply", "fortId": 4, "target": 900}, {}, stores) == "Keep 900 grain in a store that is gone", "supply route to a burned store")
+	# Fort tiers: the Keep's four levels cap the other buildings; the inner
+	# buildings' bonuses count at the fort.
+	var forts := {"forts": JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../data/forts.json"))),
+		"buildings": {"buildings": {}}, "walls": {"towers": {}}}
+	var camp := {"keep": {"kind": "keep", "level": 1}, "smithy": {"kind": "smithy", "level": 3}, "range": {"kind": "range", "level": 2}}
+	_check(FortRules.tier_of(forts, camp).name == "Camp" and FortRules.tier_of(forts, {"keep": {"kind": "keep", "level": 4}}).name == "Castle", "fort tiers by the Keep")
+	_check(FortRules.build_problem(forts, camp, null, "smithy", "smithy") == "A Camp lets its buildings rise to level 3: raise the Keep", "a Camp caps its buildings: %s" % FortRules.build_problem(forts, camp, null, "smithy", "smithy"))
+	_check(FortRules.build_problem(forts, camp, null, "range", "range") == "", "a Camp raises its Shooting Range to 3")
+	_check(FortRules.build_problem(forts, {"keep": {"kind": "keep", "level": 4}}, null, "keep", "keep") == "It is at its highest level", "a Castle is the last tier")
+	var gives := FortRules.bonuses(forts, camp)
+	_check(is_equal_approx(float(gives["attack.all"]), 0.06) and is_equal_approx(float(gives["attack.archers"]), 0.08), "the fort's Blacksmith and Range: %s" % gives)
+	_check(FortRules.zone_radius(forts, camp) == 1 and FortRules.zone_radius(forts, {"keep": {"kind": "keep", "level": 3}}) == 3, "a tier widens the zone")
 	var units := {"units": {"units": {"spearman": {"upkeepPerHour": 1}}}}
 	var fed := {"status": "stationed", "units": {"spearman": 2}, "supply": 48.0, "supplyAt": "2026-06-01T00:00:00Z", "hungrySince": null}
 	var start := TimeUtil.parse_iso("2026-06-01T00:00:00Z")

@@ -170,16 +170,6 @@ export async function buildFortCommand(db: Db, deps: SchedulerDeps, input: { acc
   });
 }
 
-// Builds a supply point (a grain store for armies) near the caller's village.
-export async function buildSupplyPointCommand(db: Db, deps: SchedulerDeps, input: { accountId: number; villageId: number; cell: Hex; now: Date }): Promise<Fort> {
-  const worldId = await worldOfVillage(db, input.villageId);
-  return withWorld(db, worldId, input.now, deps, async (client, world) => {
-    const village = await loadVillage(client, input.villageId);
-    await authorize(client, { worldId, ownerAccountId: village.ownerAccountId, actorAccountId: input.accountId, at: input.now, action: 'built a supply point', villageId: village.id });
-    return buildFort(client, deps.data, world, village.id, input.cell, input.now, 'supply');
-  });
-}
-
 // Builds a bridge over a river edge near the caller's village.
 export async function buildCrossingCommand(
   db: Db,
@@ -379,7 +369,7 @@ export async function circleWagonsCommand(db: Db, deps: SchedulerDeps, input: { 
   return armyCommand(db, deps, input, 'circled its wagons', ({ client, world, army }) => circleWagons(client, deps.data, world, army, input.now));
 }
 
-// A standing army on a fort or supply point leaves grain in its stores.
+// A standing army on a fort leaves grain in its stores.
 export async function stockStoreCommand(db: Db, deps: SchedulerDeps, input: { accountId: number; armyId: number; grain: number; now: Date }): Promise<Army> {
   return armyCommand(db, deps, input, 'left grain in a store', ({ client, world, army }) => stockStore(client, deps.data, world, army, input.grain, input.now));
 }
@@ -397,7 +387,7 @@ export async function setVillageFloorCommand(db: Db, input: { accountId: number;
   });
 }
 
-// How low a fort's or supply point's grain may fall for armies (null: to the last).
+// How low a fort's grain may fall for armies (null: to the last).
 export async function setFortFloorCommand(db: Db, input: { accountId: number; fortId: number; grain: number | null; now: Date }): Promise<Fort> {
   if (input.grain !== null && !(input.grain >= 0)) throw new RuleError('Say how much grain to keep');
   return inTransaction(db, async (client) => {
@@ -422,7 +412,7 @@ export async function buildInFortCommand(db: Db, deps: SchedulerDeps, input: { a
   });
 }
 
-// Tears down one of the caller's forts or supply points.
+// Tears down one of the caller's forts.
 export async function tearDownFortCommand(db: Db, deps: SchedulerDeps, input: { accountId: number; fortId: number; now: Date }): Promise<void> {
   const worldId = await worldOfFort(db, input.fortId);
   await withWorld(db, worldId, input.now, deps, async (client, world) => {

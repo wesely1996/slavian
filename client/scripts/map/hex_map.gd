@@ -288,9 +288,7 @@ func _draw() -> void:
 			tri.append(tri[0])
 			draw_polyline(tri, VILLAGE_OUTLINE_COLOR, 2.0)
 	for fort in Game.forts:
-		# (A mountain city's store is drawn as the city.)
-		if not fort.get("neutral", false):
-			_draw_fort(fort)
+		_draw_fort(fort)
 	for camp in Game.camps:
 		_draw_camp(camp)
 	for settlement in Game.settlements:
@@ -1056,17 +1054,12 @@ func _draw_camp(camp: Dictionary) -> void:
 
 
 ## A fort: a squat tower with battlements, faded while being built. A
-## supply point: a stack of grain sacks under a roof. A standing one shows
-## how full its grain store is.
+## standing one shows how full its Granary is.
 func _draw_fort(fort: Dictionary) -> void:
 	var c := HexMath.to_pixel(Vector2i(int(fort.q), int(fort.r)), hex_size)
-	# A supply point beside a fort on the same hex stands off to one side.
-	if fort.get("kind", "fort") == "supply" and not Game.fort_at_kind(Vector2i(int(fort.q), int(fort.r)), "fort").is_empty():
-		c += Vector2(hex_size * 0.45, hex_size * 0.3)
 	if fort.status == "standing":
 		_draw_grain_bar(c + Vector2(0, hex_size * 0.62), float(fort.get("grain", 0)) / maxf(1.0, FieldRules.grain_capacity(Game.data, fort)))
-	if fort.get("kind", "fort") == "fort":
-		_draw_fort_curtain(fort, c)
+	_draw_fort_curtain(fort, c)
 	_draw_fort_body(fort, c)
 
 
@@ -1190,18 +1183,11 @@ func _draw_grain_bar(at: Vector2, full: float) -> void:
 
 
 func _draw_fort_body(fort: Dictionary, c: Vector2) -> void:
-	var supply: bool = fort.get("kind", "fort") == "supply"
-	var art := "map/supply_point" if supply else "map/fort"
+	var art := "map/fort"
 	if Art.has(art):
 		var side := MINE_COLOR if int(fort.get("ownerAccountId", -1)) == Game.my_account_id() else ALLY_COLOR
 		_draw_ring(c + Vector2(0, hex_size * 0.42), hex_size * 1.2, side)
 		_draw_art(art, c, hex_size * 1.1, Color.WHITE if fort.status == "standing" else Color(1, 1, 1, 0.5))
-		return
-	if supply:
-		var color := FORT_COLOR if fort.status == "standing" else RUINS_COLOR
-		for offset in [Vector2(-0.14, 0.1), Vector2(0.14, 0.1), Vector2(0, -0.08)]:
-			draw_circle(c + offset * hex_size, hex_size * 0.12, color)
-			draw_arc(c + offset * hex_size, hex_size * 0.12, 0, TAU, 16, VILLAGE_OUTLINE_COLOR, 2.0)
 		return
 	var w := hex_size * 0.3
 	var h := hex_size * 0.26

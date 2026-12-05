@@ -1,8 +1,8 @@
 import type { FortPlots, FortWork } from '../sim/forts.js';
 import type { DbClient } from './pool.js';
 
-// A fort, or a supply point (a grain store with no walls).
-export type FortKind = 'fort' | 'supply';
+// A fort: a Camp, a Fort, a Fortress or a Castle by its Keep (forts.json).
+export type FortKind = 'fort';
 
 export interface Fort {
   id: number;
@@ -20,13 +20,10 @@ export interface Fort {
   grain: number;
   // How low that grain may fall for armies (null: to the last).
   armyFloor: number | null;
-  // Nobody's (a mountain city's supply point): any army draws on it, any
-  // caravan fills it; no horde burns it, no bandit takes it.
-  neutral: boolean;
-  // A fort's buildings (forts.json; none for a supply point) and the one rising.
+  // Its buildings (forts.json) and the one rising.
   plots: FortPlots;
   work: FortWork | null;
-  // The Fort Garrison's defenders (unit -> count), who never leave it.
+  // The Militia Garrison's defenders (unit -> count), who never leave it.
   defenders: Record<string, number>;
 }
 
@@ -43,7 +40,6 @@ interface FortRow {
   manned_at: Date | null;
   grain: number;
   army_floor: number | null;
-  neutral: boolean | null;
   plots: FortPlots | null;
   work: FortWork | null;
   defenders: Record<string, number> | null;
@@ -63,7 +59,6 @@ function fromRow(row: FortRow): Fort {
     mannedAt: row.manned_at,
     grain: row.grain,
     armyFloor: row.army_floor === null || row.army_floor === undefined ? null : Number(row.army_floor),
-    neutral: row.neutral ?? false,
     plots: row.plots ?? {},
     work: row.work ?? null,
     defenders: row.defenders ?? {},
@@ -78,21 +73,9 @@ export async function insertFort(client: DbClient, f: Pick<Fort, 'kind' | 'world
   return fromRow(rows[0]!);
 }
 
-// A neutral supply point, standing at once (a built mountain city's).
-export async function insertNeutralSupply(client: DbClient, worldId: number, q: number, r: number, at: Date): Promise<Fort> {
-  const { rows } = await client.query<FortRow>(
-    `INSERT INTO forts (kind, world_id, owner_account_id, village_id, q, r, completes_at, manned_at, status, neutral)
-     VALUES ('supply', $1, NULL, NULL, $2, $3, $4, $4, 'standing', true) RETURNING *`,
-    [worldId, q, r, at],
-  );
-  return fromRow(rows[0]!);
-}
-
-// The fort on a hex, or (with no `kind`, and no fort there) its supply point.
-export async function fortAt(client: DbClient, worldId: number, q: number, r: number, kind?: FortKind): Promise<Fort | null> {
-  const { rows } = kind
-    ? await client.query<FortRow>('SELECT * FROM forts WHERE world_id = $1 AND q = $2 AND r = $3 AND kind = $4', [worldId, q, r, kind])
-    : await client.query<FortRow>(`SELECT * FROM forts WHERE world_id = $1 AND q = $2 AND r = $3 ORDER BY (kind <> 'fort'), id LIMIT 1`, [worldId, q, r]);
+// The fort on a hex.
+export async function fortAt(client: DbClient, worldId: number, q: number, r: number): Promise<Fort | null> {
+  const { rows } = await client.query<FortRow>('SELECT * FROM forts WHERE world_id = $1 AND q = $2 AND r = $3 ORDER BY id LIMIT 1', [worldId, q, r]);
   return rows[0] ? fromRow(rows[0]) : null;
 }
 

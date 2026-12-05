@@ -1,8 +1,11 @@
-// Forts as strongholds (forts.json): the Keep, the Storage and three wall
-// rings with their towers, built one level at a time and paid from the
-// village that built the fort; the Keep's zone of influence; the grain its
-// Storage keeps and what it eats.
-import type { GameData } from '../data/index.js';
+// Forts as strongholds (forts.json): the Keep in four tiers (Camp, Fort,
+// Fortress, Castle), the inner buildings (Militia Garrison, Shooting Range,
+// Granary, Blacksmith, Caravan Yard) and up to three wall rings with their
+// towers, one more for each tier after the Camp, all built one level at a
+// time and paid from the village that built the fort, no higher than the
+// tier allows; the Keep's zone of influence; the grain its Granary keeps and
+// what it eats.
+import { FORT_INNER, type GameData } from '../data/index.js';
 import { hexDistance, type Hex } from './hex.js';
 import { mapResources, type Resources } from './resources.js';
 
@@ -16,8 +19,8 @@ export interface FortBuildingDef {
   readonly maxLevel: number;
 }
 
-// What stands on a fort's plot: `keep`, `storage`, `w0`-`w2` (the walls,
-// inner to outer) and `t<ring>-<slot>` (towers).
+// What stands on a fort's plot: `keep`, the inner buildings (FORT_INNER),
+// `w0`-`w2` (the walls, inner to outer) and `t<ring>-<slot>` (towers).
 export interface FortPlot {
   readonly kind: string;
   readonly level: number;
@@ -32,7 +35,8 @@ export interface FortWork {
   readonly completesAt: string;
 }
 
-// What a fort starts with once built: the Keep and the Storage at level 1.
+// What a fort starts with once built: a Camp (the Keep at level 1) and the
+// Granary at level 1.
 export function startingPlots(): FortPlots {
   return { keep: { kind: 'keep', level: 1 }, storage: { kind: 'storage', level: 1 } };
 }
@@ -50,10 +54,12 @@ export function ringOf(plot: string): number | null {
   return m ? Number(m[1]) : null;
 }
 
-// Every plot of a fort, in order: the Keep, the Storage, then each ring's
-// wall and its tower slots.
+const INNER = new Set<string>(FORT_INNER);
+
+// Every plot of a fort, in order: the Keep, the inner buildings, then each
+// ring's wall and its tower slots.
 export function fortPlotIds(data: GameData): string[] {
-  const out = ['keep', 'storage', 'garrison'];
+  const out = ['keep', ...FORT_INNER];
   data.forts.rings.forEach((ring, i) => {
     out.push(`w${i}`);
     for (let s = 0; s < ring.slots; s++) out.push(`t${i}-${s}`);
@@ -64,9 +70,9 @@ export function fortPlotIds(data: GameData): string[] {
 // The building a plot holds or would hold: its cost and times as a
 // BuildingDef, its ring's share of the village's for walls and towers.
 export function fortBuildingDef(data: GameData, plot: string, kind: string): FortBuildingDef | null {
-  if (plot === 'keep' || plot === 'storage' || plot === 'garrison') {
+  if (plot === 'keep' || INNER.has(plot)) {
     if (kind !== plot) return null;
-    return data.forts.buildings[plot];
+    return data.forts.buildings[plot as 'keep' | (typeof FORT_INNER)[number]];
   }
   const ring = ringOf(plot);
   if (ring === null) return null;
@@ -107,7 +113,7 @@ export function fortBuildProblem(data: GameData, plots: FortPlots, work: FortWor
   const ring = ringOf(plot);
   if (ring !== null) {
     const rule = data.forts.rings[ring]!;
-    if (levelOf(plots, 'keep') < rule.keepLevel) return `The ${rule.name.toLowerCase()} needs the Keep at level ${rule.keepLevel}`;
+    if (levelOf(plots, 'keep') < rule.keepLevel) return `The ${rule.name.toLowerCase()} needs a ${data.forts.tiers[rule.keepLevel - 1]?.name ?? 'higher tier'}: raise the Keep`;
     if (!WALL.test(plot)) {
       const wall = levelOf(plots, `w${ring}`);
       if (wall === 0) return 'Build the wall first';
@@ -116,7 +122,30 @@ export function fortBuildProblem(data: GameData, plots: FortPlots, work: FortWor
       if (slot >= rule.slots) return 'That cannot be built there';
     }
   }
+  // The tier caps every building but the Keep.
+  if (plot !== 'keep') {
+    const tier = fortTier(data, plots);
+    if (level > tier.buildingCap) return `A ${tier.name} lets its buildings rise to level ${tier.buildingCap}: raise the Keep`;
+  }
   return null;
+}
+
+// The fort's tier (forts.json tiers), by its Keep: Camp, Fort, Fortress, Castle.
+export function fortTier(data: GameData, plots: FortPlots): { readonly name: string; readonly buildingCap: number } {
+  const tiers = data.forts.tiers;
+  return tiers[Math.min(tiers.length, Math.max(1, levelOf(plots, 'keep'))) - 1]!;
+}
+
+// What the fort's inner buildings give at the fort only (forts.json
+// effectsPerLevel): its battles' fighters, the caravans bringing its grain.
+export function fortBonuses(data: GameData, plots: FortPlots): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const plot of FORT_INNER) {
+    const level = levelOf(plots, plot);
+    if (level === 0) continue;
+    for (const [key, value] of Object.entries(data.forts.buildings[plot].effectsPerLevel)) out[key] = (out[key] ?? 0) + value * level;
+  }
+  return out;
 }
 
 // How far the Keep's zone of influence reaches.
@@ -142,9 +171,8 @@ export function inFortZone(data: GameData, forts: readonly ZoneFort[], villageId
   );
 }
 
-// The grain a fort or supply point keeps at most.
-export function grainCapacity(data: GameData, fort: { readonly kind: string; readonly plots?: FortPlots | undefined }): number {
-  if (fort.kind === 'supply') return data.field.supplyPoint.grainCapacity;
+// The grain a fort keeps at most, by its Granary.
+export function grainCapacity(data: GameData, fort: { readonly plots?: FortPlots | undefined }): number {
   return data.forts.storage.grainBase + data.forts.storage.grainPerLevel * levelOf(fort.plots ?? {}, 'storage');
 }
 
@@ -154,7 +182,7 @@ export function fortUpkeep(data: GameData, plots: FortPlots, defenders: Readonly
   return data.forts.upkeep.grainPerHour + data.forts.upkeep.perKeepLevel * levelOf(plots, 'keep') + data.forts.upkeep.perDefender * men;
 }
 
-// The defenders the Fort Garrison keeps at its level.
+// The defenders the Militia Garrison keeps at its level.
 export function defendersWanted(data: GameData, plots: FortPlots): Record<string, number> {
   const level = levelOf(plots, 'garrison');
   const out: Record<string, number> = {};

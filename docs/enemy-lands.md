@@ -42,7 +42,7 @@ it moves into the mechanics docs and out of here.
 - **Supply.**
   - There is no friendly granary beyond the edge: an army lives on what it
     carries.
-  - Supply points can't be set up there, and captured places can't be held.
+  - Forts can't be built there, and captured places can't be held.
   - Foraging enemy stores is the other way to eat, and it raises hatred.
 - **Scouting.** Enemy lands start in fog.
   - Scouts reveal them band by band, and watch posts may catch them.
@@ -75,7 +75,7 @@ it moves into the mechanics docs and out of here.
   **retaliation bands** aimed at the village that struck. This is today's
   100%-hatred band, made specific.
 - **No holding ground.** Nothing beyond the edge can be kept: no villages,
-  no supply points, no captured camps turned into forts. An army that
+  no forts, no captured camps turned into forts. An army that
   lingers there after its fight (more than 2 game hours on enemy ground
   without striking a place) draws the front's **guardian**: a god's wrath or
   a huge monster that **drives the army home** (it is teleported back to its

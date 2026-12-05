@@ -1,46 +1,86 @@
 {
   "version": 1,
-  "_comment": "Forts as strongholds (field.json fort is where and how one is first built). A fort has its own buildings on plots: the Keep (`keep`), the Storage (`storage`) and three wall rings round them, inner to outer (`rings`, plots w0-w2), each with its wall building and its slots for towers (plots t<ring>-<slot>). A fort starts with the Keep and the Storage at level 1. Its buildings rise one at a time (each level's cost is `cost` x `costGrowth`^(level-1), paid from the village that built it; done after `buildSeconds` x `timeGrowth`^(level-1) real seconds, divided by world speed). A ring's wall can be built once the Keep reaches its `keepLevel`, costs its `costFactor` of the village wall (buildings.json wall), as do the towers on it (the village's tower kinds), and rises to `wallMaxLevel`; its towers open once its wall stands and never rise above it. The Keep's zone of influence reaches `zone.base` hexes, one more every `zone.every` Keep levels after the first: the village that built the fort can reshape the land and build roads within it as near its own walls. The Storage keeps `storage.grainBase` + `storage.grainPerLevel` per level of grain. The Fort Garrison (`garrison`, plot `garrison`) keeps `garrison.perLevel` defenders for each of its levels: they never leave the fort, fight in its battles in `garrison.stance`, and, while the fort has grain, one fallen defender comes back every `garrison.musterHours` game hours, free (the kind most short first). Upkeep: a standing fort eats `upkeep.grainPerHour` grain a game hour, `upkeep.perKeepLevel` more for each Keep level and `upkeep.perDefender` for each defender, counted every `upkeep.everyHours` game hours; when its grain runs out its defenders desert. A fort with defenders counts as held: hordes keep out of its zone of control, and one that marches on it fights them. Sieges: a horde battering a fort meets its wall rings from the outside in; each built ring stands with the integrity, defense, archers and towers of a village's walls of its level (walls.json), and once battered down the next takes its place; each ring breached loses walls.json breachLevelsLost levels when the battle ends. While a ring stands nobody maneuvers. A fort with no grain and no army holding it for `takeoverHours` game hours is taken by bandits: a camp of `banditUnits` units. A fort or supply point can be torn down; whatever it stored is lost.",
+  "_comment": "Forts as strongholds (field.json fort is where and how one is first built). A fort's main building, the Keep (`keep`), has four levels, its tiers (`tiers`): a Camp, a Fort, a Fortress, a Castle. A Camp has no walls but has its inner buildings: the Militia Garrison (`garrison`), the Shooting Range (`range`), the Granary (`storage`), the Blacksmith (`smithy`) and the Caravan Yard (`yard`); each tier above the Camp adds a wall ring (`rings`, inner to outer, plots w0-w2, each with its wall and slots for towers, plots t<ring>-<slot>; a ring opens at its `keepLevel`), and raises the highest level any of the fort's other buildings may reach (the tier's `buildingCap`, besides each building's own `maxLevel`). A fort starts as a Camp with the Granary at level 1. Its buildings rise one at a time (each level's cost is `cost` x `costGrowth`^(level-1), paid from the village that built it; done after `buildSeconds` x `timeGrowth`^(level-1) real seconds, divided by world speed). A ring's wall costs its `costFactor` of the village wall (buildings.json wall), as do the towers on it (the village's tower kinds), and rises to `wallMaxLevel`; its towers open once its wall stands and never rise above it. A building's `effectsPerLevel` count only at the fort, for the troops fighting its battles (the Shooting Range's and the Blacksmith's), or for the caravans bringing its grain (the Caravan Yard's `caravanCapacity`). The Keep's zone of influence reaches `zone.base` hexes, one more every `zone.every` tiers after the Camp: the village that built the fort can reshape the land and build roads within it as near its own walls. The Granary keeps `storage.grainBase` + `storage.grainPerLevel` per level of grain. The Militia Garrison (`garrison`) keeps `garrison.perLevel` defenders for each of its levels: they never leave the fort, fight in its battles in `garrison.stance`, and, while the fort has grain, one fallen defender comes back every `garrison.musterHours` game hours, free (the kind most short first). Upkeep: a standing fort eats `upkeep.grainPerHour` grain a game hour, `upkeep.perKeepLevel` more for each tier and `upkeep.perDefender` for each defender, counted every `upkeep.everyHours` game hours; when its grain runs out its defenders desert. A fort with defenders counts as held: hordes keep out of its zone of control, and one that marches on it fights them. Sieges: a horde battering a fort meets its wall rings from the outside in; each built ring stands with the integrity, defense, archers and towers of a village's walls of its level (walls.json), and once battered down the next takes its place; each ring breached loses walls.json breachLevelsLost levels when the battle ends. While a ring stands nobody maneuvers. A fort with no grain and no army holding it for `takeoverHours` game hours is taken by bandits: a camp of `banditUnits` units. A fort can be torn down; whatever it stored is lost.",
   "buildings": {
     "keep": {
       "name": "Keep",
-      "description": "The fort's heart. Each level widens the land the fort's village can reshape and build roads on; levels 4 and 7 open the middle and the outer wall.",
-      "maxLevel": 10,
-      "cost": { "wood": 300, "stone": 500, "grain": 100, "iron": 100 },
-      "costGrowth": 1.45,
-      "buildSeconds": 900,
-      "timeGrowth": 1.35
+      "description": "The fort's heart, in four tiers: a Camp, a Fort, a Fortress, a Castle. Each tier after the Camp adds a wall ring, raises how high the fort's other buildings may rise, and widens the land its village can reshape and build roads on.",
+      "maxLevel": 4,
+      "cost": { "wood": 800, "stone": 1200, "grain": 300, "iron": 300 },
+      "costGrowth": 2.2,
+      "buildSeconds": 2400,
+      "timeGrowth": 1.8
     },
     "garrison": {
-      "name": "Fort Garrison",
-      "description": "Quarters for the fort's own defenders: a few spearmen, archers and horsemen for every level, who never leave the fort. The fallen are replaced, one at a time.",
+      "name": "Militia Garrison",
+      "description": "Quarters for the fort's own militia: a few spearmen, archers and horsemen for every level, who never leave the fort. The fallen are replaced, one at a time.",
       "maxLevel": 10,
       "cost": { "wood": 200, "stone": 150, "grain": 150, "iron": 100 },
       "costGrowth": 1.45,
       "buildSeconds": 900,
       "timeGrowth": 1.35
     },
+    "range": {
+      "name": "Shooting Range",
+      "description": "Archers drill at the butts: those fighting at the fort strike harder.",
+      "maxLevel": 10,
+      "cost": { "wood": 220, "stone": 80, "grain": 80, "iron": 60 },
+      "costGrowth": 1.45,
+      "buildSeconds": 720,
+      "timeGrowth": 1.35,
+      "effectsPerLevel": { "attack.archers": 0.04 }
+    },
     "storage": {
-      "name": "Storage",
+      "name": "Granary",
       "description": "The fort's grain store: for the armies holding it and for its own upkeep.",
       "maxLevel": 10,
       "cost": { "wood": 250, "stone": 150, "grain": 0, "iron": 20 },
       "costGrowth": 1.4,
       "buildSeconds": 600,
       "timeGrowth": 1.3
+    },
+    "smithy": {
+      "name": "Blacksmith",
+      "description": "The fort's own forge mends arms and armour on the spot: only the troops fighting at the fort fight the better for it.",
+      "maxLevel": 10,
+      "cost": { "wood": 180, "stone": 160, "grain": 40, "iron": 180 },
+      "costGrowth": 1.45,
+      "buildSeconds": 900,
+      "timeGrowth": 1.35,
+      "effectsPerLevel": { "attack.all": 0.02, "defense.all": 0.02 }
+    },
+    "yard": {
+      "name": "Caravan Yard",
+      "description": "Sheds and stables for the wagons bringing the fort its grain: caravans on a supply route to it carry more.",
+      "maxLevel": 10,
+      "cost": { "wood": 200, "stone": 120, "grain": 60, "iron": 40 },
+      "costGrowth": 1.4,
+      "buildSeconds": 600,
+      "timeGrowth": 1.3,
+      "effectsPerLevel": { "caravanCapacity": 0.1 }
     }
   },
+  "tiers": [
+    { "name": "Camp", "buildingCap": 3 },
+    { "name": "Fort", "buildingCap": 5 },
+    { "name": "Fortress", "buildingCap": 8 },
+    { "name": "Castle", "buildingCap": 10 }
+  ],
   "rings": [
-    { "name": "Inner wall", "keepLevel": 1, "slots": 1, "costFactor": 0.5 },
-    { "name": "Middle wall", "keepLevel": 4, "slots": 3, "costFactor": 0.75 },
-    { "name": "Outer wall", "keepLevel": 7, "slots": 4, "costFactor": 1 }
+    { "name": "Inner wall", "keepLevel": 2, "slots": 1, "costFactor": 0.5 },
+    { "name": "Middle wall", "keepLevel": 3, "slots": 3, "costFactor": 0.75 },
+    { "name": "Outer wall", "keepLevel": 4, "slots": 4, "costFactor": 1 }
   ],
   "wallMaxLevel": 10,
   "towerMaxLevel": 10,
-  "zone": { "base": 1, "every": 3 },
+  "zone": { "base": 1, "every": 1 },
   "storage": { "grainBase": 2000, "grainPerLevel": 1000 },
-  "upkeep": { "everyHours": 4, "grainPerHour": 5, "perKeepLevel": 2, "perDefender": 0.5 },
-  "garrison": { "perLevel": { "spearman": 2, "archer": 2, "horseman": 1 }, "musterHours": 1, "stance": "defensive" },
+  "upkeep": { "everyHours": 4, "grainPerHour": 5, "perKeepLevel": 5, "perDefender": 0.5 },
+  "garrison": {
+    "perLevel": { "spearman": 2, "archer": 2, "horseman": 1 },
+    "musterHours": 1,
+    "stance": "defensive"
+  },
   "takeoverHours": 12,
   "banditUnits": 8
 }

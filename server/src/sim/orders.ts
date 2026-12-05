@@ -10,7 +10,7 @@ export type StandingOrder =
   | { kind: 'train'; unit: string; batch: number; target: number }
   | { kind: 'rebuild' }
   | { kind: 'surplus'; share: number }
-  // A supply route: keep the fort or supply point `fortId` stocked to
+  // A supply route: keep the fort `fortId` stocked to
   // `target` grain, sent by caravan from the order's village.
   | { kind: 'supply'; fortId: number; target: number }
   // One-shot: build when affordable. Queues `building` on the empty slot
@@ -66,7 +66,7 @@ export function validateOrder(data: GameData, order: StandingOrder): StandingOrd
     validateArmy(data, order.army.units, order.army.orders);
   }
   if (order.kind === 'supply') {
-    const most = Math.max(grainCapacity(data, { kind: 'fort', plots: { storage: { kind: 'storage', level: data.forts.buildings.storage.maxLevel } } }), data.field.supplyPoint.grainCapacity);
+    const most = grainCapacity(data, { plots: { storage: { kind: 'storage', level: data.forts.buildings.storage.maxLevel } } });
     if (!Number.isInteger(order.target) || order.target < data.orders.supplyMinLoad || order.target > most) {
       throw new RuleError(`Keep between ${data.orders.supplyMinLoad} and ${most} grain there`);
     }

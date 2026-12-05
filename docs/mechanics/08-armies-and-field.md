@@ -86,7 +86,7 @@ Make one in the Army sheet's **Army groups** tab with **Create army**.
   many as it can pay for at once (all that are missing, else half, a
   quarter, ... down to one; at most a batch). It pays as for any training.
 - **Only in safe places.** The group recruits while it has no army, and
-  while its army stands in one of your settlements, forts or supply points.
+  while its army stands in one of your settlements or forts.
   Out in the field, on the road or in a battle it doesn't.
 - **Forming at home.** Until the group has an army, its trained troops go to
   its home: those trained there stand there at once as its army (quartered
@@ -127,7 +127,7 @@ An army carries its own grain.
 
 ### Quarters
 
-An army standing in a settlement, a fort or a supply point is **quartered**:
+An army standing in a settlement or a fort is **quartered**:
 
 - **Half price.** It eats **half** its upkeep from that place's granary,
   charged every game hour, and its own grain keeps.
@@ -200,16 +200,16 @@ battle report says so ([page 18](18-enemy-lands.md#enemy-forces)).
 - **Defense.** Armies holding it get **+30% defense** and **+30% attack**.
   They maneuver more easily, the enemy less so, and by a river or lake they
   can't be encircled ([page 16](16-battle-lines.md#ground-that-shapes-the-line)).
-- **A stronghold.** A built fort has its own buildings: a Keep, a Storage,
-  a Fort Garrison and three wall rings with towers. Its own defenders hold
-  it even with no army there, and a horde must batter its rings down one by
-  one. It eats grain, and with no grain and no army for 12 game hours it
-  falls to bandits ([page 17](17-forts.md)).
-- **Grain.** Its Storage keeps 3,000 grain at level 1, more as it rises
-  ([page 17](17-forts.md#grain-and-upkeep)). The grain is safe behind its
-  walls: hordes don't burn it.
-- **Sharing a hex.** A supply point and an outpost may stand on the same
-  hex ([page 17](17-forts.md#sharing-a-hex)).
+- **A stronghold.** A new fort is a **Camp**: no walls yet, but its Keep and
+  inner buildings (Militia Garrison, Shooting Range, Granary, Blacksmith,
+  Caravan Yard). Raising the Keep makes it a Fort, a Fortress and a Castle,
+  each with one more wall ring and higher buildings
+  ([page 17](17-forts.md#tiers)). Its own defenders hold it even with no
+  army there, and a horde must batter its rings down one by one. It eats
+  grain, and with no grain and no army for 12 game hours it falls to
+  bandits ([page 17](17-forts.md)).
+- **Sharing a hex.** A fort and an outpost may stand on the same hex
+  ([page 17](17-forts.md#sharing-a-hex)).
 - **Zone of control.** While an army or its own defenders hold it, no
   horde steps onto a hex beside it. Hordes plan their road at least two
   hexes away. If that way round costs more than 50% more than the straight
@@ -218,22 +218,22 @@ battle report says so ([page 18](18-enemy-lands.md#enemy-forces)).
   held when they set out (or re-plan, for a fire or a new road).
 - **Fire** destroys it ([page 2](02-map-and-movement.md#fire)).
 
-### Supply points
+### Grain in forts
 
-- **Building.** A grain store with no walls, built within **5 hexes** of a
-  village. Cost: 300 / 150 / 100 / 0. It takes 30 game minutes.
-- **Grain.** It keeps up to **6,000 grain**.
-- **No defense.** It gives no defense. A horde marching onto it **burns it
-  with all its grain**, unless an army stands on it.
+- **The Granary.** A fort's Granary keeps 3,000 grain at level 1, more as it
+  rises ([page 17](17-forts.md#grain-and-upkeep)). The grain is safe behind
+  its walls: hordes don't burn it. (There are no bare supply points any
+  more: a Camp is the field store.)
 - **Restocking.** Supply routes ([page 4](04-economy-and-logistics.md#standing-orders))
-  keep forts and supply points stocked.
-- **Filling armies.** An army arriving at or standing on a fort or supply point
-  fills up from its grain as it would in a village. A standing army there can
-  also leave grain from its own supply.
+  and caravans keep forts stocked; the fort's Caravan Yard lets each caravan
+  bring more.
+- **Filling armies.** An army arriving at or standing on a fort fills up
+  from its grain as it would in a village. A standing army there can also
+  leave grain from its own supply.
 
 ### Wagon fort
 
-- **Where.** An army holding open ground (not a fort, supply point or
+- **Where.** An army holding open ground (not a fort or
   settlement) with wagons can draw them into a ring. It is ready after **30
   game minutes**.
 - **Defense:**

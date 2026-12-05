@@ -321,7 +321,7 @@ func camp_at(cell: Vector2i) -> Dictionary:
 	return {}
 
 
-## A fort or supply point by id ({} once it is gone).
+## A fort by id ({} once it is gone).
 func fort_at_id(id: int) -> Dictionary:
 	for fort in forts:
 		if int(fort.id) == id:
@@ -329,15 +329,10 @@ func fort_at_id(id: int) -> Dictionary:
 	return {}
 
 
-## The fort on a hex, or (with none there) its supply point.
+## The fort on a hex ({} with none there).
 func fort_at(cell: Vector2i) -> Dictionary:
-	var fort := fort_at_kind(cell, "fort")
-	return fort if not fort.is_empty() else fort_at_kind(cell, "supply")
-
-
-func fort_at_kind(cell: Vector2i, kind: String) -> Dictionary:
 	for fort in forts:
-		if Vector2i(int(fort.q), int(fort.r)) == cell and fort.get("kind", "fort") == kind:
+		if Vector2i(int(fort.q), int(fort.r)) == cell:
 			return fort
 	return {}
 

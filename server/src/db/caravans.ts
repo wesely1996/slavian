@@ -10,9 +10,9 @@ export interface Caravan {
   id: number;
   worldId: number;
   villageId: number;
-  // null: the Holy City vault, unless it goes to a fort or supply point.
+  // null: the Holy City vault, unless it goes to a fort.
   destinationVillageId: number | null;
-  // A fort or supply point whose store it fills (a supply route).
+  // A fort whose store it fills (a supply route).
   destinationFortId: number | null;
   // A shipyard it brings resources to (a daily event's boat).
   destinationShipyardId: number | null;
@@ -29,8 +29,8 @@ export interface Caravan {
   escort: Record<string, number>;
   // Set when a camp ambushed it.
   ambush: CaravanAmbush | null;
-  // What it brings back from one of its owner's settlements, forts or
-  // supply points (taken there on arrival, as far as there are).
+  // What it brings back from one of its owner's settlements or
+  // forts (taken there on arrival, as far as there are).
   retrieve: Resources | null;
 }
 
@@ -191,7 +191,7 @@ export async function recordAmbush(
   ]);
 }
 
-// Grain on its way into a fort or supply point.
+// Grain on its way into a fort.
 export async function grainOnTheWay(client: DbClient, fortId: number): Promise<number> {
   const { rows } = await client.query<{ n: number | null }>(
     `SELECT sum((cargo->>'grain')::double precision) AS n FROM caravans WHERE destination_fort_id = $1 AND status = 'outbound'`,

@@ -75,7 +75,7 @@ async function spreadFire(client: DbClient, data: GameData, world: World, work: 
 }
 
 // The fire reaches a hex: whatever stands there burns (outposts to ruins,
-// forts, supply points and camps gone), and it burns for its hours.
+// forts and camps gone), and it burns for its hours.
 async function catchFire(client: DbClient, data: GameData, world: World, cell: Hex, action: string, generation: number, villageId: number | null, at: Date): Promise<void> {
   const def = data.field.terraform.actions[action];
   if (!def?.fire) return;

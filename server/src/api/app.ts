@@ -19,7 +19,6 @@ import { cancelOrderCommand, placeOrderCommand } from '../commands/orders.js';
 import {
   buildCrossingCommand,
   buildFortCommand,
-  buildSupplyPointCommand,
   stockStoreCommand,
   buildRoadCommand,
   buildEdgeWallCommand,
@@ -202,11 +201,11 @@ const loadSchema = z.object({ wood: amount, stone: amount, grain: amount, iron: 
 const escortSchema = z.record(z.string().max(64), z.number().int().min(0).max(100_000)).optional();
 const caravanBody = z.object({
   destinationVillageId: z.number().int().positive().nullable().default(null),
-  // Or a fort or supply point (grain for its store), or a shipyard (what its boat needs).
+  // Or a fort (grain for its store), or a shipyard (what its boat needs).
   destinationFortId: z.number().int().positive().optional(),
   destinationShipyardId: z.number().int().positive().optional(),
   load: loadSchema,
-  // What it brings back from there: only from your own settlement, fort or supply point.
+  // What it brings back from there: only from your own settlement or fort.
   retrieve: loadSchema.optional(),
   escort: escortSchema,
 });
@@ -291,7 +290,7 @@ const orderBody = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('train'), unit: z.string().min(1).max(64), batch: z.number().int(), target: z.number().int() }),
   z.object({ kind: z.literal('rebuild') }),
   z.object({ kind: z.literal('surplus'), share: z.number() }),
-  // Keep a fort or supply point topped up to `target` grain from this village.
+  // Keep a fort topped up to `target` grain from this village.
   z.object({ kind: z.literal('supply'), fortId: z.number().int().positive(), target: z.number().int() }),
   // Build when affordable: a building on an empty slot, or a plot's next level.
   z.object({ kind: z.literal('build'), plot: z.string().min(1).max(32), building: z.string().min(1).max(64).optional() }),
@@ -321,7 +320,7 @@ const strikeBody = z.object({
 const armyRaidBody = z.object({ front: z.enum(['north', 'east', 'south', 'west']), depth: z.number().int().min(1).max(10) });
 const armyStrikeBody = z.object({ waveId: z.number().int().positive() });
 const generalMoveBody = z.object({ villageId: z.number().int().positive() });
-// Grain a standing army leaves in a fort or supply point.
+// Grain a standing army leaves in a fort.
 const stockBody = z.object({ grain: z.number().int().positive().max(1_000_000) });
 // A village of the owner's: `join` false stands there as an army (else it joins the garrison).
 const armyMoveBody = z.object({ target: hexBody.optional(), villageId: z.number().int().positive().optional(), join: z.boolean().optional(), crossIce: z.boolean().optional() });
@@ -1136,14 +1135,6 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     return { fort: fortView(fort), serverTime: clock().toISOString() };
   });
 
-  app.post('/v1/villages/:id/supply-points', async (request) => {
-    const account = await authenticate(db, request);
-    const { id } = idParams.parse(request.params);
-    const body = hexBody.parse(request.body);
-    const fort = await buildSupplyPointCommand(db, scheduler, { accountId: account.id, villageId: id, cell: body, now: clock() });
-    return { fort: fortView(fort), serverTime: clock().toISOString() };
-  });
-
   app.post('/v1/villages/:id/crossings', async (request) => {
     const account = await authenticate(db, request);
     const { id } = idParams.parse(request.params);
@@ -1210,7 +1201,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     return { armyFloor: grain === null ? null : Math.floor(grain), serverTime: clock().toISOString() };
   });
 
-  // How low a fort's or supply point's grain may fall for armies (null: 0).
+  // How low a fort's grain may fall for armies (null: 0).
   app.put('/v1/forts/:id/army-floor', async (request) => {
     const account = await authenticate(db, request);
     const { id } = idParams.parse(request.params);
@@ -1228,7 +1219,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     return { fort: fortView(fort), serverTime: clock().toISOString() };
   });
 
-  // Tears a fort or supply point down.
+  // Tears a fort down.
   app.delete('/v1/forts/:id', async (request) => {
     const account = await authenticate(db, request);
     const { id } = idParams.parse(request.params);

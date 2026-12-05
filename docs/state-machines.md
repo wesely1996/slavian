@@ -25,7 +25,7 @@ Contents: [World](#world) · [Wave (horde)](#wave-horde) ·
 [Caravan](#caravan) · [Expedition (settlers)](#expedition-settlers) ·
 [Scout mission](#scout-mission) · [Ruin search](#ruin-search) ·
 [Road](#road) · [River crossing](#river-crossing) ·
-[Fort and supply point](#fort-and-supply-point) · [Camp](#camp) ·
+[Fort](#fort) · [Camp](#camp) ·
 [Ancient site](#ancient-site) ·
 [Shipyard and mountain city](#shipyard-and-mountain-city) ·
 [Research](#research) · [Kalinov Bridge](#kalinov-bridge) ·
@@ -170,7 +170,7 @@ stateDiagram-v2
 - **Shelter.** An army whose home is razed turns for its owner's nearest
   standing village, then the owner's refugee camp, then an ally's village (as
   `support`).
-- **Quarters.** A `stationed` army in a settlement, fort or supply point is
+- **Quarters.** A `stationed` army in a settlement or fort is
   quartered (`quarteredAt`). That is a flag, not a state.
 - **Army groups.** An army group (`army_groups`, no status of its own) names
   the army it fields (`army_id`); troops marching to join it carry its id
@@ -349,18 +349,19 @@ stateDiagram-v2
   building --> standing: crossing_built
 ```
 
-## Fort and supply point
+## Fort
 
 ```mermaid
 stateDiagram-v2
   [*] --> building: build
-  building --> standing: fort_complete
-  standing --> [*]: fire, a horde burns a supply point, fort_check (no grain and no army 12 h, becomes a bandit camp), torn down
+  building --> standing: fort_complete (a Camp)
+  standing --> [*]: fire, fort_check (no grain and no army 12 h, becomes a bandit camp), torn down
   building --> [*]: fire, torn down
 ```
 
 A standing fort also raises its buildings one at a time (`work`, done at
-`fort_work_done`); that is not a status.
+`fort_work_done`); its Keep's level is its tier (Camp, Fort, Fortress,
+Castle). Neither is a status. Supply points are no more.
 
 ## Camp
 

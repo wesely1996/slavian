@@ -119,8 +119,6 @@ Once built, it stands for good:
   Each mountain city adds its own +10%.
 - **Trade.** A caravan that brings it grain brings back **1 stone for each
   grain**.
-- **Supply.** It is a **neutral supply point**: any player's caravans fill its
-  grain store, and any army standing there draws on it.
 - **Safe.** Hordes never come into the mountains, so none burns it, and no
   bandits take it.
 

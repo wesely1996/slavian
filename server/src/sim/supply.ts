@@ -14,7 +14,7 @@ export interface Supplied {
   readonly supplyAt: Date;
   // When the food ran out, once that is settled (null: fed, or not yet known).
   readonly hungrySince: Date | null;
-  // Quartered in a settlement, fort or supply point (sim/quarters.ts): the
+  // Quartered in a settlement or fort (sim/quarters.ts): the
   // place feeds it, and its own grain keeps.
   readonly quarteredAt?: Date | null;
 }
