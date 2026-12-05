@@ -353,7 +353,7 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
       champions: championsOf(data, armyLeaders[i]!.hero, armyLeaders[i]!.general, armyLeaders[i]!.owned),
     })),
   ];
-  const chief = await hordeStats(client, data, wave, enemyStats(data, wave.front), null);
+  const chief = await hordeStats(client, data, wave, enemyStats(data, wave.front), null, world.difficulty);
   const hordeBase = chief.stats;
   const result = resolveRound(
     data,

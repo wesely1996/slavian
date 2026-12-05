@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../src/data/index.js';
 import type { World } from '../src/db/worlds.js';
 import { holdForQuiet } from '../src/scheduler/waves.js';
-import { afterQuiet, campFactor, campsPerWave, unitPower, waveFactor } from '../src/sim/difficulty.js';
+import { afterQuiet, campFactor, campsPerWave, drawBlessings, hordeBoons, hordeFloorPower, hordePower, liftHorde, unitPower, waveFactor } from '../src/sim/difficulty.js';
+import { createRng } from '../src/sim/rng.js';
 import { decideRaze } from '../src/sim/horde.js';
 
 const data = loadGameData();
@@ -12,10 +13,10 @@ describe('difficulty', () => {
   const base = { players: 2, villages: 2, armyPower: 0, waveIndex: 3 };
   const normal = data.difficulty.presets.baron.waveScale;
 
-  it('scales waves by preset, between floor and cap', () => {
+  it('scales waves by preset, between floor and cap; the same for every title', () => {
     expect(waveFactor(data, 'baron', base)).toBeCloseTo(normal);
-    expect(waveFactor(data, 'count', base)).toBe(1.5);
-    expect(waveFactor(data, 'duke', base)).toBe(2);
+    expect(waveFactor(data, 'count', base)).toBeCloseTo(normal);
+    expect(waveFactor(data, 'duke', base)).toBeCloseTo(normal);
     // A huge group hits the cap; nothing goes below the floor.
     expect(waveFactor(data, 'baron', { ...base, villages: 40 })).toBe(data.difficulty.presets.baron.maxFactor);
     expect(waveFactor(data, 'baron', { ...base, players: 0 })).toBeGreaterThanOrEqual(data.difficulty.presets.baron.floor);
@@ -26,7 +27,12 @@ describe('difficulty', () => {
     for (let i = 1; i < titles.length; i++) {
       const easier = data.difficulty.presets[titles[i - 1]!];
       const harder = data.difficulty.presets[titles[i]!];
-      expect(harder.waveScale).toBeGreaterThan(easier.waveScale);
+      // The same horde numbers; a stronger enemy instead.
+      expect(harder.waveScale).toBe(easier.waveScale);
+      expect(harder.unitBuff).toBeGreaterThan(easier.unitBuff);
+      expect(harder.blessings).toBeGreaterThanOrEqual(easier.blessings);
+      expect(harder.spawnGap).toBeLessThan(easier.spawnGap);
+      expect(harder.landsScale).toBeGreaterThan(easier.landsScale);
       expect(harder.campRate).toBeGreaterThan(easier.campRate);
       expect(harder.graceWaves).toBeLessThanOrEqual(easier.graceWaves);
     }
@@ -37,6 +43,37 @@ describe('difficulty', () => {
     const expected = 2 * data.difficulty.power.perPlayer * (1 + data.difficulty.power.growthPerWave * 3);
     expect(waveFactor(data, 'baron', { ...base, armyPower: expected })).toBeCloseTo(normal);
     expect(waveFactor(data, 'baron', { ...base, armyPower: expected * 2 })).toBeCloseTo(1.5 * normal);
+  });
+
+  it('never sends a horde weaker than its share of the group, a band than one player', () => {
+    // Four players with 4,000 power: an average of 1,000; a horde at least 2 players' worth.
+    const group = { players: 4, armyPower: 4000 };
+    expect(hordeFloorPower(data, group)).toBeCloseTo(2000);
+    expect(hordeFloorPower(data, group, true)).toBeCloseTo(1000);
+    // Alone: never below one player's own.
+    expect(hordeFloorPower(data, { players: 1, armyPower: 900 })).toBeCloseTo(900);
+    const weak = { grey_wolf: 10 };
+    const front = 'north';
+    const power = hordePower(data, front, weak);
+    expect(power).toBeGreaterThan(0);
+    const lifted = liftHorde(data, front, weak, power * 3.5);
+    expect(lifted.grey_wolf).toBe(35);
+    expect(hordePower(data, front, lifted)).toBeGreaterThanOrEqual(power * 3.5);
+    // Strong enough already: unchanged.
+    expect(liftHorde(data, front, weak, power / 2)).toEqual(weak);
+  });
+
+  it('gives higher titles blessed, harder hordes', () => {
+    expect(drawBlessings(data, 'baron', createRng(1))).toEqual([]);
+    expect(drawBlessings(data, 'count', createRng(1))).toHaveLength(1);
+    const two = drawBlessings(data, 'duke', createRng(7));
+    expect(two).toHaveLength(2);
+    expect(new Set(two).size).toBe(2);
+    expect(hordeBoons(data, 'baron', [])).toEqual({ attack: 0, defense: 0, nerve: 0, loot: 0 });
+    const duke = hordeBoons(data, 'duke', ['perun', 'veles']);
+    expect(duke.attack).toBeCloseTo(0.4 + 0.15);
+    expect(duke.defense).toBeCloseTo(0.4);
+    expect(duke.loot).toBeCloseTo(0.3);
   });
 
   it('counts every unit by its attack, defense and health', () => {

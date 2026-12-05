@@ -44,6 +44,8 @@ export interface Wave {
   errand: WaveErrand | null;
   // Which of Ritual Night's watches it came in (null: not one of them).
   watch: Watch | null;
+  // The dark gods' blessings it carries (difficulty.json hordeBlessings).
+  blessings: string[];
 }
 
 export interface WaveErrand {
@@ -86,6 +88,7 @@ interface WaveRow {
   band_of: number | string | null;
   errand: WaveErrand | null;
   watch: Watch | null;
+  blessings: string[] | null;
 }
 
 function fromRow(row: WaveRow): Wave {
@@ -113,6 +116,7 @@ function fromRow(row: WaveRow): Wave {
     bandOf: row.band_of === null || row.band_of === undefined ? null : Number(row.band_of),
     errand: row.errand ?? null,
     watch: row.watch ?? null,
+    blessings: row.blessings ?? [],
   };
 }
 
@@ -126,9 +130,9 @@ export async function insertWave(
   watch: Watch | null = null,
 ): Promise<Wave> {
   const { rows } = await client.query<WaveRow>(
-    `INSERT INTO waves (world_id, index, front, threat, stance, composition, spawn_at, initial, ritual, band_of, errand, watch)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $6, $8, $9, $10, $11) RETURNING *`,
-    [worldId, wave.index, wave.front, wave.threat, wave.stance, JSON.stringify(wave.composition), wave.spawnAt, ritual, bandOf, errand ? JSON.stringify(errand) : null, watch],
+    `INSERT INTO waves (world_id, index, front, threat, stance, composition, spawn_at, initial, ritual, band_of, errand, watch, blessings)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $6, $8, $9, $10, $11, $12) RETURNING *`,
+    [worldId, wave.index, wave.front, wave.threat, wave.stance, JSON.stringify(wave.composition), wave.spawnAt, ritual, bandOf, errand ? JSON.stringify(errand) : null, watch, wave.blessings ?? []],
   );
   return fromRow(rows[0]!);
 }

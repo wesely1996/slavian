@@ -4,6 +4,7 @@
 // siege of the front's stronghold. Battles won bring loot (as much as it
 // can carry), the North's rare finds, and the front's hatred; a raid beaten,
 // or done, comes home with what it carries.
+import { presetOf } from '../sim/difficulty.js';
 import { deleteEnemyBand, listEnemyBands, saveEnemyBand } from '../db/enemyBands.js';
 import { deleteEdgeWall, edgeWallsAt } from '../db/edgeWalls.js';
 import { listEnemySettlements, sacked, setChampionSlain, setSacked } from '../db/enemySettlements.js';
@@ -466,7 +467,7 @@ export const raidHandlers: HandlerRegistry = {
     // champion, unless slain; war bands there now.
     const settlement = (await listEnemySettlements(client, world.id)).find((s) => hexEquals(s.cell, cell) && !sacked(s, at)) ?? null;
     const garrison = settlement
-      ? garrisonOf(data, settlement, settlementLevel(data, settlement.foundedAt, at, world.speed), world.seed, (await listMembers(client, world.id)).length)
+      ? garrisonOf(data, settlement, settlementLevel(data, settlement.foundedAt, at, world.speed), world.seed, (await listMembers(client, world.id)).length, presetOf(data, world.difficulty).landsScale)
       : {};
     const bands = (await listEnemyBands(client, world.id)).filter((b) => hexEquals(bandHexAt(b, at), cell));
     const enemy = bands.reduce<Record<string, number>>((sum, b) => addUnits(sum, b.units), { ...garrison });

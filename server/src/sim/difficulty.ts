@@ -82,3 +82,59 @@ export function afterQuiet(window: QuietWindow | null, at: Date): Date {
   if (wait <= 0) wait += MINUTES_PER_DAY;
   return new Date((minute + wait) * MS_PER_MINUTE);
 }
+
+// A horde's military power (difficulty.json power.weights, as for the
+// group's units): each of its units' own attack, defense and health.
+export function hordePower(data: GameData, front: string, composition: Readonly<Record<string, number>>): number {
+  const w = data.difficulty.power.weights;
+  let sum = 0;
+  for (const [unit, n] of Object.entries(composition)) {
+    const def = data.enemies.fronts[front as keyof typeof data.enemies.fronts]?.units[unit] ?? Object.values(data.enemies.fronts).find((f) => f?.units[unit])?.units[unit];
+    if (def) sum += n * (def.attack * w.attack + def.defense * w.defense + def.health * w.health);
+  }
+  return sum;
+}
+
+// The least a horde comes as (difficulty.json hordeFloor), in military
+// power: perPlayer x the players (at least 1) of the group's average
+// player's; for a hatred band, `band` of it.
+export function hordeFloorPower(data: GameData, power: Pick<GroupPower, 'players' | 'armyPower'>, band = false): number {
+  const players = Math.max(1, power.players);
+  const average = power.armyPower / players;
+  const rules = data.difficulty.hordeFloor;
+  return average * (band ? rules.band : Math.max(1, rules.perPlayer * players));
+}
+
+// A horde lifted to `needed` military power: every unit of it as many times
+// more as it takes (rounded up). Unchanged when it is that strong already.
+export function liftHorde(data: GameData, front: string, composition: Readonly<Record<string, number>>, needed: number): Record<string, number> {
+  const power = hordePower(data, front, composition);
+  if (power <= 0 || power >= needed) return { ...composition };
+  const factor = needed / power;
+  return Object.fromEntries(Object.entries(composition).map(([unit, n]) => [unit, Math.ceil(n * factor)]));
+}
+
+// The dark gods' blessings a horde carries (difficulty.json hordeBlessings):
+// as many as the title's `blessings`, drawn without repeats by `rng`.
+export function drawBlessings(data: GameData, difficulty: Difficulty, rng: () => number): string[] {
+  const pool = Object.keys(data.difficulty.hordeBlessings).sort();
+  const out: string[] = [];
+  for (let i = presetOf(data, difficulty).blessings; i > 0 && pool.length > 0; i--) out.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]!);
+  return out;
+}
+
+// What a horde's title and blessings add: shares of its units' attack and
+// defense, its nerve and its loot.
+export function hordeBoons(data: GameData, difficulty: Difficulty, blessings: readonly string[]): { attack: number; defense: number; nerve: number; loot: number } {
+  const buff = presetOf(data, difficulty).unitBuff;
+  const out = { attack: buff, defense: buff, nerve: 0, loot: 0 };
+  for (const id of blessings) {
+    const b = data.difficulty.hordeBlessings[id];
+    if (!b) continue;
+    out.attack += b.attack ?? 0;
+    out.defense += b.defense ?? 0;
+    out.nerve += b.nerve ?? 0;
+    out.loot += b.loot ?? 0;
+  }
+  return out;
+}

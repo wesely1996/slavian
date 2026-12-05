@@ -172,6 +172,8 @@ export function waveView(wave: Wave, forecast: March | null = null) {
     leaderId: wave.leaderId,
     // Added to its attack and defense: its front's hatred, taken as it set out.
     hatred: wave.hatred,
+    // The dark gods' blessings it carries (difficulty.json hordeBlessings), foretold.
+    blessings: wave.blessings,
     // The horde it broke away from, for a band a hating horde sent out.
     bandOf: wave.bandOf,
     // A horde on an errand of its own (a bridge quest's host, or a band sent

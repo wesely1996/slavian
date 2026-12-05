@@ -1086,6 +1086,13 @@ const presetSchema = z.object({
   floor: z.number().positive(),
   maxFactor: z.number().positive(),
   powerWeight: z.number().nonnegative(),
+  // What a higher title adds instead of bigger hordes: horde units' attack
+  // and defense, horde blessings each horde carries, the gap between
+  // volleys (x), the enemy lands' troops (x).
+  unitBuff: z.number().nonnegative(),
+  blessings: z.number().int().nonnegative(),
+  spawnGap: z.number().positive().max(1),
+  landsScale: z.number().positive(),
   campRate: z.number().nonnegative(),
   fearWeight: z.number().nonnegative(),
   razeThreshold: z.number(),
@@ -1096,6 +1103,22 @@ const difficultyFileSchema = z.object({
   version: z.number().int(),
   default: z.enum(DIFFICULTIES),
   presets: z.record(z.enum(DIFFICULTIES), presetSchema),
+  // The least a horde comes as (in players' average military power): a
+  // horde perPlayer x the players (at least 1), a hatred band `band`.
+  hordeFloor: z.object({ perPlayer: z.number().nonnegative(), band: z.number().nonnegative() }),
+  // What a blessed horde gets (higher titles): shares added to its units'
+  // attack and defense, its nerve, its loot.
+  hordeBlessings: z.record(
+    z.string(),
+    z.object({
+      name: z.string(),
+      description: z.string(),
+      attack: z.number().optional(),
+      defense: z.number().optional(),
+      nerve: z.number().optional(),
+      loot: z.number().optional(),
+    }),
+  ),
   power: z.object({
     perPlayer: z.number().positive(),
     growthPerWave: z.number().nonnegative(),

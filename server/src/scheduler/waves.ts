@@ -17,13 +17,13 @@ import { notifyWorld } from '../db/notify.js';
 import type { DbClient } from '../db/pool.js';
 import { listVillages, loadVillage } from '../db/villages.js';
 import { endWave, insertWave, isWrath, lastWave, loadWave, markDispersed, markMarching, markStruck, setWaveHatred, setWaveStrength, type Wave } from '../db/waves.js';
-import { addFrontHatred, drainFrontHatred, getWorld, listMembers, loadHexes, quietWindow, type World } from '../db/worlds.js';
+import { addFrontHatred, drainFrontHatred, getWorld, hordeFloor, listMembers, loadHexes, quietWindow, raiseHordeFloor, type World } from '../db/worlds.js';
 import { hatredCrossings, planMarch, planWave, routeFrom, rngFor, spawnTime, splitBand, threatOf, waveHexAt, waveLevel, type March, type PathStep, type PlannedWave, type Target, type WaveContext } from '../sim/waves.js';
 import { decayFear, loadFear } from '../db/fear.js';
 import { findBridge } from '../db/bridges.js';
 import { stagesStanding } from '../sim/bridge.js';
 import { fighters } from '../sim/armies.js';
-import { afterQuiet, presetOf, unitPower, waveFactor, type GroupPower } from '../sim/difficulty.js';
+import { afterQuiet, drawBlessings, hordeFloorPower, hordePower, liftHorde, presetOf, unitPower, waveFactor, type GroupPower } from '../sim/difficulty.js';
 import { unitsFed } from '../sim/village.js';
 import { fieldArmies } from '../db/armies.js';
 import { hex } from '../sim/hex.js';
@@ -80,10 +80,21 @@ async function announceWave(
 ): Promise<Wave> {
   const bridgeStages = stagesStanding(await findBridge(client, world.id));
   const alongside = previousSpawnAt ? await wavesSettingOut(client, world.id, previousSpawnAt) : [];
-  const timed: WaveContext = { ...ctx, bridgeStages, alongside };
+  // Higher titles' hordes come sooner (difficulty.json spawnGap).
+  const timed: WaveContext = { ...ctx, bridgeStages, alongside, spawnGap: presetOf(data, world.difficulty).spawnGap };
   const level = waveLevel(data, ctx, spawnTime(data, timed, index, previousSpawnAt));
-  const sizeFactor = waveFactor(data, world.difficulty, await groupPower(client, data, world, level));
-  const wave = await insertWave(client, world.id, planWave(data, { ...timed, sizeFactor }, index, previousSpawnAt));
+  const power = await groupPower(client, data, world, level);
+  const sizeFactor = waveFactor(data, world.difficulty, power);
+  const planned = planWave(data, { ...timed, sizeFactor }, index, previousSpawnAt);
+  // Never weaker than the floor (difficulty.json hordeFloor): its share of
+  // the group's military power, or the strongest horde lifted to it so far.
+  const needed = Math.max(hordeFloorPower(data, power), await hordeFloor(client, world.id));
+  const composition = liftHorde(data, planned.front, planned.composition, needed);
+  const lifted = hordePower(data, planned.front, composition) > hordePower(data, planned.front, planned.composition);
+  if (lifted) await raiseHordeFloor(client, world.id, hordePower(data, planned.front, composition));
+  // A higher title's dark blessings.
+  const blessings = drawBlessings(data, world.difficulty, rngFor(world.seed, index, 0xb1e5));
+  const wave = await insertWave(client, world.id, { ...planned, composition, threat: threatOf(data, composition), blessings });
   const payload: WavePayload = { waveId: wave.id };
   await scheduleEvent(client, world.id, wave.spawnAt, 'wave_spawn', payload);
   return wave;
@@ -190,10 +201,12 @@ export async function angerFront(client: DbClient, data: GameData, world: World,
   const waveId = rows[0]?.id;
   for (let i = waveId === undefined ? 0 : hatredCrossings(before, before + amount); i > 0; i--) {
     const wave = await loadWave(client, waveId!);
-    const { band, rest } = splitBand(wave.composition, data.horde.hatred.bandShare);
-    if (Object.keys(band).length === 0) break;
-    await setWaveStrength(client, wave.id, rest);
-    const planned: PlannedWave = { index: wave.index, front: wave.front, spawnAt: at, composition: band, threat: threatOf(data, band), stance: wave.stance };
+    const split = splitBand(wave.composition, data.horde.hatred.bandShare);
+    if (Object.keys(split.band).length === 0) break;
+    await setWaveStrength(client, wave.id, split.rest);
+    // A band comes at least as strong as one player's average (difficulty.json hordeFloor band).
+    const band = liftHorde(data, wave.front, split.band, hordeFloorPower(data, await groupPower(client, data, world, wave.index), true));
+    const planned: PlannedWave = { index: wave.index, front: wave.front, spawnAt: at, composition: band, threat: threatOf(data, band), stance: wave.stance, blessings: wave.blessings };
     const created = await insertWave(client, world.id, planned, false, wave.id);
     const payload: WavePayload = { waveId: created.id };
     await scheduleEvent(client, world.id, at, 'wave_spawn', payload);

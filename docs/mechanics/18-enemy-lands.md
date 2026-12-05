@@ -145,7 +145,10 @@ send out war bands.
 
 - **Garrisons.** A settlement's garrison is its front's troops:
   10 × (1 + 0.3 × (level − 1)) men, times its kind's factor (seat ×2.5,
-  town ×1.6, border fort ×1.4, war camp ×1, monster lair ×1.3).
+  town ×1.6, border fort ×1.4, war camp ×1, monster lair ×1.3), times the
+  difficulty title's enemy lands' troops (×1 for a Baron up to ×2 for a
+  Duke, [page 1](01-world-and-run.md#difficulty-the-five-titles)). Sallies
+  and patrols are shares of it, so they grow alike.
 - **Scouts.** A settlement keeps 1 scout, +1 every 3 levels. A sally has 1,
   a patrol 3.
 
