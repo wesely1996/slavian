@@ -41,7 +41,7 @@ import { runLost } from './ritual.js';
 import { damageSanctity, getWorld, listMembers, type World } from '../db/worlds.js';
 import { RuleError } from '../errors.js';
 import { addUnits } from '../sim/armies.js';
-import { battleOutcome, battleRng, broken, enemyStats, playerStats, resolveRound, roundMs, subtractUnits, total, withAfflictions } from '../sim/battle.js';
+import { battleOutcome, battleRng, broken, enemyLastStand, enemyStats, playerStats, resolveRound, roundMs, subtractUnits, total, withAfflictions } from '../sim/battle.js';
 import { cameOverRiver, setupAt, setupFactors, stepInto, wagonFortBonus, type Setup } from '../sim/field.js';
 import { sanctityDamage } from '../sim/horde.js';
 import { combine, heroBonuses } from '../sim/heroes.js';
@@ -378,8 +378,8 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
     // opening volley, and a river crossing is fought on the bridge.
     linesFor(
       {
-        attacker: commandOf(data, 'encircle', [], false, chief.level),
-        defender: commandOf(data, engaged[0]?.maneuver ?? 'encircle', [{ hero, general }, ...armyLeaders], await roadAt(client, world.id, { q: battle.q, r: battle.r })),
+        attacker: commandOf(data, [], false, chief.level),
+        defender: commandOf(data, [{ hero, general }, ...armyLeaders], await roadAt(client, world.id, { q: battle.q, r: battle.r })),
         fort: battle.setup.fort ? 'defender' : null,
         bridge: !!battle.setup.river,
         noOpening: !!battle.setup.ambush,
@@ -423,15 +423,16 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
     defenderInitial: battle.defenderInitial,
     defenderNow: defendersNow,
     attackerNerve: personality(data, wave).nerve * (1 + chief.nerve),
+    attackerLastStand: enemyLastStand(data, wave.front, wave.hatred),
     defenderGroups: [
       ...(guard ? [{ stance: guardStance, initial: battle.setup.home?.initial ?? battle.defenderInitial, now: guardFighting }] : []),
-      ...armies.map((a) => ({ stance: a.stance, initial: combatants(data, a.engagedUnits ?? a.units, ringed(a)), now: combatants(data, a.units, ringed(a)) })),
+      ...armies.map((a) => ({ stance: a.stance, lastStand: a.lastStand, initial: combatants(data, a.engagedUnits ?? a.units, ringed(a)), now: combatants(data, a.units, ringed(a)) })),
     ],
   });
   // While the fight goes on, an army that broke falls back home beaten,
   // and a guard that broke fights no more.
   const breaks = (a: Army) =>
-    outcome === 'ongoing' && total(combatants(data, a.units, ringed(a))) > 0 && broken(data, a.stance, combatants(data, a.engagedUnits ?? a.units, ringed(a)), combatants(data, a.units, ringed(a)));
+    outcome === 'ongoing' && total(combatants(data, a.units, ringed(a))) > 0 && broken(data, a.stance, combatants(data, a.engagedUnits ?? a.units, ringed(a)), combatants(data, a.units, ringed(a)), 1, a.lastStand);
   // Scouts left without fighters ride home.
   const spent = (a: Army) => total(a.units) > 0 && total(combatants(data, a.units, ringed(a))) === 0;
   const homeInitial = battle.setup.home?.initial ?? battle.defenderInitial;

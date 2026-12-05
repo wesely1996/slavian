@@ -101,6 +101,8 @@ export function raidBattle(
     army: Units;
     armyStats: (unit: string) => UnitStats;
     armyStance: Stance;
+    // The army fights to the last man.
+    armyLastStand?: boolean;
     stage: RaidStage;
     front: Front;
     seed: number;
@@ -175,6 +177,7 @@ export function raidBattle(
       defenderStance: enemyStance,
       defenderInitial: input.stage.enemy,
       defenderNow: enemyNow,
+      attackerLastStand: input.armyLastStand ?? false,
     });
     if (outcome !== 'ongoing') return { won: outcome === 'raided', rounds, armyNow, enemyNow, fallen };
   }

@@ -14,12 +14,8 @@ export const LINE_FAMILIES = ['infantry', 'cavalry', 'archers'] as const;
 export type LineFamily = (typeof LINE_FAMILIES)[number];
 export type Counts = Readonly<Record<LineFamily, number>>;
 
-const ORDER: readonly Maneuver[] = ['none', 'flank', 'pincer', 'encircle'];
-
 // Who commands a side, as far as maneuvers go.
 export interface Command {
-  // How far it maneuvers at most (an army's or a garrison's choice).
-  readonly cap: Maneuver;
   // The best general's level among it (0: none).
   readonly general: number;
   // The leading hero's skill ranks.
@@ -33,7 +29,7 @@ export interface Command {
   readonly power?: Readonly<Partial<Record<Move | 'breakthrough', number>>>;
 }
 
-export const NO_COMMAND: Command = { cap: 'encircle', general: 0, skills: {}, leader: 0, road: false };
+export const NO_COMMAND: Command = { general: 0, skills: {}, leader: 0, road: false };
 
 const power = (command: Command, kind: Move | 'breakthrough') => command.power?.[kind] ?? 0;
 
@@ -119,11 +115,12 @@ function can(data: GameData, input: LinesInput, by: SideId, kind: Move, big: Cou
   return sum(big) >= rules.encircle.ratio * factor * sum(small);
 }
 
-// The best maneuver `by` may make, up to its cap.
+// The best maneuver `by` may make: nobody chooses it beforehand, the side
+// takes the strongest the battle allows it (its numbers, the ground, its
+// commanders).
 function best(data: GameData, input: LinesInput, by: SideId, big: Counts, small: Counts): Move | null {
-  const cap = ORDER.indexOf(input[by].cap);
   for (const kind of ['encircle', 'pincer', 'flank'] as const) {
-    if (ORDER.indexOf(kind) <= cap && can(data, input, by, kind, big, small)) return kind;
+    if (can(data, input, by, kind, big, small)) return kind;
   }
   return null;
 }
@@ -259,12 +256,11 @@ export function linesFor(setup: LineSetup, round: number, state: LineState | und
   };
 }
 
-// A side's command: its cap, its best general, its leading hero's skills
+// A side's command: its best general, its leading hero's skills
 // (the best rank of each among its heroes), a horde's leader.
 // Its commanders' traits add up (heroes.json roster traits, generals.traits).
 export function commandOf(
   data: GameData,
-  cap: Maneuver,
   leaders: readonly {
     readonly hero?: { readonly skills: Readonly<Record<string, number>>; readonly kind?: string | null } | null;
     readonly general?: { readonly level: number; readonly id: number } | null;
@@ -291,7 +287,7 @@ export function commandOf(
   }
   const limit = data.battle.lines.traitCap;
   const power = Object.fromEntries(Object.entries(shares).map(([k, v]) => [k, Math.max(-limit, Math.min(limit, v))]));
-  return { cap, general, skills, leader, road, ...(Object.keys(power).length > 0 ? { power } : {}) };
+  return { general, skills, leader, road, ...(Object.keys(power).length > 0 ? { power } : {}) };
 }
 
 const MANEUVER_KEY = /^maneuver\.(flank|pincer|encircle|breakthrough)$/;

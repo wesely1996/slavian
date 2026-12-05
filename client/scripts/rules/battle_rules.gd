@@ -127,29 +127,15 @@ static func _kills(data: Dictionary, from: Dictionary, to: Dictionary, rng: RngR
 	var burn_hit := 0.0
 	var from_weak := float(plight.fromWeak)
 	var targets: Array = []
-	var target_total := 0
 	for i in groups.size():
 		for unit in groups[i].units:
 			if int(groups[i].units[unit]) > 0:
 				targets.append([i, unit, int(groups[i].units[unit]), null])
-				target_total += int(groups[i].units[unit])
 	# Champions stand among their men: each is one more to strike at.
 	for i in groups.size():
 		for c in groups[i].get("champions", []):
 			targets.append([i, c.id, 1, c])
-			target_total += 1
-	# The opening volley falls on the front line, the infantry, while it stands.
-	if plight.get("opening", false):
-		var front: Array = []
-		var front_total := 0
-		for t in targets:
-			if t[3] == null and (groups[t[0]].stats if groups[t[0]].has("stats") else to.stats).call(t[1]).family == "infantry":
-				front.append(t)
-				front_total += int(t[2])
-		if not front.is_empty():
-			targets = front
-			target_total = front_total
-	if target_total == 0:
+	if targets.is_empty():
 		return {"losses": result, "fallen": fallen, "burnHit": burn_hit, "poisons": false}
 	# battle.ts: wagons in a ring stand as a wall before their side's archers:
 	# the blows aimed at the archers fall on the wagons, each kind by its share.
@@ -178,6 +164,21 @@ static func _kills(data: Dictionary, from: Dictionary, to: Dictionary, rng: RngR
 			weights[k] = 0.0
 		for k in wagons:
 			weights[k] = float(targets[k][2]) + (float(shield) * float(targets[k][2])) / float(wall)
+	# The opening volley falls on the front line, the infantry, while it
+	# stands; a side that charges (battle.json stances charge) falls on all.
+	var opening: bool = plight.get("opening", false)
+	var front: Array = []
+	var front_total := 0.0
+	var weight_total := 0.0
+	for k in targets.size():
+		var t: Array = targets[k]
+		var on_front: bool = t[3] == null and (groups[t[0]].stats if groups[t[0]].has("stats") else to.stats).call(t[1]).family == "infantry"
+		front.append(on_front)
+		if on_front:
+			front_total += float(weights[k])
+		weight_total += float(weights[k])
+	if not front.has(true):
+		front_total = 0.0
 	# Attack is a range: each unit type strikes this round with its own roll.
 	var rolled: Array = []
 	for striker in strikers:
@@ -197,6 +198,10 @@ static func _kills(data: Dictionary, from: Dictionary, to: Dictionary, rng: RngR
 		var champion: Variant = t[3]
 		var stats: Dictionary = {"attack": champion.attack, "defense": champion.defense, "health": champion.health, "family": "infantry"} if champion != null \
 			else (group.stats if group.has("stats") else to.stats).call(target)
+		# In the opening only archers shoot, at the front line, unless their
+		# side charges: then everyone strikes at everyone.
+		var share := float(weights[k]) / weight_total
+		var volley_share := (float(weights[k]) / front_total if front[k] else 0.0) if front_total > 0.0 else share
 		var damage := 0.0
 		var burning := 0.0
 		for s in strikers.size():
@@ -204,31 +209,32 @@ static func _kills(data: Dictionary, from: Dictionary, to: Dictionary, rng: RngR
 			var from_stance: Dictionary = battle.stances[striker.stance]
 			var matchup := float(battle.matchups.get(striker.stance, {}).get(group.stance, 1.0))
 			var striker_stats: Callable = striker.stats if striker.has("stats") else from.stats
+			var charging: bool = not opening or from_stance.get("charge", false) == true
+			var reach := share if charging else volley_share
 			for unit in striker.units:
 				var count := int(striker.units[unit])
 				if count <= 0:
 					continue
 				var attacker: Dictionary = striker_stats.call(unit)
-				if plight.get("opening", false) and attacker.family != "archers":
+				if not charging and attacker.family != "archers":
 					continue
 				var counter := float(attacker.get("counters", battle.counters.get(attacker.family, {})).get(stats.family, 1.0))
 				var on_ground := float(GroundRules.factors(data, plight.get("ground"), attacker.family, attacker.get("terrain")).attack)
 				var from_line: Variant = plight.get("from")
 				var in_line := float(from_line.dealt.get(attacker.family, 1.0)) if from_line is Dictionary else 1.0
-				var blow: float = count * float(attacker.attack) * on_ground * in_line * float(rolled[s][unit]) * float(from_stance.attack) * matchup * counter * from_weak
+				var blow: float = count * float(attacker.attack) * on_ground * in_line * float(rolled[s][unit]) * float(from_stance.attack) * matchup * counter * from_weak * reach
 				damage += blow
 				if "burn" in attacker.get("inflicts", []):
 					burning += blow
 			# Its champions strike too, at no family's weakness.
-			for c in [] if plight.get("opening", false) else striker.get("champions", []):
-				damage += float(c.attack) * float(from_stance.attack) * matchup * from_weak
+			for c in striker.get("champions", []) if charging else []:
+				damage += float(c.attack) * float(from_stance.attack) * matchup * from_weak * share
 		# What still burns from earlier rounds, spread like any blow.
-		damage += float(plight.burning)
+		damage += float(plight.burning) * share
 		# Of what is aimed at the side, its line lets this much land.
 		if plight.get("to") is Dictionary:
 			damage *= float(plight.to.taken)
-		var share := float(weights[k]) / target_total
-		burn_hit += burning * share
+		burn_hit += burning
 		# Defense is a range too: this target's roll for the round.
 		var guard := 1.0 + float(battle.statSpread) * (rng.next() * 2.0 - 1.0)
 		# Defense is armor, as in an RPG: k / (k + armor) of the damage lands.
@@ -237,7 +243,7 @@ static func _kills(data: Dictionary, from: Dictionary, to: Dictionary, rng: RngR
 		var held := (1.0 if champion != null else float(GroundRules.factors(data, plight.get("ground"), stats.family, stats.get("terrain")).defense)) * float(plight.get("season", 1.0))
 		var lands := float(battle.armorConstant) / (float(battle.armorConstant) + maxf(0.0, float(stats.defense) * held * float(plight.toWeak)) * guard)
 		var toughness := maxf(1.0, float(stats.health)) * float(battle.stances[group.stance].defense) * (float(battle.homeBonus) if to.home else 1.0)
-		var expected := (damage * share * float(battle.casualtyScale) * lands) / toughness
+		var expected := (damage * float(battle.casualtyScale) * lands) / toughness
 		# Round randomly so small fights still take losses on average.
 		var whole := floori(expected) + (1 if rng.next() < expected - floorf(expected) else 0)
 		var dead := mini(target_count, whole)
@@ -315,13 +321,20 @@ static func resolve_round(data: Dictionary, attacker: Dictionary, defender: Dict
 	return result
 
 
-static func broken(data: Dictionary, stance: String, initial: Dictionary, now: Dictionary, nerve := 1.0) -> bool:
-	var base: Variant = data.battle.stances[stance].retreatAt
-	if base == null:
+## battle.ts broken: a side that fights to the last man never breaks.
+static func broken(data: Dictionary, stance: String, initial: Dictionary, now: Dictionary, nerve := 1.0, last_stand := false) -> bool:
+	if last_stand:
 		return false
-	var retreat_at := minf(MAX_RETREAT_AT, float(base) * nerve)
+	var retreat_at := minf(MAX_RETREAT_AT, float(data.battle.stances[stance].retreatAt) * nerve)
 	var start := total(initial)
 	return start > 0 and float(start - total(now)) / start >= retreat_at
+
+
+## battle.ts enemyLastStand: whether a horde of `front` fights to the last
+## man (its faction always does, or it carries more hatred than horde.json
+## hatred.lastStandAbove).
+static func enemy_last_stand(data: Dictionary, front: String, hatred := 0.0) -> bool:
+	return data.enemies.fronts.get(front, {}).get("personality", {}).get("lastStand", false) == true or hatred > float(data.horde.hatred.lastStandAbove)
 
 
 ## "ongoing", "defended" or "raided", checked after each round. The
@@ -331,17 +344,17 @@ static func battle_outcome(data: Dictionary, input: Dictionary) -> String:
 		return "defended"
 	if total(input.defenderNow) == 0:
 		return "raided"
-	if broken(data, input.attackerStance, input.attackerInitial, input.attackerNow, float(input.get("attackerNerve", 1.0))):
+	if broken(data, input.attackerStance, input.attackerInitial, input.attackerNow, float(input.get("attackerNerve", 1.0)), input.get("attackerLastStand", false)):
 		return "defended"
 	if input.has("defenderGroups"):
 		# Defenders in groups, each breaking on its own: they lose once none
 		# still stands.
 		var standing := false
 		for g in input.defenderGroups:
-			if total(g.now) > 0 and not broken(data, g.stance, g.initial, g.now):
+			if total(g.now) > 0 and not broken(data, g.stance, g.initial, g.now, 1.0, g.get("lastStand", false)):
 				standing = true
 		if not standing:
 			return "raided"
-	elif broken(data, input.defenderStance, input.defenderInitial, input.defenderNow):
+	elif broken(data, input.defenderStance, input.defenderInitial, input.defenderNow, 1.0, input.get("defenderLastStand", false)):
 		return "raided"
 	return "defended" if int(input.round) >= int(data.battle.maxRounds) else "ongoing"

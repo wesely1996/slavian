@@ -130,12 +130,13 @@ async function bandBattle(client: DbClient, data: GameData, world: World, band: 
     statsWithoutHero: withIntel(data, army.units, playerStats(data, succession, false)),
     champions: championsOf(data, hero, general, owned),
     armyStance: army.stance,
+    armyLastStand: army.lastStand,
     stage,
     front: band.front as Front,
     seed: world.seed,
     season: seasonDefense(data, seasonAt(data, world, at).season),
     id: army.id * 8 + 5 + band.id * 64,
-    lines: { attacker: commandOf(data, army.maneuver, [{ hero, general }]), defender: commandOf(data, 'encircle', []) },
+    lines: { attacker: commandOf(data, [{ hero, general }]), defender: commandOf(data, []) },
   });
   const battle = await insertBattle(client, {
     worldId: world.id,

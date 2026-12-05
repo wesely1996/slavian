@@ -7,7 +7,7 @@ import { insertRuinSearch, lastRuinSearches, planRuinSearch, type RuinSearch } f
 import { planRuin } from '../scheduler/scouting.js';
 import { ruinSearchMs } from '../sim/sites.js';
 import type { RuinSearchPayload } from '../scheduler/scouting.js';
-import type { GameData, Maneuver, Stance, TerrainId } from '../data/index.js';
+import type { GameData, Stance, TerrainId } from '../data/index.js';
 import { loadLand } from '../db/rivers.js';
 import { damagedRoads, standingRoads } from '../db/roads.js';
 import { roadConnected, roadLink } from '../sim/land.js';
@@ -327,16 +327,17 @@ export async function setStanceCommand(
   return { village };
 }
 
-// How far the garrison maneuvers at most in battle (battle.json lines).
-export async function setManeuverCommand(
+// Whether the garrison fights to the last man (never breaks); takes effect
+// from the next round.
+export async function setLastStandCommand(
   db: Db,
   deps: SchedulerDeps,
-  input: VillageCommandInput & { maneuver: Maneuver },
+  input: VillageCommandInput & { lastStand: boolean },
 ): Promise<{ village: Village }> {
-  const { village } = await ownVillageCommand(db, deps, { ...input, action: 'changed how far the garrison maneuvers' }, async ({ village }) => ({
-    state: { ...village.state, maneuver: input.maneuver },
-    result: null,
-  }));
+  const { village } = await ownVillageCommand(db, deps, { ...input, action: 'told the garrison how far to fight' }, async ({ village }) => {
+    const { lastStand: _old, ...rest } = village.state;
+    return { state: input.lastStand ? { ...rest, lastStand: true } : rest, result: null };
+  });
   return { village };
 }
 

@@ -26,6 +26,7 @@ import {
   battleOutcome,
   battleRng,
   broken,
+  enemyLastStand,
   enemyStats,
   playerStats,
   raidLoot,
@@ -244,8 +245,8 @@ export const battleHandlers: HandlerRegistry = {
       // In lines; nobody maneuvers while the walls stand.
       linesFor(
         {
-          attacker: commandOf(data, 'encircle', [], false, led.level),
-          defender: commandOf(data, state.maneuver ?? 'encircle', [{ hero, general }, ...armyLeaders], await roadAt(client, world.id, { q: village.q, r: village.r })),
+          attacker: commandOf(data, [], false, led.level),
+          defender: commandOf(data, [{ hero, general }, ...armyLeaders], await roadAt(client, world.id, { q: village.q, r: village.r })),
           still: standing,
         },
         round,
@@ -312,9 +313,10 @@ export const battleHandlers: HandlerRegistry = {
       defenderInitial: battle.defenderInitial,
       defenderNow: defendersNow,
       attackerNerve: personality(data, wave).nerve * (1 + led.nerve),
+      attackerLastStand: enemyLastStand(data, wave.front, wave.hatred),
       defenderGroups: [
-        { stance: state.stance, initial: battle.setup.home?.initial ?? battle.defenderInitial, now: garrisonNow },
-        ...armies.filter((a) => !leaving(a)).map((a) => ({ stance: a.stance, initial: combatants(data, a.engagedUnits ?? a.units), now: combatants(data, a.units) })),
+        { stance: state.stance, lastStand: state.lastStand ?? false, initial: battle.setup.home?.initial ?? battle.defenderInitial, now: garrisonNow },
+        ...armies.filter((a) => !leaving(a)).map((a) => ({ stance: a.stance, lastStand: a.lastStand, initial: combatants(data, a.engagedUnits ?? a.units), now: combatants(data, a.units) })),
       ],
     });
     // Arrows alone don't take walls: while the horde still builds its
@@ -323,10 +325,10 @@ export const battleHandlers: HandlerRegistry = {
     // While the fight goes on, an army that broke falls back home beaten,
     // and a garrison that broke fights no more.
     const breaks = (a: Army) =>
-      outcome === 'ongoing' && !leaving(a) && total(combatants(data, a.units)) > 0 && broken(data, a.stance, combatants(data, a.engagedUnits ?? a.units), combatants(data, a.units));
+      outcome === 'ongoing' && !leaving(a) && total(combatants(data, a.units)) > 0 && broken(data, a.stance, combatants(data, a.engagedUnits ?? a.units), combatants(data, a.units), 1, a.lastStand);
     // Scouts left without fighters ride home.
     const spent = (a: Army) => total(a.units) > 0 && total(combatants(data, a.units)) === 0;
-    const homeBroke = outcome === 'ongoing' && !homeBroken && total(garrisonNow) > 0 && broken(data, state.stance, battle.setup.home?.initial ?? battle.defenderInitial, garrisonNow);
+    const homeBroke = outcome === 'ongoing' && !homeBroken && total(garrisonNow) > 0 && broken(data, state.stance, battle.setup.home?.initial ?? battle.defenderInitial, garrisonNow, 1, state.lastStand ?? false);
     if (homeBroke) setup = { ...setup, home: { initial: battle.setup.home?.initial ?? battle.defenderInitial, broken: true } };
     if (setup !== battle.setup) await saveSetup(client, battle.id, setup);
     const log: RoundLog = {

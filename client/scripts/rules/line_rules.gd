@@ -3,8 +3,6 @@ extends RefCounted
 ## Rules the screens use to show what the server will do, as its
 ## sim_lines.gd (the server decides). Kept from the local engine.
 
-const ORDER := ["none", "flank", "pincer", "encircle"]
-
 
 static func _power(command: Dictionary, kind: String) -> float:
 	return float(command.get("power", {}).get(kind, 0.0))
@@ -82,10 +80,11 @@ static func _can(data: Dictionary, input: Dictionary, by: String, kind: String, 
 	return float(_sum(big)) >= float(rules.encircle.ratio) * factor * float(_sum(small))
 
 
+## lines.ts best: the strongest maneuver the battle allows `by` (nobody
+## chooses it beforehand).
 static func _best(data: Dictionary, input: Dictionary, by: String, big: Dictionary, small: Dictionary) -> Variant:
-	var cap := ORDER.find(String(input[by].cap))
 	for kind in ["encircle", "pincer", "flank"]:
-		if ORDER.find(kind) <= cap and _can(data, input, by, kind, big, small):
+		if _can(data, input, by, kind, big, small):
 			return kind
 	return null
 

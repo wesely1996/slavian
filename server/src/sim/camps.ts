@@ -134,6 +134,8 @@ export function assault(
     army: Units;
     armyStats: (unit: string) => UnitStats;
     armyStance: Parameters<typeof battleOutcome>[1]['attackerStance'];
+    // The army fights to the last man.
+    armyLastStand?: boolean;
     camp: Units;
     front: Front;
     seed: number;
@@ -187,6 +189,7 @@ export function assault(
       defenderStance: stance,
       defenderInitial: input.camp,
       defenderNow: campNow,
+      attackerLastStand: input.armyLastStand ?? false,
     });
     // 'raided': the defenders (the camp) broke; 'defended': the army did.
     if (outcome !== 'ongoing') return { cleared: outcome === 'raided', rounds, armyNow, campNow, fallen };
@@ -231,6 +234,7 @@ export function repelRaid(
     army: Units;
     armyStats: (unit: string) => UnitStats;
     armyStance: Parameters<typeof battleOutcome>[1]['defenderStance'];
+    armyLastStand?: boolean;
     raiders: Units;
     raiderStance: Parameters<typeof battleOutcome>[1]['attackerStance'];
     front: Front;
@@ -272,6 +276,7 @@ export function repelRaid(
       defenderStance: input.armyStance,
       defenderInitial: input.army,
       defenderNow: armyNow,
+      defenderLastStand: input.armyLastStand ?? false,
     });
     if (outcome !== 'ongoing') return { held: outcome === 'defended', armyNow, raidersNow };
   }

@@ -15,7 +15,8 @@ Each front has its own faction and personality:
 | Raze bias | +0.5 | −2.5 | +1 | +1 |
 | Erratic targeting | 0.6 | 0.15 | 0.05 | 0.05 |
 | Siege engine | none | Scaling ladders | Siege ram | Siege tower |
-| Favoured stances | Offensive | Offensive, Balanced | Hold the Line | Hold the Line, Balanced |
+| Favoured stances | Offensive | Offensive, Balanced | Defensive | Defensive, Balanced |
+| Fights to the last man | Always | Over 100% hatred | Over 100% hatred | Over 100% hatred |
 
 - **The North** keeps off roads and never builds engines.
 - **The East** raids rather than razes.
@@ -251,6 +252,8 @@ Hatred belongs to a **front**, not to one horde. It grows, with no limit, for:
 - **Spending it.** The front's next horde to set out **takes all of it**, as a
   share added to its attack and defense, and the front's hatred starts again
   from 0.
+- **To the last man.** A horde that takes more than **100%** of it fights to
+  the last man: it never breaks ([page 6](06-battles.md#to-the-last-man)).
 - **More camps.** When that horde is over, hatred × 1 more camps of its front
   rise near its road, on top of the usual ones and beyond the cap. At 1.5,
   that is one camp, and a second one half the time.

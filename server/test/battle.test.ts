@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { loadGameData, type Stance } from '../src/data/index.js';
 import { combatants } from '../src/sim/scouting.js';
+import { NO_COMMAND } from '../src/sim/lines.js';
 import {
   battleOutcome,
   battleRng,
   championOf,
+  enemyLastStand,
   enemyStats,
   playerStats,
   raidLoot,
@@ -105,6 +107,31 @@ describe('a battle round', () => {
   });
 });
 
+describe('the opening round', () => {
+  // Round 1 of a battle fought in lines: only archers shoot, unless a side's
+  // stance charges.
+  const opening = { opening: true, attacker: NO_COMMAND, defender: NO_COMMAND };
+  const round = (stance: Stance) =>
+    resolveRound(
+      data,
+      { units: { spearman: 40 }, stance, stats: players, home: false },
+      { units: { spearman: 40 }, stance: 'balanced', stats: players, home: false },
+      battleRng(7, 1, 1),
+      undefined,
+      undefined,
+      opening,
+    );
+
+  it('an offensive side charges at once; the others wait for the arrows', () => {
+    expect(data.battle.stances.offensive.charge).toBe(true);
+    expect(total(round('offensive').defenderLosses)).toBeGreaterThan(0);
+    expect(total(round('balanced').defenderLosses)).toBe(0);
+    expect(total(round('defensive').defenderLosses)).toBe(0);
+    // Nobody shoots back with spears.
+    expect(total(round('offensive').attackerLosses)).toBe(0);
+  });
+});
+
 describe('battle outcome', () => {
   const base = {
     round: 1,
@@ -137,10 +164,17 @@ describe('battle outcome', () => {
     expect(battleOutcome(data, { ...base, attackerInitial: { grey_wolf: 100 }, attackerNow: { grey_wolf: 4 }, defenderNow: { spearman: 10 }, attackerNerve: 9 })).toBe('defended');
   });
 
-  it('hold the line never breaks', () => {
-    expect(
-      battleOutcome(data, { ...base, defenderStance: 'hold_the_line', attackerNow: { grey_wolf: 10 }, defenderNow: { spearman: 1 } }),
-    ).toBe('ongoing');
+  it('a side fighting to the last man never breaks', () => {
+    expect(battleOutcome(data, { ...base, defenderLastStand: true, attackerNow: { grey_wolf: 10 }, defenderNow: { spearman: 1 } })).toBe('ongoing');
+    expect(battleOutcome(data, { ...base, attackerLastStand: true, attackerNow: { grey_wolf: 1 }, defenderNow: { spearman: 10 } })).toBe('ongoing');
+    expect(battleOutcome(data, { ...base, attackerNow: { grey_wolf: 10 }, defenderNow: { spearman: 1 } })).toBe('raided');
+  });
+
+  it('the North always fights to the last man, other hordes once their hatred passes 100%', () => {
+    expect(enemyLastStand(data, 'north')).toBe(true);
+    expect(enemyLastStand(data, 'east')).toBe(false);
+    expect(enemyLastStand(data, 'east', 1)).toBe(false);
+    expect(enemyLastStand(data, 'east', 1.2)).toBe(true);
   });
 
   it('the horde withdraws when the last round passes undecided', () => {

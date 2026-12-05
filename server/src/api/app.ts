@@ -29,7 +29,7 @@ import {
   moveArmyCommand,
   recallArmyCommand,
   armyStanceCommand,
-  armyManeuverCommand,
+  armyLastStandCommand,
   armyReturnHomeCommand,
   resupplyArmyCommand,
   circleWagonsCommand,
@@ -70,7 +70,7 @@ import {
   sendScoutsCommand,
   searchRuinsCommand,
   setStanceCommand,
-  setManeuverCommand,
+  setLastStandCommand,
   sallyCommand,
   startResearchCommand,
   fundResearchCommand,
@@ -80,7 +80,7 @@ import {
   cancelTrainingCommand,
   pickDeityCommand,
 } from '../commands/village.js';
-import { DIFFICULTIES, HERO_SLOTS, MANEUVERS, STANCES } from '../data/index.js';
+import { DIFFICULTIES, HERO_SLOTS, STANCES } from '../data/index.js';
 import { RESOURCE_KINDS } from '../sim/resources.js';
 import { claimOnboardingCommand, skipOnboardingCommand, createWorldCommand, joinWorldCommand, leaveWorldCommand, pickHeroCommand, setClanCommand, setQuietHoursCommand, setRallyCommand, startWorldCommand } from '../commands/worlds.js';
 import { craftRitualCommand, donateCommand } from '../scheduler/bridge.js';
@@ -192,7 +192,7 @@ const plotBody = z.object({ plot: z.string().regex(/^([fc]\d{1,2}|w|t\d{1,2})$/)
 const tradeBody = z.object({ give: z.enum(RESOURCE_KINDS), get: z.enum(RESOURCE_KINDS), amount: z.number().int().positive().max(1_000_000) });
 const trainBody = z.object({ unit: z.string().min(1).max(64), count: z.number().int().positive() });
 const stanceBody = z.object({ stance: z.enum(STANCES) });
-const maneuverBody = z.object({ maneuver: z.enum(MANEUVERS) });
+const lastStandBody = z.object({ lastStand: z.boolean() });
 const returnHomeBody = z.object({ returnHome: z.boolean() });
 const amount = z.number().int().min(0).max(1_000_000);
 const loadSchema = z.object({ wood: amount, stone: amount, grain: amount, iron: amount });
@@ -274,6 +274,8 @@ const armyBody = z.object({
   generalId: z.number().int().positive().optional(),
   // Its battle stance (absent: the village's).
   stance: z.enum(STANCES).optional(),
+  // It fights to the last man (absent: as the village's garrison does).
+  lastStand: z.boolean().optional(),
   // It comes home by itself once its errand is done.
   returnHome: z.boolean().optional(),
   // It walks over frozen lakes in winter (seasons.json ice).
@@ -301,6 +303,7 @@ const raidBody = z.object({
   withHero: z.boolean().optional(),
   generalId: z.number().int().positive().optional(),
   stance: z.enum(STANCES).optional(),
+  lastStand: z.boolean().optional(),
 });
 // A strike on a horde still gathering beyond the map's edge.
 const strikeBody = z.object({
@@ -309,6 +312,7 @@ const strikeBody = z.object({
   withHero: z.boolean().optional(),
   generalId: z.number().int().positive().optional(),
   stance: z.enum(STANCES).optional(),
+  lastStand: z.boolean().optional(),
 });
 // An army out in the field setting out on a raid or a strike.
 const armyRaidBody = z.object({ front: z.enum(['north', 'east', 'south', 'west']), depth: z.number().int().min(1).max(10) });
@@ -855,11 +859,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     return { village: villageView(village), serverTime: clock().toISOString() };
   });
 
-  app.post('/v1/villages/:id/maneuver', async (request) => {
+  // Whether the garrison fights to the last man.
+  app.post('/v1/villages/:id/last-stand', async (request) => {
     const account = await authenticate(db, request);
     const { id } = idParams.parse(request.params);
-    const { maneuver } = maneuverBody.parse(request.body);
-    const { village } = await setManeuverCommand(db, scheduler, { accountId: account.id, villageId: id, maneuver, now: clock() });
+    const { lastStand } = lastStandBody.parse(request.body);
+    const { village } = await setLastStandCommand(db, scheduler, { accountId: account.id, villageId: id, lastStand, now: clock() });
     return { village: villageView(village), serverTime: clock().toISOString() };
   });
 
@@ -1069,11 +1074,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     return { army: armyView(army), serverTime: clock().toISOString() };
   });
 
-  app.post('/v1/armies/:id/maneuver', async (request) => {
+  // Whether the army fights to the last man.
+  app.post('/v1/armies/:id/last-stand', async (request) => {
     const account = await authenticate(db, request);
     const { id } = idParams.parse(request.params);
-    const { maneuver } = maneuverBody.parse(request.body);
-    const army = await armyManeuverCommand(db, scheduler, { accountId: account.id, armyId: id, maneuver, now: clock() });
+    const { lastStand } = lastStandBody.parse(request.body);
+    const army = await armyLastStandCommand(db, scheduler, { accountId: account.id, armyId: id, lastStand, now: clock() });
     return { army: armyView(army), serverTime: clock().toISOString() };
   });
 

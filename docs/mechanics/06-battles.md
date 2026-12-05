@@ -12,8 +12,9 @@ and around the fight:
 - **When help arrives:** reinforcements ([page 8](08-armies-and-field.md#reinforcements)).
 
 Every battle is fought in **lines**: the smaller army sets the width, round 1
-is an opening volley of arrows, and the larger side may flank, close a
-pincer or encircle ([page 16](16-battle-lines.md)).
+is an opening volley of arrows (an Offensive side charges in it), and the
+larger side may flank, close a pincer or encircle
+([page 16](16-battle-lines.md)).
 
 ## Rounds
 
@@ -124,35 +125,53 @@ Champions are not affected by terrain.
 
 Every army, every garrison and every horde fights in a **stance**:
 
-| Stance | Attack | Defense | Breaks at |
-|---|---|---|---|
-| Defensive | ×0.9 | ×1.35 | 45% lost |
-| Balanced | ×1.0 | ×1.0 | 60% lost |
-| Offensive | ×1.4 | ×0.9 | 35% lost |
-| Hold the Line | ×0.9 | ×1.05 | never |
+| Stance | Attack | Defense | Breaks at | Opening round |
+|---|---|---|---|---|
+| Defensive | ×0.75 | ×1.3 | 55% lost | waits for the volley |
+| Balanced | ×1.0 | ×1.0 | 60% lost | waits for the volley |
+| Offensive | ×1.2 | ×0.85 | 45% lost | **charges** |
 
+- **Offensive** hits hard and charges at once: its infantry, cavalry and
+  champions strike in the opening round too, where the other stances only
+  shoot ([page 16](16-battle-lines.md#the-line)). Its fights end soonest,
+  one way or the other, but it takes more and breaks early.
+- **Defensive** turtles: it strikes softly and holds, so its fights last
+  longest. That buys time for help to arrive, and a battle still undecided
+  after 12 rounds goes to the defenders.
+- **Balanced** is the middle way.
 - **Choosing.** A garrison fights in its village's stance. Each army has its
-  own, set when it is sent and changeable later.
-- **The trade-off.** The earlier a stance breaks, the more it gives in the
-  fight.
-- **Hordes** pick their stance by their front's temperament. The North favours
-  Offensive and the Order favours Hold the Line. A horde's stance stays hidden
-  until a good scout report reveals it.
+  own, set when it is sent and changeable later (not in the middle of a
+  battle).
+- **Hordes** pick their stance by their front's temperament. The North and
+  the East favour Offensive, the Order Defensive. A horde's stance stays
+  hidden until a good scout report reveals it.
 
 ### Matchups
 
-Some stances catch others off balance. The attacker's damage is multiplied by:
+Each stance catches one other off balance. The attacker's damage is
+multiplied by:
 
 | Attacker's stance | against | × |
 |---|---|---|
-| Defensive | Offensive | 1.15 |
-| Balanced | Defensive | 1.10 |
-| Offensive | Balanced | 1.10 |
-| Offensive | Hold the Line | 0.90 |
-| Hold the Line | Offensive | 1.10 |
-| Hold the Line | Defensive | 0.90 |
+| Defensive | Offensive | 1.2 |
+| Offensive | Balanced | 1.15 |
+| Balanced | Defensive | 1.15 |
 
-Every other pairing is ×1.
+Every other pairing is ×1. So no stance is best against all: a scouted
+horde's stance tells you which to take.
+
+### To the last man
+
+Beside its stance, an army or a garrison may **fight to the last man**: it
+never breaks, whatever its losses. It fights on until it wins, the battle
+runs out of rounds, or none of it is left. Set it when the army is sent, or
+on the army's sheet (also mid-battle), or under the village's stance; a new
+army takes its village's choice.
+
+- **Hordes from the North** always fight to the last man.
+- **Other hordes** do once they carry more than **100% hatred**
+  ([page 9](09-hordes-and-threats.md#hatred)).
+- **Camps, lairs and the enemy's own lands** break as their stance does.
 
 ## Counters
 
@@ -169,7 +188,7 @@ get no bonus at all.
 ## Breaking
 
 - **The threshold.** A side **breaks** once it has lost its stance's share of
-  the troops it started with. Hold the Line never breaks.
+  the troops it started with, unless it fights [to the last man](#to-the-last-man).
 - **A horde's nerve** scales its threshold, capped at 95%. Monsters ×1.15,
   the Order ×1.25, nomads ×0.85, and a leader's Dread skill adds more.
 - **The players' side** doesn't break as one:

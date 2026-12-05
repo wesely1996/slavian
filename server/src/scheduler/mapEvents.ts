@@ -165,6 +165,7 @@ export const mapEventHandlers: HandlerRegistry = {
         army: combatants(data, army.units),
         armyStats: withIntel(data, army.units, playerStats(data, villageBonuses(data, home.state), false)),
         armyStance: army.stance,
+        armyLastStand: army.lastStand,
         raiders,
         raiderStance: rules.raiderStance,
         front: shipyard.front as Front,
@@ -173,8 +174,8 @@ export const mapEventHandlers: HandlerRegistry = {
         id: shipyard.id * 64 + shipyard.raids * 8 + i,
         ground: await groundOf(client, data, world.id, where),
         lines: {
-          attacker: commandOf(data, 'encircle', []),
-          defender: commandOf(data, army.maneuver, [{ hero: await heroWithArmy(client, army.id), general: await generalWithArmy(client, army.id) }], await roadAt(client, world.id, where)),
+          attacker: commandOf(data, []),
+          defender: commandOf(data, [{ hero: await heroWithArmy(client, army.id), general: await generalWithArmy(client, army.id) }], await roadAt(client, world.id, where)),
         },
       });
       const lost: Record<string, number> = {};

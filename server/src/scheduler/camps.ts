@@ -264,6 +264,7 @@ export async function stormCamp(client: DbClient, data: GameData, world: World, 
     statsWithoutHero: withIntel(data, army.units, playerStats(data, succession, false)),
     champions: championsOf(data, hero, general, owned),
     armyStance: army.stance,
+    armyLastStand: army.lastStand,
     camp: camp.units,
     front: camp.front as Front,
     seed: world.seed,
@@ -271,8 +272,8 @@ export async function stormCamp(client: DbClient, data: GameData, world: World, 
     id: camp.id,
     ground: await groundOf(client, data, world.id, { q: camp.q, r: camp.r }),
     lines: {
-      attacker: commandOf(data, army.maneuver, [{ hero, general }], await roadAt(client, world.id, { q: camp.q, r: camp.r })),
-      defender: commandOf(data, 'encircle', []),
+      attacker: commandOf(data, [{ hero, general }], await roadAt(client, world.id, { q: camp.q, r: camp.r })),
+      defender: commandOf(data, []),
     },
   });
   // Reports keep the enemy as the attacker, like every other battle.

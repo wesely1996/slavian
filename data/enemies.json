@@ -1,13 +1,13 @@
 {
   "version": 2,
-  "_comment": "Enemy forces per front. siege: how hard a unit batters walls (walls.json); escalade: how many men a climbing engine (ladders, siege towers) carries over the walls a round, setupFactor how long it takes to build (x the front's siegeCraft); engine: what the front builds on site to breach them, siegeCraft how long that takes (0: never). Units come in tiers like the player's troops: each front has an infantry, an archer and a cavalry unit in each of four tiers, and a tier joins the hordes from wave index `tiers.minWave` (tier 1 first). weight sets how common a unit is in a wave; each tier unlocked after a unit's own multiplies its weight by `tiers.fade`, so later hordes are mostly the newest troops. Units with no tier (siege engines) keep their own minWave. A unit of weight 0 never sets out with a wave: siege engines, built on site, the Avatar of Černobog, which only a finished cultist ritual brings (events.json ritual), and the Leshen, whom a forest set alight may wake (events.json leshen); `hidden` ones stay out of the almanac. minPlayers is the smallest group that sees a unit. speed is hexes per hour on plains, like player units. family drives counters in battle; stances weights how often a wave of this front takes each battle stance. personality: lootFactor scales what a raid carries off (and how far a horde goes out of its way for an outpost, horde.json outposts), nerve scales its stance's retreat threshold (higher holds longer, capped at never breaking before 95%). razeBias and erratic feed the horde AI (data/horde.json). sanctity: Sanctity a survivor of this unit takes at the Holy City, in place of its tier's (horde.json holyCity).",
+  "_comment": "Enemy forces per front. siege: how hard a unit batters walls (walls.json); escalade: how many men a climbing engine (ladders, siege towers) carries over the walls a round, setupFactor how long it takes to build (x the front's siegeCraft); engine: what the front builds on site to breach them, siegeCraft how long that takes (0: never). Units come in tiers like the player's troops: each front has an infantry, an archer and a cavalry unit in each of four tiers, and a tier joins the hordes from wave index `tiers.minWave` (tier 1 first). weight sets how common a unit is in a wave; each tier unlocked after a unit's own multiplies its weight by `tiers.fade`, so later hordes are mostly the newest troops. Units with no tier (siege engines) keep their own minWave. A unit of weight 0 never sets out with a wave: siege engines, built on site, the Avatar of Černobog, which only a finished cultist ritual brings (events.json ritual), and the Leshen, whom a forest set alight may wake (events.json leshen); `hidden` ones stay out of the almanac. minPlayers is the smallest group that sees a unit. speed is hexes per hour on plains, like player units. family drives counters in battle; stances weights how often a wave of this front takes each battle stance. personality: lootFactor scales what a raid carries off (and how far a horde goes out of its way for an outpost, horde.json outposts), nerve scales its stance's retreat threshold (higher holds longer, capped at never breaking before 95%). lastStand: its hordes always fight to the last man, never breaking (its camps and its own lands break as their stance does). razeBias and erratic feed the horde AI (data/horde.json). sanctity: Sanctity a survivor of this unit takes at the Holy City, in place of its tier's (horde.json holyCity).",
   "tiers": { "minWave": [0, 8, 15, 25], "fade": 0.5 },
   "fronts": {
     "north": {
       "faction": "Monsters of the North",
       "signature": "Beasts and creatures of the old forests. Erratic and savage; they fight on past reason.",
       "spawnTerrain": ["dark_forest", "ice"],
-      "personality": { "lootFactor": 0.6, "nerve": 1.15, "razeBias": 0.5, "erratic": 0.6, "siegeCraft": 0 },
+      "personality": { "lootFactor": 0.6, "nerve": 1.15, "razeBias": 0.5, "erratic": 0.6, "siegeCraft": 0, "lastStand": true },
       "units": {
         "chernobog_avatar": {"name": "Avatar of Černobog", "weight": 0, "hidden": true, "attack": 2500, "defense": 100, "health": 6000, "speed": 3, "family": "infantry", "siege": 60, "sanctity": 100},
         "leshen": {"name": "Leshen, the Wrath of Nature", "weight": 0, "hidden": true, "attack": 1400, "defense": 120, "health": 4000, "speed": 4, "family": "infantry", "siege": 40, "sanctity": 50},
@@ -24,7 +24,7 @@
         "firebird": { "name": "Firebird", "tier": 4, "weight": 0.5, "attack": 130, "defense": 70, "health": 410, "speed": 8, "family": "archers", "inflicts": ["burn"] },
         "zmey_whelp": { "name": "Zmey Whelp", "tier": 4, "weight": 0.5, "attack": 140, "defense": 90, "health": 475, "speed": 6, "family": "cavalry", "inflicts": ["burn"], "minPlayers": 3, "siege": 8 }
       },
-      "stances": { "offensive": 5, "balanced": 3, "hold_the_line": 1, "defensive": 1 }
+      "stances": { "offensive": 5, "balanced": 3, "defensive": 1 }
     },
     "east": {
       "faction": "Nomad Horde",
@@ -48,7 +48,7 @@
         "cataphract": { "name": "Steppe Cataphract", "tier": 4, "weight": 0.5, "attack": 150, "defense": 120, "health": 545, "speed": 8, "family": "cavalry" },
         "scaling_ladders": { "name": "Scaling Ladder", "weight": 0, "minWave": 0, "attack": 0, "defense": 8, "health": 75, "speed": 6, "family": "infantry", "escalade": 8, "setupFactor": 0.6 }
       },
-      "stances": { "offensive": 4, "balanced": 3, "defensive": 2, "hold_the_line": 0.5 }
+      "stances": { "offensive": 4, "balanced": 3, "defensive": 2 }
     },
     "south": {
       "faction": "Order of the One Throne",
@@ -74,7 +74,7 @@
         "catapult": { "name": "Catapult", "weight": 0.2, "minWave": 15, "minPlayers": 2, "attack": 30, "defense": 20, "health": 165, "speed": 2, "family": "archers", "siege": 60 },
         "siege_tower": { "name": "Siege Tower", "weight": 0.15, "minWave": 13, "minPlayers": 2, "attack": 10, "defense": 60, "health": 375, "speed": 2, "family": "infantry", "escalade": 30, "setupFactor": 1.5 }
       },
-      "stances": { "hold_the_line": 4, "defensive": 2, "balanced": 3, "offensive": 1 }
+      "stances": { "defensive": 5, "balanced": 3, "offensive": 1 }
     },
     "west": {
       "faction": "Order of the One Throne",
@@ -100,7 +100,7 @@
         "catapult": { "name": "Catapult", "weight": 0.2, "minWave": 15, "minPlayers": 2, "attack": 30, "defense": 20, "health": 165, "speed": 2, "family": "archers", "siege": 60 },
         "siege_tower": { "name": "Siege Tower", "weight": 0.15, "minWave": 13, "minPlayers": 2, "attack": 10, "defense": 60, "health": 375, "speed": 2, "family": "infantry", "escalade": 30, "setupFactor": 1.5 }
       },
-      "stances": { "hold_the_line": 3, "defensive": 2, "balanced": 3, "offensive": 2 }
+      "stances": { "defensive": 4, "balanced": 3, "offensive": 2 }
     }
   }
 }

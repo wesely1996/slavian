@@ -70,6 +70,7 @@ export interface RaidOrder {
   withHero?: boolean | undefined;
   generalId?: number | undefined;
   stance?: Stance | undefined;
+  lastStand?: boolean | undefined;
   at: Date;
 }
 
@@ -94,6 +95,7 @@ export async function startRaid(client: DbClient, data: GameData, world: World, 
     withHero: input.withHero,
     generalId: input.generalId,
     stance: input.stance,
+    lastStand: input.lastStand,
     at: input.at,
   });
   const raid: ArmyRaid = { front: input.front, depth: input.depth, stage: 0, battles: [], finds: [] };
@@ -109,6 +111,7 @@ export interface StrikeOrder {
   withHero?: boolean | undefined;
   generalId?: number | undefined;
   stance?: Stance | undefined;
+  lastStand?: boolean | undefined;
   at: Date;
 }
 
@@ -131,6 +134,7 @@ export async function startStrike(client: DbClient, data: GameData, world: World
     withHero: input.withHero,
     generalId: input.generalId,
     stance: input.stance,
+    lastStand: input.lastStand,
     at: input.at,
   });
   const raid: ArmyRaid = { front: wave.front, depth: 0, stage: 0, battles: [], finds: [], waveId: wave.id };
@@ -243,12 +247,13 @@ async function fightRaid(
     statsWithoutHero: withIntel(data, army.units, playerStats(data, succession, false)),
     champions: championsOf(data, hero, general, owned),
     armyStance: army.stance,
+    armyLastStand: army.lastStand,
     stage,
     front,
     seed: world.seed,
     season: seasonDefense(data, seasonAt(data, world, at).season),
     id: opts.id,
-    lines: { attacker: commandOf(data, army.maneuver, [{ hero, general }]), defender: commandOf(data, 'encircle', []) },
+    lines: { attacker: commandOf(data, [{ hero, general }]), defender: commandOf(data, []) },
     wallDefense: opts.wallDefense,
     enemyFactors: opts.enemyFactors,
   });
@@ -359,12 +364,13 @@ async function strikeBattle(client: DbClient, data: GameData, world: World, army
     statsWithoutHero: withIntel(data, army.units, playerStats(data, succession, false)),
     champions: championsOf(data, hero, general, owned),
     armyStance: army.stance,
+    armyLastStand: army.lastStand,
     stage,
     front: wave.front,
     seed: world.seed,
     season: seasonDefense(data, seasonAt(data, world, at).season),
     id: army.id * 8 + 1,
-    lines: { attacker: commandOf(data, army.maneuver, [{ hero, general }]), defender: commandOf(data, 'encircle', []) },
+    lines: { attacker: commandOf(data, [{ hero, general }]), defender: commandOf(data, []) },
   });
   const battle = await insertBattle(client, {
     worldId: world.id,
