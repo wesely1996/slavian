@@ -104,6 +104,10 @@ factor = title's wave scale
 size   = base × factor
 ```
 
+These numbers are the same for every difficulty title (wave scale ×1.1,
+floor 0.8, max factor 2, power weight 0.5); a higher title makes the hordes
+stronger in other ways ([page 1](01-world-and-run.md#difficulty-the-five-titles)).
+
 - **Extra villages:** villages per player above one.
 - **Extra army:** how much the group's **collective power** is above what's
   expected. Collective power adds up every fighting unit the group has (at
@@ -117,6 +121,43 @@ size   = base × factor
   weight.
 - **Camps join.** Every camp of the front sends half its troops along when a
   horde sets out ([below](#camps-and-lairs)).
+
+### The horde floor
+
+So that one player can't stand against a horde alone, no horde is planned
+weaker than the group can take on together:
+
+```
+average = the group's collective power ÷ players
+floor   = average × max(1, 0.5 × players)
+```
+
+- **Lifted.** A horde whose own power is below the floor (or below the
+  strongest horde lifted before) has every unit multiplied until it
+  matches. Its power counts its units' attack + defense + 0.1 × health,
+  like the group's.
+- **Never weaker after.** Once a horde has been lifted, every later horde
+  is at least as strong as it, whatever the group does.
+- **Bands** a hating horde sends out ([below](#hatred)) come at least as
+  strong as **one player's** average.
+- **Examples.** Four players with 8,000 power together: every horde comes at
+  4,000 or more, two players' worth. Alone with 1,500: 1,500.
+- **When.** It is measured when the horde is planned, four hordes ahead
+  (or when a band breaks away).
+
+### Dark blessings
+
+At the Count's title and above, each horde carries dark blessings (one, or
+two for a Duke), drawn when it is planned and shown on its card:
+
+| Blessing | Effect |
+|---|---|
+| Perun's fury | Its troops strike 15% harder |
+| Morana's frost | Its troops hold 15% better |
+| Černobog's dread | It breaks only after 15% more losses |
+| Veles' greed | It carries off 30% more loot |
+
+A band a blessed horde sends out keeps its blessings.
 
 ## Choosing a target
 
@@ -258,9 +299,11 @@ Hatred belongs to a **front**, not to one horde. It grows, with no limit, for:
   rise near its road, on top of the usual ones and beyond the cap. At 1.5,
   that is one camp, and a second one half the time.
 - **Bands.** Each time a front's hatred passes another whole 100%, its next
-  horde sends out a **band** of 10% of its troops (at least one). The band is
-  a small horde of its own that marches on the nearest player village other
-  than the one the main horde is after. A band leaves no camps behind.
+  horde sends out a **band** of 10% of its troops (at least one), lifted to
+  at least one player's average power ([the horde floor](#the-horde-floor)).
+  The band is a small horde of its own that marches on the nearest player
+  village other than the one the main horde is after. A band leaves no camps
+  behind.
 
 ## Camps and lairs
 

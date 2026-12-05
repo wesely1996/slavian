@@ -548,3 +548,14 @@ export async function drainFrontHatred(client: DbClient, worldId: number, front:
   await client.query('UPDATE worlds SET hatred = hatred - $2::text WHERE id = $1', [worldId, front]);
   return taken;
 }
+
+// The horde floor (difficulty.json hordeFloor): the power of the strongest
+// horde lifted to it so far (0: none yet).
+export async function hordeFloor(client: DbClient, worldId: number): Promise<number> {
+  const { rows } = await client.query<{ horde_floor: number }>('SELECT horde_floor FROM worlds WHERE id = $1', [worldId]);
+  return Number(rows[0]?.horde_floor ?? 0);
+}
+
+export async function raiseHordeFloor(client: DbClient, worldId: number, power: number): Promise<void> {
+  await client.query('UPDATE worlds SET horde_floor = GREATEST(horde_floor, $2) WHERE id = $1', [worldId, power]);
+}

@@ -1,13 +1,14 @@
 // Enemy leaders in play (sim/leaders.ts): who heads a horde as it sets
 // out, what they add in battle, and what a battle does to them.
 import { addMoment } from '../db/chronicle.js';
-import type { GameData } from '../data/index.js';
+import type { Difficulty, GameData } from '../data/index.js';
 import type { DbClient } from '../db/pool.js';
 import { aliveLeader, insertLeader, leadingNow, listLeaders, loadLeader, saveLeader, setWaveLeader, type EnemyLeader } from '../db/leaders.js';
 import type { Wave } from '../db/waves.js';
 import { notifyWorld } from '../db/notify.js';
 import { listMembers, type World } from '../db/worlds.js';
 import type { UnitStats } from '../sim/battle.js';
+import { hordeBoons } from '../sim/difficulty.js';
 import { leaderAfterBattle, leaderEffects, leaderTitle, ledStats, newLeader, riseLevel, type LeaderOutcome } from '../sim/leaders.js';
 import { tell } from './notices.js';
 
@@ -40,20 +41,31 @@ function hatedStats(base: (unit: string) => UnitStats, hatred: number): (unit: s
   };
 }
 
-// The horde's unit stats under its leader, striking `villageId`.
+// The horde's unit stats under its leader, striking `villageId`, with what
+// its title and dark blessings add (difficulty.json unitBuff, hordeBlessings).
 export async function hordeStats(
   client: DbClient,
   data: GameData,
   wave: Wave,
   base: (unit: string) => UnitStats,
   villageId: number | null,
+  difficulty: Difficulty,
 ): Promise<{ stats: (unit: string) => UnitStats; nerve: number; loot: number; level: number }> {
-  base = hatedStats(base, wave.hatred);
-  if (wave.leaderId === null) return { stats: base, nerve: 0, loot: 0, level: 0 };
+  const boons = hordeBoons(data, difficulty, wave.blessings);
+  base = hatedStats(boonedStats(base, boons), wave.hatred);
+  if (wave.leaderId === null) return { stats: base, nerve: boons.nerve, loot: boons.loot, level: 0 };
   const leader = await loadLeader(client, wave.leaderId);
   const effects = leaderEffects(data, leader);
   const grudge = villageId !== null && leader.grudgeVillageId === villageId;
-  return { stats: ledStats(data, base, effects, grudge), nerve: effects.nerve, loot: effects.loot, level: leader.status === 'dead' ? 0 : leader.level };
+  return { stats: ledStats(data, base, effects, grudge), nerve: effects.nerve + boons.nerve, loot: effects.loot + boons.loot, level: leader.status === 'dead' ? 0 : leader.level };
+}
+
+function boonedStats(base: (unit: string) => UnitStats, boons: { attack: number; defense: number }): (unit: string) => UnitStats {
+  if (boons.attack === 0 && boons.defense === 0) return base;
+  return (unit) => {
+    const stats = base(unit);
+    return { ...stats, attack: stats.attack * (1 + boons.attack), defense: stats.defense * (1 + boons.defense) };
+  };
 }
 
 // After a battle the horde fought: experience, wounds, a grudge, or death.

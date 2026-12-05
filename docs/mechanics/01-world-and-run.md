@@ -112,18 +112,29 @@ units are listed on [page 9](09-hordes-and-threats.md#fronts-and-factions).
 The difficulty is chosen when a world is created. Each title is a
 hereditary rank, easiest first:
 
-| Title | Wave scale | Floor | Max factor | Power weight | Camps | Fear weight | Raze threshold | Raid-only waves |
-|---|---|---|---|---|---|---|---|---|
-| Baron | ×1.1 | 0.8 | 2 | 0.5 | ×1 | ×1 | +0 | 5 |
-| Viscount | ×1.25 | 1.0 | 2.5 | 0.75 | ×1.5 | ×1.25 | −0.5 | 3 |
-| Count | ×1.5 | 1.2 | 3 | 1.0 | ×2 | ×1.5 | −1 | 0 |
-| Marquess | ×1.75 | 1.4 | 3.5 | 1.25 | ×2.5 | ×1.75 | −1.5 | 0 |
-| Duke | ×2.0 | 1.6 | 4 | 1.5 | ×3 | ×2 | −2 | 0 |
+Every title faces hordes of the **same size**: wave scale ×1.1, floor 0.8,
+max factor 2, power weight 0.5 ([wave size](09-hordes-and-threats.md#wave-size)),
+never weaker than [the horde floor](09-hordes-and-threats.md#the-horde-floor).
+A higher title makes the enemy **stronger** instead:
 
-- **Wave scale, floor and max factor** set how big each wave is, together
-  with the group's strength. See [wave size](09-hordes-and-threats.md#wave-size).
-- **Power weight** sets how strongly hordes grow with the group: with every
-  village beyond one per player, and with every army stronger than expected.
+| Title | Horde troops | Dark blessings | Time between hordes | Enemy lands' troops | Camps | Fear weight | Raze threshold | Raid-only waves |
+|---|---|---|---|---|---|---|---|---|
+| Baron | — | 0 | ×1 | ×1 | ×1 | ×1 | +0 | 5 |
+| Viscount | +10% attack and defense | 0 | ×0.9 | ×1.25 | ×1.5 | ×1.25 | −0.5 | 3 |
+| Count | +20% | 1 | ×0.85 | ×1.5 | ×2 | ×1.5 | −1 | 0 |
+| Marquess | +30% | 1 | ×0.8 | ×1.75 | ×2.5 | ×1.75 | −1.5 | 0 |
+| Duke | +40% | 2 | ×0.7 | ×2 | ×3 | ×2 | −2 | 0 |
+
+- **Horde troops** fight with that much more attack and defense, on top of
+  hatred and their leader.
+- **Dark blessings** are drawn for each horde when it is planned, never the
+  same twice on one horde, and shown on its card
+  ([page 9](09-hordes-and-threats.md#dark-blessings)).
+- **Time between hordes** multiplies the gap between volleys: hordes come
+  sooner, each as big as it would be.
+- **Enemy lands' troops** multiplies the garrisons of the enemy's
+  settlements, and so their sallies and patrols
+  ([page 18](18-enemy-lands.md#enemy-forces)).
 - **Camps** multiplies how many bandit camps rise after each wave.
 - **Fear weight** multiplies how much hordes avoid places where they were
   beaten.

@@ -151,7 +151,7 @@ export const battleHandlers: HandlerRegistry = {
     const hero = await heroAt(client, village.id);
     const general = await generalAt(client, village.id);
     // The horde's leader drives it on, hardest against a village they hate.
-    const led = await hordeStats(client, data, wave, enemyStats(data, wave.front), village.id);
+    const led = await hordeStats(client, data, wave, enemyStats(data, wave.front), village.id, world.difficulty);
     const own = againstFront(villageBonuses(data, state), wave.front);
     // The hero commands, else the general (who takes over when the hero falls).
     const bonuses = commandBonuses(data, own, hero, general);

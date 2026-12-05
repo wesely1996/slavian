@@ -34,15 +34,26 @@ static func difficulty(data: Dictionary, id: String) -> String:
 ## its line from the data, then the numbers behind it.
 static func difficulty_info(data: Dictionary) -> String:
 	var presets: Dictionary = data.get("difficulty", {}).get("presets", {})
-	var parts := PackedStringArray([UI.t("The difficulty is a title: the higher it is, the harder the run. Easiest first:")])
+	var floor_rules: Dictionary = data.get("difficulty", {}).get("hordeFloor", {})
+	var parts := PackedStringArray([UI.t("The difficulty is a title: the higher it is, the harder the run. Every title faces hordes of the same size: never weaker than %s× the players (at least one) of an average player's army, nor than the strongest horde so lifted before; a band of a hating horde at least one player's. Easiest first:") % _x(floor_rules.get("perPlayer", 0.5))])
 	for id in DIFFICULTIES:
 		var p: Dictionary = presets.get(id, {})
 		if p.is_empty():
 			continue
 		var grace := int(p.graceWaves)
 		var lines := PackedStringArray()
-		lines.append(UI.t("Hordes ×%s their usual size, between ×%s and ×%s; they grow with your group's villages and armies at ×%s the pace.") % [_x(p.waveScale), _x(p.floor), _x(p.maxFactor), _x(p.powerWeight)])
-		lines.append(UI.t("Camps ×%s.") % _x(p.campRate))
+		var stronger := PackedStringArray()
+		if float(p.get("unitBuff", 0)) > 0:
+			stronger.append(UI.t("their troops +%d%% attack and defense") % roundi(float(p.unitBuff) * 100.0))
+		if int(p.get("blessings", 0)) > 0:
+			stronger.append(UI.t("%d dark blessing(s) on each") % int(p.blessings))
+		if float(p.get("spawnGap", 1)) < 1:
+			stronger.append(UI.t("%d%% less time between them") % roundi((1.0 - float(p.spawnGap)) * 100.0))
+		if stronger.is_empty():
+			lines.append(UI.t("Hordes as strong as your group demands."))
+		else:
+			lines.append(UI.t("Hordes as strong as your group demands, but %s.") % ", ".join(stronger))
+		lines.append(UI.t("Enemy lands' troops ×%s. Camps ×%s.") % [_x(p.get("landsScale", 1)), _x(p.campRate)])
 		lines.append(UI.t("Grace: %d hordes only plunder before any may burn a village.") % grace if grace > 0 else UI.t("Even the first horde may burn a village."))
 		parts.append("%s: %s %s" % [UI.t(String(p.name)), UI.t(String(p.get("description", ""))), " ".join(lines)])
 	return "\n\n".join(parts)

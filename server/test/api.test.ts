@@ -1,3 +1,4 @@
+import { hordePower, unitPower } from '../src/sim/difficulty.js';
 import { searchMs } from '../src/sim/sites.js';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -507,8 +508,9 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     const last = battle.rounds.at(-1);
     expect(last.defenderLeft).toBe(world.villages[0].garrison.spearman ?? 0);
     expect(total(battle.attackerNow)).toBe(last.attackerLeft);
-    // The beaten wave leaves the board; the next ones remain.
-    expect(world.waves.map((w: { index: number }) => w.index)).toEqual([1, 2, 3, 4]);
+    // The beaten wave leaves the board; the next ones remain (a long fight may see wave 1 set out,
+    // announcing one more).
+    expect(world.waves.map((w: { index: number }) => w.index).slice(0, 4)).toEqual([1, 2, 3, 4]);
     // Fallen spearmen stop eating.
     const fallen = 20 - (world.villages[0].garrison.spearman ?? 0);
     expect(world.villages[0].resources.ratesPerHour.grain).toBeCloseTo(fedAll + fallen * DOBRYNYA_UPKEEP);
@@ -1772,9 +1774,11 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     const worldId: number = created.body.id;
     const started = await call('POST', `/v1/worlds/${worldId}/start`, yara.token);
     const home = started.body.villages[0];
-    // A Duke's waves come at twice their base size.
-    const { rows: sizes } = await db.query<{ composition: Record<string, number> }>('SELECT composition FROM waves WHERE world_id = $1 AND index = 0', [worldId]);
-    expect(Object.values(sizes[0]!.composition).reduce((a, b) => a + b, 0)).toBe(Math.round(scheduler.data.waves.baseUnits * 2));
+    // A Duke's waves come at the usual size, twice blessed.
+    const { rows: sizes } = await db.query<{ composition: Record<string, number>; blessings: string[] }>('SELECT composition, blessings FROM waves WHERE world_id = $1 AND index = 0', [worldId]);
+    expect(Object.values(sizes[0]!.composition).reduce((a, b) => a + b, 0)).toBe(Math.round(scheduler.data.waves.baseUnits * scheduler.data.difficulty.presets.duke.waveScale));
+    expect(sizes[0]!.blessings).toHaveLength(2);
+    expect(started.body.waves[0].blessings).toEqual(sizes[0]!.blessings);
 
     // Quiet hours: nearly the whole day from the moment the first horde sets out.
     const first = started.body.waves[0];
@@ -1799,6 +1803,30 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     expect((await call('GET', `/v1/worlds/${worldId}`, yara.token)).body.battles[0]).toMatchObject({ villageId: home.id });
     // Cleared quiet hours.
     expect((await call('PUT', `/v1/worlds/${worldId}/quiet`, yara.token, { start: null, end: null })).body.quietHours).toBeNull();
+  }));
+
+  it('lifts a horde too weak for the group to the floor; none comes weaker after', villagesFirst(async () => {
+    const tamara = await guest('Tamara');
+    const created = await call('POST', '/v1/worlds', tamara.token, { name: 'Floored', maxPlayers: 1, speed: 10 });
+    const worldId: number = created.body.id;
+    const started = await call('POST', `/v1/worlds/${worldId}/start`, tamara.token);
+    const home = started.body.villages[0];
+    // A strong garrison: the next horde planned must match it (alone: one player's worth).
+    await db.query('UPDATE villages SET garrison = garrison || $2::jsonb WHERE id = $1', [home.id, JSON.stringify({ spearman: 400 })]);
+    now = new Date(started.body.waves[0].spawnAt);
+    await tick(db, now, scheduler);
+    const { rows } = await db.query<{ index: number; front: string; composition: Record<string, number> }>(
+      'SELECT index, front, composition FROM waves WHERE world_id = $1 AND band_of IS NULL ORDER BY index',
+      [worldId],
+    );
+    const next = rows.at(-1)!;
+    expect(next.index).toBe(scheduler.data.waves.upcoming);
+    const { rows: villages } = await db.query<{ garrison: Record<string, number> }>('SELECT garrison FROM villages WHERE id = $1', [home.id]);
+    const armyPower = Object.entries(villages[0]!.garrison).reduce((sum, [unit, n]) => sum + n * unitPower(scheduler.data, unit), 0);
+    const power = hordePower(scheduler.data, next.front, next.composition);
+    expect(power).toBeGreaterThanOrEqual(armyPower * 0.95);
+    const { rows: floor } = await db.query<{ horde_floor: number }>('SELECT horde_floor FROM worlds WHERE id = $1', [worldId]);
+    expect(Number(floor[0]!.horde_floor)).toBeCloseTo(power);
   }));
 
   it('explores ancient sites: guardians, a search, and finds such as lore scrolls for the whole group', async () => {

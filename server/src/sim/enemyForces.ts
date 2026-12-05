@@ -26,9 +26,10 @@ export function garrisonSize(data: GameData, kind: string, level: number): numbe
   return Math.max(1, Math.round(g.baseUnits * (1 + g.perLevel * (level - 1)) * (g.kinds[kind] ?? 1)));
 }
 
-// A settlement's garrison: its front's troops, as a horde of index `level`.
-export function garrisonOf(data: GameData, s: { id: number; front: string; kind: string }, level: number, seed: number, players: number): Units {
-  return composeWave(data, s.front as Front, level, garrisonSize(data, s.kind, level), forceSeed(seed, s.id, level), players);
+// A settlement's garrison: its front's troops, as a horde of index `level`;
+// `scale` the title's (difficulty.json landsScale).
+export function garrisonOf(data: GameData, s: { id: number; front: string; kind: string }, level: number, seed: number, players: number, scale = 1): Units {
+  return composeWave(data, s.front as Front, level, Math.max(1, Math.round(garrisonSize(data, s.kind, level) * scale)), forceSeed(seed, s.id, level), players);
 }
 
 // `share` of a force (by unit, rounded; at least one man).

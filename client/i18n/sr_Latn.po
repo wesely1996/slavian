@@ -1314,23 +1314,39 @@ msgstr "Nema mirnih sati: horde mogu stići bilo kada"
 msgid "Hordes hold off %s–%s (%s)"
 msgstr "Horde ne dolaze %s–%s (%s)"
 
-#: client/scripts/game/group_text.gd:37
-msgid "The difficulty is a title: the higher it is, the harder the run. Easiest first:"
-msgstr "Težina je titula: što je viša, to je partija teža. Od najlakše:"
+#: client/scripts/game/group_text.gd:38
+msgid "The difficulty is a title: the higher it is, the harder the run. Every title faces hordes of the same size: never weaker than %s× the players (at least one) of an average player's army, nor than the strongest horde so lifted before; a band of a hating horde at least one player's. Easiest first:"
+msgstr "Težina je titula: što je viša, to je pohod teži. Svaka titula se suočava sa hordama iste veličine: nikad slabijim od %s× broja igrača (najmanje jedan) vojske prosečnog igrača, niti od najjače horde ranije tako podignute; četa horde koja mrzi bar kao vojska jednog igrača. Od najlakše:"
 
-#: client/scripts/game/group_text.gd:44
-msgid "Hordes ×%s their usual size, between ×%s and ×%s; they grow with your group's villages and armies at ×%s the pace."
-msgstr "Horde ×%s svoje uobičajene veličine, između ×%s i ×%s; rastu sa selima i vojskama vaše grupe brzinom ×%s."
+#: client/scripts/game/group_text.gd:47
+msgid "their troops +%d%% attack and defense"
+msgstr "njihove trupe +%d%% napad i odbrana"
 
-#: client/scripts/game/group_text.gd:45
-msgid "Camps ×%s."
-msgstr "Logori ×%s."
+#: client/scripts/game/group_text.gd:49
+msgid "%d dark blessing(s) on each"
+msgstr "%d mračnih blagoslova na svakoj"
 
-#: client/scripts/game/group_text.gd:46
+#: client/scripts/game/group_text.gd:51
+msgid "%d%% less time between them"
+msgstr "%d%% manje vremena između njih"
+
+#: client/scripts/game/group_text.gd:53
+msgid "Hordes as strong as your group demands."
+msgstr "Horde jake koliko vaša grupa zahteva."
+
+#: client/scripts/game/group_text.gd:55
+msgid "Hordes as strong as your group demands, but %s."
+msgstr "Horde jake koliko vaša grupa zahteva, ali %s."
+
+#: client/scripts/game/group_text.gd:56
+msgid "Enemy lands' troops ×%s. Camps ×%s."
+msgstr "Trupe neprijateljskih zemalja ×%s. Logori ×%s."
+
+#: client/scripts/game/group_text.gd:57
 msgid "Grace: %d hordes only plunder before any may burn a village."
 msgstr "Milost: %d hordi samo pljačka pre nego što neka sme da spali selo."
 
-#: client/scripts/game/group_text.gd:46
+#: client/scripts/game/group_text.gd:57
 msgid "Even the first horde may burn a village."
 msgstr "Već prva horda može spaliti selo."
 
@@ -5373,51 +5389,55 @@ msgstr "Mržnja: +%d%% napada i odbrane"
 msgid "It took all of its front's hatred as it set out. When it is over, it leaves %s more camps behind (the whole part surely, the rest by chance)."
 msgstr "Uzela je svu mržnju svoje strane kad je krenula. Kad se završi, ostavlja za sobom još %s logora (ceo deo sigurno, ostatak slučajno)."
 
-#: client/scripts/screens/game_screen_threats.gd:686
+#: client/scripts/screens/game_screen_threats.gd:684
+msgid "Blessed: %s"
+msgstr "Blagosloveno: %s"
+
+#: client/scripts/screens/game_screen_threats.gd:691
 msgid "Appears in %s"
 msgstr "Pojavljuje se za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:689
+#: client/scripts/screens/game_screen_threats.gd:694
 msgid " → %s in %s"
 msgstr " → %s za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:692
+#: client/scripts/screens/game_screen_threats.gd:697
 msgid "Marching on %s · arrives in %s"
 msgstr "Maršira na %s · stiže za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:694
+#: client/scripts/screens/game_screen_threats.gd:699
 msgid "At the gates of %s · leaves in %s"
 msgstr "Pred kapijama %s · odlazi za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:696
+#: client/scripts/screens/game_screen_threats.gd:701
 msgid "Burning %s · done in %s"
 msgstr "Spaljuje %s · gotovo za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:699
+#: client/scripts/screens/game_screen_threats.gd:704
 msgid "Fighting at %s · round %d of %d · %d of them left"
 msgstr "Borba kod %s · runda %d od %d · preostalo %d"
 
-#: client/scripts/screens/game_screen_threats.gd:721
+#: client/scripts/screens/game_screen_threats.gd:726
 msgid "Scouts from %s: %s"
 msgstr "Izviđači iz %s: %s"
 
-#: client/scripts/screens/game_screen_threats.gd:734
+#: client/scripts/screens/game_screen_threats.gd:739
 msgid "%d scouts en route · report in %s"
 msgstr "%d izviđača na putu · izveštaj za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:735
+#: client/scripts/screens/game_screen_threats.gd:740
 msgid "Scouts heading home · back in %s"
 msgstr "Izviđači se vraćaju kući · nazad za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:747
+#: client/scripts/screens/game_screen_threats.gd:752
 msgid "No scouts at home."
 msgstr "Nema izviđača kod kuće."
 
-#: client/scripts/screens/game_screen_threats.gd:760
+#: client/scripts/screens/game_screen_threats.gd:765
 msgid "%s · %d home"
 msgstr "%s · %d kod kuće"
 
-#: client/scripts/screens/game_screen_threats.gd:764
+#: client/scripts/screens/game_screen_threats.gd:769
 msgid "Send scouts"
 msgstr "Pošalji izviđače"
 
@@ -8092,24 +8112,56 @@ msgid "Costlier upkeep"
 msgstr "Skuplje izdržavanje"
 
 #: data/difficulty.json
-msgid "A border lord's charge: hordes come in their usual numbers and give you five quiet raids to dig in."
-msgstr "Dužnost graničnog gospodara: horde dolaze u uobičajenom broju i daju vam pet mirnih pohoda da se ukopate."
+msgid "A border lord's charge: hordes as strong as your group demands, nothing more, and five quiet raids to dig in."
+msgstr "Dužnost graničnog gospodara: horde jake koliko vaša grupa zahteva, ništa više, i pet mirnih pljački da se ukopate."
 
 #: data/difficulty.json
-msgid "Bigger hordes that keep pace with your strength, more camps, and only three raids before they come to burn."
-msgstr "Veće horde koje prate vašu snagu, više logora, i samo tri pohoda pre nego što krenu da pale."
+msgid "Hordes whose troops fight harder and come more often, stronger enemy lands, more camps, and only three raids before they come to burn."
+msgstr "Horde čije se trupe bore žešće i dolaze češće, jače neprijateljske zemlje, više logora i samo tri pljačke pre nego što dođu da pale."
 
 #: data/difficulty.json
-msgid "Hordes half again as large, camps everywhere, and no grace: the first horde may already burn a village."
-msgstr "Horde upola veće, logori svuda, i bez milosti: već prva horda može spaliti selo."
+msgid "Hordes blessed by a dark god, harder troops, sooner, stronger enemy lands, camps everywhere, and no grace: the first horde may burn a village."
+msgstr "Horde blagoslovene od mračnog boga, tvrđe trupe, ranije, jače neprijateljske zemlje, logori svuda i bez milosti: već prva horda može spaliti selo."
 
 #: data/difficulty.json
-msgid "A march on the edge of Nav: huge hordes that grow as fast as you do, and burn rather than plunder."
-msgstr "Krajina na ivici Navi: ogromne horde koje rastu brzo kao i vi, i radije pale nego pljačkaju."
+msgid "A march on the edge of Nav: blessed hordes of hardened troops on each other's heels, mighty enemy lands, and they burn rather than plunder."
+msgstr "Krajina na rubu Navi: blagoslovene horde prekaljenih trupa jedna za drugom, moćne neprijateljske zemlje, i radije pale nego pljačkaju."
 
 #: data/difficulty.json
-msgid "The whole of Nav against your duchy: the largest hordes, the most camps, and no mercy at all."
-msgstr "Cela Nav protiv vašeg vojvodstva: najveće horde, najviše logora, i nimalo milosti."
+msgid "The whole of Nav against your duchy: twice-blessed hordes of the hardest troops, the shortest respite, the mightiest enemy lands, and no mercy at all."
+msgstr "Cela Nav protiv vašeg vojvodstva: dvaput blagoslovene horde najtvrđih trupa, najkraći predah, najmoćnije neprijateljske zemlje i nimalo milosti."
+
+#: data/difficulty.json
+msgid "Perun's fury"
+msgstr "Perunov gnev"
+
+#: data/difficulty.json
+msgid "Its troops strike 15% harder."
+msgstr "Njene trupe udaraju 15% jače."
+
+#: data/difficulty.json
+msgid "Morana's frost"
+msgstr "Moranin mraz"
+
+#: data/difficulty.json
+msgid "Its troops hold 15% better."
+msgstr "Njene trupe drže 15% bolje."
+
+#: data/difficulty.json
+msgid "Černobog's dread"
+msgstr "Černobogova strava"
+
+#: data/difficulty.json
+msgid "It breaks only after 15% more losses."
+msgstr "Lomi se tek posle 15% većih gubitaka."
+
+#: data/difficulty.json
+msgid "Veles' greed"
+msgstr "Velesova pohlepa"
+
+#: data/difficulty.json
+msgid "It carries off 30% more loot."
+msgstr "Odnosi 30% više plena."
 
 #: data/enemies.json
 msgid "Monsters of the North"

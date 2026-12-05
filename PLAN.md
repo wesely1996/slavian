@@ -55,7 +55,7 @@ The last bastion of Slavic faith and culture is the **Holy City**. A small group
 | Q25 | Heroes | One per player, picked from a roster of heroes with their own strengths, weaknesses, traits and portraits (step 21); leads one army, goes on quests (step 22), skill tree, gear from sites, wounded instead of killed. |
 | Q26 | Research | **Shared** group tree (51 techs, some unlocking building levels and troop tiers) the members fund together + **lore scrolls** from sites for rare techs and group boosts. |
 | Q27 | Endgame | **Kalinov Bridge** in 5 stages (resources + quests). The final stage triggers **Ritual Night**: all active fronts attack at once. Survive it to win. |
-| Q28 | Difficulty | Waves scale with **group power** (villages, armies, bridge progress) + player count, with floors. Presets: five hereditary titles, Baron, Viscount, Count, Marquess, Duke (easiest first). |
+| Q28 | Difficulty | Waves scale with **group power** (villages, armies, bridge progress) + player count, never under a floor of the group's military power. Presets: five hereditary titles, Baron, Viscount, Count, Marquess, Duke (easiest first), the same horde numbers, a stronger enemy each. |
 | Q29 | Camps & lairs | **Spawn at the end of each wave**, giving a clearing window before the next. Uncleared camps reinforce the next wave on their nearest front and grow over time. Capped count. Loot on clear. |
 | Q30 | The Church | A **fictional zealot order** ("the Order of the One Throne"). No real denomination, scripture or symbols. |
 | Q31 | Art | Godot 2D, stylized flat illustration, Slavic ornament UI frames, muted earth palette with bright threat accents. Placeholder art early. |
@@ -379,7 +379,8 @@ The Order is a fictional faction with its own symbols. No real denomination, scr
 ### 7.6 Difficulty (Q28)
 - Wave strength = f(**group power**, player count, bridge stage, wave index, preset), with a **floor** per preset so waves never become trivial.
 - Group power counts villages, total army strength and bridge progress. This stops unlimited expansion from out-growing the threat.
-- Presets: **Baron, Viscount, Count, Marquess, Duke** (hereditary titles, easiest first). Each changes the scaling rate, the camp spawn rate and the AI's smartness.
+- **The horde floor:** no horde comes weaker than (players ÷ 2, at least 1) × the average player's military power, nor than the strongest horde lifted so before; a hatred band at least one player's. This makes the group fight together.
+- Presets: **Baron, Viscount, Count, Marquess, Duke** (hereditary titles, easiest first). Every title faces the same horde numbers (the Baron's); a higher one makes the enemy stronger instead: horde troops' attack and defense, dark blessings on each horde, less time between hordes, stronger enemy lands' garrisons, sallies and patrols. Each also changes the camp spawn rate and the AI's smartness.
 
 ---
 

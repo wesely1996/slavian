@@ -677,6 +677,11 @@ func _wave_entry(wave: Dictionary) -> void:
 			var camps := hatred * float(Game.data.horde.hatred.campChance)
 			_panel_body.add_child(UI.with_info(UI.label(tr("Hatred: +%d%% attack and defense") % roundi(hatred * 100.0), UI.SMALL_SIZE, UI.ERROR),
 				tr("It took all of its front's hatred as it set out. When it is over, it leaves %s more camps behind (the whole part surely, the rest by chance).") % UI.number(camps)))
+	# A higher title's dark blessings, foretold.
+	for id in wave.get("blessings", []) if wave.get("blessings") is Array else []:
+		var blessing: Dictionary = Game.data.difficulty.get("hordeBlessings", {}).get(id, {})
+		if not blessing.is_empty():
+			_panel_body.add_child(UI.with_info(UI.label(tr("Blessed: %s") % tr(blessing.name), UI.SMALL_SIZE, UI.ERROR), tr(blessing.description)))
 	var line := UI.label("", UI.SMALL_SIZE, UI.ERROR)
 	_panel_body.add_child(line)
 	_tick(line, func() -> String:

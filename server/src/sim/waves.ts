@@ -28,6 +28,8 @@ export interface PlannedWave {
   readonly composition: Composition;
   readonly threat: string;
   readonly stance: Stance;
+  // The dark gods' blessings it carries (difficulty.json hordeBlessings).
+  readonly blessings?: readonly string[];
 }
 
 export interface PathStep {
@@ -57,6 +59,8 @@ export interface WaveContext {
   // The fronts of the hordes already setting out at the previous wave's
   // hour (it among them): a volley not yet full takes one more.
   readonly alongside?: readonly Front[];
+  // The title's share of the usual gap between volleys (difficulty.json spawnGap).
+  readonly spawnGap?: number;
 }
 
 export function rngFor(seed: number, index: number, salt: number): () => number {
@@ -107,7 +111,7 @@ export function spawnTime(
   const { hordes, gap } = pressureAt(data, pressureDays(data, ctx, previousSpawnAt));
   if ((ctx.alongside?.length ?? 1) < hordes) return previousSpawnAt;
   const [min, max] = intervalHours;
-  const hours = (min + (max - min) * rngFor(ctx.seed, index, 0x51)()) * gap;
+  const hours = (min + (max - min) * rngFor(ctx.seed, index, 0x51)()) * gap * (ctx.spawnGap ?? 1);
   return new Date(previousSpawnAt.getTime() + (hours * MS_PER_HOUR) / ctx.worldSpeed);
 }
 

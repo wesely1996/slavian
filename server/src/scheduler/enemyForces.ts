@@ -4,6 +4,7 @@
 // the nearest settlement and the front's patrols near it, who march on it
 // (band_arrive), fight it where they catch it, chase it a little and go
 // home. Patrols set out between settlements (enemy_patrol).
+import { presetOf } from '../sim/difficulty.js';
 import { sacked } from '../db/enemySettlements.js';
 import { z } from 'zod';
 import type { GameData } from '../data/index.js';
@@ -228,7 +229,7 @@ export const enemyForceHandlers: HandlerRegistry = {
       if (ready) {
         const path = bandRoute(data, land, world, ready.cell, cell);
         if (path) {
-          const units = shareOf(garrisonOf(data, ready, levelOf(data, world, ready, at), world.seed, players), rules.sally.share);
+          const units = shareOf(garrisonOf(data, ready, levelOf(data, world, ready, at), world.seed, players, presetOf(data, world.difficulty).landsScale), rules.sally.share);
           const band: Omit<EnemyBand, 'id'> = { front: ready.front, kind: 'sally', settlementId: ready.id, units, scouts: 1, status: 'hunting', path, departsAt: at, arrivesAt: new Date(at.getTime() + path.at(-1)!.atMs), targetArmyId: army.id };
           const id = await insertEnemyBand(client, world.id, band);
           await scheduleEvent(client, world.id, band.arrivesAt, 'band_arrive', { bandId: id });
@@ -282,7 +283,7 @@ export const enemyForceHandlers: HandlerRegistry = {
       land ??= bandLand(await armyLand(client, data, world));
       const path = bandRoute(data, land, world, home.cell, to.cell);
       if (!path) continue;
-      const units = shareOf(garrisonOf(data, home, levelOf(data, world, home, at), world.seed, players), rules.patrols.share);
+      const units = shareOf(garrisonOf(data, home, levelOf(data, world, home, at), world.seed, players, presetOf(data, world.difficulty).landsScale), rules.patrols.share);
       const band: Omit<EnemyBand, 'id'> = { front, kind: 'patrol', settlementId: to.id, units, scouts: rules.patrols.scouts, status: 'patrolling', path, departsAt: at, arrivesAt: new Date(at.getTime() + path.at(-1)!.atMs), targetArmyId: null };
       const id = await insertEnemyBand(client, world.id, band);
       await scheduleEvent(client, world.id, band.arrivesAt, 'band_arrive', { bandId: id });
