@@ -26,7 +26,7 @@ func _academy_tab(village: Dictionary) -> void:
 	var current: Dictionary = group.current
 	var techs: Dictionary = Game.data.research.techs
 	_panel_body.add_child(UI.with_info(UI.label(tr("Academy Lv %d · the group knows %d of %d techs") % [academy, group.done.size(), techs.size()], UI.SMALL_SIZE, UI.MUTED),
-		tr("Research is the group's: every tech helps every village of every member. One tech at a time: a member with a high enough Academy begins it with the group's research, then everyone sends its resources from any village; when it is all paid, the scholars set to work.")))
+		tr("Research is the group's: every tech helps every village of every member. One tech at a time: a member with a high enough Academy begins it with the group's research, then everyone sends its resources from any village; when it is all paid, the scholars set to work. While they are busy, up to %d more techs can wait in a queue, each paid in full from one village when queued; the next begins once the scholars are free and the group has the research it takes.") % int(Game.data.research.queueMax)))
 	# Research comes in from every member's Academies; every tech takes some.
 	var points := UI.label("", UI.SMALL_SIZE)
 	_panel_body.add_child(points)
@@ -52,6 +52,7 @@ func _academy_tab(village: Dictionary) -> void:
 			var line := UI.label("", UI.SMALL_SIZE)
 			_panel_body.add_child(line)
 			_tick(line, func() -> String: return tr("Researching %s · %s") % [tech_name, TimeUtil.format_duration(done_at - Game.server_now())])
+	_research_queue_list()
 	if Game.lore.is_empty():
 		return
 	_panel_body.add_child(UI.label(tr("Lore scrolls of the group"), UI.HEADING_SIZE))
@@ -60,6 +61,38 @@ func _academy_tab(village: Dictionary) -> void:
 		var finder := Game.member_name(int(entry.accountId)) if entry.get("accountId") != null else "?"
 		_panel_body.add_child(UI.label(tr("%s (found by %s)") % [tr(def.get("name", entry.scroll)), finder]))
 		_panel_body.add_child(UI.label(SiteText.scroll_effect(Game.data, entry.scroll), UI.SMALL_SIZE, UI.MUTED)))
+
+
+## The techs waiting behind the one under way, each with a button to take
+## it off (for whoever queued it: their village gets it all back).
+func _research_queue_list() -> void:
+	if Game.research_queue.is_empty():
+		return
+	_panel_body.add_child(UI.label(tr("Waiting in the queue (%d/%d)") % [Game.research_queue.size(), int(Game.data.research.queueMax)], UI.HEADING_SIZE))
+	var me := Game.my_account_id()
+	for i in Game.research_queue.size():
+		var entry: Dictionary = Game.research_queue[i]
+		var row := UI.hbox(8)
+		var label := UI.label(tr("%d. %s (queued by %s)") % [i + 1, tr(Game.data.research.techs.get(entry.tech, {}).get("name", entry.tech)), Game.member_name(int(entry.accountId))], UI.SMALL_SIZE)
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(label)
+		if int(entry.accountId) == me:
+			var entry_id := int(entry.id)
+			row.add_child(UI.button(tr("Take off"), func() -> void: _cancel_queued_research(entry_id)))
+		_panel_body.add_child(row)
+
+
+func _cancel_queued_research(entry_id: int) -> void:
+	_status.text = ""
+	var response := await Api.post_json("/v1/worlds/%d/research-queue/cancel" % Game.world_id(), {"entry": entry_id})
+	if not response.ok:
+		_status.text = response.error
+		Sound.effect("error")
+		return
+	Sound.effect("done")
+	Game.note_server_time(response.data.serverTime)
+	Game.set_research(Game.world_id(), Game.research, response.data.researchQueue)
+	_rebuild_panel()
 
 
 ## One branch of the group's tree, a few techs to a page.
@@ -71,6 +104,14 @@ func _research_branch(village: Dictionary, branch: String) -> void:
 	var current: Dictionary = group.current
 	var techs: Dictionary = Game.data.research.techs
 	var speed := float(Game.world.speed)
+	var queued := {}
+	for entry in Game.research_queue:
+		queued[entry.tech] = true
+	var busy := not current.is_empty() or not queued.is_empty()
+	var ahead := done.duplicate()
+	ahead.merge(queued)
+	if not current.is_empty():
+		ahead[current.tech] = true
 	_panel_body.add_child(UI.label(tr(Game.data.research.branches[branch]), UI.HEADING_SIZE))
 	var in_branch := techs.keys().filter(func(tech: String) -> bool: return techs[tech].branch == branch)
 	_paged("research " + branch, in_branch, 3 if _roomy() else 2, func(tech: String) -> void:
@@ -88,13 +129,19 @@ func _research_branch(village: Dictionary, branch: String) -> void:
 		if not current.is_empty() and current.tech == tech:
 			info.add_child(UI.label(tr("Being gathered for: see the Academy") if current.status == "funding" else tr("Being researched"), UI.SMALL_SIZE, UI.ACCENT))
 			return
-		var problem := ResearchRules.problem(Game.data, tech, academy, done, not current.is_empty(), Game.scrolls(), int(Game.bridge.get("stage", 0)))
+		if queued.has(tech):
+			info.add_child(UI.label(tr("Waiting in the queue: see the Academy"), UI.SMALL_SIZE, UI.ACCENT))
+			return
+		# While the scholars are busy, what is under way or queued counts as known.
+		var problem := ResearchRules.problem(Game.data, tech, academy, ahead if busy else done, false, Game.scrolls(), int(Game.bridge.get("stage", 0)))
 		var cost: Dictionary = def.cost
 		var needed := ResearchRules.research_cost(Game.data, tech)
 		var cost_line := UI.rich()
 		info.add_child(cost_line)
 		var duration := TimeUtil.format_duration(float(def.seconds) / speed)
 		var cost_text := tr("%d research, then %s from the members · %s") % [needed, UI.costs(cost), duration]
+		if busy:
+			cost_text = tr("%s from %s now, %d research when its turn comes · %s") % [UI.costs(cost), village.name, needed, duration]
 		# The mightiest take the group's Svarog's Embers too, spent at the start.
 		var embers := int(def.get("embers", 0)) if def.get("embers") != null else 0
 		if embers > 0:
@@ -102,10 +149,21 @@ func _research_branch(village: Dictionary, branch: String) -> void:
 		if problem != "":
 			cost_line.text = tr("%s  (%s)") % [cost_text, problem.trim_suffix(".").to_lower()]
 			return
-		var button := UI.button(tr("Begin"), func() -> void: _start_research(village_id, tech))
+		var button := UI.button(tr("Queue") if busy else tr("Begin"), func() -> void: _start_research(village_id, tech, busy))
 		button.custom_minimum_size.x = 140
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(button)
+		if busy:
+			var full := Game.research_queue.size() >= int(Game.data.research.queueMax)
+			_tick(cost_line, func() -> String:
+				var home: Dictionary = Game.villages.get(village_id, village)
+				var have := Ledger.amounts_at(home.resources, Game.server_now())
+				var lit: bool = Game.my_embers() >= embers
+				button.disabled = full or not lit or not Ledger.can_afford(have, cost)
+				if full:
+					return tr("%s  (the queue is full)") % cost_text
+				return cost_text if lit else tr("%s  (not enough Svarog's Ember)") % cost_text)
+			return
 		_tick(cost_line, func() -> String:
 			var scholarly: bool = Game.group_research().points >= needed
 			var lit: bool = Game.my_embers() >= embers
@@ -127,9 +185,9 @@ func _fund_research(village_id: int) -> void:
 	Game.update_village(response.data.village)
 
 
-func _start_research(village_id: int, tech: String) -> void:
+func _start_research(village_id: int, tech: String, queue := false) -> void:
 	_status.text = ""
-	var response := await Api.post_json("/v1/villages/%d/research" % village_id, {"tech": tech})
+	var response := await Api.post_json("/v1/villages/%d/research%s" % [village_id, "/queue" if queue else ""], {"tech": tech})
 	if not response.ok:
 		_status.text = response.error
 		Sound.effect("error")
@@ -438,8 +496,8 @@ func _smithy_section(village: Dictionary, level: int) -> void:
 	var smithing: Dictionary = member.get("smithing", {}) if member.get("smithing") is Dictionary else {}
 	var work: Variant = member.get("smithWork")
 	_panel_body.add_child(UI.with_info(UI.label(tr("Forging"), UI.HEADING_SIZE),
-		tr("The Blacksmith improves one kind of unit at a time: each line has %d levels of +%d%%, for all your villages and armies. Level 2 needs a Blacksmith of level %d, level 3 one of level %d. A higher Blacksmith forges faster.") % [
-			int(rules.levels), roundi(float(rules.perLevel) * 100.0), int(rules.smithyLevels[1]), int(rules.smithyLevels[2])]))
+		tr("The Blacksmith improves one kind of unit at a time: each line has %d levels of +%d%%, for all your villages and armies. Level 2 needs a Blacksmith of level %d, level 3 one of level %d. A higher Blacksmith forges faster, and each other Blacksmith of yours makes every improvement %d%% quicker still. While it works, up to %d more improvements can wait in a queue, paid when queued; one taken off gets its cost back.") % [
+			int(rules.levels), roundi(float(rules.perLevel) * 100.0), int(rules.smithyLevels[1]), int(rules.smithyLevels[2]), roundi((1.0 - float(rules.otherSmithy)) * 100.0), int(rules.queueMax)]))
 	# The forge god's blessing, or how to earn it.
 	var forge_rules: Dictionary = Game.data.events.blessings
 	if Game.world.get("blessings", {}).get("forge") != null:
@@ -455,6 +513,17 @@ func _smithy_section(village: Dictionary, level: int) -> void:
 		_panel_body.add_child(busy)
 		var what := tr("%s, %s %d") % [tr(Game.data.units.units.get(work.unit, {}).get("name", work.unit)), tr(rules.lines[work.line].name), int(work.level)]
 		_tick(busy, func() -> String: return tr("Forging %s · %s") % [what, TimeUtil.format_duration(done_at - Game.server_now())])
+	var queue: Array = member.get("smithQueue", []) if member.get("smithQueue") is Array else []
+	for i in queue.size():
+		var job: Dictionary = queue[i]
+		var row := UI.hbox(8)
+		var label := UI.label(tr("%d. %s, %s %d") % [i + 1, tr(Game.data.units.units.get(job.unit, {}).get("name", job.unit)), tr(rules.lines[job.line].name), int(job.level)], UI.SMALL_SIZE)
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(label)
+		var index := i
+		row.add_child(UI.button(tr("Take off"), func() -> void: _cancel_smithing(index)))
+		_panel_body.add_child(row)
+	var queue_full := queue.size() >= int(rules.queueMax)
 	var clan: Variant = member.get("clan")
 	var units: Array = Game.data.units.units.keys().filter(func(u: String) -> bool:
 		var def: Dictionary = Game.data.units.units[u]
@@ -470,11 +539,19 @@ func _smithy_section(village: Dictionary, level: int) -> void:
 	var def: Dictionary = Game.data.units.units[unit]
 	var effects: Dictionary = _building_def("blacksmith").get("effects", {})
 	var factor := maxf(0.1, 1.0 + float(village.get("bonuses", {}).get("smithTime", 0.0)) + float(effects.get("smithTime", 0.0)) * level)
+	# Each other Blacksmith of the player's forges alongside.
+	var others := Game.my_villages().filter(func(v: Dictionary) -> bool: return int(v.id) != village_id and v.get("ruin") == null and int(v.get("levels", {}).get("blacksmith", 0)) >= 1).size()
+	factor *= pow(float(rules.otherSmithy), others)
 	# What its blows carry already (battle.json afflictions).
 	for own in def.get("inflicts", []):
 		_panel_body.add_child(UI.label(tr("Its blows set the foe burning already") if own == "burn" else tr("Its blows poison already"), UI.SMALL_SIZE, UI.MUTED))
 	for line in SmithingRules.smith_lines(Game.data, unit):
 		var have_level := int(smithing.get(unit, {}).get(line, 0))
+		# The next level counts those being forged or queued.
+		var next := have_level + 1
+		for job in ([work] if work is Dictionary else []) + queue:
+			if job.unit == unit and job.line == line:
+				next = maxi(next, int(job.level) + 1)
 		var levels := SmithingRules.line_levels(Game.data, line)
 		var info := UI.vbox(2)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -488,7 +565,6 @@ func _smithy_section(village: Dictionary, level: int) -> void:
 		var row := UI.hbox(8)
 		row.add_child(info)
 		_panel_body.add_child(row)
-		var next := have_level + 1
 		if SmithingRules.is_affliction(line) or next > levels:
 			info.add_child(UI.label(tr(rules.lines[line].description), UI.SMALL_SIZE, UI.MUTED))
 		if next > levels:
@@ -503,14 +579,17 @@ func _smithy_section(village: Dictionary, level: int) -> void:
 		var seconds := hours * 3600.0 * factor / float(Game.world.speed)
 		var cost_line := UI.rich("")
 		info.add_child(cost_line)
-		var forge := UI.button(tr("Forge"), func() -> void: _start_smithing(village_id, unit, line), "icon/build")
+		var forge := UI.button(tr("Queue") if work != null else tr("Forge"), func() -> void: _start_smithing(village_id, unit, line), "icon/build")
 		forge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(forge)
 		_tick(cost_line, func() -> String:
 			var home: Dictionary = Game.villages.get(village_id, village)
 			var have := Ledger.amounts_at(home.resources, Game.server_now())
-			forge.disabled = work != null or not Ledger.can_afford(have, cost)
-			return tr("%s · %s") % [UI.costs(cost, 30, have), TimeUtil.format_duration(seconds)])
+			forge.disabled = (work != null and queue_full) or not Ledger.can_afford(have, cost)
+			var text := tr("%s · %s") % [UI.costs(cost, 30, have), TimeUtil.format_duration(seconds)]
+			if next > have_level + 1:
+				text = tr("Level %d · %s") % [next, text]
+			return tr("%s  (the queue is full)") % text if work != null and queue_full else text)
 
 
 func _start_smithing(village_id: int, unit: String, line: String) -> void:
@@ -524,8 +603,27 @@ func _start_smithing(village_id: int, unit: String, line: String) -> void:
 	Game.note_server_time(response.data.serverTime)
 	var member := Game.my_member()
 	if not member.is_empty():
-		member.smithWork = response.data.smithWork
+		if response.data.smithWork != null:
+			member.smithWork = response.data.smithWork
+		if response.data.get("smithQueued") != null:
+			var queue: Array = member.get("smithQueue", []) if member.get("smithQueue") is Array else []
+			member.smithQueue = queue + [response.data.smithQueued]
 	Game.update_village(response.data.village)
+	_rebuild_panel()
+
+
+func _cancel_smithing(index: int) -> void:
+	_status.text = ""
+	var response := await Api.post_json("/v1/worlds/%d/smith-queue/cancel" % Game.world_id(), {"index": index})
+	if not response.ok:
+		_status.text = response.error
+		Sound.effect("error")
+		return
+	Sound.effect("done")
+	Game.note_server_time(response.data.serverTime)
+	var member := Game.my_member()
+	if not member.is_empty():
+		member.smithQueue = response.data.smithQueue
 	_rebuild_panel()
 
 

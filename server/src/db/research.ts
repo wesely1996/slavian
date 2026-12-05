@@ -101,3 +101,37 @@ export async function saveResearchPoints(client: DbClient, worldId: number, acco
     points.settledAt,
   ]);
 }
+
+// A tech waiting behind the one under way (research.json queueMax), paid
+// in full when queued: resources from `villageId`, embers from `accountId`.
+export interface QueuedTech {
+  id: number;
+  worldId: number;
+  accountId: number;
+  villageId: number | null;
+  tech: string;
+  cost: Resources;
+  embers: number;
+  queuedAt: Date;
+}
+
+export async function listResearchQueue(client: DbClient, worldId: number): Promise<QueuedTech[]> {
+  const { rows } = await client.query<QueuedTech>(
+    `SELECT id::int AS id, world_id::int AS "worldId", account_id::int AS "accountId", village_id::int AS "villageId", tech, cost, embers, queued_at AS "queuedAt"
+     FROM research_queue WHERE world_id = $1 ORDER BY id`,
+    [worldId],
+  );
+  return rows;
+}
+
+export async function insertQueuedTech(client: DbClient, entry: Omit<QueuedTech, 'id'>): Promise<QueuedTech> {
+  const { rows } = await client.query<{ id: number }>(
+    'INSERT INTO research_queue (world_id, account_id, village_id, tech, cost, embers, queued_at) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id::int AS id',
+    [entry.worldId, entry.accountId, entry.villageId, entry.tech, JSON.stringify(entry.cost), entry.embers, entry.queuedAt],
+  );
+  return { ...entry, id: rows[0]!.id };
+}
+
+export async function deleteQueuedTech(client: DbClient, id: number): Promise<void> {
+  await client.query('DELETE FROM research_queue WHERE id = $1', [id]);
+}

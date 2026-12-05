@@ -47,6 +47,8 @@ var bounties: Array = []
 var expeditions: Array = []
 ## Everyone's research: {accountId, tech, status, completesAt, ...}.
 var research: Array = []
+## The techs waiting behind the one under way, in order, each already paid.
+var research_queue: Array = []
 ## Your notifications in this world, newest first, and how many are unread.
 var inbox: Array = []
 var unread := 0
@@ -169,6 +171,7 @@ func set_world(new_world: Dictionary) -> void:
 	caravans = new_world.get("caravans", [])
 	expeditions = new_world.get("expeditions", [])
 	research = new_world.get("research", [])
+	research_queue = new_world.get("researchQueue", [])
 	heroes = new_world.get("heroes", [])
 	generals = new_world.get("generals", [])
 	leaders = new_world.get("leaders", [])
@@ -467,10 +470,11 @@ func village_bonuses(village: Dictionary) -> Dictionary:
 	return out
 
 
-func set_research(world_id_: int, new_research: Array) -> void:
+func set_research(world_id_: int, new_research: Array, new_queue: Array = []) -> void:
 	if world_id_ != world_id():
 		return
 	research = new_research
+	research_queue = new_queue
 	research_changed.emit()
 
 

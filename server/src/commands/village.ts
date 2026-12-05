@@ -18,7 +18,7 @@ import { ForbiddenError, NotFoundError, RuleError } from '../errors.js';
 import { effectiveBonuses, listHeroes, loadHero, saveHero } from '../db/heroes.js';
 import { listGenerals, saveGeneral } from '../db/generals.js';
 import { countVillagesOwned, insertExpedition, outboundTo, type Expedition } from '../db/expeditions.js';
-import { insertProject, listResearch, saveProject, type ResearchEntry } from '../db/research.js';
+import { insertProject, listResearch, listResearchQueue, saveProject, type ResearchEntry } from '../db/research.js';
 import { insertMission, type ScoutMission } from '../db/scouting.js';
 import { loadWave } from '../db/waves.js';
 import { ongoingBattleAt, saveSetup } from '../db/battles.js';
@@ -503,6 +503,7 @@ export async function startResearchCommand(
 ): Promise<{ village: Village; research: ResearchEntry }> {
   const { village, result } = await ownVillageCommand(db, deps, { ...input, action: 'started research' }, async ({ client, world, village }) => {
     const entries = await listResearch(client, world.id);
+    if ((await listResearchQueue(client, world.id)).length) throw new RuleError('Techs wait in the queue; queue this one behind them');
     const problem = researchProblem(deps.data, input.tech, {
       academyLevel: village.state.levels[ACADEMY] ?? 0,
       done: new Set(await groupKnown(client, world.id)),

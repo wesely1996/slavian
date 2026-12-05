@@ -12,7 +12,7 @@ signal battles_updated(world_id: int, battles: Array)
 signal raids_updated(world_id: int, raids: Array)
 signal caravans_updated(world_id: int, caravans: Array, vault: Dictionary, bounties: Array)
 signal expeditions_updated(world_id: int, expeditions: Array)
-signal research_updated(world_id: int, research: Array)
+signal research_updated(world_id: int, research: Array, queue: Array)
 signal heroes_updated(world_id: int, heroes: Array)
 signal generals_updated(world_id: int, generals: Array)
 signal orders_updated(world_id: int, orders: Array)
@@ -141,7 +141,7 @@ func _handle(text: String) -> void:
 		"generals":
 			generals_updated.emit(int(message.worldId), message.generals)
 		"research":
-			research_updated.emit(int(message.worldId), message.research)
+			research_updated.emit(int(message.worldId), message.research, message.get("researchQueue", []) if message.get("researchQueue") is Array else [])
 		"expeditions":
 			expeditions_updated.emit(int(message.worldId), message.expeditions)
 		"caravans":

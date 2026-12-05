@@ -532,6 +532,8 @@ export const RESEARCH_BRANCHES = ['economy', 'military', 'fortification', 'scout
 const researchFileSchema = z.object({
   version: z.number().int(),
   researchPerSecond: z.number().nonnegative(),
+  // Techs that may wait behind the one under way.
+  queueMax: z.number().int().nonnegative(),
   branches: z.record(z.enum(RESEARCH_BRANCHES), z.string()),
   techs: z.record(
     z.string(),
@@ -1445,6 +1447,10 @@ const smithingFileSchema = z.object({
   perLevel: z.number().positive(),
   smithyLevels: z.array(z.number().int().positive()),
   costFactor: z.number().positive(),
+  // Improvements that may wait behind the one being forged.
+  queueMax: z.number().int().nonnegative(),
+  // Forging time x this for every other Blacksmith the player owns.
+  otherSmithy: z.number().positive().max(1),
   hours: z.object({ base: z.number().nonnegative(), perTier: z.number().nonnegative() }),
   lines: z.object(Object.fromEntries(SMITH_LINES.map((k) => [k, smithLineSchema])) as Record<SmithLine, typeof smithLineSchema>),
 });
