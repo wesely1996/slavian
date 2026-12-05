@@ -1,6 +1,7 @@
 // The Blacksmith (data/smithing.json): each player forges improvements for
-// their own units, one at a time; every level of a line adds perLevel to
-// that unit's stat, for all the player's villages and armies.
+// their own units, one at a time, more waiting in a queue; every level of a
+// line adds perLevel to that unit's stat, for all the player's villages and
+// armies.
 import type { Affliction, GameData, SmithLine } from '../data/index.js';
 import { AFFLICTIONS, SMITH_LINES } from '../data/index.js';
 import { RuleError } from '../errors.js';
@@ -19,6 +20,15 @@ export interface SmithWork {
   level: number;
   villageId: number;
   completesAt: string;
+}
+
+// An improvement waiting its turn, paid when it was queued.
+export interface SmithQueued {
+  unit: string;
+  line: SmithLine;
+  level: number;
+  villageId: number;
+  cost: Resources;
 }
 
 // A line that forges an affliction (burn, poison) rather than a stat.
@@ -59,8 +69,10 @@ export function smithLevel(smithing: Smithing, unit: string, line: SmithLine): n
 }
 
 // What forging `unit`'s `line` to `level` costs and how long it takes (ms;
-// `smithTime` the forging village's bonus, from its Blacksmith). Blessed by
-// the forge god (`blessed`), less of both (events.json blessings.forge).
+// `smithTime` the forging village's bonus, from its Blacksmith, and
+// `otherSmithies` the player's other Blacksmiths, forging alongside).
+// Blessed by the forge god (`blessed`), less of both (events.json
+// blessings.forge).
 export function smithCost(data: GameData, unit: string, line: SmithLine, level: number, blessed = false): Resources {
   const def = data.units.units[unit]!;
   const priced = pricedLevel(data, line, level);
@@ -68,11 +80,12 @@ export function smithCost(data: GameData, unit: string, line: SmithLine, level: 
   return mapResources((k) => Math.round(def.cost[k] * data.smithing.costFactor * priced * factor));
 }
 
-export function smithMs(data: GameData, unit: string, line: SmithLine, level: number, worldSpeed: number, bonuses: Bonuses = {}, blessed = false): number {
+export function smithMs(data: GameData, unit: string, line: SmithLine, level: number, worldSpeed: number, bonuses: Bonuses = {}, blessed = false, otherSmithies = 0): number {
   const def = data.units.units[unit]!;
   const { base, perTier } = data.smithing.hours;
   const hours = (base + perTier * def.requiresLevel) * pricedLevel(data, line, level) * (blessed ? data.events.blessings.forge.timeFactor : 1);
-  return Math.round((hours * 3_600_000 * Math.max(0.1, 1 + bonus(bonuses, 'smithTime'))) / worldSpeed);
+  const alongside = data.smithing.otherSmithy ** Math.max(0, otherSmithies);
+  return Math.round((hours * 3_600_000 * Math.max(0.1, 1 + bonus(bonuses, 'smithTime')) * alongside) / worldSpeed);
 }
 
 // Whether `unit` is forged to the last level of every line it has.
@@ -82,15 +95,23 @@ export function smithedOut(data: GameData, smithing: Smithing, unit: string): bo
 }
 
 // Why `unit`'s `line` can't be forged to its next level from a village
-// with a Blacksmith of `smithyLevel` (throws a RuleError); the next level.
-export function nextSmithLevel(data: GameData, smithing: Smithing, unit: string, line: string, smithyLevel: number, busy: boolean): number {
+// with a Blacksmith of `smithyLevel` (throws a RuleError); the next level,
+// counting those being forged or queued (`ahead`).
+export function nextSmithLevel(
+  data: GameData,
+  smithing: Smithing,
+  unit: string,
+  line: string,
+  smithyLevel: number,
+  ahead: readonly { unit: string; line: string; level: number }[] = [],
+): number {
   const def = data.units.units[unit];
   if (!def) throw new RuleError(`Unknown unit "${unit}"`);
   if (!(SMITH_LINES as readonly string[]).includes(line) || !smithLines(data, unit).includes(line as SmithLine)) {
     throw new RuleError(`The Blacksmith can't improve the ${def.name}'s ${line}`);
   }
-  if (busy) throw new RuleError('Your Blacksmith is busy; one improvement at a time');
-  const level = smithLevel(smithing, unit, line as SmithLine) + 1;
+  const queued = ahead.filter((w) => w.unit === unit && w.line === line).reduce((top, w) => Math.max(top, w.level), 0);
+  const level = Math.max(smithLevel(smithing, unit, line as SmithLine), queued) + 1;
   if (level > smithLineLevels(data, line as SmithLine)) throw new RuleError(`The ${def.name}'s ${data.smithing.lines[line as SmithLine].name.toLowerCase()} is as good as it gets`);
   const needs = smithyLevelFor(data, line as SmithLine, level);
   if (smithyLevel < needs) throw new RuleError(`That needs a Blacksmith of level ${needs}`);

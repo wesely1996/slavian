@@ -21,11 +21,11 @@ import { combine, rosterBonuses } from '../sim/heroes.js';
 import { loreBonuses } from '../sim/sites.js';
 import { shrineBonuses } from '../sim/shrines.js';
 import { notifyWorld } from '../db/notify.js';
-import { finishResearch, listResearch, loadResearchPoints, saveResearchPoints } from '../db/research.js';
-import { listVillages, saveVillageState } from '../db/villages.js';
-import { bonusesOf, researchPointsAt } from '../sim/research.js';
+import { deleteQueuedTech, finishResearch, insertProject, listResearch, listResearchQueue, loadResearchPoints, saveProject, saveResearchPoints } from '../db/research.js';
+import { listVillages, loadVillage, saveVillageState } from '../db/villages.js';
+import { bonusesOf, researchCost, researchMs, researchPointsAt } from '../sim/research.js';
 import { researchPerHour, withBonuses } from '../sim/village.js';
-import type { HandlerRegistry } from './events.js';
+import { scheduleEvent, type HandlerRegistry } from './events.js';
 import { tell } from './notices.js';
 
 export const researchPayload = z.object({ accountId: z.number().int(), tech: z.string() });
@@ -118,7 +118,47 @@ export async function spendGroupPoints(client: DbClient, data: GameData, world: 
   }
 }
 
+// The next queued tech begins once the scholars are free and the group's
+// Academies have brought in the research it takes (research.json
+// queueMax): it was paid when queued, so it goes straight to work, timed by
+// the village that queued it. Short of research, it tries again when the
+// group should have enough. `retry`: the research_queue event being handled.
+export async function advanceResearch(client: DbClient, data: GameData, world: World, at: Date, retry?: number): Promise<void> {
+  if ((await listResearch(client, world.id)).some((e) => e.status !== 'done')) return;
+  const [head] = await listResearchQueue(client, world.id);
+  if (!head) return;
+  const needed = researchCost(data, head.tech);
+  const points = await groupPoints(client, data, world, at);
+  if (points < needed) {
+    const { rows } = await client.query(
+      "SELECT 1 FROM scheduled_events WHERE world_id = $1 AND type = 'research_queue' AND status = 'pending' AND id <> $2",
+      [world.id, retry ?? 0],
+    );
+    if (rows.length) return;
+    let rate = 0;
+    for (const member of await listMembers(client, world.id)) rate += await researchRate(client, data, world, member.accountId);
+    // (No Academy at all: look again in an hour.)
+    const hours = rate > 0 ? (needed - points) / rate : 1;
+    await scheduleEvent(client, world.id, new Date(at.getTime() + Math.ceil(hours * 60 + 1) * 60_000), 'research_queue', {});
+    return;
+  }
+  await spendGroupPoints(client, data, world, needed, at);
+  await deleteQueuedTech(client, head.id);
+  const village = head.villageId === null ? null : await loadVillage(client, head.villageId).catch(() => null);
+  const bonuses = village && village.ownerAccountId === head.accountId ? village.state.bonuses : {};
+  const completesAt = new Date(at.getTime() + researchMs(data, head.tech, world.speed, bonuses));
+  const project = await insertProject(client, { worldId: world.id, accountId: head.accountId, tech: head.tech, villageId: head.villageId, startedAt: at, cost: head.cost });
+  await saveProject(client, { ...project, paid: head.cost, status: 'researching', completesAt });
+  const payload: ResearchPayload = { accountId: head.accountId, tech: head.tech };
+  await scheduleEvent(client, world.id, completesAt, 'research_complete', payload);
+  await notifyWorld(client, { worldId: world.id, type: 'research' });
+}
+
 export const researchHandlers: HandlerRegistry = {
+  async research_queue({ client, data, world }, event) {
+    await advanceResearch(client, data, world, event.dueAt, event.id);
+  },
+
   async research_complete({ client, data, world }, event) {
     const { accountId, tech } = researchPayload.parse(event.payload);
     if (!(await finishResearch(client, world.id, accountId, tech))) return;
@@ -141,5 +181,6 @@ export const researchHandlers: HandlerRegistry = {
         vars: { tech: data.research.techs[tech]?.name ?? tech },
       }, event.dueAt);
     }
+    await advanceResearch(client, data, world, event.dueAt);
   },
 };

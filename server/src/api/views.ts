@@ -33,7 +33,7 @@ import { listRecentRaids, type Raid } from '../db/raids.js';
 import { listCaravans, type Caravan } from '../db/caravans.js';
 import { openBounties, type Bounty } from '../db/bounties.js';
 import { listExpeditions, type Expedition } from '../db/expeditions.js';
-import { listResearch, type ResearchEntry } from '../db/research.js';
+import { listResearch, listResearchQueue, type QueuedTech, type ResearchEntry } from '../db/research.js';
 import { listHeroes, type Hero } from '../db/heroes.js';
 import { listGenerals, type General } from '../db/generals.js';
 import { generalBonuses, generalXpToNext, generalTrait } from '../sim/generals.js';
@@ -443,6 +443,15 @@ export async function researchListView(client: DbClient, worldId: number) {
   return (await listResearch(client, worldId)).map(researchView);
 }
 
+// The techs waiting behind the one under way, in order, each already paid.
+export function queuedTechView(entry: QueuedTech) {
+  return { id: entry.id, accountId: entry.accountId, villageId: entry.villageId, tech: entry.tech, cost: entry.cost, embers: entry.embers, queuedAt: entry.queuedAt.toISOString() };
+}
+
+export async function researchQueueView(client: DbClient, worldId: number) {
+  return (await listResearchQueue(client, worldId)).map(queuedTechView);
+}
+
 // Heroes are visible to the whole group, with the quests each is offered.
 export function heroView(data: GameData, hero: Hero, offers: readonly (QuestOffer | ArmyQuestOffer)[] = [], armyQuest: ArmyQuest | null = null) {
   return {
@@ -723,6 +732,7 @@ export async function worldView(base: DbClient, data: GameData, world: World, at
   const raids = await raidsView(client, world.id);
   const expeditions = await expeditionsView(client, world.id);
   const research = await researchListView(client, world.id);
+  const researchQueue = await researchQueueView(client, world.id);
   const heroes = await heroesView(client, data, world.id, at);
   const generals = await generalsView(client, data, world.id);
   const leaders = await leadersView(client, data, world.id);
@@ -851,6 +861,7 @@ export async function worldView(base: DbClient, data: GameData, world: World, at
       // improvement being forged ({unit, line, level, villageId, completesAt} or null).
       smithing: m.smithing,
       smithWork: m.smithWork,
+      smithQueue: m.smithQueue,
       // Mokosh's mercy on them (sim/mercy.ts): until when and how strong (null: none).
       mercyUntil: m.mercyUntil?.toISOString() ?? null,
       mercyPower: m.mercyPower,
@@ -886,6 +897,7 @@ export async function worldView(base: DbClient, data: GameData, world: World, at
     raids,
     expeditions,
     research,
+    researchQueue,
     heroes,
     generals,
     leaders,

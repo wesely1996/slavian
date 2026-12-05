@@ -28,6 +28,26 @@ tech helps every member's villages.
    game seconds, shortened by `researchTime` bonuses (Volkh, Gavran) or
    lengthened by maluses (Rys, Marya).
 
+### The research queue
+
+While the scholars are busy, members can line up to **5 more techs** behind
+the one under way.
+
+- **Paid up front.** A queued tech's whole resource cost comes from the
+  village that queues it, at once, and its Embers from the member who
+  queues it. Nobody sends anything for it later.
+- **Requirements.** What is under way or queued earlier counts as known: a
+  tech may wait behind the one it needs.
+- **Its turn.** When the scholars are free, the first queued tech begins on
+  its own. It takes its research points from the pool then; if the pool is
+  short, it waits until the Academies have brought in enough. Its time uses
+  the bonuses of the village that queued it.
+- **Starting fresh.** While techs wait in the queue, a new tech can't be
+  begun the usual way: it is queued behind them.
+- **Taking one off.** Whoever queued a tech can take it off before it
+  begins and gets its resources and Embers back, unless a later queued
+  tech needs it (take that one off first).
+
 ### The tree
 
 | Tech | Branch | Academy | Requires | Effect |
@@ -160,8 +180,9 @@ A shrine to one of the old gods.
 
 ## The Blacksmith
 
-Each player forges **improvements for their own units**, one at a time, from
-a village with a Blacksmith. What is forged serves all that player's villages
+Each player forges **improvements for their own units**, one at a time (more
+can [wait in a queue](#one-at-a-time-and-the-queue)), from a village with a
+Blacksmith. What is forged serves all that player's villages
 and armies.
 
 ### Stat lines
@@ -187,7 +208,10 @@ and armies.
 
 - **Tier level.** The time uses the unit's `requiresLevel`: a Spearman (1)
   takes 1.5 game hours for level 1, a Warlord's Guard (9) takes 5.5.
-- **Faster forging.** Each Blacksmith level forges 6% faster.
+- **Faster forging.** Each level of the forging village's Blacksmith forges
+  6% faster. Each **other** Blacksmith the player owns (level 1 or more, in
+  a village that stands) multiplies the time by **0.9** on top: with three
+  Blacksmiths, the work takes 0.9 × 0.9 = 81% as long.
 - **Example.** Spearman attack level 1 costs 280 wood, 160 stone, 240 grain
   and 240 iron.
 - **Adding up.** Forged attack and defense add to research bonuses: a unit
@@ -216,9 +240,19 @@ god's blessing to the whole world: forging costs **50%** and takes **50%**
 as long for everyone, for the rest of the run
 ([page 13](13-events-and-raids.md#blessings-of-the-gods)).
 
-### One at a time
+### One at a time, and the queue
 
 - **One job per player.** A player's Blacksmiths forge one improvement at a
   time, whichever village it was started from.
+- **The queue.** While one is being forged, up to **5 more** can wait behind
+  it. Each is paid when queued, from the village that queues it (which needs
+  the Blacksmith level that improvement asks for). A queued level counts
+  for the next: with Sharper arms 1 in the queue, the next to queue is
+  Sharper arms 2.
+- **Its turn.** When the work in hand is done, the next begins on its own,
+  timed then: by its village's Blacksmith and the player's other
+  Blacksmiths as they stand at that moment.
+- **Taking one off** gives its cost back to the village that paid, unless a
+  later queued level of the same line builds on it.
 - **When it finishes,** the player is told, and the bonus applies at once
   everywhere.

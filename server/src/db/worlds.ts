@@ -1,4 +1,4 @@
-import type { Smithing, SmithWork } from '../sim/smithing.js';
+import type { Smithing, SmithQueued, SmithWork } from '../sim/smithing.js';
 import type { CityWorks } from '../sim/cityWorks.js';
 import type { Moment } from '../sim/grades.js';
 import type { Difficulty, TerrainId } from '../data/index.js';
@@ -200,9 +200,10 @@ export interface Member {
   // When they may send their next merchant caravan (null: now).
   merchantReadyAt: Date | null;
   // Their Blacksmith's work: forged levels (unit -> line -> level), and the
-  // improvement being forged (null: none).
+  // improvement being forged (null: none), and those waiting behind it.
   smithing: Smithing;
   smithWork: SmithWork | null;
+  smithQueue: SmithQueued[];
   // Mokosh's mercy (sim/mercy.ts): until when, and how strong (null: none).
   mercyUntil: Date | null;
   mercyPower: number | null;
@@ -250,8 +251,8 @@ export async function setMercy(client: DbClient, worldId: number, accountId: num
   await client.query('UPDATE world_members SET mercy_until = $3, mercy_power = $4 WHERE world_id = $1 AND account_id = $2', [worldId, accountId, until, power]);
 }
 
-export async function setSmithing(client: DbClient, worldId: number, accountId: number, smithing: Smithing, work: SmithWork | null): Promise<void> {
-  await client.query('UPDATE world_members SET smithing = $3, smith_work = $4 WHERE world_id = $1 AND account_id = $2', [worldId, accountId, JSON.stringify(smithing), work === null ? null : JSON.stringify(work)]);
+export async function setSmithing(client: DbClient, worldId: number, accountId: number, smithing: Smithing, work: SmithWork | null, queue: SmithQueued[]): Promise<void> {
+  await client.query('UPDATE world_members SET smithing = $3, smith_work = $4, smith_queue = $5 WHERE world_id = $1 AND account_id = $2', [worldId, accountId, JSON.stringify(smithing), work === null ? null : JSON.stringify(work), JSON.stringify(queue)]);
 }
 
 export async function addMember(client: DbClient, worldId: number, accountId: number): Promise<void> {
@@ -266,7 +267,7 @@ export async function listMembers(client: DbClient, worldId: number): Promise<Me
     `SELECT m.account_id AS "accountId", a.display_name AS "displayName", m.joined_at AS "joinedAt", m.clan, m.hero_kind AS "heroKind", m.onboarding, m.onboarding_claimed AS "onboardingClaimed",
             m.research_points AS "researchPoints", m.research_settled_at AS "researchSettledAt", m.bought,
             m.rally_village_id AS "rallyVillageId", m.rally_fort_id AS "rallyFortId", m.embers, m.merchant_ready_at AS "merchantReadyAt",
-            m.smithing, m.smith_work AS "smithWork", m.mercy_until AS "mercyUntil", m.mercy_power AS "mercyPower",
+            m.smithing, m.smith_work AS "smithWork", m.smith_queue AS "smithQueue", m.mercy_until AS "mercyUntil", m.mercy_power AS "mercyPower",
             m.last_seen_at AS "lastSeenAt", m.caretaker_since AS "caretakerSince", m.caretaker_log AS "caretakerLog",
             m.notoriety, m.tally
      FROM world_members m JOIN accounts a ON a.id = m.account_id

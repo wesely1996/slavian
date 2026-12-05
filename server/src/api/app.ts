@@ -4,7 +4,8 @@ import { setRitualHourCommand } from '../scheduler/ritual.js';
 import { buildWorkCommand } from '../scheduler/cityWorks.js';
 import { markSeen } from '../scheduler/caretaker.js';
 import { withWorld } from '../scheduler/world.js';
-import { startSmithingCommand } from '../commands/smithing.js';
+import { cancelSmithingCommand, startSmithingCommand } from '../commands/smithing.js';
+import { cancelQueuedResearchCommand, queueResearchCommand } from '../commands/research.js';
 import { releaseFromEnv } from '../push/announce.js';
 import { cancelBountyCommand, postBountyCommand, takeBountyCommand } from '../commands/bounties.js';
 import websocket from '@fastify/websocket';
@@ -115,6 +116,7 @@ import {
   inboxView,
   orderView,
   researchView,
+  queuedTechView,
   missionView,
   ruinSearchView,
   vaultView,
@@ -211,6 +213,7 @@ const caravanBody = z.object({
 const fetchBody = z.object({ load: loadSchema, escort: escortSchema });
 const merchantBody = z.object({ destinationVillageId: z.number().int().nullable() });
 const smithBody = z.object({ unit: z.string(), line: z.string() });
+const queueIndexBody = z.object({ index: z.number().int().min(0) });
 
 // A bounty: what the poster offers and what they ask for.
 const bountyBody = z.object({ offer: loadSchema, want: loadSchema, items: z.array(z.string().max(64)).max(6).optional() });
@@ -335,6 +338,7 @@ const armyGroupUpdateBody = z.object({ name: z.string().max(64).optional(), home
 const splitBody = z.object({ units: z.record(z.string().max(64), z.number().int().min(0).max(100_000)), withHero: z.boolean().optional(), withGeneral: z.boolean().optional() });
 const dismissBody = z.object({ units: z.record(z.string().max(64), z.number().int().min(0).max(100_000)) });
 const researchBody = z.object({ tech: z.string().min(1).max(64) });
+const queueEntryBody = z.object({ entry: z.number().int().positive() });
 const foundBody = hexBody.extend({ name: z.string().trim().max(32).optional() });
 // Scouts by kind (units), or (count) that many plain scouts.
 const scoutBody = z
@@ -1315,6 +1319,24 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     return { village: villageView(village), research: researchView(research), serverTime: clock().toISOString() };
   });
 
+  // Queues a tech behind the one under way, paid in full from the village.
+  app.post('/v1/villages/:id/research/queue', async (request) => {
+    const account = await authenticate(db, request);
+    const { id } = idParams.parse(request.params);
+    const { tech } = researchBody.parse(request.body);
+    const { village, queued } = await queueResearchCommand(db, scheduler, { accountId: account.id, villageId: id, tech, now: clock() });
+    return { village: villageView(village), queued: queuedTechView(queued), serverTime: clock().toISOString() };
+  });
+
+  // Takes a queued tech off the queue, refunded.
+  app.post('/v1/worlds/:id/research-queue/cancel', async (request) => {
+    const account = await authenticate(db, request);
+    const { id } = idParams.parse(request.params);
+    const { entry } = queueEntryBody.parse(request.body);
+    const { queue } = await cancelQueuedResearchCommand(db, scheduler, { worldId: id, accountId: account.id, id: entry, now: clock() });
+    return { researchQueue: queue.map(queuedTechView), serverTime: clock().toISOString() };
+  });
+
   app.post('/v1/villages/:id/research', async (request) => {
     const account = await authenticate(db, request);
     const { id } = idParams.parse(request.params);
@@ -1378,15 +1400,26 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     return { village: villageView(village), serverTime: clock().toISOString() };
   });
 
-  // A merchant caravan to another settlement (null: the Holy City).
-  // The Blacksmith forges the next level of a unit's line (smithing.json).
+  // The Blacksmith forges the next level of a unit's line (smithing.json),
+  // or queues it while busy.
   app.post('/v1/villages/:id/smith', async (request) => {
     const account = await authenticate(db, request);
     const { id } = idParams.parse(request.params);
     const { unit, line } = smithBody.parse(request.body);
-    const { village, work } = await startSmithingCommand(db, scheduler, { accountId: account.id, villageId: id, unit, line, now: clock() });
-    return { village: villageView(village), smithWork: work, serverTime: clock().toISOString() };
+    const { village, work, queued } = await startSmithingCommand(db, scheduler, { accountId: account.id, villageId: id, unit, line, now: clock() });
+    return { village: villageView(village), smithWork: work, smithQueued: queued, serverTime: clock().toISOString() };
   });
+
+  // Takes an improvement off the Blacksmith's queue, refunded.
+  app.post('/v1/worlds/:id/smith-queue/cancel', async (request) => {
+    const account = await authenticate(db, request);
+    const { id } = idParams.parse(request.params);
+    const { index } = queueIndexBody.parse(request.body);
+    const { refund, queue } = await cancelSmithingCommand(db, scheduler, { worldId: id, accountId: account.id, index, now: clock() });
+    return { refund, smithQueue: queue, serverTime: clock().toISOString() };
+  });
+
+  // A merchant caravan to another settlement (null: the Holy City).
 
   app.post('/v1/villages/:id/caravans/merchant', async (request) => {
     const account = await authenticate(db, request);

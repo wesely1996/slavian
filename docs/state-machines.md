@@ -394,8 +394,13 @@ stateDiagram-v2
 stateDiagram-v2
   [*] --> funding: the group picks a technology, donations
   funding --> researching: fully paid (timer starts)
+  [*] --> researching: a queued tech's turn (paid when queued; research_queue retries while the pool is short)
   researching --> done: research_complete
 ```
+
+Queued techs (`research_queue`) wait in order, with no status, until the
+scholars are free; the Blacksmith's queue (`world_members.smith_queue`)
+likewise holds paid improvements until `smith_done` starts the next.
 
 A branch's capstone can be picked only once four bridge stages stand, and
 costs a Svarog's Ember besides. The Holy City's works (`worlds.city_works`)
