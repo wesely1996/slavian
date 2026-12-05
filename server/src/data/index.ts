@@ -639,9 +639,22 @@ const championSchema = z.object({
   growthPerLevel: z.number().nonnegative(),
 });
 
+const skillSchema = z.object({
+  name: z.string(),
+  branch: z.string(),
+  // battle: for the troops it leads only; realm: for all of its player's.
+  scope: z.enum(['battle', 'realm']).default('battle'),
+  maxRank: z.number().int().positive(),
+  effectsPerRank: effectsSchema,
+  description: z.string(),
+});
+
 const heroesFileSchema = z.object({
   version: z.number().int(),
   speed: z.number().positive(),
+  // Friendly territory: a hero or general goes to a standing army within
+  // this many hexes of a village of the group's.
+  assignRange: z.number().int().positive(),
   woundHours: z.number().positive(),
   maxLevel: z.number().int().positive(),
   levelXp: z.object({ base: z.number().positive(), growth: z.number().min(1) }),
@@ -656,6 +669,9 @@ const heroesFileSchema = z.object({
     maxLevel: z.number().int().positive(),
     levelXp: z.object({ base: z.number().positive(), growth: z.number().min(1) }),
     effectsPerLevel: effectsSchema,
+    // Their combat skill tree: one point a level after the first.
+    branches: z.record(z.string(), z.string()),
+    skills: z.record(z.string(), skillSchema),
     // One each, by its id (sim/generals.ts generalTrait).
     traits: z.array(z.object({ name: z.string(), description: z.string(), effects: effectsSchema })).min(1),
     cost: resourcesSchema,
@@ -669,16 +685,7 @@ const heroesFileSchema = z.object({
   branches: z.record(z.string(), z.string()),
   // The hero's apotheosis: at maxLevel it chooses one, for good.
   legends: z.record(z.string(), z.object({ name: z.string(), description: z.string(), effects: effectsSchema })),
-  skills: z.record(
-    z.string(),
-    z.object({
-      name: z.string(),
-      branch: z.string(),
-      maxRank: z.number().int().positive(),
-      effectsPerRank: effectsSchema,
-      description: z.string(),
-    }),
-  ),
+  skills: z.record(z.string(), skillSchema),
   slots: z.array(z.enum(HERO_SLOTS)),
   items: z.record(
     z.string(),

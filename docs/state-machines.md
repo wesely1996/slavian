@@ -196,11 +196,12 @@ stateDiagram-v2
 stateDiagram-v2
   [*] --> home: chosen at the start of a run
   home --> with_army: leads an army out, joins a standing one
-  home --> traveling: sent to another village
+  home --> traveling: sent to another village, or to a standing army on friendly ground
   home --> questing: hero_quest (sent on a quest)
   traveling --> home: hero_arrive
+  traveling --> with_army: hero_arrive at the army it was sent to
   with_army --> home: the army joins a garrison, the hero stays in a village
-  with_army --> traveling: leaves the army in the field
+  with_army --> traveling: leaves the army in the field, or sent to another army
   with_army --> wounded: falls in battle, or the army is lost
   questing --> home: quest done, or cancelled
   questing --> wounded: the quest's fight is lost
@@ -217,12 +218,17 @@ stateDiagram-v2
   [*] --> recruiting: recruit at a Hero's Hall
   recruiting --> home: general_ready
   home --> with_army: leads an army
-  home --> traveling: sent to another village
+  home --> traveling: sent to another village, or to a standing army on friendly ground
   traveling --> home: general_arrive
+  traveling --> with_army: general_arrive at the army it was sent to
   with_army --> home: the army joins a garrison
-  with_army --> traveling: leaves the army in the field
+  with_army --> traveling: leaves the army in the field, or sent to another army
   with_army --> [*]: falls in battle, or the army is lost (deleted)
 ```
+
+A general's skills, skill points and gear (`generals.skills`,
+`skill_points`, `gear`) are fields, not states; its gear goes back to the
+hero's pack when it falls or is dismissed.
 
 ## Caravan
 

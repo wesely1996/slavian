@@ -568,6 +568,11 @@ func _generals_section(village: Dictionary) -> void:
 		# What can be done with one not out with an army, on a line of its own.
 		var general_id := int(general.id)
 		var actions := UI.hbox(8)
+		var skills_word := tr(" (%d to spend)") % int(general.get("skillPoints", 0)) if int(general.get("skillPoints", 0)) > 0 else ""
+		actions.add_child(UI.button(tr("Skills and gear") + skills_word, func() -> void:
+			_general_id = general_id
+			_panel_mode = "general"
+			_rebuild_panel(), "icon/research"))
 		if general.status == "home" and places.size() > 1:
 			var others := places.filter(func(v: Dictionary) -> bool: return general.villageId == null or int(v.id) != int(general.villageId))
 			# A prompt first: picking the item already shown sends nothing, so
@@ -904,14 +909,29 @@ func _army_settings(army: Dictionary) -> void:
 			_panel_body.add_child(picker)
 
 
+## The hex an army stands on (Vector2i.MAX: unknown).
+func _army_cell(army: Dictionary) -> Vector2i:
+	if army.get("targetVillageId") != null:
+		var village: Dictionary = Game.villages.get(int(army.targetVillageId), {})
+		return Vector2i(int(village.q), int(village.r)) if not village.is_empty() else Vector2i.MAX
+	return ArmyText.held_hex(army)
+
+
 ## Its leaders (the hero and a general), and merging and splitting.
 func _army_leaders(army: Dictionary) -> void:
 	var army_id := int(army.id)
 	var standing: bool = army.status == "stationed"
-	# Its leaders: the hero and a general join it where it stands (in one
-	# of your settlements) and leave it anywhere, not in a battle.
+	# Its leaders: the hero and a general join it at once where they stand
+	# (in one of your settlements), or set out from elsewhere to one standing
+	# on friendly ground, and leave it anywhere, not in a battle.
 	var leaders := UI.hbox(8)
 	var hero := Game.my_hero()
+	var cell := _army_cell(army)
+	var friendly := standing and cell != Vector2i.MAX and Game.friendly_ground(cell)
+	var here := func(leader: Dictionary) -> bool:
+		return leader.status == "home" and army.targetVillageId != null and leader.villageId != null and int(leader.villageId) == int(army.targetVillageId)
+	var free := func(leader: Dictionary) -> bool:
+		return leader.status == "home" or (leader.status == "with_army" and leader.get("armyId") != null and int(leader.armyId) != army_id)
 	if army.get("heroAccountId") != null:
 		# The hero leading it: its sheet (its quests with the army among them).
 		if not hero.is_empty() and int(army.heroAccountId) == int(hero.accountId):
@@ -920,21 +940,30 @@ func _army_leaders(army: Dictionary) -> void:
 				_side["hero"] = "quests"
 				_rebuild_panel(), "ui/hero"))
 		leaders.add_child(UI.button(tr("Hero leaves"), func() -> void: _army_command(army_id, "hero", {"join": false})))
-	elif standing and not hero.is_empty() and hero.status == "home" and army.targetVillageId != null and hero.villageId != null and int(hero.villageId) == int(army.targetVillageId):
+	elif standing and not hero.is_empty() and here.call(hero):
 		leaders.add_child(UI.button(tr("%s takes command") % hero.name, func() -> void: _army_command(army_id, "hero", {"join": true})))
+	elif not hero.is_empty() and hero.status == "traveling" and hero.get("armyId") != null and int(hero.armyId) == army_id:
+		leaders.add_child(UI.label(tr("%s is on the way to lead them") % hero.name, UI.SMALL_SIZE, UI.MUTED))
+	elif friendly and not hero.is_empty() and free.call(hero):
+		leaders.add_child(UI.button(tr("Send %s here") % hero.name, func() -> void: _army_command(army_id, "hero", {"join": true})))
 	if army.get("generalId") != null:
 		leaders.add_child(UI.button(tr("General leaves"), func() -> void: _army_command(army_id, "general", {"generalId": null})))
-	if standing and army.targetVillageId != null:
-		var ready := Game.my_generals().filter(func(g: Dictionary) -> bool: return g.status == "home" and g.villageId != null and int(g.villageId) == int(army.targetVillageId))
+	if standing:
+		var ready := Game.my_generals().filter(func(g: Dictionary) -> bool: return here.call(g) or (friendly and free.call(g)))
 		if not ready.is_empty():
 			var labels := [tr("General…")]
 			for g in ready:
-				labels.append(tr("%s (Lv %d) takes command") % [g.name, int(g.level)])
+				labels.append((tr("%s (Lv %d) takes command") if here.call(g) else tr("%s (Lv %d) rides here")) % [g.name, int(g.level)])
 			var picker := UI.options(labels, 0)
 			picker.item_selected.connect(func(i: int) -> void:
 				if i > 0:
 					_army_command(army_id, "general", {"generalId": int(ready[i - 1].id)}))
 			leaders.add_child(picker)
+	for g in Game.my_generals():
+		if g.status == "traveling" and g.get("armyId") != null and int(g.armyId) == army_id:
+			leaders.add_child(UI.label(tr("%s is on the way to lead them") % g.name, UI.SMALL_SIZE, UI.MUTED))
+	if standing and not friendly and army.targetVillageId == null:
+		_panel_body.add_child(UI.label(tr("Off friendly ground: no hero or general can be sent to it."), UI.SMALL_SIZE, UI.MUTED))
 	if leaders.get_child_count() > 0:
 		_panel_body.add_child(leaders)
 	if not standing:

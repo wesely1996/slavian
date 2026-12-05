@@ -4,11 +4,13 @@
 import { z } from 'zod';
 import type { GameData } from '../data/index.js';
 import { deleteGeneral, loadGeneral, saveGeneral, type General } from '../db/generals.js';
+import { listHeroes, saveHero } from '../db/heroes.js';
 import { notifyWorld } from '../db/notify.js';
 import type { DbClient } from '../db/pool.js';
 import { loadVillage } from '../db/villages.js';
 import type { World } from '../db/worlds.js';
 import { generalGainXp } from '../sim/generals.js';
+import { generalReachesArmy } from './armies.js';
 import { tell } from './notices.js';
 import type { HandlerRegistry } from './events.js';
 
@@ -22,8 +24,21 @@ export async function hallLevelAt(client: DbClient, villageId: number | null): P
   return village?.state.levels.heroes_hall ?? 0;
 }
 
-// A general falls: it is gone (armies it led forget it).
+// What a general wore goes back to its player's hero's pack (when it falls
+// or is dismissed).
+export async function returnGear(client: DbClient, general: General): Promise<void> {
+  const items = Object.values(general.gear).filter((item): item is string => !!item);
+  if (items.length === 0) return;
+  const hero = (await listHeroes(client, general.worldId)).find((h) => h.accountId === general.accountId);
+  if (!hero) return;
+  await saveHero(client, { ...hero, inventory: [...hero.inventory, ...items] });
+  await notifyWorld(client, { worldId: general.worldId, type: 'heroes' });
+}
+
+// A general falls: it is gone (armies it led forget it); its gear is carried
+// back to the hero's pack.
 export async function killGeneral(client: DbClient, world: World, general: General, at: Date): Promise<void> {
+  await returnGear(client, general);
   await deleteGeneral(client, general.id);
   await notifyWorld(client, { worldId: world.id, type: 'generals' });
   await tell(client, world, general.accountId, { kind: 'hero', tier: 'digest', title: '{name} fell in battle', body: 'Recruit another at a Hero\'s Hall.', vars: { name: general.name } }, at);
@@ -59,9 +74,11 @@ export const generalHandlers: HandlerRegistry = {
     await tell(client, world, general.accountId, { kind: 'hero', tier: 'digest', title: '{name} answers your call', body: 'A new general stands ready.', vars: { name: general.name } }, event.dueAt);
   },
 
-  async general_arrive({ client, world }, event) {
+  async general_arrive({ client, data, world }, event) {
     const general = await loadGeneral(client, generalPayload.parse(event.payload).generalId).catch(() => null);
     if (!general || general.status !== 'traveling' || !general.until || general.until > event.dueAt) return;
+    // Sent to lead an army: it takes command (or rides on).
+    if (await generalReachesArmy(client, data, world, general, event.dueAt)) return;
     await saveGeneral(client, { ...general, status: 'home', path: null, departsAt: null, until: null });
     await notifyWorld(client, { worldId: world.id, type: 'generals' });
   },

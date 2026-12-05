@@ -1050,7 +1050,7 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     await hero('equip', { item: 'bear_cloak' });
     const geared = (await hero('equip', { item: 'bear_tooth' })).body.hero;
     expect(geared.gear).toEqual({ armor: 'bear_cloak', amulet: 'bear_tooth' });
-    expect(geared.bonuses['defense.all']).toBeCloseTo(0.04 + 0.08 + 0.05);
+    expect(geared.bonuses['defense.all']).toBeCloseTo(0.08 + 0.08 + 0.05);
     expect((await hero('unequip', { slot: 'mount' })).body.message).toMatch(/Nothing in that slot/);
 
     // Travel to a second village of hers, on open ground a few hexes away.

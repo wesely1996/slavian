@@ -89,6 +89,12 @@ export type WorldSet = {
   startedAt?: string;
   // These hexes are of this terrain now (as terraforming would make them).
   terrain?: { q: number; r: number; terrain: TerrainId }[];
+  // The player's generals have reached this level, with these skill points
+  // to spend (as battles would bring them).
+  generals?: { level: number; skillPoints: number };
+  // The hero's pack holds these items (as beaten hordes would drop them),
+  // and it has these skill points to spend (as levels would bring them).
+  hero?: { pack?: string[]; skillPoints?: number };
 };
 export type Step = { advance?: number; method?: string; path?: string; body?: unknown; set?: WorldSet };
 
@@ -244,6 +250,11 @@ export function scenario(name: string, start: ScenarioStart, script: (session: S
             if (step.set.bought) {
               await db.query('UPDATE world_members SET bought = bought || $2::jsonb WHERE world_id = $1', [world.id, JSON.stringify(step.set.bought)]);
             }
+            if (step.set.generals) {
+              await db.query('UPDATE generals SET level = $2, skill_points = $3 WHERE world_id = $1', [world.id, step.set.generals.level, step.set.generals.skillPoints]);
+            }
+            if (step.set.hero?.pack) await db.query('UPDATE heroes SET inventory = $2 WHERE world_id = $1', [world.id, JSON.stringify(step.set.hero.pack)]);
+            if (step.set.hero?.skillPoints !== undefined) await db.query('UPDATE heroes SET skill_points = $2 WHERE world_id = $1', [world.id, step.set.hero.skillPoints]);
             if (step.set.plots) {
               const { rows } = await db.query<{ id: number; plots: Record<string, { building: string | null; level: number }> }>(
                 'SELECT id, plots FROM villages WHERE id = (SELECT min(id) FROM villages WHERE world_id = $1)',

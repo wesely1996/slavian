@@ -16,8 +16,9 @@ import { z } from 'zod';
 import type { GameData } from '../data/index.js';
 import type { DbClient } from '../db/pool.js';
 import { listScrolls } from '../db/sites.js';
+import { listHeroes } from '../db/heroes.js';
 import { getWorld, listMembers, type World } from '../db/worlds.js';
-import { combine, rosterBonuses } from '../sim/heroes.js';
+import { combine, heroBonuses, rosterBonuses } from '../sim/heroes.js';
 import { loreBonuses } from '../sim/sites.js';
 import { shrineBonuses } from '../sim/shrines.js';
 import { notifyWorld } from '../db/notify.js';
@@ -59,7 +60,10 @@ export async function playerBonuses(client: DbClient, data: GameData, worldId: n
   const unlocked = world.legacyUnlocks ? allUnlocks(data) : world.elitesUnlockedAt ? { [ELITE_KEY]: 1 } : {};
   // The run's patron god, for everyone.
   const patron = patronBonuses(data, world.patron);
-  const all = combine(combine(combine(combine(combine(combine(combine(combine(bonusesOf(data, known), loreBonuses(data, scrolls)), blessed), own), gods), forged), mercy), notorious), patron);
+  // The hero's realm skills, for everything of theirs.
+  const hero = (await listHeroes(client, worldId)).find((h) => h.accountId === accountId);
+  const realm = hero ? heroBonuses(data, hero, 'realm') : {};
+  const all = combine(combine(combine(combine(combine(combine(combine(combine(combine(bonusesOf(data, known), loreBonuses(data, scrolls)), blessed), own), gods), forged), mercy), notorious), patron), realm);
   // (An unlock counts once, however it came.)
   for (const [key, value] of Object.entries(unlocked)) all[key] = Math.max(all[key] ?? 0, value);
   return all;

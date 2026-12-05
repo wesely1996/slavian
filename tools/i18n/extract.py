@@ -56,6 +56,10 @@ def data_strings():
                     continue
                 if k in keys and isinstance(v, str) and v.strip():
                     found.setdefault(v, where)
+                elif k == "branches" and isinstance(v, dict) and all(isinstance(x, str) for x in v.values()):
+                    # Skill branches: id -> shown name.
+                    for x in v.values():
+                        found.setdefault(x, where)
                 elif k in keys and isinstance(v, list) and all(isinstance(x, str) for x in v):
                     for x in v:
                         found.setdefault(x, where)

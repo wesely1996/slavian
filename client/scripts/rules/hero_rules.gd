@@ -32,3 +32,16 @@ static func wound_ms(data: Dictionary, world_speed: float, kind: Variant = null,
 
 
 # --- Quests (sim/quests.ts) -------------------------------------------------------
+
+
+## Friendly ground (server sim/heroes.ts friendlyGround): inside the
+## heartland (`radius`, -1: unbounded) and within heroes.json `assignRange`
+## hexes of a village or fort of the group's (`holds`).
+static func friendly_ground(data: Dictionary, cell: Vector2i, radius: int, holds: Array) -> bool:
+	if radius >= 0 and HexMath.distance(cell, Vector2i.ZERO) > radius:
+		return false
+	var reach := int(data.heroes.get("assignRange", 0))
+	for h in holds:
+		if HexMath.distance(cell, h) <= reach:
+			return true
+	return false

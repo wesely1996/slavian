@@ -7,6 +7,7 @@ import { notifyWorld } from '../db/notify.js';
 import type { DbClient } from '../db/pool.js';
 import type { World } from '../db/worlds.js';
 import { gainXp, heroFactor, rollDrop, woundMs } from '../sim/heroes.js';
+import { heroReachesArmy } from './armies.js';
 import { hallLevelAt } from './generals.js';
 import { tell } from './notices.js';
 import { scheduleEvent, type HandlerRegistry } from './events.js';
@@ -43,9 +44,11 @@ export async function heroAfterBattle(
 }
 
 export const heroHandlers: HandlerRegistry = {
-  async hero_arrive({ client, world }, event) {
+  async hero_arrive({ client, data, world }, event) {
     const hero = await loadHero(client, world.id, heroPayload.parse(event.payload).accountId);
     if (hero.status !== 'traveling' || !hero.arrivesAt || hero.arrivesAt > event.dueAt) return;
+    // Sent to lead an army: it takes command (or walks on).
+    if (await heroReachesArmy(client, data, world, hero, event.dueAt)) return;
     await saveHero(client, { ...hero, status: 'home', path: null, departsAt: null, arrivesAt: null });
     await notifyWorld(client, { worldId: world.id, type: 'heroes' });
   },

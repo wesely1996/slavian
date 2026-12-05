@@ -21,7 +21,7 @@ import { hallLevelAt, killGeneral } from './generals.js';
 import { notifyWorld } from '../db/notify.js';
 import type { DbClient } from '../db/pool.js';
 import { listVillages, loadVillage, saveVillageState, type Village } from '../db/villages.js';
-import { heroFactor } from '../sim/heroes.js';
+import { friendlyGround, heroFactor } from '../sim/heroes.js';
 import { loadWave, type Wave } from '../db/waves.js';
 import { listMembers, loadHexes, rallyPoint, unlockElites, widenSight, type World } from '../db/worlds.js';
 import { refreshBonuses } from './research.js';
@@ -48,7 +48,7 @@ import { attackVillage } from './pvp.js';
 import { checkAttack } from '../sim/pvp.js';
 import { siteAt } from '../db/sites.js';
 import { campAt } from '../db/camps.js';
-import { fortAt, loadFort, markFortManned, setFortGrain, type Fort } from '../db/forts.js';
+import { fortAt, listForts, loadFort, markFortManned, setFortGrain, type Fort } from '../db/forts.js';
 import { listShipyards } from '../db/shipyards.js';
 import { grainCapacity } from '../sim/forts.js';
 import { enemyHexAt, withEnemyLands } from '../sim/enemyLands.js';
@@ -1065,24 +1065,85 @@ export async function rallyTrained(client: DbClient, data: GameData, world: Worl
   }
 }
 
-// A leader leaving an army out in the field makes their own way to a
-// village: a hero walks, a general rides.
-async function heroTo(client: DbClient, data: GameData, world: World, hero: Hero, from: Hex, village: Village, at: Date): Promise<void> {
+// A leader on its own makes its way to a village (leaving an army out in
+// the field), or to a standing army it is sent to lead (`army`; it takes
+// command on arrival, else goes on to the village): a hero walks, a
+// general rides.
+async function heroTo(client: DbClient, data: GameData, world: World, hero: Hero, from: Hex, village: Village, at: Date, army: Army | null = null): Promise<void> {
   const land = await armyLand(client, data, world);
-  const path = roadRoute(data, land, from, hex(village.q, village.r), data.heroes.speed * heroFactor(data, hero.kind, 'heroSpeed', hero.legend), world.speed);
+  const to = army ? hex(army.targetQ, army.targetR) : hex(village.q, village.r);
+  const path = roadRoute(data, land, from, to, data.heroes.speed * heroFactor(data, hero.kind, 'heroSpeed', hero.legend), world.speed);
   const arrivesAt = new Date(at.getTime() + path.at(-1)!.atMs);
-  await saveHero(client, { ...hero, status: 'traveling', villageId: village.id, armyId: null, path, departsAt: at, arrivesAt });
+  await saveHero(client, { ...hero, status: 'traveling', villageId: village.id, armyId: army?.id ?? null, path, departsAt: at, arrivesAt });
   await scheduleEvent(client, world.id, arrivesAt, 'hero_arrive', { accountId: hero.accountId });
   await notifyWorld(client, { worldId: world.id, type: 'heroes' });
 }
 
-async function generalTo(client: DbClient, data: GameData, world: World, general: General, from: Hex, village: Village, at: Date): Promise<void> {
+async function generalTo(client: DbClient, data: GameData, world: World, general: General, from: Hex, village: Village, at: Date, army: Army | null = null): Promise<void> {
   const land = await armyLand(client, data, world);
-  const path = roadRoute(data, land, from, hex(village.q, village.r), data.heroes.generals.speed, world.speed);
+  const to = army ? hex(army.targetQ, army.targetR) : hex(village.q, village.r);
+  const path = roadRoute(data, land, from, to, data.heroes.generals.speed, world.speed);
   const until = new Date(at.getTime() + path.at(-1)!.atMs);
-  await saveGeneral(client, { ...general, status: 'traveling', villageId: village.id, armyId: null, path, departsAt: at, until });
+  await saveGeneral(client, { ...general, status: 'traveling', villageId: village.id, armyId: army?.id ?? null, path, departsAt: at, until });
   await scheduleEvent(client, world.id, until, 'general_arrive', { generalId: general.id });
   await notifyWorld(client, { worldId: world.id, type: 'generals' });
+}
+
+// Whether a hero or general can be sent to a standing army: on friendly
+// ground (heroes.json assignRange).
+async function onFriendlyGround(client: DbClient, data: GameData, world: World, army: Army): Promise<void> {
+  const villages = (await listVillages(client, world.id)).filter((v) => v.ownerAccountId !== null && !v.ruin);
+  const forts = (await listForts(client, world.id)).filter((f) => f.ownerAccountId !== null && f.status === 'standing');
+  const holds = [...villages.map((v) => hex(v.q, v.r)), ...forts.map((f) => hex(f.q, f.r))];
+  if (!friendlyGround(data, hex(army.targetQ, army.targetR), world.radius, holds)) {
+    throw new RuleError(`A leader is only sent to an army standing on friendly ground, within ${data.heroes.assignRange} hexes of a village or fort of yours or your group's`);
+  }
+}
+
+// The army a leader on the road was sent to, if it still stands where the
+// leader was heading.
+async function awaitingArmy(client: DbClient, armyId: number | null, path: readonly PathStep[] | null, owner: number): Promise<Army | null> {
+  if (armyId === null || !path?.length) return null;
+  const army = await loadArmy(client, armyId).catch(() => null);
+  const end = path.at(-1)!;
+  if (!army || army.ownerAccountId !== owner || army.status !== 'stationed') return null;
+  return army.targetQ === end.q && army.targetR === end.r ? army : null;
+}
+
+// A hero sent to an army arrives: it takes command, unless the army has
+// moved on or has a hero (then it walks on to its village). Returns false
+// for a hero not sent to an army.
+export async function heroReachesArmy(client: DbClient, data: GameData, world: World, hero: Hero, at: Date): Promise<boolean> {
+  if (hero.armyId === null) return false;
+  const army = await awaitingArmy(client, hero.armyId, hero.path, hero.accountId);
+  if (army && !(await heroWithArmy(client, army.id))) {
+    await saveHero(client, { ...hero, status: 'with_army', villageId: null, armyId: army.id, path: null, departsAt: null, arrivesAt: null });
+    await setArmyLeaders(client, army.id, hero.accountId, (await generalWithArmy(client, army.id))?.id ?? null);
+    await notifyWorld(client, { worldId: world.id, type: 'heroes' });
+    return true;
+  }
+  const end = hero.path!.at(-1)!;
+  await heroTo(client, data, world, { ...hero, armyId: null }, hex(end.q, end.r), await loadVillage(client, hero.villageId!), at);
+  return true;
+}
+
+// A general sent to an army arrives: it takes command (one leading it
+// already leaves, as when called away), unless the army has moved on (then
+// it rides on to its village).
+export async function generalReachesArmy(client: DbClient, data: GameData, world: World, general: General, at: Date): Promise<boolean> {
+  if (general.armyId === null) return false;
+  const army = await awaitingArmy(client, general.armyId, general.path, general.accountId);
+  if (army) {
+    const current = await generalWithArmy(client, army.id);
+    if (current) await armyGeneral(client, data, world, army, null, at);
+    await saveGeneral(client, { ...general, status: 'with_army', villageId: null, armyId: army.id, path: null, departsAt: null, until: null });
+    await setArmyLeaders(client, army.id, (await heroWithArmy(client, army.id))?.accountId ?? null, general.id);
+    await notifyWorld(client, { worldId: world.id, type: 'generals' });
+    return true;
+  }
+  const end = general.path!.at(-1)!;
+  await generalTo(client, data, world, { ...general, armyId: null }, hex(end.q, end.r), await loadVillage(client, general.villageId!), at);
+  return true;
 }
 
 // The village of its owner's an army stands in (null: none).
@@ -1120,8 +1181,33 @@ export async function setRespond(client: DbClient, army: Army, respond: boolean)
   return next;
 }
 
-// The owner's hero joins a standing army in the village where the hero is,
-// or leaves it (not in a battle): into the village it stands in if it is
+// Where a leader sent to another army sets out from: the village it stands
+// in, or the army it leads (not in a battle; it leaves that army).
+async function leaderLeaves(
+  client: DbClient,
+  world: World,
+  name: string,
+  status: string,
+  villageId: number | null,
+  armyId: number | null,
+  at: Date,
+): Promise<{ hex: Hex; armyId: number | null }> {
+  if (status === 'home' && villageId !== null) {
+    const village = await loadVillage(client, villageId);
+    if (village.state.besieged) throw new RuleError(`${name} won't leave ${village.name} in the middle of a battle`);
+    return { hex: hex(village.q, village.r), armyId: null };
+  }
+  if (status === 'with_army' && armyId !== null) {
+    const led = await loadArmy(client, armyId);
+    if (led.status === 'engaged') throw new RuleError(`${name}'s army is in the middle of a battle`);
+    return { hex: armyHex(led, at), armyId };
+  }
+  throw new RuleError(`${name} can't set out now`);
+}
+
+// The owner's hero joins a standing army: at once in the village where the
+// hero is, else (on friendly ground) by walking there from its village or
+// another army; or it leaves one (not in a battle): into the village it stands in if it is
 // the owner's, else on the road to the army's home.
 export async function armyHero(client: DbClient, data: GameData, world: World, army: Army, join: boolean, at: Date): Promise<Army> {
   notInBattle(army);
@@ -1131,11 +1217,19 @@ export async function armyHero(client: DbClient, data: GameData, world: World, a
     if (army.status !== 'stationed') throw new RuleError('Only a standing army can take on a hero');
     const hero = await loadHero(client, world.id, army.ownerAccountId!).catch(() => null);
     if (!hero) throw new RuleError('You have no hero');
-    if (hero.status !== 'home' || army.targetVillageId === null || hero.villageId !== army.targetVillageId) throw new RuleError(`${hero.name} is not where they stand`);
-    await saveHero(client, { ...hero, status: 'with_army', villageId: null, armyId: army.id });
-    await setArmyLeaders(client, army.id, hero.accountId, (await generalWithArmy(client, army.id))?.id ?? null);
-    await notifyWorld(client, { worldId: world.id, type: 'heroes' });
-    return { ...army, heroAccountId: hero.accountId };
+    // Where the hero stands: joined at once; from elsewhere, it sets out.
+    if (hero.status === 'home' && army.targetVillageId !== null && hero.villageId === army.targetVillageId) {
+      await saveHero(client, { ...hero, status: 'with_army', villageId: null, armyId: army.id });
+      await setArmyLeaders(client, army.id, hero.accountId, (await generalWithArmy(client, army.id))?.id ?? null);
+      await notifyWorld(client, { worldId: world.id, type: 'heroes' });
+      return { ...army, heroAccountId: hero.accountId };
+    }
+    await onFriendlyGround(client, data, world, army);
+    const from = await leaderLeaves(client, world, hero.name, hero.status, hero.villageId, hero.armyId, at);
+    const home = await loadVillage(client, army.homeVillageId);
+    if (from.armyId !== null) await setArmyLeaders(client, from.armyId, null, (await generalWithArmy(client, from.armyId))?.id ?? null);
+    await heroTo(client, data, world, hero, from.hex, home, at, army);
+    return army;
   }
   if (!led) throw new RuleError('No hero leads them');
   const village = await ownVillageHere(client, army);
@@ -1159,8 +1253,9 @@ export function armyHex(army: Army, at: Date): Hex {
   return hex(step.q, step.r);
 }
 
-// A general takes command of a standing army in the village where the
-// general is (the one leading it stays there), or the general leading it
+// A general takes command of a standing army: at once in the village where
+// the general is (the one leading it stays there), else (on friendly
+// ground) on arriving from its village or another army, or the general leading it
 // leaves (generalId null), as a hero would. Not in a battle.
 export async function armyGeneral(client: DbClient, data: GameData, world: World, army: Army, generalId: number | null, at: Date): Promise<Army> {
   notInBattle(army);
@@ -1182,7 +1277,14 @@ export async function armyGeneral(client: DbClient, data: GameData, world: World
   const general = await loadGeneral(client, generalId).catch(() => null);
   if (!general || general.accountId !== army.ownerAccountId) throw new RuleError('No such general');
   if (general.id === current?.id) throw new RuleError(`${general.name} leads them already`);
-  if (general.status !== 'home' || army.targetVillageId === null || general.villageId !== army.targetVillageId) throw new RuleError(`${general.name} is not where they stand`);
+  // From elsewhere, the general sets out and takes command on arrival.
+  if (general.status !== 'home' || army.targetVillageId === null || general.villageId !== army.targetVillageId) {
+    await onFriendlyGround(client, data, world, army);
+    const from = await leaderLeaves(client, world, general.name, general.status, general.villageId, general.armyId, at);
+    if (from.armyId !== null) await setArmyLeaders(client, from.armyId, (await heroWithArmy(client, from.armyId))?.accountId ?? null, null);
+    await generalTo(client, data, world, general, from.hex, await loadVillage(client, army.homeVillageId), at, army);
+    return army;
+  }
   if (current) await saveGeneral(client, { ...current, status: 'home', villageId: army.targetVillageId, armyId: null });
   await saveGeneral(client, { ...general, status: 'with_army', villageId: null, armyId: army.id });
   await setArmyLeaders(client, army.id, heroId, general.id);

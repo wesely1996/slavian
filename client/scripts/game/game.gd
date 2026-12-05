@@ -62,6 +62,8 @@ var chat_more := false
 var armies: Array = []
 ## Forts, built or being built (see server fortView).
 var forts: Array = []
+## The heartland's radius (null: unbounded), from the world's map.
+var map_radius: Variant = null
 ## Army groups (see server armyGroupView): a name, a home, the troops it
 ## should hold and the army it fields.
 var army_groups: Array = []
@@ -201,6 +203,7 @@ func set_world(new_world: Dictionary) -> void:
 	bounties = new_world.get("bounties", []) if new_world.get("bounties") is Array else []
 	terrain.clear()
 	var map: Variant = new_world.get("map")
+	map_radius = map.get("radius") if map is Dictionary else null
 	if map is Dictionary:
 		for cell in map.hexes:
 			terrain[Vector2i(int(cell[0]), int(cell[1]))] = cell[2]
@@ -588,6 +591,19 @@ func village_at(cell: Vector2i) -> Dictionary:
 		if int(village.q) == cell.x and int(village.r) == cell.y:
 			return village
 	return {}
+
+
+## Whether a hero or general can be sent to an army standing at `cell`:
+## friendly ground (HeroRules.friendly_ground).
+func friendly_ground(cell: Vector2i) -> bool:
+	var holds: Array = []
+	for v in villages.values():
+		if v.get("ownerAccountId") != null and v.get("ruin") == null:
+			holds.append(Vector2i(int(v.q), int(v.r)))
+	for f in forts:
+		if f.get("ownerAccountId") != null and f.get("status") == "standing":
+			holds.append(Vector2i(int(f.q), int(f.r)))
+	return HeroRules.friendly_ground(data, cell, -1 if map_radius == null else int(map_radius), holds)
 
 
 func is_mine(village: Dictionary) -> bool:
