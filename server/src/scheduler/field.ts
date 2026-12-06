@@ -4,7 +4,8 @@
 // point, fort). Win, and the horde is beaten in the open; lose, and the
 // holders fall back while the horde marches on, late. Forts are built
 // from a village (fort_complete).
-import { landAt, planWaveIce } from './ice.js';
+import { hordeCrossing, landAt, planWaveIce } from './ice.js';
+import { spellAt } from '../sim/crossing.js';
 import { seasonAt, seasonDefense } from '../sim/seasons.js';
 import { achieve } from './achievements.js';
 import { WATER } from '../sim/mapgen.js';
@@ -181,6 +182,8 @@ async function startFieldBattle(client: DbClient, data: GameData, world: World, 
     fort: fort !== null,
     river: cameOverRiver(wave.path ?? [], cell, await riverKeys(client, world.id)),
   });
+  const crossing = await hordeCrossing(client, data, world, wave, at);
+  if (crossing) setup = { ...setup, crossing };
   // The horde's scouts may find the ambush (enemy-lands.json forces): each
   // the holders' scouts don't cancel, one for one, has scoutChance.
   if (setup.ambush) {
@@ -355,6 +358,8 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
     })),
   ];
   const chief = await hordeStats(client, data, wave, enemyStats(data, wave.front), null, world.difficulty);
+  // Fresh off a temporary bridge or out of a lake (sim/crossing.ts).
+  const weak = 1 - spellAt(battle.setup.crossing, at);
   const hordeBase = chief.stats;
   const result = resolveRound(
     data,
@@ -362,7 +367,11 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
       units: assault,
       // Caught by surprise, the horde can't keep its formation.
       stance: factors.hordeStanceless ? 'balanced' : battle.attackerStance,
-      stats: (unit) => ({ ...hordeBase(unit), attack: hordeBase(unit).attack * factors.hordeAttack * (hordeBase(unit).family === 'archers' ? 1 : held) }),
+      stats: (unit) => ({
+        ...hordeBase(unit),
+        attack: hordeBase(unit).attack * factors.hordeAttack * weak * (hordeBase(unit).family === 'archers' ? 1 : held),
+        defense: hordeBase(unit).defense * weak,
+      }),
       home: false,
     },
     {

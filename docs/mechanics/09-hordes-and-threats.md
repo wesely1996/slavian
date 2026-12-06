@@ -180,6 +180,10 @@ A horde goes for the **nearest settlement** by road, with costs that steer it:
 - **Walls along edges** ([page 7](07-walls-and-sieges.md#walls-along-the-edges))
   cost the hours it takes to tear them down: a horde goes round when that is
   quicker, and through (leaving no wall) when it isn't.
+- **Rivers and lakes** never shut a horde out: it throws a temporary bridge
+  over a river (4 game hours) and swims a lake (6 game hours a hex) when
+  that beats going round, and fights weaker for an hour after
+  ([page 2](02-map-and-movement.md#getting-across)).
 
 Once it reaches its first target, the horde's **rampage clock** starts:
 **18 game hours**. Until the clock runs out it moves on to the next village it

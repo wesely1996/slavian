@@ -162,7 +162,9 @@ village builds them out in the land, and raises each one tier by tier.
 
 - **Nobody crosses a wall.** Armies, caravans, scouts, settlers and heroes
   go round it. A wall still being built for the first time is no
-  obstacle yet. An army already on the march keeps its road.
+  obstacle yet. An army already on the march keeps its road. The enemy's
+  walls in its own lands are the exception: an army with fighters breaks
+  through them ([page 18](18-enemy-lands.md#storming-their-walls)).
 - **Gatehouses let players through.** Every player's armies, caravans and
   scouts pass a gatehouse as if it were open ground. Hordes don't.
 - **Hordes tear walls down** when going round would take longer. When a

@@ -54,6 +54,10 @@ static func setup_text(battle: Dictionary) -> String:
 	# The horde's scouts found the ambush: no surprise.
 	if setup.get("ambushFound", false):
 		parts.append(UI.t("ambush found by the horde's scouts"))
+	# Off a temporary bridge or out of a lake it swam: weaker for an hour.
+	var crossing: Variant = setup.get("crossing")
+	if crossing is Dictionary and float(crossing.get("weakness", 0)) > 0:
+		parts.append(UI.t("horde just across the water (−%d%%)") % roundi(float(crossing.weakness) * 100))
 	return ", ".join(parts).capitalize() if not parts.is_empty() else ""
 
 

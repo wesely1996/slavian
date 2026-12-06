@@ -183,7 +183,8 @@ holds matters:
 |---|---|---|
 | **Ambush** | Forest, hills, wooded hills or swamp, with the army in place 60 game minutes before the horde arrives | The army's first round hits +30% harder (Rys and Vasilisa more), and the horde fights it without its stance |
 | **Choke point** | A passable hex with at least 3 impassable neighbours | The horde strikes at 70%; holders in the Defensive stance gain +30% defense |
-| **River** | The horde crossed a river (over a bridge) into the hex | The horde strikes at 80%, and the fight is on a narrow front ([page 16](16-battle-lines.md#ground-that-shapes-the-line)) |
+| **River** | The horde crossed a river into the hex | The horde strikes at 80%, and the fight is on a narrow front ([page 16](16-battle-lines.md#ground-that-shapes-the-line)) |
+| **Just across** | The horde came off a temporary bridge (−20%) or out of a lake it swam (−50%) within the last game hour | Its attack and defense are that much lower for the rounds fought in that hour ([page 2](02-map-and-movement.md#getting-across)) |
 | **Fort** | A fort on the hex | +30% defense and +30% attack for armies holding it; easier maneuvers ([page 16](16-battle-lines.md#ground-that-shapes-the-line)) |
 | **Wagon fort** | The army circled its wagons ([below](#wagon-fort)) | Up to +30% defense |
 

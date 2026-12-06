@@ -164,6 +164,8 @@ stateDiagram-v2
   stationed --> done: army_hunger (24 game hours without food), or none left after a war band's battle
   marching --> done: army_hunger, or army_ice (fell through a frozen lake)
   returning --> done: army_ice (fell through a frozen lake)
+  marching --> stationed: army_wall (beaten at the enemy's walls: holds before them)
+  returning --> stationed: army_wall (beaten at the enemy's walls: holds before them)
   done --> [*]
 ```
 
@@ -187,6 +189,14 @@ stateDiagram-v2
   stages come along the road, not as a status, and so does a siege at the
   enemy's walls on it (`raid_wall`). Beaten there, it goes
   `stationed → returning`.
+- **Through the enemy's walls.** A marching or returning army with fighters
+  whose road runs through the enemy's walls breaks them, or storms them when
+  defended, as it comes up to them (`army_wall`). Won, it keeps its state
+  and its road; beaten, it stands `stationed` on the hex before the walls
+  (and `stationed → returning` at once when no fighters are left).
+- **Crossings.** Temporary bridges and swum lakes are hours on the road and
+  a weakness after it, not a state (`sim/crossing.ts`); a horde's battle
+  carries the weakness as `setup.crossing`.
 - **Orders.** An army can be ordered to set out at a set time
   (`order_march`): until then it is an order on the village, not an army.
 
@@ -303,7 +313,7 @@ stateDiagram-v2
   upgrading --> standing: edge_wall_built (tier + 1)
   upgrading --> standing: a siege batters it (tier - 1, work lost)
   standing --> standing: a siege batters it (tier - 1): a horde's at the wall or a fort's at its gatehouse, a raid's at the enemy's
-  standing --> [*]: wall_breach (a horde through it), raid_wall (a raid through the enemy's, nobody behind), torn down, battered at tier 1
+  standing --> [*]: wall_breach (a horde through it), raid_wall or army_wall (a raid or an army through the enemy's, nobody behind), torn down, battered at tier 1
   upgrading --> [*]: wall_breach, torn down, battered at tier 1
   building --> [*]: torn down
 ```
@@ -324,8 +334,8 @@ stateDiagram-v2
   hunting --> hunting: band_arrive (the army moved: it gives chase)
   hunting --> returning: band_arrive (battle won or lost, or the army got away)
   hunting --> [*]: band_arrive (battle: none of it left)
-  patrolling --> [*]: raid_wall (beaten behind a wall a raid stormed)
-  hunting --> [*]: raid_wall (beaten behind a wall a raid stormed)
+  patrolling --> [*]: raid_wall or army_wall (beaten behind a wall a raid or an army stormed)
+  hunting --> [*]: raid_wall or army_wall (beaten behind a wall a raid or an army stormed)
   returning --> patrolling: band_arrive home (a patrol: its next leg)
   patrolling --> patrolling: band_arrive (its next leg)
   returning --> [*]: band_arrive home (a sally)
@@ -334,7 +344,7 @@ stateDiagram-v2
 A patrol rests at each settlement before its next leg (`departs_at` ahead
 of now, still `patrolling`). The settlements themselves (`enemy_settlements`)
 stand: they are founded (`enemy_found`), grow a level a game day and build
-their works (`enemy_works`). A raid that storms one's walls (`raid_wall`)
+their works (`enemy_works`). A raid or an army that storms one's walls (`raid_wall`, `army_wall`)
 **sacks** it until `sacked_until` (no garrison, no sallies) and slays its
 hero or general for good (`champion_slain_at`). These are timestamps, not a
 status.

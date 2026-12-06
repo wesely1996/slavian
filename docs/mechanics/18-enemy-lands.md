@@ -75,6 +75,13 @@ settled or built on, and no road runs into them.
 - **Armies can march in** with the *hold* order, like to any hex
   ([page 8](08-armies-and-field.md)). They pay grain as anywhere away from
   home. No fort can be built there.
+- **Through their walls.** An army with fighters plans its road through the
+  enemy's walls when that is quicker than going round, breaking or storming
+  them on the way ([below](#storming-their-walls)). An army of scouts only
+  goes round.
+- **Over rivers and lakes.** Off the fords and bridges, it throws its own
+  temporary bridge or swims
+  ([page 2](02-map-and-movement.md#getting-across)).
 - **Hordes keep to the heartland.** They still set out from the edge belt,
   as before ([page 9](09-hordes-and-threats.md)).
 
@@ -84,9 +91,10 @@ settled or built on, and no road runs into them.
   towards the heartland, ending at the band nearest it, a rift or an earlier
   river.
 - **Fords.** Every 5th edge of a river can be crossed, as can every bridge the
-  enemy builds. Elsewhere a river stops armies as in the heartland
-  ([page 2](02-map-and-movement.md#rivers-and-bridges)). Players can't build
-  bridges here.
+  enemy builds. Elsewhere a river is crossed as in the heartland: armies
+  throw a temporary bridge, others go round
+  ([page 2](02-map-and-movement.md#getting-across)). Players can't build
+  lasting bridges here.
 
 ## Settlements
 
@@ -133,9 +141,10 @@ order:
    level and kind allow.
 
 The enemy's works stand at once. Its roads speed anyone who uses them, and
-its bridges carry anyone across. Its walls stop players' armies like any
-wall ([page 7](07-walls-and-sieges.md#walls-along-the-edges)), and **its
-gatehouses don't open for them**. On the map the enemy's walls are outlined
+its bridges carry anyone across. **Its gatehouses don't open for players.**
+Its walls stop caravans, scouts, settlers and heroes like any wall
+([page 7](07-walls-and-sieges.md#walls-along-the-edges)); an army with
+fighters breaks through ([below](#storming-their-walls)). On the map the enemy's walls are outlined
 in their front's colour.
 
 ## Enemy forces
@@ -168,12 +177,12 @@ it, drawn when the run begins:
 - **Names.** A hero bears one of its front's leaders' names. A general
   bears one with a title: *Pack-Leader* (North), *Bey* (East), *Commander*
   (South), *Marshal* (West).
-- **What they do.** The garrison fights with them when a raid storms the
+- **What they do.** The garrison fights with them when an army storms the
   settlement's walls ([below](#storming-their-walls)): **+20%** attack and
   defense with a hero, **+10%** with a general.
-- **Slain** when the raid wins, for good.
+- **Slain** when the army wins, for good.
 - **A hero's Ember.** A slain hero leaves a **Svarog's Ember** to the
-  raid's owner **half** the time.
+  army's owner **half** the time.
 - **On the map,** the settlement's sheet names its champion.
 
 ### Being spotted
@@ -214,17 +223,19 @@ don't) to where the army was spotted.
 
 ## Storming their walls
 
-A raid's road ([page 13](13-events-and-raids.md#raids-beyond-the-edge)) may
-run through the enemy's walls.
+Any army's road with fighters in it may run through the enemy's walls: an
+army sent to a hex there, or a raid
+([page 13](13-events-and-raids.md#raids-beyond-the-edge)). Battering rams
+are no need, only a help.
 
-- **Through or round.** Like a horde at the players' walls, the raid weighs
+- **Through or round.** Like a horde at the players' walls, the army weighs
   the hours it takes to break the walls (their tier's, ×1.5 for a gatehouse,
   [page 7](07-walls-and-sieges.md#walls-along-the-edges)) against going
   round, and takes the quicker.
 - **Nobody behind them.** It breaks them down as it comes up to them, and
   they are gone.
 - **A siege.** With the settlement there (not sacked) or a war band on that
-  hex, the raid fights them at the walls:
+  hex, the army fights them at the walls:
   - the settlement's whole garrison, its champion, and the war bands there;
   - they fight **Defensive** with the home bonus, and the walls give them
     **+3%** defense per level of the wall line the tier makes (levels 3, 6
@@ -234,7 +245,13 @@ run through the enemy's walls.
 - **Won.** Each wall loses **1 tier** (at tier 1, it is gone). The war bands
   there are gone. The settlement is **sacked**: no garrison and no sallies
   for **24 game hours**. Its champion is slain. The front's hatred rises
-  as for any battle won, and the raid marches on.
-- **Lost.** The war bands there keep what is left of them. The raid comes
-  home with what it carries.
-- **The report** lists the siege with the campaign's battles.
+  as for any battle won, and the army marches on.
+- **Lost.** The war bands there keep what is left of them. A raid comes
+  home with what it carries. An army on the march stops on the hex before
+  the walls and holds there with what is left of it (if nothing is, it
+  heads home).
+- **Off a temporary bridge or out of a lake,** it storms weaker
+  ([page 2](02-map-and-movement.md#getting-across)): a wall on the bank
+  of a river it bridged is stormed at −20%.
+- **The report** lists a raid's siege with the campaign's battles; an
+  army's siege is a battle report of its own.

@@ -1,4 +1,6 @@
 import { landAt, planWaveIce } from './ice.js';
+import { armyCrossing } from '../sim/crossing.js';
+import { planArmyWalls } from './armyWalls.js';
 import type { Bonuses } from '../sim/research.js';
 import { ownerBonuses } from './armies.js';
 import { unitSpeed } from '../sim/smithing.js';
@@ -124,6 +126,7 @@ export async function avoidFire(client: DbClient, data: GameData, world: World, 
       const moved: Army = { ...army, path, arrivesAt: new Date(army.departsAt.getTime() + path.at(-1)!.atMs) };
       await saveArmy(client, moved);
       await scheduleEvent(client, world.id, moved.arrivesAt, 'army_arrive', { armyId: army.id });
+      await planArmyWalls(client, world, moved, land, at);
     } else if (army.status === 'returning' && army.leavesAt) {
       const road = reversedRoute(army.path);
       if (!entersBefore(road, army.leavesAt, at, cell, until)) continue;
@@ -133,6 +136,7 @@ export async function avoidFire(client: DbClient, data: GameData, world: World, 
       const moved: Army = { ...army, path: reversedRoute(back), returnsAt: new Date(army.leavesAt.getTime() + back.at(-1)!.atMs) };
       await saveArmy(client, moved);
       await scheduleEvent(client, world.id, moved.returnsAt!, 'army_return', { armyId: army.id });
+      await planArmyWalls(client, world, moved, land, at);
     }
   }
   // Caravans, out or coming home.
@@ -184,7 +188,7 @@ export async function avoidFire(client: DbClient, data: GameData, world: World, 
 function armyRoad(data: GameData, land: Land, army: Army, from: Hex, to: Hex, at: Date, world: World, bonuses: Bonuses): PathStep[] {
   const fed = army.supply === null || army.supplyAt === null ? null : (army as Army & { supply: number; supplyAt: Date });
   const speed = armySpeed(data, army.units, bonuses) * supplySpeedFactor(data, fed, at, world.speed);
-  return roadRoute(data, land, from, to, speed, world.speed, terrainRelief(data, army.units));
+  return roadRoute(data, land, from, to, speed, world.speed, terrainRelief(data, army.units), undefined, armyCrossing(data, army.units));
 }
 
 async function caravanGoal(client: DbClient, caravan: Caravan): Promise<Hex> {

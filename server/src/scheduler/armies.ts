@@ -8,6 +8,8 @@ import type { Bonuses } from '../sim/research.js';
 // points keep grain too: an army standing on one fills up from it as it
 // would in a village, and can leave grain there.
 import { combatants } from '../sim/scouting.js';
+import { armyCrossing, crossingWeakness } from '../sim/crossing.js';
+import { planArmyWalls, roadOf } from './armyWalls.js';
 import { wagonsIn } from '../sim/field.js';
 import { loadLand } from '../db/rivers.js';
 import { frozenLand, type Land } from '../sim/land.js';
@@ -71,10 +73,18 @@ export async function armyLand(client: DbClient, data: GameData, world: World, a
   return at ? frozenLand(land, iceUntil(data, world, at)) : land;
 }
 
+// How much weaker an army fights at `at` for how it last got across a
+// river or a lake (sim/crossing.ts), on the road it last took.
+export async function armyWeakness(client: DbClient, data: GameData, world: World, army: Army, at: Date): Promise<number> {
+  const { road, base } = roadOf(army);
+  return crossingWeakness(data, await armyLand(client, data, world, at), road, base, at, world.speed);
+}
+
 // The road an army takes from `from` to `to` at `speed`, setting out `at`:
-// over frozen lakes when it is told to cross the ice.
+// over frozen lakes when it is told to cross the ice; over rivers, lakes
+// and the enemy's walls as it must (sim/crossing.ts).
 function armyRoad(data: GameData, land: Land, army: { units: Record<string, number>; crossIce: boolean }, from: Hex, to: Hex, speed: number, world: World, at: Date): PathStep[] {
-  return roadRoute(data, land, from, to, speed, world.speed, terrainRelief(data, army.units), army.crossIce ? at.getTime() : undefined);
+  return roadRoute(data, land, from, to, speed, world.speed, terrainRelief(data, army.units), army.crossIce ? at.getTime() : undefined, armyCrossing(data, army.units));
 }
 
 export interface ArmyOrder {
@@ -217,6 +227,7 @@ export async function dispatchArmy(client: DbClient, data: GameData, world: Worl
   const payload: ArmyPayload = { armyId: army.id };
   await scheduleEvent(client, world.id, army.arrivesAt, 'army_arrive', payload);
   await planArmyIce(client, world, army, land, input.at);
+  await planArmyWalls(client, world, army, land, input.at);
   const fed = await planHunger(client, data, world, army, input.at);
   await notifyWorld(client, { worldId: world.id, type: 'village', villageId: home.id });
   await notifyWorld(client, { worldId: world.id, type: 'armies' });
@@ -329,6 +340,7 @@ export async function moveArmy(
   await saveArmy(client, moving);
   await scheduleEvent(client, world.id, moving.arrivesAt, 'army_arrive', { armyId: army.id } satisfies ArmyPayload);
   await planArmyIce(client, world, moving, land, at);
+  await planArmyWalls(client, world, moving, land, at);
   return moving;
 }
 
@@ -722,6 +734,7 @@ export async function sendHome(client: DbClient, world: World, army: Army, at: D
   const payload: ArmyPayload = { armyId: army.id };
   await scheduleEvent(client, world.id, back.returnsAt!, 'army_return', payload);
   if (land) await planArmyIce(client, world, back, land, at);
+  if (land) await planArmyWalls(client, world, back, land, at);
   return back;
 }
 
@@ -750,6 +763,7 @@ async function marchTo(client: DbClient, data: GameData, world: World, army: Arm
   await saveArmy(client, moving);
   await scheduleEvent(client, world.id, moving.arrivesAt, 'army_arrive', { armyId: army.id } satisfies ArmyPayload);
   await planArmyIce(client, world, moving, land, at);
+  await planArmyWalls(client, world, moving, land, at);
   return moving;
 }
 

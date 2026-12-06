@@ -767,19 +767,23 @@ msgstr ""
 msgid "ambush found by the horde's scouts"
 msgstr ""
 
-#: client/scripts/game/battle_text.gd:62
+#: client/scripts/game/battle_text.gd:60
+msgid "horde just across the water (−%d%%)"
+msgstr ""
+
+#: client/scripts/game/battle_text.gd:66
 msgid "nothing"
 msgstr ""
 
-#: client/scripts/game/battle_text.gd:73
+#: client/scripts/game/battle_text.gd:77
 msgid "to ruins"
 msgstr ""
 
-#: client/scripts/game/battle_text.gd:73
+#: client/scripts/game/battle_text.gd:77
 msgid "down to level %d"
 msgstr ""
 
-#: client/scripts/game/battle_text.gd:74
+#: client/scripts/game/battle_text.gd:78
 msgid "A horde burned the outpost of %s at (%d, %d) %s."
 msgstr ""
 
