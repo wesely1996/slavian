@@ -56,10 +56,26 @@ export function canCross(land: Land, from: Hex, to: Hex): boolean {
   return !land.blocked?.has(edgeKey(from, to)) && !land.burning?.has(hexKey(to)) && (!walls || walls.every((w) => w.gate && !w.enemy));
 }
 
-// Whether a horde can cross from `from` to `to` (a wall it tears down:
-// routeFrom counts what that takes).
+// Whether a horde can cross from `from` to `to` (a wall it tears down, a
+// river it bridges: routeFrom counts what that takes).
 export function hordeCanCross(land: Land, from: Hex, to: Hex): boolean {
-  return !land.blocked?.has(edgeKey(from, to)) && !land.burning?.has(hexKey(to));
+  return !land.burning?.has(hexKey(to));
+}
+
+// The land as it is for those who get across what stands in their way
+// (sim/edgeWalls.ts crossingCost): no river edge blocked, and with
+// `enemyWalls` none of the enemy's walls either (the players' still stand).
+export function openLand(land: Land, enemyWalls: boolean): Land {
+  let walls = land.walls;
+  if (enemyWalls && walls) {
+    const kept = new Map<string, readonly LandWall[]>();
+    for (const [key, list] of walls) {
+      const players = list.filter((w) => !w.enemy);
+      if (players.length) kept.set(key, players);
+    }
+    walls = kept;
+  }
+  return Object.assign(new Map(land), { ...land }, { blocked: new Set<string>(), walls }) as Land;
 }
 
 // The land with these walls standing along its edges.

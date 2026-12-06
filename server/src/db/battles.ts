@@ -76,8 +76,11 @@ export interface BattleSetup {
   sally?: boolean;
   // A battle of a raid beyond the map's edge: the front, the field (or stronghold) and the stage.
   raid?: { front: string; name: string; stronghold: boolean; stage: number; strike?: boolean; band?: boolean; siege?: boolean };
-  // The horde crossed a river (over a bridge) into the fight.
+  // The horde crossed a river into the fight.
   river?: boolean;
+  // The horde came off a temporary bridge or out of a lake it swam
+  // (sim/crossing.ts): that much weaker in attack and defense until then.
+  crossing?: { weakness: number; until: string };
   // The defense a wagon fort gives the holders (sim/field.ts).
   wagonFort?: number;
   // The home force (a village's garrison, the Holy City's guard): what it

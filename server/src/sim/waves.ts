@@ -288,9 +288,13 @@ function routeOnce(
   // Over a frozen lake (seasons.json ice): in parties, at a risk.
   const units = Object.values(input.composition).reduce((sum, n) => sum + n, 0);
   const iceRisk = ice ? hordeIceRisk(data, units) : 0;
+  // Its pace: the slowest unit's, hexes an hour on plains.
+  const pace = marchSpeed(data, input.front, input.composition);
   const moveCost = (to: Hex): number | null => {
     const type = terrain.get(hexKey(to));
     if (ice && type === 'lake') return data.seasons.ice.moveCost;
+    // A lake not frozen it swims, slowly (field.json swim: hours a hex).
+    if (type === 'lake') return data.field.swim.hours * pace;
     // (Never into a mountain city: hordes keep out of the mountains.)
     return type === undefined || data.terrain.terrain[type].hordesPass === false ? null : data.terrain.terrain[type].moveCost;
   };
@@ -298,15 +302,17 @@ function routeOnce(
   const roads = input.front !== 'north';
   // A wall in the way (data/field.json edgeWalls) is torn down: the hours
   // that takes, in road cost at the horde's pace.
-  const pace = marchSpeed(data, input.front, input.composition);
   const wallCost = (from: Hex, to: Hex): number => {
     // (A wall on each bank: both torn down.)
     return wallBreakHours(data, terrain.walls?.get(edgeKey(from, to)) ?? []) * pace;
   };
+  // A river with no bridge: it throws a temporary one across
+  // (field.json bridge.temporary), the hours that takes in road cost too.
+  const bridgeCost = (from: Hex, to: Hex): number => (terrain.blocked?.has(edgeKey(from, to)) ? data.field.bridge.temporary.hours * pace : 0);
   const stepCost = (from: Hex, to: Hex): number | null => {
     const cost = hordeCanCross(terrain, from, to) ? moveCost(to) : null;
     const walked = cost !== null && roads ? cost * roadFactor(data, roadLevel(terrain, from, to), !!terrain.damaged?.has(edgeKey(from, to))) : cost;
-    return walked === null ? null : walked + wallCost(from, to);
+    return walked === null ? null : walked + wallCost(from, to) + bridgeCost(from, to);
   };
   const searchCost = (from: Hex, to: Hex): number | null => {
     const cost = stepCost(from, to);

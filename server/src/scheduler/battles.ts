@@ -1,6 +1,8 @@
 // Battles on the scheduler: a horde reaching a village starts a battle; each
 // battle_round event fights one round, applies losses to the horde and the
 // garrison, and either schedules the next round or settles the outcome.
+import { hordeCrossing } from './ice.js';
+import { spellAt } from '../sim/crossing.js';
 import { breachWallRings } from './field.js';
 import type { WallRing } from './edgeWalls.js';
 import { GATE_RING, gateRingPlots } from '../sim/edgeWalls.js';
@@ -89,6 +91,8 @@ export async function startBattle(
   // archers of both sides shoot (volley rounds).
   const setup: BattleSetup = { home: { initial: combatants(data, state.garrison) } };
   if (cameOverRiver(wave.path ?? [], { q: village.q, r: village.r }, await riverKeys(client, world.id))) setup.river = true;
+  const crossing = await hordeCrossing(client, data, world, wave, at);
+  if (crossing) setup.crossing = crossing;
   let composition = wave.composition;
   const firstRound = at.getTime() + roundMs(data);
   const integrity = wallIntegrity(data, state.plots);
@@ -202,6 +206,8 @@ export const battleHandlers: HandlerRegistry = {
     const held = volley ? 0 : standing ? heldBack(data, over) : 1;
     // A horde that came over a river into the fight strikes weaker.
     const river = battle.setup.river ? data.field.river.attackerFactor : 1;
+    // Fresh off a temporary bridge or out of a lake (sim/crossing.ts).
+    const weak = 1 - spellAt(battle.setup.crossing, event.dueAt);
     const defenderStats = (unit: string) => {
       const base = baseStats(unit);
       const shooting = base.family === 'archers' ? walls.archers : 1;
@@ -220,7 +226,7 @@ export const battleHandlers: HandlerRegistry = {
         stance: battle.attackerStance,
         stats: (unit) => {
           const base = led.stats(unit);
-          return { ...base, attack: base.attack * river * (base.family === 'archers' ? 1 : held) };
+          return { ...base, attack: base.attack * river * weak * (base.family === 'archers' ? 1 : held), defense: base.defense * weak };
         },
         home: false,
       },

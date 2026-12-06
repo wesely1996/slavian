@@ -8,7 +8,7 @@ import type { WallRing } from './edgeWalls.js';
 import { addMoment } from '../db/chronicle.js';
 import { notorietyLure } from './pvp.js';
 import { grantMercy } from './mercy.js';
-import { landAt, planWaveIce } from './ice.js';
+import { hordeCrossing, landAt, planWaveIce } from './ice.js';
 import { listShipyards } from '../db/shipyards.js';
 import { SETTLER } from '../sim/expansion.js';
 import { addBought } from '../db/worlds.js';
@@ -377,6 +377,7 @@ export async function startHolyCityBattle(client: DbClient, data: GameData, worl
     (a) => a.targetVillageId === null && a.targetQ === 0 && a.targetR === 0 && a.status === 'stationed',
   );
   const defenders: Record<string, number> = { ...guard };
+  const crossing = await hordeCrossing(client, data, world, wave, at);
   for (const army of holders) for (const [unit, n] of Object.entries(combatants(data, army.units))) defenders[unit] = (defenders[unit] ?? 0) + n;
   const battle = await insertBattle(client, {
     worldId: world.id,
@@ -392,6 +393,7 @@ export async function startHolyCityBattle(client: DbClient, data: GameData, worl
       ...(Object.keys(struck).length ? { towersStruck: struck } : {}),
       // The walls on its edge the horde came up against, battered first.
       ...(outer.length ? { rings: [...outer] } : {}),
+      ...(crossing ? { crossing } : {}),
     },
     attackerStance: wave.stance,
     attackerInitial: wave.composition,

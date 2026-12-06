@@ -885,7 +885,14 @@ const fieldFileSchema = z.object({
     range: z.number().int().positive(),
     cost: resourcesSchema,
     buildSeconds: z.number().positive(),
+    // A temporary bridge an army, a horde or a war band throws across a
+    // river with none: the game hours it takes, and how much weaker they
+    // fight coming off it.
+    temporary: z.object({ hours: z.number().positive(), vulnerability: z.number().min(0).max(1), weakHours: z.number().nonnegative() }),
   }),
+  // A lake an army or a horde swims: the game hours each lake hex takes,
+  // and how much weaker they fight for how long once out.
+  swim: z.object({ hours: z.number().positive(), weakness: z.number().min(0).max(1), weakHours: z.number().nonnegative() }),
   // Roads between neighbouring hexes (M5 step 4), built and then improved
   // level by level: each level's `factor` of the move cost.
   terraform: z.object({

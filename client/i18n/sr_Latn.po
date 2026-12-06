@@ -769,19 +769,23 @@ msgstr "prelaz preko reke"
 msgid "ambush found by the horde's scouts"
 msgstr "zasedu su otkrili hordini izviđači"
 
-#: client/scripts/game/battle_text.gd:62
+#: client/scripts/game/battle_text.gd:60
+msgid "horde just across the water (−%d%%)"
+msgstr "horda tek prešla vodu (−%d%%)"
+
+#: client/scripts/game/battle_text.gd:66
 msgid "nothing"
 msgstr "ništa"
 
-#: client/scripts/game/battle_text.gd:73
+#: client/scripts/game/battle_text.gd:77
 msgid "to ruins"
 msgstr "u ruševine"
 
-#: client/scripts/game/battle_text.gd:73
+#: client/scripts/game/battle_text.gd:77
 msgid "down to level %d"
 msgstr "dole na nivo %d"
 
-#: client/scripts/game/battle_text.gd:74
+#: client/scripts/game/battle_text.gd:78
 msgid "A horde burned the outpost of %s at (%d, %d) %s."
 msgstr "Horda je spalila ispostavu %s na (%d, %d) %s."
 

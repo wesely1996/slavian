@@ -3,6 +3,7 @@
 // (army_ice, wave_ice). An army crosses whole: it may fall through and
 // drown, all of it. A horde crosses in parties: those that fall through
 // are gone, and the rest go on.
+import { crossingSpell } from '../sim/crossing.js';
 import { z } from 'zod';
 import type { GameData } from '../data/index.js';
 import { loadArmy, type Army } from '../db/armies.js';
@@ -10,7 +11,7 @@ import { notifyWorld } from '../db/notify.js';
 import type { DbClient } from '../db/pool.js';
 import { loadLand } from '../db/rivers.js';
 import { loadVillage } from '../db/villages.js';
-import { endWave, loadWave, setWaveStrength } from '../db/waves.js';
+import { endWave, loadWave, setWaveStrength, type Wave } from '../db/waves.js';
 import { listMembers, type World } from '../db/worlds.js';
 import { total } from '../sim/battle.js';
 import { drowns, hordeParties, iceSeed, iceSteps, iceUntil, partiesLost } from '../sim/ice.js';
@@ -27,6 +28,14 @@ const iceWavePayload = z.object({ waveId: z.number().int(), arrive: z.number(), 
 // The world's land with its lakes as they are at `at`.
 export async function landAt(client: DbClient, data: GameData, world: World, at: Date): Promise<Land> {
   return frozenLand(await loadLand(client, world.id), iceUntil(data, world, at));
+}
+
+// A horde come off a temporary bridge or out of a lake it swam by `at`
+// (sim/crossing.ts): how much weaker it fights its battle, and until when.
+export async function hordeCrossing(client: DbClient, data: GameData, world: World, wave: Wave, at: Date): Promise<{ weakness: number; until: string } | undefined> {
+  if (!wave.path) return undefined;
+  const spell = crossingSpell(data, await landAt(client, data, world, at), wave.path, wave.spawnAt, at, world.speed);
+  return spell ? { weakness: spell.weakness, until: spell.until.toISOString() } : undefined;
 }
 
 // An army told to cross the ice that has a frozen lake ahead on its road

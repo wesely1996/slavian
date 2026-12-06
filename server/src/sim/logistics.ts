@@ -1,7 +1,8 @@
 // Caravans and the Holy City vault. A caravan leaves its village with a
 // load (or empty, to fetch from the vault), unloads at the other end and
 // walks home; whatever didn't fit rides back with it.
-import { fastestStep, moveCostOn, type Land } from './land.js';
+import { fastestStep, moveCostOn, openLand, type Land } from './land.js';
+import { crossingCost, type Crossing } from './crossing.js';
 import { iceSteps } from './ice.js';
 import type { GameData, TerrainId } from '../data/index.js';
 import { RuleError } from '../errors.js';
@@ -40,7 +41,9 @@ export function caravansFor(data: GameData, load: Resources, bonuses: Bonuses = 
 // cost slows it, less by `relief`: pathfinders along): each step is the hex
 // and the ms after departure it is entered. `iceFrom`: an army told to
 // cross the ice, setting out then (ms): it walks over frozen lakes, when
-// it gets there before the thaw (sim/ice.ts).
+// it gets there before the thaw (sim/ice.ts). `crossing`: an army (or war
+// band) that throws temporary bridges over rivers and, with `walls`,
+// breaks through the enemy's walls (sim/edgeWalls.ts crossingCost).
 export function roadRoute(
   data: GameData,
   terrain: Land,
@@ -50,9 +53,13 @@ export function roadRoute(
   worldSpeed: number,
   relief = 0,
   iceFrom?: number,
+  crossing?: Crossing,
 ): PathStep[] {
   const route = (ice: boolean): PathStep[] | null => {
-    const moveCost = moveCostOn(data, terrain, true, relief, ice);
+    const plain = moveCostOn(data, terrain, true, relief, ice);
+    const moveCost = crossing
+      ? crossingCost(data, terrain, plain, openLand(terrain, crossing.walls), moveCostOn(data, openLand(terrain, crossing.walls), true, relief, ice), hexesPerHour, crossing)
+      : plain;
     const path = findPath(from, to, moveCost, ice ? Math.min(fastestStep(data, terrain), data.seasons.ice.moveCost) : fastestStep(data, terrain));
     if (!path) return null;
     const msPerCost = MS_PER_HOUR / hexesPerHour / worldSpeed;

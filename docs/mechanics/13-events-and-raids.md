@@ -253,7 +253,10 @@ hex or fort where it stands ([expeditions](#expeditions-from-the-field)):
 - **Their walls.** The road may break through the enemy's walls. With a
   settlement or a war band behind them, that is a siege
   ([page 18](18-enemy-lands.md#storming-their-walls)).
-- **No road.** Where no road leads in (walls, rivers), one battle comes every
+- **Rivers and lakes.** The road may throw a temporary bridge over a river
+  or swim a lake, as any army's
+  ([page 2](02-map-and-movement.md#getting-across)).
+- **No road.** Where no road leads in at all (a rift in the way), one battle comes every
   **3 game hours** instead, the first one stage after it reaches the edge.
 
 | Front | Fields (one per stage, in a seeded order) | Stronghold |

@@ -4,6 +4,7 @@
 // the nearest settlement and the front's patrols near it, who march on it
 // (band_arrive), fight it where they catch it, chase it a little and go
 // home. Patrols set out between settlements (enemy_patrol).
+import { BAND_CROSSING, weakened } from '../sim/crossing.js';
 import { presetOf } from '../sim/difficulty.js';
 import { sacked } from '../db/enemySettlements.js';
 import { z } from 'zod';
@@ -33,7 +34,7 @@ import { createRng } from '../sim/rng.js';
 import { combatants, withIntel } from '../sim/scouting.js';
 import { seasonAt, seasonDefense } from '../sim/seasons.js';
 import type { PathStep } from '../sim/waves.js';
-import { armyLand, armyLosses, sendHome } from './armies.js';
+import { armyLand, armyLosses, armyWeakness, sendHome } from './armies.js';
 import { championsFall, championsOf, commandBonuses } from './champions.js';
 import { scheduleEvent, type HandlerRegistry } from './events.js';
 import { generalAfterBattle } from './generals.js';
@@ -58,10 +59,11 @@ export async function ensureEnemyForces(client: DbClient, data: GameData, world:
   if (!(await pending(client, world.id, 'enemy_patrol'))) await scheduleEvent(client, world.id, new Date(now.getTime() + hoursMs(rules.patrols.everyHours, world)), 'enemy_patrol', {});
 }
 
-// A war band's road (null: none), on the land its own walls don't stop.
+// A war band's road (null: none), on the land its own walls don't stop,
+// over rivers on temporary bridges.
 function bandRoute(data: GameData, land: Land, world: World, from: Hex, to: Hex): PathStep[] | null {
   try {
-    return roadRoute(data, land, from, to, data.enemyLands.forces.speed, world.speed);
+    return roadRoute(data, land, from, to, data.enemyLands.forces.speed, world.speed, 0, undefined, BAND_CROSSING);
   } catch {
     return null;
   }
@@ -125,10 +127,12 @@ async function bandBattle(client: DbClient, data: GameData, world: World, band: 
   const bonuses = commandBonuses(data, owned, hero, general);
   const succession = commandBonuses(data, owned, null, general);
   const fighters = combatants(data, army.units);
+  // Fresh off a temporary bridge or out of a lake (sim/crossing.ts).
+  const weak = await armyWeakness(client, data, world, army, at);
   const result = raidBattle(data, {
     army: fighters,
-    armyStats: withIntel(data, army.units, playerStats(data, bonuses, false)),
-    statsWithoutHero: withIntel(data, army.units, playerStats(data, succession, false)),
+    armyStats: weakened(withIntel(data, army.units, playerStats(data, bonuses, false)), weak),
+    statsWithoutHero: weakened(withIntel(data, army.units, playerStats(data, succession, false)), weak),
     champions: championsOf(data, hero, general, owned),
     armyStance: army.stance,
     armyLastStand: army.lastStand,

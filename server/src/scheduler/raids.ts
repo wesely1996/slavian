@@ -56,6 +56,11 @@ import { refreshBonuses } from './research.js';
 import { angerFront, announceNext } from './waves.js';
 import { endWave, loadWave, setWaveStrength } from '../db/waves.js';
 import { commandOf } from '../sim/lines.js';
+import { armyWallPayload, roadOf } from './armyWalls.js';
+import type { EdgeWall } from '../db/edgeWalls.js';
+import { crossingWeakness, overTemporaryBridge, weakened } from '../sim/crossing.js';
+import { bandOf as enemyBandOf } from '../sim/enemyLands.js';
+import type { Hex } from '../sim/hex.js';
 
 const MS_PER_HOUR = 3_600_000;
 
@@ -230,9 +235,12 @@ async function fightRaid(
   army: Army,
   stage: RaidStage,
   at: Date,
-  opts: { id: number; wallDefense?: number; enemyFactors?: { attack: number; defense: number } },
+  // `front` and `cell`: an army at the enemy's walls on its own march (not
+  // a raid); `weakness`: how much weaker it fights for how it got across
+  // (sim/crossing.ts).
+  opts: { id: number; wallDefense?: number; enemyFactors?: { attack: number; defense: number }; front?: Front; cell?: Hex; weakness?: number },
 ) {
-  const front = army.raid!.front;
+  const front = opts.front ?? army.raid!.front;
   const home = await loadVillage(client, army.homeVillageId);
   const hero = await heroWithArmy(client, army.id);
   const general = await generalWithArmy(client, army.id);
@@ -244,8 +252,8 @@ async function fightRaid(
   const fighters = combatants(data, army.units);
   const result = raidBattle(data, {
     army: fighters,
-    armyStats: withIntel(data, army.units, playerStats(data, bonuses, false)),
-    statsWithoutHero: withIntel(data, army.units, playerStats(data, succession, false)),
+    armyStats: weakened(withIntel(data, army.units, playerStats(data, bonuses, false)), opts.weakness ?? 0),
+    statsWithoutHero: weakened(withIntel(data, army.units, playerStats(data, succession, false)), opts.weakness ?? 0),
     champions: championsOf(data, hero, general, owned),
     armyStance: army.stance,
     armyLastStand: army.lastStand,
@@ -263,8 +271,8 @@ async function fightRaid(
     worldId: world.id,
     waveId: null,
     villageId: null,
-    q: army.targetQ,
-    r: army.targetR,
+    q: opts.cell?.q ?? army.targetQ,
+    r: opts.cell?.r ?? army.targetR,
     setup: { raid: { front, name: stage.name, stronghold: stage.stronghold, stage: stage.stage, ...((opts.wallDefense ?? 0) > 0 ? { siege: true } : {}) } },
     attackerStance: raidStance(data, stage, opts.wallDefense),
     attackerInitial: stage.enemy,
@@ -448,6 +456,59 @@ async function strikeBattle(client: DbClient, data: GameData, world: World, army
   await notifyWorld(client, { worldId: world.id, type: 'waves' });
 }
 
+// Who stands behind the enemy's walls into `cell` at `at`: the settlement
+// there, unless sacked (its champion with it, unless slain), and the war
+// bands there now.
+async function wallDefenders(client: DbClient, data: GameData, world: World, cell: Hex, at: Date) {
+  const settlement = (await listEnemySettlements(client, world.id)).find((s) => hexEquals(s.cell, cell) && !sacked(s, at)) ?? null;
+  const garrison = settlement
+    ? garrisonOf(data, settlement, settlementLevel(data, settlement.foundedAt, at, world.speed), world.seed, (await listMembers(client, world.id)).length, presetOf(data, world.difficulty).landsScale)
+    : {};
+  const bands = (await listEnemyBands(client, world.id)).filter((b) => hexEquals(bandHexAt(b, at), cell));
+  const enemy = bands.reduce<Record<string, number>>((sum, b) => addUnits(sum, b.units), { ...garrison });
+  const champion = settlement && !settlement.championSlainAt ? settlementChampion(data, world.seed, settlement) : null;
+  const name = settlement ? settlementName(data, settlement.front, settlement.kind) : bands[0]?.kind === 'sally' ? 'Sally' : 'Patrol';
+  return { settlement, bands, enemy, champion, name };
+}
+
+// What is left of the war bands behind a wall after a siege, each in the
+// same share; all gone when the walls were stormed.
+async function bandsAfter(client: DbClient, bands: Awaited<ReturnType<typeof wallDefenders>>['bands'], left: number, won: boolean): Promise<void> {
+  for (const b of bands) {
+    const units = Object.fromEntries(Object.entries(b.units).map(([u, n]) => [u, Math.floor(n * left)]).filter(([, n]) => (n as number) > 0));
+    if (won || total(units) === 0) await deleteEnemyBand(client, b.id);
+    else await saveEnemyBand(client, { ...b, units });
+  }
+}
+
+// The walls stormed: each a tier lower (the last: gone); the settlement
+// sacked, its champion slain, a hero leaving an Ember now and then; the
+// front's hatred up. Whether an Ember was found.
+async function wallsStormed(
+  client: DbClient,
+  data: GameData,
+  world: World,
+  army: Army,
+  walls: readonly EdgeWall[],
+  defenders: Awaited<ReturnType<typeof wallDefenders>>,
+  front: Front,
+  at: Date,
+): Promise<boolean> {
+  const { settlement, champion } = defenders;
+  for (const w of walls) await breachEdgeWall(client, world.id, w.a, w.b, w.side);
+  let ember = false;
+  if (settlement) {
+    await setSacked(client, settlement.id, new Date(at.getTime() + (data.raids.siege.sackHours * MS_PER_HOUR) / world.speed));
+    if (champion) {
+      await setChampionSlain(client, settlement.id, at);
+      ember = champion.kind === 'hero' && championEmber(data, world.seed, settlement.id, army.id);
+      if (ember) await addEmbers(client, world.id, army.ownerAccountId, 1);
+    }
+  }
+  await angerFront(client, data, world, front, data.raids.hatred.perBattle, at);
+  return ember;
+}
+
 export const raidHandlers: HandlerRegistry = {
   // A raid comes up to the enemy's walls on its road: with a settlement's
   // garrison (and its champion) or a war band behind them, a siege; with
@@ -463,21 +524,15 @@ export const raidHandlers: HandlerRegistry = {
     const walls = (await edgeWallsAt(client, world.id, road[i - 1]!, cell)).filter((w) => w.front !== null && w.status !== 'building');
     if (!walls.length) return;
     const at = event.dueAt;
-    // Who stands behind them: the settlement there, unless sacked, and its
-    // champion, unless slain; war bands there now.
-    const settlement = (await listEnemySettlements(client, world.id)).find((s) => hexEquals(s.cell, cell) && !sacked(s, at)) ?? null;
-    const garrison = settlement
-      ? garrisonOf(data, settlement, settlementLevel(data, settlement.foundedAt, at, world.speed), world.seed, (await listMembers(client, world.id)).length, presetOf(data, world.difficulty).landsScale)
-      : {};
-    const bands = (await listEnemyBands(client, world.id)).filter((b) => hexEquals(bandHexAt(b, at), cell));
-    const enemy = bands.reduce<Record<string, number>>((sum, b) => addUnits(sum, b.units), { ...garrison });
+    const { settlement, bands, enemy } = await wallDefenders(client, data, world, cell, at);
     if (total(enemy) === 0) {
       // Nobody: it breaks them down as it goes through.
       for (const w of walls) await deleteEdgeWall(client, world.id, w.a, w.b, w.side);
       await notifyWorld(client, { worldId: world.id, type: 'world' });
       return;
     }
-    const champion = settlement && !settlement.championSlainAt ? settlementChampion(data, world.seed, settlement) : null;
+    const defenders = { settlement, bands, enemy, champion: settlement && !settlement.championSlainAt ? settlementChampion(data, world.seed, settlement) : null, name: '' };
+    const { champion } = defenders;
     const name = settlement ? settlementName(data, settlement.front, settlement.kind) : bands[0]!.kind === 'sally' ? 'Sally' : 'Patrol';
     const stage: RaidStage = { stage: army.raid!.stage, name, stronghold: false, field: null, enemy };
     const { result, battle, kills, lost, carried, loot, fed, fighters, after } = await fightRaid(client, data, world, army, stage, at, {
@@ -486,27 +541,8 @@ export const raidHandlers: HandlerRegistry = {
       enemyFactors: championFactors(data, champion),
     });
     // What is left of the defenders, each in the same share.
-    const left = total(result.enemyNow) / total(enemy);
-    for (const b of bands) {
-      const units = Object.fromEntries(Object.entries(b.units).map(([u, n]) => [u, Math.floor(n * left)]).filter(([, n]) => (n as number) > 0));
-      if (result.won || total(units) === 0) await deleteEnemyBand(client, b.id);
-      else await saveEnemyBand(client, { ...b, units });
-    }
-    let ember = false;
-    if (result.won) {
-      // Each wall a tier lower (the last: gone); the settlement sacked, its
-      // champion slain, a hero leaving an Ember now and then.
-      for (const w of walls) await breachEdgeWall(client, world.id, w.a, w.b, w.side);
-      if (settlement) {
-        await setSacked(client, settlement.id, new Date(at.getTime() + (data.raids.siege.sackHours * MS_PER_HOUR) / world.speed));
-        if (champion) {
-          await setChampionSlain(client, settlement.id, at);
-          ember = champion.kind === 'hero' && championEmber(data, world.seed, settlement.id, army.id);
-          if (ember) await addEmbers(client, world.id, army.ownerAccountId, 1);
-        }
-      }
-      await angerFront(client, data, world, army.raid!.front, data.raids.hatred.perBattle, at);
-    }
+    await bandsAfter(client, bands, total(result.enemyNow) / total(enemy), result.won);
+    const ember = result.won ? await wallsStormed(client, data, world, army, walls, defenders, army.raid!.front, at) : false;
     const entry = {
       stage: army.raid!.stage,
       name,
@@ -540,6 +576,71 @@ export const raidHandlers: HandlerRegistry = {
     }, at);
     await notifyWorld(client, { worldId: world.id, type: 'armies' });
     await notifyWorld(client, { worldId: world.id, type: 'world' });
+  },
+
+  // An army on its own march comes up to the enemy's walls on its road
+  // (scheduler/armyWalls.ts): with a garrison or a war band behind them, a
+  // siege at the raid's rules; with nobody, it breaks them down. Stormed,
+  // it marches on; beaten, it stops outside them, holding the hex.
+  async army_wall({ client, data, world }, event) {
+    const { armyId, q, r, atMs } = armyWallPayload.parse(event.payload);
+    const army = await loadArmy(client, armyId).catch(() => null);
+    if (!army || (army.status !== 'marching' && army.status !== 'returning')) return;
+    const { road, base } = roadOf(army);
+    const i = road.findIndex((s) => s.q === q && s.r === r && s.atMs === atMs);
+    if (i < 1 || base.getTime() + road[i - 1]!.atMs + 1 !== event.dueAt.getTime()) return;
+    const prev = hex(road[i - 1]!.q, road[i - 1]!.r);
+    const cell = hex(q, r);
+    const walls = (await edgeWallsAt(client, world.id, prev, cell)).filter((w) => w.front !== null && w.status !== 'building');
+    if (!walls.length || total(combatants(data, army.units)) === 0) return;
+    const at = event.dueAt;
+    const defenders = await wallDefenders(client, data, world, cell, at);
+    const { enemy, champion, name } = defenders;
+    if (total(enemy) === 0) {
+      for (const w of walls) await deleteEdgeWall(client, world.id, w.a, w.b, w.side);
+      await notifyWorld(client, { worldId: world.id, type: 'world' });
+      return;
+    }
+    const front = walls[0]!.front as Front;
+    // Weaker for how it got here, and off a temporary bridge if the wall
+    // stands on a river's bank.
+    const land = await armyLand(client, data, world, at);
+    const weakness = Math.max(
+      crossingWeakness(data, land, road, base, at, world.speed),
+      overTemporaryBridge(land, prev, cell) ? data.field.bridge.temporary.vulnerability : 0,
+    );
+    const band = world.radius === null ? 1 : (enemyBandOf(data, cell, world.radius) ?? 1);
+    const stage: RaidStage = { stage: Math.max(1, band), name, stronghold: false, field: null, enemy };
+    const { result, kills, loot, after } = await fightRaid(client, data, world, army, stage, at, {
+      id: army.id * 8 + 5 + i * 64,
+      wallDefense: siegeWallDefense(data, walls),
+      enemyFactors: championFactors(data, champion),
+      front,
+      cell,
+      weakness,
+    });
+    await bandsAfter(client, defenders.bands, total(result.enemyNow) / total(enemy), result.won);
+    const ember = result.won ? await wallsStormed(client, data, world, army, walls, defenders, front, at) : false;
+    const next: Army = { ...after, loot };
+    // Beaten, or none left to fight: it stops outside the walls.
+    const halted: Army = { ...next, status: 'stationed', orders: 'hold', targetVillageId: null, targetQ: prev.q, targetR: prev.r, path: road.slice(0, i), arrivesAt: at, battleId: null };
+    if (total(combatants(data, next.units)) === 0) await sendHome(client, world, halted, at, data);
+    else if (!result.won) await saveArmy(client, halted);
+    else await saveArmy(client, next);
+    await tell(client, world, army.ownerAccountId, {
+      kind: 'battle_result',
+      tier: 'push',
+      title: result.won ? 'Your army stormed the walls of the {name}' : 'Your army was beaten at the walls of the {name}',
+      body: result.won
+        ? champion
+          ? '{kills} of the enemy fell, and {champion} with them.{ember}'
+          : '{kills} of the enemy fell behind their walls.'
+        : 'What is left of it stands outside the walls at ({q}, {r}).',
+      vars: { name, kills, champion: champion?.name ?? '', ember: ember ? " They found a Svarog's Ember." : '', q: prev.q, r: prev.r },
+    }, at);
+    await notifyWorld(client, { worldId: world.id, type: 'armies' });
+    await notifyWorld(client, { worldId: world.id, type: 'world' });
+    await notifyWorld(client, { worldId: world.id, type: 'battles' });
   },
 
   async raid_stage({ client, data, world }, event) {

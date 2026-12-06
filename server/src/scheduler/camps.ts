@@ -43,7 +43,8 @@ import { emptyResources, mapResources, type Resources } from '../sim/resources.j
 import { receive } from '../sim/logistics.js';
 import { loseAway } from '../sim/village.js';
 import { composeWave, rngFor, waveLevel } from '../sim/waves.js';
-import { armyLosses, holdHex, sendHome, terrainOf } from './armies.js';
+import { armyLosses, armyWeakness, holdHex, sendHome, terrainOf } from './armies.js';
+import { weakened } from '../sim/crossing.js';
 import { scheduleEvent, type HandlerRegistry } from './events.js';
 import { heroAfterBattle } from './heroes.js';
 import { championsFall, championsOf, commandBonuses } from './champions.js';
@@ -258,10 +259,12 @@ export async function stormCamp(client: DbClient, data: GameData, world: World, 
   // The hero commands, else the general, who takes over if the hero falls.
   const bonuses = commandBonuses(data, owned, hero, general);
   const succession = commandBonuses(data, owned, null, general);
+  // Fresh off a temporary bridge or out of a lake (sim/crossing.ts).
+  const weak = await armyWeakness(client, data, world, army, at);
   const result = assault(data, {
     army: combatants(data, army.units),
-    armyStats: withIntel(data, army.units, playerStats(data, bonuses, false)),
-    statsWithoutHero: withIntel(data, army.units, playerStats(data, succession, false)),
+    armyStats: weakened(withIntel(data, army.units, playerStats(data, bonuses, false)), weak),
+    statsWithoutHero: weakened(withIntel(data, army.units, playerStats(data, succession, false)), weak),
     champions: championsOf(data, hero, general, owned),
     armyStance: army.stance,
     armyLastStand: army.lastStand,

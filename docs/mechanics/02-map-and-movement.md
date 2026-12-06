@@ -15,7 +15,7 @@ Impassable terrain has none.
 | Wooded hills | 3 | Yes | A little of each resource; ambush ground |
 | Swamp | 3 | No | Ambush ground; can be drained |
 | Mountain | impassable | No | Rich stone and iron outposts; a road makes a **pass** (move cost 8 before the road's factor) |
-| Lake | impassable | No | Grain outposts (fishing boats); sailed once a river boat is built; frozen in winter ([below](#frozen-lakes)) |
+| Lake | impassable | No | Grain outposts (fishing boats); sailed once a river boat is built; frozen in winter ([below](#frozen-lakes)); armies and hordes can swim it, slowly ([below](#getting-across)) |
 | Holy City | 1 | No | The centre |
 | Mountain City | 2 | No | A mountain hex while a mountain city stands there ([page 13](13-events-and-raids.md#the-mountain-city)); hordes never enter it |
 | Ocean | impassable | No | Edge belt of an inactive side |
@@ -101,12 +101,15 @@ Build times are game time and shrink with world speed.
 
 ## Rivers and bridges
 
-- **No crossing without a bridge.** Rivers run along hex *edges*, and nothing
-  crosses one except where a bridge stands. That includes hordes.
+- **Rivers run along hex *edges*.** Caravans, scouts on errands, settlers,
+  heroes and generals cross one only where a bridge stands. Armies, hordes
+  and the enemy's war bands without a bridge throw a temporary one across,
+  which takes hours ([below](#getting-across)).
 - **Building one.** A village builds a bridge over a river edge within 4 hexes
   of it. Cost: 800 wood, 600 stone, 100 grain, 150 iron; it takes 2 game hours.
-- **Defending one.** A horde that crossed a river (over a bridge) into the hex
-  it fights in strikes at **80%** there, at walls or in the field.
+- **Defending one.** A horde that crossed a river into the hex it fights in
+  strikes at **80%** there, at walls or in the field. Off a temporary bridge
+  it is weaker still ([below](#getting-across)).
 - **Water buildings.** A village beside a lake, or with a river on one of its
   six edges, may build the Fisherman's Hut and the Water Wheel
   ([page 3](03-villages-and-buildings.md#terrain-buildings)).
@@ -129,6 +132,35 @@ builds a boat on a river.
   nor on to the rivers beyond it: a boat keeps to its own river
   ([below](#frozen-lakes)).
 
+## Getting across
+
+Where no bridge or road gets them across, armies and hordes make their own
+way, slowly. Each crossing is weighed against going round, and taken only
+when it is quicker. Caravans, settlers, heroes and generals always go round.
+
+| Obstacle | Who | Time on the road | Weaker once across |
+|---|---|---|---|
+| A river with no bridge | Armies, hordes, war bands | **4 game hours** to throw a temporary bridge across | **−20%** attack and defense for **1 game hour** |
+| A lake (not frozen) | Armies, hordes | **6 game hours** for each lake hex, swimming | **−50%** attack and defense for **1 game hour** after climbing out |
+| The enemy's walls | Armies with fighters | The wall's hours to break ([page 7](07-walls-and-sieges.md#walls-along-the-edges)) | A siege if anyone stands behind it ([page 18](18-enemy-lands.md#storming-their-walls)) |
+
+- **Nothing is left behind.** A temporary bridge is gone once they are
+  across; the next to come builds its own.
+- **Weaker in any battle.** Whatever battle they fight while the hour lasts
+  (an army storming a camp or the enemy's walls, a war band falling on it;
+  a horde at a village, a fort, the Holy City or an army holding a hex),
+  they fight that much weaker. A wall on a river's bank is stormed straight
+  off the temporary bridge: −20%.
+- **Ice is no swim.** Walking a frozen lake ([below](#frozen-lakes)) only
+  slows the march: no weakness after it. A lake sailed by boat is no swim
+  either.
+- **The players' walls** still stop every players' army (a gatehouse lets
+  them through); hordes tear them down
+  ([page 7](07-walls-and-sieges.md#walls-along-the-edges)).
+- **Lakes no longer shut hordes out.** A village or the Holy City ringed
+  with lakes is reached all the same, only slower, and the horde climbs
+  ashore at −50%.
+
 ## Frozen lakes
 
 In winter ([page 1](01-world-and-run.md#seasons)) every lake freezes, and
@@ -137,8 +169,9 @@ the map shows it: pale ice with a white rim at the shore, and cracks.
 - **Walking the ice.** An army sent with **Cross frozen lakes (winter)**
   ticked (off by default, on the send-troops sheet and on the army's sheet
   for its next move) may march over frozen lakes: each lake hex costs **1.5**
-  to enter, with no road on the ice. With it off, armies go round the lakes
-  as at any other time. It only takes the ice when it gets where it is going
+  to enter, with no road on the ice. With it off, armies treat the lakes as
+  at any other time (round them, or swimming:
+  [above](#getting-across)). It only takes the ice when it gets where it is going
   before the thaw; otherwise it goes round. No army can stop on a lake.
 - **Falling through.** Every lake hex a body of troops enters is a risk:
   **1%** for each unit in it that the ice gives way and **all of them**
@@ -195,8 +228,8 @@ wetland, or extend a river.
 | Extend a river | A river along the hex's edge toward a neighbour | 800 (+200 wood, 400 stone) | 24 h | — |
 
 **Lakes and rivers change the map for good.**
-- **A lake** is impassable, like any lake: a wall for armies and hordes, a
-  fishing ground, and water for the battles beside it
+- **A lake** is impassable, like any lake: a wall for caravans and
+  settlers, a slow swim for armies and hordes, a fishing ground, and water for the battles beside it
   ([page 6](06-battles.md#terrain)).
 - **A river** is dug along the edge between the hex and a neighbour you
   choose. It must run on from a river already there (the new edge meets an
@@ -204,8 +237,9 @@ wetland, or extend a river.
   new edge at one of its corners). Both hexes must be land (plains,
   forest, hills, wooded hills or swamp), except that one of them may be a
   **mountain**: a river can run along a mountain's edge, as long as the
-  hex on its other bank is open land. Nothing crosses it without a
-  bridge.
+  hex on its other bank is open land. Only armies and hordes cross it
+  without a bridge, on one they throw across
+  ([above](#getting-across)).
 - **A river across a road** comes with a bridge. When a road (built or
   being built) runs along the edge, the river costs a bridge's price on
   top: 800 wood, 600 stone, 100 grain and 150 iron, for 1,000 wood, 1,000
@@ -219,8 +253,9 @@ wetland, or extend a river.
   it would cut any village off from the Holy City.
 - **Those already on the road** plan their way again when the work is
   done: armies, caravans, settlers and hordes whose road runs into the new
-  lake, or into a hex beside a river just dug without a bridge, go round
-  from where they are (or over a bridge), as round a fire that never goes
+  lake, or into a hex beside a river just dug without a bridge, find a new
+  way from where they are (round it, over a bridge, or for armies and
+  hordes across it), as round a fire that never goes
   out ([below](#fire)).
 
 ## Fire

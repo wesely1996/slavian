@@ -1,14 +1,14 @@
 // Raids beyond the map's edge (data/raids.json): an army marches to the
 // edge on a front's side, fights `depth` field battles in the enemy's lands
 // and then besieges the front's stronghold, carrying home what it takes.
-import { gateRingLevel, wallBreakHours } from './edgeWalls.js';
-import { bandLand } from './enemyForces.js';
+import { gateRingLevel } from './edgeWalls.js';
 import type { GameData, Stance, TerrainId } from '../data/index.js';
 import { linesFor, linesLog, type LineSetup, type LineState, type Move, type SideId } from './lines.js';
 import { battleOutcome, battleRng, enemyStats, NO_AFFLICTIONS, resolveRound, subtractUnits, total, type Champion, type UnitStats } from './battle.js';
 import { findPath, hex, hexDistance, hexKey, ring, type Hex } from './hex.js';
 import { bandOf as enemyBand, enemyLands } from './enemyLands.js';
-import { edgeKey, fastestStep, moveCostOn, type Land } from './land.js';
+import { fastestStep, moveCostOn, openLand, type Land } from './land.js';
+import { crossingCost } from './crossing.js';
 import { frontOf, type Front } from './mapgen.js';
 import { mapResources, type Resources } from './resources.js';
 import { createRng } from './rng.js';
@@ -271,19 +271,14 @@ export function raidRoad(
   if (world.radius === null) return null;
   const lands = enemyLands(data, world.seed, world.radius, world.activeFronts as Front[]);
   const bandAt = new Map(lands.map((e) => [hexKey(e.cell), e.band]));
-  const moveCost = moveCostOn(data, input.land);
-  // The enemy's walls it breaks through (field.json edgeWalls breakHours),
-  // weighed against going round, like a horde at the players' walls.
-  const open = moveCostOn(data, bandLand(input.land));
+  // The enemy's walls it breaks through, the rivers it bridges and the lakes
+  // it swims (sim/crossing.ts), weighed against going round.
+  const opened = openLand(input.land, true);
+  const moveCost = crossingCost(data, input.land, moveCostOn(data, input.land), opened, moveCostOn(data, opened), input.hexesPerHour, { walls: true, swim: true });
   const fog = fogFactor(data, input.scouts);
   const cost = (p: Hex, q: Hex): number | null => {
-    let c = moveCost(p, q);
-    if (c === null) {
-      const walls = input.land.walls?.get(edgeKey(p, q)) ?? [];
-      const through = walls.length && walls.every((w) => w.enemy) ? open(p, q) : null;
-      if (through === null) return null;
-      c = through + wallBreakHours(data, walls) * input.hexesPerHour;
-    }
+    const c = moveCost(p, q);
+    if (c === null) return null;
     return (bandAt.get(hexKey(q)) ?? 0) > input.sight ? c * fog : c;
   };
   const goals = lands
