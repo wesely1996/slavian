@@ -57,6 +57,8 @@ var _season := "spring"
 var _highlights: MapHighlights
 ## The rivers' banks, under the rivers (RiverBanks).
 var _banks: RiverBanks
+## The roads, rivers and walls (Lines).
+var _lines: Lines
 var _clashes: Clashes
 
 
@@ -74,6 +76,10 @@ func _ready() -> void:
 	_highlights = MapHighlights.new()
 	_highlights.show_behind_parent = true
 	add_child(_highlights)
+	_lines = Lines.new()
+	_lines.map = self
+	_lines.show_behind_parent = true
+	add_child(_lines)
 	_clashes = Clashes.new()
 	_clashes.map = self
 	_clashes.set_process(false)
@@ -161,6 +167,8 @@ func refresh() -> void:
 				ground[cell] = "fog"
 		_ground.build(ground, hex_size)
 		_features.build(Game.terrain, hex_size, _occupied())
+	# (The lakes may have changed, and with them the ice.)
+	redraw_lines()
 	queue_redraw()
 
 
@@ -224,19 +232,10 @@ func get_bounds() -> Rect2:
 
 func _draw() -> void:
 	_highlights.show_marks(MapHighlights.marks_from(Game.camps, Game.sites, Game.shipyards), hex_size)
-	# In layers, all edges before all surfaces, so where two stretches meet
-	# neither's edge shows across the other.
-	for layer in 3:
-		for road in Game.roads:
-			_draw_road(road, layer)
-	_banks.queue_redraw_banks()
-	_draw_rivers()
-	if _frozen():
-		_draw_ice()
-	else:
-		_draw_lake_lanes()
-	for wall in Game.walls:
-		_draw_wall(wall)
+	# The roads, rivers and walls only when one of them changed.
+	var lines := hash([Game.roads, Game.rivers, Game.walls, Game.lanes, _frozen(), hex_size])
+	if lines != _lines_drawn:
+		redraw_lines()
 
 	if Game.terrain.has(Vector2i.ZERO):
 		if not _draw_art("settlement/holy_city", Vector2.ZERO, hex_size * 1.5):
@@ -428,7 +427,7 @@ func _dashed_polyline(points: PackedVector2Array, color: Color, width: float, da
 				on = not on
 				left = dash
 	if not dashes.is_empty():
-		draw_multiline(dashes, color, width, true)
+		_c.draw_multiline(dashes, color, width, true)
 
 
 ## Land a road climbs into (terrain.json roadMoveCost: a mountain pass).
@@ -470,22 +469,22 @@ func _along(points: PackedVector2Array, t: float) -> Vector2:
 ## A standing road's edge, rounded at every bend.
 func _draw_road_edge(points: PackedVector2Array, look: Dictionary, w: float, tier: int) -> void:
 	var edge := w * (1.45 if tier == 3 else 1.3)
-	draw_polyline(points, look.edge, edge, true)
+	_c.draw_polyline(points, look.edge, edge, true)
 	for p in MapLines.ends(points):
-		draw_circle(p, edge / 2.0, look.edge)
+		_c.draw_circle(p, edge / 2.0, look.edge)
 
 
 ## A standing road's surface (rounded at every bend), then the level's
 ## detail along each stretch.
 func _draw_road_body(points: PackedVector2Array, look: Dictionary, w: float, tier: int) -> void:
-	draw_polyline(points, look.surface, w, true)
+	_c.draw_polyline(points, look.surface, w, true)
 	for p in MapLines.ends(points):
-		draw_circle(p, w / 2.0, look.surface)
+		_c.draw_circle(p, w / 2.0, look.surface)
 	match tier:
 		1:
 			# Two wheel ruts.
 			for side in [-0.24, 0.24]:
-				draw_polyline(MapLines.offset(points, w * side), Color(look.detail, 0.75), maxf(1.0, w * 0.12), true)
+				_c.draw_polyline(MapLines.offset(points, w * side), Color(look.detail, 0.75), maxf(1.0, w * 0.12), true)
 		2:
 			# Gravel: small stones scattered along it, the same each time.
 			for i in range(1, points.size()):
@@ -500,7 +499,7 @@ func _draw_road_body(points: PackedVector2Array, look: Dictionary, w: float, tie
 				for k in n:
 					var at := a + dir * (k + 0.5) * length / maxf(1, n)
 					var jitter := float((hash(Vector2i(int(at.x), int(at.y))) % 7) - 3) / 3.0
-					draw_circle(at + across * w * 0.27 * jitter, w * 0.1, look.detail)
+					_c.draw_circle(at + across * w * 0.27 * jitter, w * 0.1, look.detail)
 		_:
 			# Flagstones: joints across (all in one draw), and a line of
 			# kerb stones each side.
@@ -519,9 +518,9 @@ func _draw_road_body(points: PackedVector2Array, look: Dictionary, w: float, tie
 					joints.append(at - across * w * 0.42)
 					joints.append(at + across * w * 0.42)
 			if not joints.is_empty():
-				draw_multiline(joints, Color(look.detail, 0.45), maxf(1.0, w * 0.06), true)
+				_c.draw_multiline(joints, Color(look.detail, 0.45), maxf(1.0, w * 0.06), true)
 			for side in [-0.42, 0.42]:
-				draw_polyline(MapLines.offset(points, w * side), Color(look.detail, 0.55), maxf(1.0, w * 0.08), true)
+				_c.draw_polyline(MapLines.offset(points, w * side), Color(look.detail, 0.55), maxf(1.0, w * 0.08), true)
 
 
 ## A road a fire damaged: soot over the surface in patches and a few
@@ -532,13 +531,13 @@ func _draw_road_scorch(points: PackedVector2Array, w: float, seed_cell: Vector2i
 	rng.seed = hash(seed_cell)
 	for t in [0.18, 0.4, 0.62, 0.85]:
 		var at := _along(points, t + rng.randf_range(-0.05, 0.05))
-		draw_circle(at, w * rng.randf_range(0.45, 0.7), soot)
+		_c.draw_circle(at, w * rng.randf_range(0.45, 0.7), soot)
 	for t in [0.3, 0.52, 0.74]:
 		var at := _along(points, t)
 		var next := _along(points, minf(1.0, t + 0.02))
 		var dir := (next - at).normalized()
 		var across := Vector2(-dir.y, dir.x)
-		draw_line(at - across * w * 0.5, at + across * w * 0.3 + dir * w * 0.3, Color(0.05, 0.04, 0.03, 0.85), maxf(1.0, w * 0.1), true)
+		_c.draw_line(at - across * w * 0.5, at + across * w * 0.3 + dir * w * 0.3, Color(0.05, 0.04, 0.03, 0.85), maxf(1.0, w * 0.1), true)
 
 
 ## A road being built: its line dashed and faded.
@@ -555,29 +554,29 @@ func _draw_road_wall(at: Vector2, out: Vector2, w: float) -> void:
 	for k in [-0.62, 0.0, 0.62]:
 		var p: Vector2 = c + along * w * k
 		var stone := PackedVector2Array([p + along * w * 0.28 + out * w * 0.2, p - along * w * 0.26 + out * w * 0.22, p - along * w * 0.3 - out * w * 0.18, p + along * w * 0.3 - out * w * 0.2])
-		draw_colored_polygon(stone, Color("#a39c8f"))
+		_c.draw_colored_polygon(stone, Color("#a39c8f"))
 		stone.append(stone[0])
-		draw_polyline(stone, Color("#4b4740"), maxf(1.0, w * 0.08), true)
+		_c.draw_polyline(stone, Color("#4b4740"), maxf(1.0, w * 0.08), true)
 
 
 ## Work under way on a road: a crossed pick and shovel on a dark disc.
 func _draw_road_works(at: Vector2, w: float) -> void:
 	var r := maxf(w * 1.6, hex_size * 0.16)
-	draw_circle(at, r, Color(0.16, 0.12, 0.08, 0.85))
-	draw_arc(at, r, 0.0, TAU, 20, Color("#e2b33c"), 1.5, true)
+	_c.draw_circle(at, r, Color(0.16, 0.12, 0.08, 0.85))
+	_c.draw_arc(at, r, 0.0, TAU, 20, Color("#e2b33c"), 1.5, true)
 	var handle := Color("#c9965a")
 	var iron := Color("#d8dde2")
 	# The shovel: handle from bottom left to top right, a blade at the top.
 	var s0 := at + Vector2(-r * 0.55, r * 0.55)
 	var s1 := at + Vector2(r * 0.3, -r * 0.3)
-	draw_line(s0, s1, handle, r * 0.16, true)
+	_c.draw_line(s0, s1, handle, r * 0.16, true)
 	var blade := PackedVector2Array([s1 + Vector2(-r * 0.05, -r * 0.3), s1 + Vector2(r * 0.3, r * 0.05), s1 + Vector2(r * 0.42, -r * 0.3), s1 + Vector2(r * 0.12, -r * 0.45)])
-	draw_colored_polygon(blade, iron)
+	_c.draw_colored_polygon(blade, iron)
 	# The pick: handle from bottom right to top left, a curved head across it.
 	var p0 := at + Vector2(r * 0.55, r * 0.55)
 	var p1 := at + Vector2(-r * 0.4, -r * 0.4)
-	draw_line(p0, p1, handle, r * 0.16, true)
-	draw_arc(p1 + Vector2(r * 0.25, r * 0.25), r * 0.55, PI * 1.05, PI * 1.45, 8, iron, r * 0.14, true)
+	_c.draw_line(p0, p1, handle, r * 0.16, true)
+	_c.draw_arc(p1 + Vector2(r * 0.25, r * 0.25), r * 0.55, PI * 1.05, PI * 1.45, 8, iron, r * 0.14, true)
 
 
 ## A shipyard: a boat on the bank (highlighted by MapHighlights while it
@@ -657,7 +656,7 @@ func _draw_rivers() -> void:
 	var courses := _river_courses()
 	var runs := _river_runs(courses)
 	for run in runs:
-		_draw_stretch(self, run[0], RIVER_COLOR, hex_size * 0.13 * float(run[1]))
+		_draw_stretch(_c, run[0], RIVER_COLOR, hex_size * 0.13 * float(run[1]))
 	# The glint down the middle of each edge, fading out towards its corners:
 	# one line for each run (its edges' points follow on MEANDER_STEPS apart).
 	var clear := Color(RIVER_GLINT, 0.0)
@@ -668,7 +667,7 @@ func _draw_rivers() -> void:
 		for k in points.size():
 			var step := k % MapLines.MEANDER_STEPS
 			colors[k] = RIVER_GLINT if step >= GLINT_FROM and step <= MapLines.MEANDER_STEPS - GLINT_FROM else clear
-		draw_polyline_colors(points, colors, hex_size * 0.03 * float(run[1]), true)
+		_c.draw_polyline_colors(points, colors, hex_size * 0.03 * float(run[1]), true)
 	for river in courses:
 		_draw_river_crossing(river.edge, river.course, river.wide)
 
@@ -700,8 +699,8 @@ func _draw_river_crossing(edge: Array, course: PackedVector2Array, wide: float) 
 	var mid: Vector2 = course[(course.size() - 1) / 2]
 	var across := (HexMath.to_pixel(b, hex_size) - HexMath.to_pixel(a, hex_size)).normalized()
 	var tint := Color.WHITE if String(edge[4]) == "standing" else Color(1, 1, 1, 0.5)
-	draw_line(mid - across * hex_size * 0.3, mid + across * hex_size * 0.3, VILLAGE_OUTLINE_COLOR * tint, hex_size * 0.3)
-	draw_line(mid - across * hex_size * 0.27, mid + across * hex_size * 0.27, PLANK_COLOR * tint, hex_size * 0.22)
+	_c.draw_line(mid - across * hex_size * 0.3, mid + across * hex_size * 0.3, VILLAGE_OUTLINE_COLOR * tint, hex_size * 0.3)
+	_c.draw_line(mid - across * hex_size * 0.27, mid + across * hex_size * 0.27, PLANK_COLOR * tint, hex_size * 0.22)
 
 
 ## A band of `width` along a line of points on `canvas`, its ends and bends
@@ -727,6 +726,48 @@ static func _draw_stretch(canvas: CanvasItem, points: PackedVector2Array, color:
 
 ## Steps round a half-disc cap.
 const CAP_STEPS := 10
+
+
+## The roads, the rivers, the lakes' ice or boat lanes, and the walls along
+## edges: drawn by a layer of their own (Lines), again only when they change
+## (a road built, a wall raised, the lakes frozen), not each time the map is
+## (a hex picked, an army moving, a horde's news).
+func _draw_lines() -> void:
+	# In layers, all edges before all surfaces, so where two stretches meet
+	# neither's edge shows across the other.
+	for layer in 3:
+		for road in Game.roads:
+			_draw_road(road, layer)
+	_draw_rivers()
+	if _frozen():
+		_draw_ice()
+	else:
+		_draw_lake_lanes()
+	for wall in Game.walls:
+		_draw_wall(wall)
+
+
+## Draws the roads, rivers and walls (and the rivers' banks) again.
+func redraw_lines() -> void:
+	_lines_drawn = hash([Game.roads, Game.rivers, Game.walls, Game.lanes, _frozen(), hex_size])
+	if _lines != null:
+		_lines.queue_redraw()
+		_banks.queue_redraw_banks()
+
+
+## What the lines were last drawn from (a hash of it).
+var _lines_drawn := 0
+## Where the line drawing goes: the Lines layer while it draws, else the map.
+var _c: CanvasItem = self
+
+
+class Lines extends Node2D:
+	var map: HexMap
+
+	func _draw() -> void:
+		map._c = self
+		map._draw_lines()
+		map._c = map
 
 
 ## The rivers' banks, see-through over the ground, under the water and the
@@ -759,20 +800,20 @@ func _draw_ice() -> void:
 			continue
 		var center := HexMath.to_pixel(cell, hex_size)
 		var corners := HexMath.corners(center, hex_size)
-		draw_colored_polygon(corners, ICE_COLOR)
+		_c.draw_colored_polygon(corners, ICE_COLOR)
 		for i in 6:
 			var n := HexMath.neighbors(cell)[i]
 			if Game.terrain.get(n, "") == "lake":
 				continue
 			var side := _edge(corners, i)
-			draw_line(side[0], side[1], ICE_RIM, hex_size * 0.06, true)
+			_c.draw_line(side[0], side[1], ICE_RIM, hex_size * 0.06, true)
 		var h := absi(cell.x * 73856093 ^ cell.y * 19349663)
 		for k in 3:
 			var angle := float((h >> (k * 5)) % 360) * PI / 180.0
 			var from := center + Vector2(cos(angle), sin(angle)) * hex_size * (0.1 + 0.08 * k)
 			var mid := from + Vector2(cos(angle + 0.5), sin(angle + 0.5)) * hex_size * 0.32
 			var to := mid + Vector2(cos(angle - 0.3), sin(angle - 0.3)) * hex_size * 0.28
-			draw_polyline(PackedVector2Array([from, mid, to]), ICE_CRACK, hex_size * 0.025, true)
+			_c.draw_polyline(PackedVector2Array([from, mid, to]), ICE_CRACK, hex_size * 0.025, true)
 
 
 ## Where a finished boat sails across a lake: a dashed golden thread along
@@ -788,7 +829,7 @@ func _draw_lake_lanes() -> void:
 		if dir < 0:
 			continue
 		var side := _edge(HexMath.corners(HexMath.to_pixel(a, hex_size), hex_size), dir)
-		draw_dashed_line(side[0], side[1], LANE_COLOR, hex_size * 0.05, hex_size * 0.12, true)
+		_c.draw_dashed_line(side[0], side[1], LANE_COLOR, hex_size * 0.05, hex_size * 0.12, true)
 
 
 func _cell_of(text: String) -> Vector2i:
@@ -1124,36 +1165,36 @@ func _draw_wall(row: Array) -> void:
 	for span in spans:
 		var p: Vector2 = ends[0].lerp(ends[1], span[0])
 		var q: Vector2 = ends[0].lerp(ends[1], span[1])
-		draw_line(p, q, dark, thick + 3.0, true)
-		draw_line(p, q, color, thick, true)
+		_c.draw_line(p, q, dark, thick + 3.0, true)
+		_c.draw_line(p, q, color, thick, true)
 		var n := maxi(1, roundi((q - p).length() / (hex_size * 0.16)))
 		for i in n + 1:
 			var at := p.lerp(q, float(i) / float(n))
 			match tier:
 				1:
 					# Sharpened stakes.
-					draw_circle(at, thick * 0.42, color.darkened(0.25))
+					_c.draw_circle(at, thick * 0.42, color.darkened(0.25))
 				2:
 					# Timber posts on the stone.
 					if i % 2 == 0:
-						draw_line(at - out * thick * 0.5, at + out * thick * 0.5, WALL_COLORS[0] * fade, thick * 0.35)
+						_c.draw_line(at - out * thick * 0.5, at + out * thick * 0.5, WALL_COLORS[0] * fade, thick * 0.35)
 				_:
 					# Battlements.
 					if i % 2 == 0:
 						var m := at + out * thick * 0.45
-						draw_rect(Rect2(m - Vector2.ONE * thick * 0.22, Vector2.ONE * thick * 0.44), color.lightened(0.15))
-	draw_circle(ends[0], thick * 0.55, dark)
-	draw_circle(ends[1], thick * 0.55, dark)
+						_c.draw_rect(Rect2(m - Vector2.ONE * thick * 0.22, Vector2.ONE * thick * 0.44), color.lightened(0.15))
+	_c.draw_circle(ends[0], thick * 0.55, dark)
+	_c.draw_circle(ends[1], thick * 0.55, dark)
 	if gate:
 		var g0: Vector2 = ends[0].lerp(ends[1], 0.36)
 		var g1: Vector2 = ends[0].lerp(ends[1], 0.64)
 		# The gates (shut), then a tower each side.
-		draw_line(g0, g1, GATE_IRON * fade, thick * 0.55, true)
-		draw_line(g0.lerp(g1, 0.5) - out * thick * 0.3, g0.lerp(g1, 0.5) + out * thick * 0.3, dark, 2.0)
+		_c.draw_line(g0, g1, GATE_IRON * fade, thick * 0.55, true)
+		_c.draw_line(g0.lerp(g1, 0.5) - out * thick * 0.3, g0.lerp(g1, 0.5) + out * thick * 0.3, dark, 2.0)
 		for t in [g0, g1]:
 			var side := thick * 1.7
-			draw_rect(Rect2(t - Vector2.ONE * side * 0.5, Vector2.ONE * side), dark)
-			draw_rect(Rect2(t - Vector2.ONE * side * 0.38, Vector2.ONE * side * 0.76), color.lightened(0.1))
+			_c.draw_rect(Rect2(t - Vector2.ONE * side * 0.5, Vector2.ONE * side), dark)
+			_c.draw_rect(Rect2(t - Vector2.ONE * side * 0.38, Vector2.ONE * side * 0.76), color.lightened(0.1))
 
 
 ## A fort merged with a gatehouse (EdgeWallText.fort_gatehouse): a curtain
