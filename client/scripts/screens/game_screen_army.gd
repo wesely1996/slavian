@@ -211,8 +211,11 @@ func _back_to_send(village_id: int) -> void:
 	_rebuild_panel()
 
 
-## Steppers for each fighting unit at home, a few to a page (`list` keeps
-## the page); returns the troops picked.
+## Steppers for each fighting unit at home, one family at a time (`list`
+## keeps which is open): a row of sub tabs, Infantry, Archers, Cavalry and
+## Scouts (as Training has one per building), over the steppers of the
+## open one, and a button that picks every one of them at once. Returns
+## the troops picked.
 func _unit_pickers(home_units: Dictionary, with_scouts := false, list := "units") -> Dictionary:
 	var defs: Dictionary = Game.data.units.units
 	var families := ["infantry", "archers", "cavalry", "scout"] if with_scouts else ["infantry", "archers", "cavalry"]
@@ -220,7 +223,54 @@ func _unit_pickers(home_units: Dictionary, with_scouts := false, list := "units"
 		var def: Dictionary = defs.get(unit, {})
 		# None of them on hand: not offered at all.
 		return not def.is_empty() and def.family in families and unit != "settler" and int(home_units[unit]) > 0)
-	_paged(list, fighting, 6 if _roomy() else 3, func(unit: String) -> void:
+	if fighting.is_empty():
+		_panel_body.add_child(UI.label(tr("No troops at hand."), UI.SMALL_SIZE, UI.MUTED))
+		return {}
+	# Everyone at hand, or no one.
+	var total := 0
+	for unit in fighting:
+		total += int(home_units[unit])
+	var bulk := UI.hbox(8)
+	var all := UI.button(tr("Select all troops (%d)") % total, func() -> void:
+		for unit in fighting:
+			_army_units[unit] = int(home_units[unit])
+			_drafts.erase("%s:%s" % [list, unit])
+		_rebuild_panel())
+	all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bulk.add_child(all)
+	var none := UI.button(tr("Clear"), func() -> void:
+		for unit in fighting:
+			_army_units.erase(unit)
+			_drafts.erase("%s:%s" % [list, unit])
+		_rebuild_panel())
+	none.custom_minimum_size.x = 120
+	bulk.add_child(none)
+	_panel_body.add_child(bulk)
+	# A sub tab for each family with some at hand.
+	var present := families.filter(func(family: String) -> bool:
+		return fighting.any(func(unit: String) -> bool: return defs[unit].family == family))
+	var open := String(_side.get("units " + list, ""))
+	if not open in present:
+		open = present[0]
+	if present.size() > 1:
+		var tabs := present.map(func(family: String) -> Array:
+			var count := 0
+			for unit in fighting:
+				if defs[unit].family == family:
+					count += int(home_units[unit])
+			# The family's picture and how many: a name won't fit four abreast.
+			return [family, str(count), FAMILY_ART[family]])
+		var row := UI.tabs(tabs, open, func(key: String) -> void:
+			_side["units " + list] = key
+			_rebuild_panel())
+		for i in present.size():
+			var tab := row.get_child(i) as Button
+			tab.tooltip_text = _family_name(present[i])
+			tab.add_theme_constant_override("icon_max_width", roundi(40 * UiTheme.text_scale))
+			for state in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color", "icon_disabled_color"]:
+				tab.add_theme_color_override(state, Color.WHITE)
+		_panel_body.add_child(row)
+	for unit in fighting.filter(func(u: String) -> bool: return defs[u].family == open):
 		var def: Dictionary = defs[unit]
 		var have := int(home_units[unit])
 		var count := clampi(int(_army_units.get(unit, 0)), 0, have)
@@ -235,15 +285,24 @@ func _unit_pickers(home_units: Dictionary, with_scouts := false, list := "units"
 		var of := UI.label(tr("of %d") % have, UI.SMALL_SIZE, UI.MUTED)
 		of.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(of)
-		var all := UI.button(tr("All"), func() -> void:
+		var each := UI.button(tr("All"), func() -> void:
 			_army_units[unit] = have
 			_drafts.erase(key)
 			_rebuild_panel())
-		all.custom_minimum_size.x = 80
-		all.add_theme_font_size_override("font_size", UI.SMALL_SIZE)
-		row.add_child(all)
-		_panel_body.add_child(row))
+		each.custom_minimum_size.x = 80
+		each.add_theme_font_size_override("font_size", UI.SMALL_SIZE)
+		row.add_child(each)
+		_panel_body.add_child(row)
 	return _picked_units(home_units)
+
+
+## The picture on each unit family's sub tab.
+const FAMILY_ART := {"infantry": "unit/spearman", "archers": "unit/archer", "cavalry": "unit/horseman", "scout": "unit/scout"}
+
+
+## A unit family's name, as its sub tab's tooltip shows it.
+func _family_name(family: String) -> String:
+	return {"infantry": tr("Infantry"), "archers": tr("Archers"), "cavalry": tr("Cavalry"), "scout": tr("Scouts")}.get(family, family.capitalize())
 
 
 ## Under a send button: it waits until some troops are picked.
