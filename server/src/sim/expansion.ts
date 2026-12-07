@@ -46,6 +46,28 @@ export function recommendedGarrison(data: GameData, villagesOwned: number): numb
 // the ring nearest the starting ring that has any, and there the spot
 // farthest from the other villages (ties: the ring's order). `reachable`
 // says whether a road leads from a hex to the Holy City.
+// A seat no one has taken yet (mapgen startSitesFor) for a player joining a
+// run under way: still open land, no village too near, a road to the Holy
+// City. The one furthest from the villages there; null when none is free.
+export function freeSeat(
+  data: GameData,
+  terrain: ReadonlyMap<string, TerrainId>,
+  seats: readonly Hex[],
+  villages: readonly Hex[],
+  taken: ReadonlySet<string>,
+  reachable: (cell: Hex) => boolean,
+): Hex | null {
+  const nearest = (cell: Hex) => Math.min(Infinity, ...villages.map((v) => hexDistance(v, cell)));
+  let best: Hex | null = null;
+  for (const cell of seats) {
+    const type = terrain.get(hexKey(cell));
+    if (!type || !data.terrain.terrain[type].settleable || taken.has(hexKey(cell))) continue;
+    if (nearest(cell) < data.expansion.minVillageDistance || (best && nearest(cell) <= nearest(best))) continue;
+    if (reachable(cell)) best = cell;
+  }
+  return best;
+}
+
 export function joinSite(
   data: GameData,
   terrain: ReadonlyMap<string, TerrainId>,

@@ -25,7 +25,8 @@ import { addEmbers, listMembers, loadHexes, type World } from '../db/worlds.js';
 import { playerStats, total } from '../sim/battle.js';
 import { assault } from '../sim/camps.js';
 import { combine, heroBonuses } from '../sim/heroes.js';
-import { hex, hexDistance } from '../sim/hex.js';
+import { hex, hexDistance, type Hex } from '../sim/hex.js';
+import { startSitesFor } from '../sim/mapgen.js';
 import { listCamps } from '../db/camps.js';
 import { sendLootHome } from './camps.js';
 import { distanceShare, placeSites, rollFind, scoutLoot, scoutsIn, searchMs, withEmber, type Find } from '../sim/sites.js';
@@ -47,13 +48,18 @@ const MS_PER_HOUR = 3_600_000;
 export const explorePayload = z.object({ armyId: z.number().int(), siteId: z.number().int() });
 export type ExplorePayload = z.infer<typeof explorePayload>;
 
+// Where sites keep away from: the villages, and every seat of the world
+// (mapgen startSitesFor), taken or still waiting for a latecomer.
+async function seatsAndVillages(client: DbClient, world: World): Promise<Hex[]> {
+  return [...(await listVillages(client, world.id)).map((v) => hex(v.q, v.r)), ...startSitesFor(world.maxPlayers)];
+}
+
 // Places the ancient sites of a world that has none yet.
 export async function ensureSites(client: DbClient, data: GameData, world: World): Promise<void> {
   if (world.radius === null || (await listSites(client, world.id)).length) return;
   const terrain = new Map((await loadHexes(client, world.id)).map(([q, r, t]) => [`${q},${r}`, t] as const));
-  const villages = (await listVillages(client, world.id)).map((v) => hex(v.q, v.r));
-  const players = (await listMembers(client, world.id)).length;
-  await insertSites(client, world.id, placeSites(data, { terrain, radius: world.radius, startSites: villages, seed: world.seed, players }));
+  const villages = await seatsAndVillages(client, world);
+  await insertSites(client, world.id, placeSites(data, { terrain, radius: world.radius, startSites: villages, seed: world.seed, players: world.maxPlayers }));
 }
 
 // When the bridge asks for a relic and every site has been searched, the
@@ -64,11 +70,10 @@ export async function revealSite(client: DbClient, data: GameData, world: World)
   const sites = await listSites(client, world.id);
   if (sites.some((s) => s.status === 'unexplored')) return false;
   const terrain = new Map((await loadHexes(client, world.id)).map(([q, r, t]) => [`${q},${r}`, t] as const));
-  const villages = (await listVillages(client, world.id)).map((v) => hex(v.q, v.r));
+  const villages = await seatsAndVillages(client, world);
   const taken = [...sites.map((s) => hex(s.q, s.r)), ...(await listCamps(client, world.id)).map((c) => hex(c.q, c.r))];
   const spacing = data.sites.placement.spacing;
-  const players = (await listMembers(client, world.id)).length;
-  const candidates = placeSites(data, { terrain, radius: world.radius, startSites: villages, seed: (world.seed ^ (sites.length * 0x9e37)) >>> 0, players });
+  const candidates = placeSites(data, { terrain, radius: world.radius, startSites: villages, seed: (world.seed ^ (sites.length * 0x9e37)) >>> 0, players: world.maxPlayers });
   const site = candidates.find((c) => taken.every((t) => hexDistance(t, hex(c.q, c.r)) >= spacing));
   if (!site) return false;
   await insertSites(client, world.id, [site]);

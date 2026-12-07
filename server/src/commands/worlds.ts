@@ -50,12 +50,12 @@ import { drainWorld, lockWorld, withWorld } from '../scheduler/world.js';
 import { refreshBonuses, settleResearchPoints } from '../scheduler/research.js';
 import { claimOnboarding, skipOnboarding } from '../scheduler/onboarding.js';
 import type { Resources } from '../sim/resources.js';
-import { generateMap } from '../sim/mapgen.js';
+import { generateMap, seatsTaken, startSitesFor } from '../sim/mapgen.js';
 import { newVillage } from '../sim/village.js';
 import { record } from '../db/telemetry.js';
 import { townName } from '../sim/names.js';
-import { joinSite } from '../sim/expansion.js';
-import { hex } from '../sim/hex.js';
+import { freeSeat, joinSite } from '../sim/expansion.js';
+import { hex, type Hex } from '../sim/hex.js';
 import { roadRoute } from '../sim/logistics.js';
 import { loadLand } from '../db/rivers.js';
 import { takenHexes } from '../scheduler/horde.js';
@@ -165,22 +165,27 @@ async function lateJoin(
   const data = deps.data;
   const land = await loadLand(client, world.id);
   const villages = await listVillages(client, world.id);
-  const site = joinSite(data, land, villages.map((v) => hex(v.q, v.r)), await takenHexes(client, world.id), (cell) => {
+  const reachable = (cell: Hex) => {
     try {
       roadRoute(data, land, cell, hex(0, 0), 1, 1);
       return true;
     } catch {
       return false;
     }
-  });
+  };
+  // A free seat of those the world was made for first, else free ground
+  // near the starting ring.
+  const cells = villages.map((v) => hex(v.q, v.r));
+  const taken = await takenHexes(client, world.id);
+  const site = freeSeat(data, land, startSitesFor(world.maxPlayers), cells, taken, reachable) ?? joinSite(data, land, cells, taken, reachable);
   if (!site) throw new RuleError('There is no free ground left for another village');
   await addMember(client, world.id, input.account.id);
   if (input.clan && data.clans.clans[input.clan]) await setClan(client, world.id, input.account.id, input.clan);
   if (input.hero && data.heroes.roster[input.hero] && !members.some((m) => m.heroKind === input.hero)) {
     await setHeroKind(client, world.id, input.account.id, input.hero);
   }
-  const taken = villages.map((v) => v.name);
-  const name = townName(data, taken, createRng((world.seed ^ 0x7a11 ^ Math.imul(members.length + 1, 0x9e3779b1)) >>> 0));
+  const names = villages.map((v) => v.name);
+  const name = townName(data, names, createRng((world.seed ^ 0x7a11 ^ Math.imul(members.length + 1, 0x9e3779b1)) >>> 0));
   await insertVillage(client, { worldId: world.id, ownerAccountId: input.account.id, name, q: site.q, r: site.r, state: newVillage(data, input.now, world.speed) });
   await ensureHeroes(client, data, world.id);
   await refreshBonuses(client, data, world, [input.account.id], input.now);
@@ -216,7 +221,10 @@ export async function startWorldCommand(
     if (world.status !== 'lobby') throw new RuleError('This world has already started');
 
     const members = await listMembers(client, world.id);
-    const map = generateMap(deps.data, world.seed, members.length);
+    // Made for every player the world was made for, not only those here:
+    // the rest take the free seats when they join.
+    const map = generateMap(deps.data, world.seed, world.maxPlayers);
+    const seats = seatsTaken(members.length, map.startSites.length);
     await markStarted(client, world.id, map, input.now, deps.data.horde.holyCity.sanctity);
     await insertHexes(client, world.id, map);
     await insertRivers(client, world.id, map.rivers);
@@ -224,7 +232,7 @@ export async function startWorldCommand(
     const names: string[] = [];
     const nameRng = createRng((world.seed ^ 0x7a11) >>> 0);
     for (const [i, member] of members.entries()) {
-      const site = map.startSites[i]!;
+      const site = map.startSites[seats[i]!]!;
       const name = townName(deps.data, names, nameRng);
       names.push(name);
       await insertVillage(client, {
@@ -259,7 +267,7 @@ export async function startWorldCommand(
       await setLastSeen(client, world.id, member.accountId, input.now);
       await watchAbsence(client, deps.data, started, member.accountId, input.now);
     }
-    await record(client, world.id, 'run_start', { players: members.length, difficulty: started.difficulty, speed: started.speed, fronts: map.activeFronts }, input.now);
+    await record(client, world.id, 'run_start', { players: members.length, seats: world.maxPlayers, difficulty: started.difficulty, speed: started.speed, fronts: map.activeFronts }, input.now);
     await notifyWorld(client, { worldId: world.id, type: 'world' });
     return started;
   });

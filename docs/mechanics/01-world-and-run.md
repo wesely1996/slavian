@@ -63,9 +63,15 @@ The total is rounded up. Example: 4 tier-1 and 2 tier-3 survivors take
 ## The map
 
 - **Grid.** Pointy-top hexes in axial coordinates, the Holy City at `(0, 0)`.
-- **Starts.** Players begin on the ring 2 hexes from the centre, spread
-  evenly around it.
-- **Radius.** It grows with the number of players:
+- **Made for the players picked.** The map is made for the number of
+  players the world was made for (its *players* when it was made, up to 6),
+  however many are in the lobby when the run starts. A world for 4 started
+  by one gets a four's map and all four fronts, waiting for the others.
+- **Starts.** The world has a seat for each of those players, on the ring 2
+  hexes from the centre, spread evenly around it. Those there at the start
+  take seats spread evenly among them (two of four sit across the Holy City
+  from each other); the rest wait for latecomers.
+- **Radius.** It grows with the number of players the world is made for:
 
 | Players | Map radius |
 |---|---|
@@ -83,15 +89,15 @@ The total is rounded up. Example: 4 tier-1 and 2 tier-3 survivors take
 - **Inside the belt.** Plains, forest, hills, wooded hills, swamp, lakes,
   mountains and rivers ([page 2](02-map-and-movement.md)). Woods cover about
   a fifth of the inner map and hills about an eighth.
-- **Ancient sites.** At least 5 per world, 3 per player, mostly in the
+- **Ancient sites.** At least 5 per world, 3 for each seat, mostly in the
   borderlands ([page 12](12-scouting-and-expansion.md#ancient-sites)).
 
 ## Fronts
 
 The four sides of the map are the **fronts** hordes come from. How many are
-active depends on the group's size:
+active depends on the number of players the world is made for:
 
-| Group | Active fronts |
+| Made for | Active fronts |
 |---|---|
 | Solo | North and South |
 | 2 players | North, South and East |
@@ -212,8 +218,10 @@ turn of the season is pushed to every player.
 ## Solo and co-op
 
 - **Co-op worlds** run on the server. Players join with an invite code; there
-  are no public lobbies. A run already under way can still be joined: the
-  newcomer founds a village near the starting ring and is blessed with
+  are no public lobbies. A run already under way can still be joined, up to
+  the number of players the world was made for: the newcomer founds a
+  village on a free seat (the one furthest from the villages there; if
+  none is free, on free ground near the starting ring) and is blessed with
   [Mokosh's mercy](13-events-and-raids.md#mokoshs-mercy) to catch up.
 - **Solo worlds** run on the server too, by the same rules: a world for one
   player, with the clan and hero picked when it is made, started at once.

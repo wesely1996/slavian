@@ -14,6 +14,7 @@ import { total } from '../src/sim/battle.js';
 import { hex, hexDistance } from '../src/sim/hex.js';
 import { gainXp, newHero, rosterBonuses } from '../src/sim/heroes.js';
 import { roadRoute } from '../src/sim/logistics.js';
+import { activeFrontsFor, radiusFor, startSitesFor } from '../src/sim/mapgen.js';
 import { loadLand } from '../src/db/rivers.js';
 import { encodeTerrain, loadHexes } from '../src/db/worlds.js';
 import { createTestDb, TEST_DATABASE_URL } from './db.js';
@@ -194,6 +195,26 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     expect(inbox.notifications.some((n: { title: string }) => n.title.includes('Dobro joined the run'))).toBe(true);
     expect((await call('POST', '/v1/worlds/join', third.token, { inviteCode: created.body.inviteCode })).body.message).toMatch(/full/);
     expect((await call('POST', '/v1/worlds/join', late.token, { inviteCode: created.body.inviteCode })).status).toBe(200);
+  });
+
+  it('makes the map for the players the world was made for; latecomers take the free seats', async () => {
+    const host = await guest('Rada');
+    const second = await guest('Bojan');
+    const created = await call('POST', '/v1/worlds', host.token, { name: 'Seats', maxPlayers: 4, speed: 10 });
+    const worldId: number = created.body.id;
+    const started = (await call('POST', `/v1/worlds/${worldId}/start`, host.token)).body;
+    // Made for four, though one started it: a four's map, every front.
+    const row = (await db.query('SELECT radius, active_fronts AS "activeFronts" FROM worlds WHERE id = $1', [worldId])).rows[0];
+    expect(row.radius).toBe(radiusFor(4));
+    expect(row.activeFronts).toEqual(activeFrontsFor(4));
+    const seats = startSitesFor(4).map((c) => `${c.q},${c.r}`);
+    expect(seats).toContain(`${started.villages[0].q},${started.villages[0].r}`);
+    await withoutStarterCamps(worldId);
+    now = new Date(now.getTime() + 30 * 60_000);
+    const joined = (await call('POST', '/v1/worlds/join', second.token, { inviteCode: created.body.inviteCode })).body;
+    const theirs = joined.villages.find((v: { ownerAccountId: number }) => v.ownerAccountId === second.accountId);
+    expect(seats).toContain(`${theirs.q},${theirs.r}`);
+    expect(`${theirs.q},${theirs.r}`).not.toBe(`${started.villages[0].q},${started.villages[0].r}`);
   });
 
   it('runs the lobby -> start -> build flow for two players', async () => {
