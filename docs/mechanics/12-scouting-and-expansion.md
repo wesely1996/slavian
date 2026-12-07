@@ -99,8 +99,9 @@ Scouts can search for **forgotten ruins**:
 
 ### Where they are
 
-- **How many.** At least 5 per world, 3 per player, placed when the world
-  starts.
+- **How many.** At least 5 per world, 3 for each player it is made for
+  (whether they have joined yet or not), placed when the world starts, away
+  from every seat ([page 1](01-world-and-run.md#the-map)).
 - **Where.** Most lie in the **borderlands** (within 2 rings of the edge, the
   edge belt included). 30% lie mid-map, 30–60% of the way out from the Holy
   City.

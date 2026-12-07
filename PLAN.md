@@ -108,8 +108,8 @@ The last bastion of Slavic faith and culture is the **Holy City**. A small group
 
 ### 4.1 Layout
 - **Hex grid** with axial coordinates (pointy-top). The Holy City sits at `(0,0)`.
-- **Starting ring:** distance 2 from the center (12 hexes). Players are spread evenly around it.
-- **Radius** *(tunable)*: ~10 for 1–2 players, scaling up to ~16 for 6.
+- **Starting ring:** distance 2 from the center (12 hexes). A seat for each player the world is made for (its max players), spread evenly around it; latecomers take the free seats.
+- **Radius** *(tunable)*: ~10 for 1–2 players, scaling up to ~16 for 6, by the players the world is made for, not those in the lobby at the start.
 - **Terrain:** woods are about a fifth of the map and hills (with **wooded hills**, high ground thick with trees: move cost 3, an ambush ground, outposts yield wood, stone and iron) about an eighth.
 - **Fog of war:** hexes are revealed by village/outpost vision, armies and scouts. Revealed terrain stays known, but enemy positions are only live while in vision.
 

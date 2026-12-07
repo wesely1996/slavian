@@ -63,6 +63,20 @@ export function frontOf(cell: Hex): Front {
   return 'west';
 }
 
+// The world's seats: one start site for each player it is made for,
+// spread evenly round the starting ring. The map is made for all of them,
+// however many are there when the run starts; latecomers take the free ones.
+export function startSitesFor(playerCount: number): Hex[] {
+  const startRing = ring(hex(0, 0), START_RING);
+  return Array.from({ length: playerCount }, (_, i) => startRing[Math.round((i * startRing.length) / playerCount) % startRing.length]!);
+}
+
+// Which of `seats` seats the `present` players at the start take: spread
+// evenly too, so that two of four sit across the Holy City from each other.
+export function seatsTaken(present: number, seats: number): number[] {
+  return Array.from({ length: present }, (_, i) => Math.round((i * seats) / Math.max(1, present)) % seats);
+}
+
 export function generateMap(data: GameData, seed: number, playerCount: number): WorldMap {
   // A seed occasionally produces a map where a front cannot reach a start
   // (e.g. walled off by mountains); derive a new seed and try again.
@@ -103,12 +117,7 @@ function generateCandidate(seed: number, playerCount: number): { map: WorldMap; 
     terrain.set(hexKey(cell), type);
   }
 
-  // Spread players evenly around the starting ring.
-  const startRing = ring(center, START_RING);
-  const startSites = Array.from(
-    { length: playerCount },
-    (_, i) => startRing[Math.round((i * startRing.length) / playerCount) % startRing.length]!,
-  );
+  const startSites = startSitesFor(playerCount);
   return { map: { seed, radius, activeFronts, terrain, startSites, rivers: [] }, elevation: heights };
 }
 
