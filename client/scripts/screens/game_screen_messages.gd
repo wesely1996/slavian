@@ -91,7 +91,7 @@ func _refresh_quest_card() -> void:
 	if _quest_card == null:
 		return
 	var running: bool = Game.world.get("status") == "running"
-	if not running or Game.data.is_empty() or Session.tutorial_flag(Game.world_id(), "hidden") or _my_village().is_empty():
+	if not running or Game.data.is_empty() or Session.tutorial_flag(Game.world_id(), "hidden") or _my_village().is_empty() or _sheet_full():
 		_quest_card.visible = false
 		return
 	_quest_card.show_for(Game.data, _me())

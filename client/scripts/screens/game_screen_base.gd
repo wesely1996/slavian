@@ -915,14 +915,31 @@ func _move_panel(landscape: bool, area: Vector2) -> void:
 ## need it, so that they fit without scrolling.
 func _fit_sheet() -> void:
 	var area := get_viewport().get_visible_rect().size
+	var beside := area.x > area.y * 1.05
+	var full := _sheet_full()
 	if _fold_handle != null:
-		# Beside the map (landscape) the sheet is not in its way: no handle.
-		var beside := area.x > area.y * 1.05
-		_fold_handle.visible = not beside and not _picking()
+		# Beside the map (landscape) the sheet is not in its way: no handle;
+		# nor when it fills the screen, with nothing under it to see.
+		_fold_handle.visible = not beside and not _picking() and not full
 		_fold_handle.text = "▴  " + tr("Show") if _sheet_folded else "▾"
 		_fold_handle.tooltip_text = tr("Show the sheet") if _sheet_folded else tr("Fold the sheet away")
-		_scroll.visible = beside or _picking() or not _sheet_folded
-	if area.x > area.y * 1.05:
+		_scroll.visible = beside or _picking() or full or not _sheet_folded
+	# The village's troops, caravans and research: nothing to tap on the
+	# village behind them, so the sheet takes its place.
+	if _main != null:
+		_main.visible = not full
+		_body.visible = beside or not full
+		_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL if full and beside else Control.SIZE_FILL
+		if not beside:
+			_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL if full else Control.SIZE_FILL
+	# The tutorial's card goes while the sheet covers the village.
+	if full != _sheet_was_full and _quest_card != null:
+		_sheet_was_full = full
+		_refresh_quest_card()
+	if beside:
+		return
+	if full:
+		_scroll.custom_minimum_size.y = 0.0
 		return
 	# Picking a hex on the map: the sheet shrinks to a line, so the map has room.
 	if _picking():
@@ -941,6 +958,13 @@ func _fit_sheet() -> void:
 
 
 var _sheet_tall := false
+var _sheet_was_full := false
+
+
+## Whether the sheet covers the village view: on the village's Troops,
+## Caravans and Research tabs.
+func _sheet_full() -> bool:
+	return _view == "village" and _panel_mode == "hex" and _tab != "village" and not _picking()
 
 ## The sheet's height while a hex is being picked on the map.
 const PICKING_HEIGHT := 96.0
@@ -955,6 +979,9 @@ func _picking() -> bool:
 func _sheet_height() -> float:
 	if _scroll.custom_minimum_size.y > 0.0:
 		return _scroll.custom_minimum_size.y
+	# Filling the screen, before it has been laid out at that height.
+	if _sheet_full():
+		return maxf(_scroll.size.y, get_viewport().get_visible_rect().size.y * 0.7)
 	return maxf(_scroll.size.y, 600.0)
 
 
