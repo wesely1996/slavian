@@ -163,6 +163,12 @@ towel (*rushnyk*) that hangs in every Slavic house.
   (`tools/art/parchment.py`, `ui/parchment`) inside a torn outline, the edge
   darkened and singed, a soft shadow under it. The tears depend only on the
   sheet's size, so they hold still while it redraws.
+- **Front maps** (`FrontMapView`, [mechanics page 19](mechanics/19-front-maps.md))
+  are the one place drawn in pen rather than paint: an old campaign map on
+  the paper tile, its places, marks and land inked in dark brown with red
+  for the route and for fire. Every piece comes from one sheet of pen
+  drawings (`tools/art/front_ink.py`, `ui/front_ink`, cells of 64 units;
+  white pieces are tinted in the game), so a whole map is a few draw calls.
 - **Explanations** don't sit under buttons. A button or a heading that needs
   one gets an info mark (`UI.info`, `UI.with_info`): an "i" in a ring that
   opens the text in a parchment popup when held (or tapped). A setting's

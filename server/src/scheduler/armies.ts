@@ -46,6 +46,7 @@ import { interceptAt } from './field.js';
 import { deliverLoot, stormCamp } from './camps.js';
 import { arriveAtSite } from './sites.js';
 import { reachEdge } from './raids.js';
+import { enterFrontMap } from './frontMaps.js';
 import { attackVillage } from './pvp.js';
 import { checkAttack } from '../sim/pvp.js';
 import { siteAt } from '../db/sites.js';
@@ -942,7 +943,9 @@ export const armyHandlers: HandlerRegistry = {
       return;
     }
     if (army.orders === 'raid') {
-      await reachEdge(client, data, world, army, event.dueAt);
+      // On a front map: in along its route; else a raid's road.
+      if (army.raid?.expedition) await enterFrontMap(client, data, world, army, event.dueAt);
+      else await reachEdge(client, data, world, army, event.dueAt);
       await notifyWorld(client, { worldId: world.id, type: 'armies' });
       return;
     }

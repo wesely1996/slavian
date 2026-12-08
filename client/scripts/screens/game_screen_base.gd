@@ -224,6 +224,18 @@ var _strike_mode := false
 
 var _strike_wave := 0
 
+## Front maps (a world's frontMaps): the plans fetched, by "front:rows seen";
+## the route planned (cell ids) and the place looked at on it.
+var _front_plans := {}
+var _front_route: Array = []
+var _front_cell := -1
+## Expeditions' maps fetched, by "army id:step:places sacked".
+var _expedition_maps := {}
+## A new way on tapped out for an expedition under way, by army id (not
+## sent yet), and whether the next one sent presses on past its route.
+var _redirects := {}
+var _press_on := true
+
 ## The general picked to lead the next army sent (0: none).
 var _army_general := 0
 

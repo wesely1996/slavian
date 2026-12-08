@@ -2,6 +2,7 @@
 // everyone: the water god's for a long river line the players dug, the
 // forge god's for a unit forged to the last level of every line. Each
 // makes the North hate the more, for good.
+import { frontStateOf } from '../sim/frontMap.js';
 import type { GameData } from '../data/index.js';
 import { notifyWorld } from '../db/notify.js';
 import type { DbClient } from '../db/pool.js';
@@ -24,9 +25,11 @@ const NOTICES: Record<God, { title: string; body: string }> = {
   },
 };
 
-// The hatred a front's every horde takes for good: the North's, for each blessing.
-export function lastingHatred(data: GameData, world: Pick<World, 'blessings'>, front: Front): number {
-  return front === 'north' ? blessingCount(world) * data.events.blessings.northHatred : 0;
+// The hatred a front's every horde takes for good: the North's, for each
+// blessing; on front maps, for each time its seat was sacked.
+export function lastingHatred(data: GameData, world: Pick<World, 'blessings'> & Partial<Pick<World, 'frontMaps' | 'frontStates'>>, front: Front): number {
+  const blessed = front === 'north' ? blessingCount(world) * data.events.blessings.northHatred : 0;
+  return blessed + (world.frontMaps ? frontStateOf(world.frontStates, front).lastingHatred : 0);
 }
 
 // The world is blessed by `god`, if it isn't yet: everyone is told.

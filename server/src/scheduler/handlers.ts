@@ -26,6 +26,7 @@ import { mapEventHandlers } from './mapEvents.js';
 import { pruneHandlers } from './prune.js';
 import { siteHandlers } from './sites.js';
 import { raidHandlers } from './raids.js';
+import { frontMapHandlers } from './frontMaps.js';
 import { bridgeHandlers } from './bridge.js';
 import { ritualHandlers } from './ritual.js';
 import { heroHandlers } from './heroes.js';
@@ -149,6 +150,7 @@ export const handlers: HandlerRegistry = {
   ...pruneHandlers,
   ...siteHandlers,
   ...raidHandlers,
+  ...frontMapHandlers,
   ...bridgeHandlers,
   ...ritualHandlers,
 };

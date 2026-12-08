@@ -4,6 +4,7 @@ import type { Moment } from '../sim/grades.js';
 import type { Difficulty, TerrainId } from '../data/index.js';
 import type { QuietWindow } from '../sim/difficulty.js';
 import type { Front, WorldMap } from '../sim/mapgen.js';
+import type { FrontState } from '../sim/frontMap.js';
 import { NotFoundError } from '../errors.js';
 import type { Db, DbClient } from './pool.js';
 
@@ -76,6 +77,11 @@ export interface World {
   blessings: Blessings;
   // Bands of each front's enemy lands seen (enemy-lands.json sight; absent: the starting sight).
   enemySight: Partial<Record<Front, number>>;
+  // Made with front maps (sim/frontMap.ts): no enemy lands beyond the edge;
+  // expeditions on maps made afresh each time instead of raids.
+  frontMaps: boolean;
+  // What the run remembers of each front between expeditions (absent: nothing yet).
+  frontStates: Partial<Record<Front, Partial<FrontState>>>;
 }
 
 export interface Blessings {
@@ -99,6 +105,22 @@ export async function widenSight(client: DbClient, worldId: number, front: Front
   return rowCount === 1;
 }
 
+// A front's state between expeditions (sim/frontMap.ts), replaced whole.
+export async function saveFrontState(client: DbClient, worldId: number, front: Front, state: FrontState): Promise<void> {
+  await client.query('UPDATE worlds SET front_states = front_states || jsonb_build_object($2::text, $3::jsonb) WHERE id = $1', [worldId, front, JSON.stringify(state)]);
+}
+
+// The next expedition's number on a front, taken: it is this one's.
+export async function takeExpeditionNumber(client: DbClient, worldId: number, front: Front): Promise<number> {
+  const { rows } = await client.query<{ n: number }>(
+    `UPDATE worlds SET front_states = jsonb_set(front_states, ARRAY[$2::text],
+       COALESCE(front_states->$2, '{}'::jsonb) || jsonb_build_object('expeditions', COALESCE((front_states->$2->>'expeditions')::int, 0) + 1))
+     WHERE id = $1 RETURNING (front_states->$2->>'expeditions')::int - 1 AS n`,
+    [worldId, front],
+  );
+  return rows[0]!.n;
+}
+
 export async function saveBlessings(client: DbClient, worldId: number, blessings: Blessings): Promise<void> {
   await client.query('UPDATE worlds SET blessings = $2 WHERE id = $1', [worldId, JSON.stringify(blessings)]);
 }
@@ -118,19 +140,21 @@ export interface NewWorld {
   difficulty?: Difficulty;
   pvp?: boolean;
   solo?: boolean;
+  frontMaps?: boolean;
 }
 
 const COLUMNS = `id, name, seed, speed, status, invite_code AS "inviteCode", host_account_id AS "hostAccountId",
   max_players AS "maxPlayers", radius, active_fronts AS "activeFronts", started_at AS "startedAt", sanctity,
   (SELECT COALESCE(sum(m.embers), 0) FROM world_members m WHERE m.world_id = worlds.id AND m.left_at IS NULL)::int AS embers,
   difficulty, quiet_start AS "quietStart", quiet_end AS "quietEnd", quiet_utc_offset AS "quietUtcOffset",
-  ritual_at AS "ritualAt", ritual_called_at AS "ritualCalledAt", ritual_watch AS "ritualWatch", ended_at AS "endedAt", black_moon_at AS "blackMoonAt", victory, patron, city_works AS "cityWorks", oaths, oaths_kept AS "oathsKept", grade, chronicle, lowest_sanctity AS "lowestSanctity", hatred, pvp, solo, elites_unlocked_at AS "elitesUnlockedAt", legacy_unlocks AS "legacyUnlocks", blessings, enemy_sight AS "enemySight"`;
+  ritual_at AS "ritualAt", ritual_called_at AS "ritualCalledAt", ritual_watch AS "ritualWatch", ended_at AS "endedAt", black_moon_at AS "blackMoonAt", victory, patron, city_works AS "cityWorks", oaths, oaths_kept AS "oathsKept", grade, chronicle, lowest_sanctity AS "lowestSanctity", hatred, pvp, solo, elites_unlocked_at AS "elitesUnlockedAt", legacy_unlocks AS "legacyUnlocks", blessings, enemy_sight AS "enemySight",
+  front_maps AS "frontMaps", front_states AS "frontStates"`;
 
 export async function createWorld(client: DbClient, world: NewWorld): Promise<World> {
   const { rows } = await client.query<World>(
-    `INSERT INTO worlds (name, seed, speed, host_account_id, max_players, invite_code, difficulty, pvp, solo)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING ${COLUMNS}`,
-    [world.name, world.seed, world.speed, world.hostAccountId ?? null, world.maxPlayers ?? 6, world.inviteCode ?? null, world.difficulty ?? 'baron', world.pvp ?? false, world.solo ?? false],
+    `INSERT INTO worlds (name, seed, speed, host_account_id, max_players, invite_code, difficulty, pvp, solo, front_maps)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING ${COLUMNS}`,
+    [world.name, world.seed, world.speed, world.hostAccountId ?? null, world.maxPlayers ?? 6, world.inviteCode ?? null, world.difficulty ?? 'baron', world.pvp ?? false, world.solo ?? false, world.frontMaps ?? false],
   );
   return rows[0]!;
 }

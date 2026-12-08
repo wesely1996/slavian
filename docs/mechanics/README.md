@@ -32,6 +32,7 @@ balance changes land there first.
 | 16 | [Battle lines and maneuvers](16-battle-lines.md) | The line's width, the opening volley, flank, pincer, encirclement, breakthrough, Shield Bearer, bridges, roads and forts |
 | 17 | [Forts](17-forts.md) | The tiers (Camp, Fort, Fortress, Castle), the Keep, the inner buildings (Militia Garrison, Shooting Range, Granary, Blacksmith, Caravan Yard), wall rings and towers, its defenders, ring-by-ring sieges, the gatehouse ring, the zone of influence, grain upkeep and bandit takeover, sharing a hex, the rally point, tearing down |
 | 18 | [The enemy lands](18-enemy-lands.md) | The lands beyond the edge: four bands per active front, their terrain, rifts between fronts, fog and sight, marching in, their rivers, the enemy's settlements, how they grow and what they build, their war bands and scouts, their heroes and generals, storming their walls and sacking them |
+| 19 | [Front maps (experiment)](19-front-maps.md) | The world option: a map of the front made for each expedition, its lanes, rows and bands, places and their defenders, paths, fords and patrols, fog, planning a route, being spotted, what sacking each place does, retaliation, what a front remembers |
 
 ## Reading the numbers
 

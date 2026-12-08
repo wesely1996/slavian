@@ -78,9 +78,9 @@ loses it when they return. That is a flag, not a state.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> scheduled: wave planned (or a hatred band / burnt camp's fleeing)
+  [*] --> scheduled: wave planned (or a hatred band / burnt camp's fleeing / a front map's retaliation band)
   scheduled --> marching: wave_spawn (after quiet hours)
-  scheduled --> dispersed: Ritual Night replaces it, or no road / nothing left (strike)
+  scheduled --> dispersed: Ritual Night replaces it, or no road / nothing left (strike, or a muster ground's battle)
   marching --> battling: wave_arrive at a village or the Holy City, field_intercept, wall_siege (defenders behind a wall)
   marching --> dispersed: joins another horde's battle on that hex, or wave_ice (every party fell through the ice)
   marching --> marching: a fire or new road on the way (detour)
@@ -113,6 +113,11 @@ stateDiagram-v2
 - The **Avatar of Černobog** (errand `avatar`) and the **Leshen** (errand
   `leshen`) never settle. Their rampage has no end until no player village
   stands. They always raze, then march on the Holy City.
+- **Front maps.** A **retaliation band** (errand `retaliation`) breaks off a
+  front's next horde when an expedition sacks a place and sets out at once
+  for the village the army came from. A sacked seat holds the front's
+  hordes `scheduled` (their `wave_spawn` moved later) until it is quiet no
+  more.
 - A **band sent at the bridge's builders** (errand `bridge`, one for each of
   the group's villages, setting out a few hours after a stage starts to be
   raised) moves on from each village it strikes to the nearest one it hasn't
@@ -189,6 +194,15 @@ stateDiagram-v2
   stages come along the road, not as a status, and so does a siege at the
   enemy's walls on it (`raid_wall`). Beaten there, it goes
   `stationed → returning`.
+- **Expeditions (front maps).** In a world of front maps an expedition is a
+  raid on a map of the front made for it (`raid.expedition`): it stands
+  `stationed` at the map's edge while it goes along its route
+  (`expedition_step`, one per place: a patrol, a sally, the place's battle),
+  its progress in `raid.expedition.at`, not a status. Its owner may change
+  the route ahead of it (`raid.expedition.route`) while it goes; one sent to
+  press on (`pressOn`) adds a place to its route at each end. At the route's
+  end, beaten, or turned back by its owner (recall), it turns back (`outAt`)
+  and `expedition_home` sends it `stationed → returning`.
 - **Through the enemy's walls.** A marching or returning army with fighters
   whose road runs through the enemy's walls breaks them, or storms them when
   defended, as it comes up to them (`army_wall`). Won, it keeps its state

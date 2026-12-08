@@ -1,3 +1,4 @@
+import { armyExpedition, endExpedition, expeditionMap, expeditionProgress, frontPlan, redirectExpedition, startExpedition, type ExpeditionOrder } from '../scheduler/frontMaps.js';
 import { startTerraform } from '../scheduler/terraform.js';
 import type { Terraform } from '../db/terraforms.js';
 import { loadArmy, saveArmy, type Army } from '../db/armies.js';
@@ -128,6 +129,73 @@ export async function raidCommand(
 
 // Sends troops from the caller's village to strike a horde still gathering
 // beyond the map's edge.
+// An expedition on a front map (worlds with front maps), from a village.
+export async function expeditionCommand(
+  db: Db,
+  deps: SchedulerDeps,
+  input: ExpeditionOrder & {
+    accountId: number;
+    villageId: number;
+    units: Record<string, number>;
+    withHero?: boolean | undefined;
+    generalId?: number | undefined;
+    stance?: Stance | undefined;
+    lastStand?: boolean | undefined;
+    now: Date;
+  },
+): Promise<Army> {
+  const worldId = await worldOfVillage(db, input.villageId);
+  return withWorld(db, worldId, input.now, deps, async (client, world) => {
+    const home = await loadVillage(client, input.villageId);
+    await authorize(client, { worldId, ownerAccountId: home.ownerAccountId, actorAccountId: input.accountId, at: input.now, action: 'sent an expedition', villageId: home.id });
+    return startExpedition(client, deps.data, world, {
+      homeVillageId: home.id,
+      front: input.front,
+      route: input.route,
+      number: input.number,
+      day: input.day,
+      pressOn: input.pressOn,
+      units: input.units,
+      withHero: input.withHero,
+      generalId: input.generalId,
+      stance: input.stance,
+      lastStand: input.lastStand,
+      at: input.now,
+    });
+  });
+}
+
+// An army out in the field sets out on an expedition from where it stands.
+export async function armyFrontExpeditionCommand(db: Db, deps: SchedulerDeps, input: ExpeditionOrder & { accountId: number; armyId: number; now: Date }): Promise<Army> {
+  return armyCommand(db, deps, input, 'sent an army on an expedition', ({ client, world, army }) =>
+    armyExpedition(client, deps.data, world, army, { front: input.front, route: input.route, number: input.number, day: input.day, pressOn: input.pressOn }, input.now),
+  );
+}
+
+// An expedition under way takes a new route on (its owner online).
+export async function expeditionRouteCommand(db: Db, deps: SchedulerDeps, input: { accountId: number; armyId: number; route: number[]; pressOn?: boolean | undefined; now: Date }): Promise<Army> {
+  return armyCommand(db, deps, input, 'changed an expedition\'s route', ({ client, army }) => redirectExpedition(client, deps.data, army, input.route, input.pressOn));
+}
+
+// A front's map to plan on, as `scouts` scouts see it from the edge.
+export async function frontPlanQuery(db: Db, deps: SchedulerDeps, input: { worldId: number; front: Front; scouts: number; now: Date }) {
+  return withWorld(db, input.worldId, input.now, deps, (client, world) => frontPlan(client, deps.data, world, input.front, input.scouts, input.now));
+}
+
+// An expedition's map as its owner (or their group) sees it now.
+export async function expeditionMapQuery(db: Db, deps: SchedulerDeps, input: { accountId: number; armyId: number; now: Date }) {
+  const client = await db.connect();
+  try {
+    const army = await loadArmy(client, input.armyId).catch(() => null);
+    if (!army?.raid?.expedition) throw new NotFoundError('That army is on no expedition');
+    const { rows } = await client.query('SELECT 1 FROM world_members WHERE world_id = $1 AND account_id = $2 AND left_at IS NULL', [army.worldId, input.accountId]);
+    if (!rows.length) throw new NotFoundError('That army is on no expedition');
+    return { armyId: army.id, progress: expeditionProgress(army.raid.expedition), ...expeditionMap(deps.data, army.raid.expedition) };
+  } finally {
+    client.release();
+  }
+}
+
 export async function strikeCommand(
   db: Db,
   deps: SchedulerDeps,
@@ -273,6 +341,12 @@ export async function recallArmyCommand(db: Db, deps: SchedulerDeps, input: { ac
     if (army.status === 'engaged') throw new RuleError('That army is in the middle of a battle');
     if (army.status === 'returning') throw new RuleError('They are already on their way home');
     const world = await getWorld(client, army.worldId);
+    // Beyond the edge on an expedition: it turns back the way it came.
+    if (army.status === 'stationed' && army.raid?.expedition?.edgeAt) {
+      const out = await endExpedition(client, deps.data, world, army, input.now);
+      await notifyWorld(client, { worldId: army.worldId, type: 'armies' });
+      return out;
+    }
     // One on the march turns for home where it is, into the garrison (with
     // its home in ruins, for its shelter: shelterOf).
     const shelter = army.status === 'marching' ? await shelterOf(client, army, armyHex(army, input.now)) : null;

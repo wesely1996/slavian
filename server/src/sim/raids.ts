@@ -31,6 +31,8 @@ export interface RaidStage {
   stronghold: boolean;
   field: RaidField | null;
   enemy: Units;
+  // On a front map: a patrol on the path, or a sally from the place named.
+  kind?: 'patrol' | 'sally';
 }
 
 export type RaidFind = { type: 'gear' } | { type: 'scroll' } | { type: 'ember' };

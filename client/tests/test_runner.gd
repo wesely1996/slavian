@@ -56,6 +56,7 @@ func _initialize() -> void:
 	_test_leaders()
 	_test_translation()
 	_test_walls()
+	_test_front_maps()
 	_test_map_drawing()
 	_test_everything_loads("res://scripts")
 	_test_everything_loads("res://scenes")
@@ -1005,6 +1006,57 @@ func _test_translation() -> void:
 	TranslationServer.set_locale("en")
 	_check(UI.t("Play as guest") == "Play as guest", "English is the source")
 	TranslationServer.set_locale(before)
+
+
+## Front maps (server/src/sim/frontMap.ts): routes tapped out, leg hours.
+func _test_front_maps() -> void:
+	var data := BundledData.load_data()
+	# Two lanes, two rows: 0 1 in the first row, 2 3 behind; a fort at 3.
+	var map := {"front": "east", "lanes": 2, "rows": 2, "number": 0, "day": 1,
+		"cells": [{"id": 0, "lane": 0, "row": 0, "band": 1, "known": true, "kind": null},
+			{"id": 1, "lane": 1, "row": 0, "band": 1, "known": true, "kind": "camp", "wallTier": 0},
+			{"id": 2, "lane": 0, "row": 1, "band": 4, "known": false},
+			{"id": 3, "lane": 1, "row": 1, "band": 4, "known": true, "kind": "fort", "wallTier": 1}],
+		"paths": [{"a": 0, "b": 2, "hours": null, "ford": null}, {"a": 0, "b": 3, "hours": 3, "ford": true},
+			{"a": 1, "b": 2, "hours": null, "ford": null}, {"a": 1, "b": 3, "hours": 4, "ford": false}],
+		"patrols": [{"id": 0, "path": 3, "units": {"a": 3}, "scouts": 3}]}
+	_check(FrontMapRules.path_index(map, 3, 1) == 3 and FrontMapRules.path_index(map, 1, 1) == -1, "a path either way round")
+	_check(FrontMapRules.tap(map, [], 3) == [], "a route starts in the first row")
+	_check(FrontMapRules.tap(map, [], 1) == [1], "tap a first-row place: the route starts there")
+	_check(FrontMapRules.tap(map, [1], 3) == [1, 3], "tap a place joined to the route's end: added")
+	_check(FrontMapRules.tap(map, [1, 3], 1) == [1], "tap a place on the route: cut back to it")
+	_check(FrontMapRules.tap(map, [1, 3], 3) == [1], "tap the route's end: dropped")
+	_check(FrontMapRules.tap(map, [1, 3], 0) == [0], "a first-row place starts afresh: roads only go deeper")
+	_check(FrontMapRules.next_cells(map, []) == [0, 1] and FrontMapRules.next_cells(map, [1]) == [2, 3] and FrontMapRules.next_cells(map, [1, 3]).is_empty(), "where a route can go next")
+	_check(FrontMapRules.tap(map, [1, 3], 1, 2) == [1, 3] and FrontMapRules.tap(map, [1, 3], 0, 1) == [1, 3], "the places kept stay")
+	_check(FrontMapRules.tap(map, [1, 3], 3, 1) == [1] and FrontMapRules.tap(map, [1], 2, 1) == [1, 2], "past them, the route changes")
+	var rules: Dictionary = data.enemyLands.frontMap.paths
+	var gate := FrontMapRules.gate_hours(data, 1)
+	_check(gate > 0.0 and FrontMapRules.gate_hours(data, 0) == 0.0, "a wall's gate takes hours to break: %s" % gate)
+	var pace := float(rules.pace)
+	_check(is_equal_approx(FrontMapRules.leg_hours(data, map, -1, 1, pace), float(rules.entryHours)), "in from the edge")
+	_check(is_equal_approx(FrontMapRules.leg_hours(data, map, 0, 3, pace), 3.0 + float(rules.fordHours) + gate), "a ford and a gate")
+	_check(is_equal_approx(FrontMapRules.leg_hours(data, map, 0, 3, pace * 2.0, false), 1.5 + float(rules.fordHours)), "twice as fast, no gate back")
+	_check(FrontMapRules.leg_hours(data, map, 1, 2, pace) < 0.0, "a path into fog has no hours")
+	var sums := FrontMapRules.route_hours(data, map, [1, 3], pace)
+	_check(is_equal_approx(float(sums.in), float(rules.entryHours) + 4.0 + gate) and is_equal_approx(float(sums.out), float(rules.entryHours) + 4.0) and int(sums.fogged) == 0,
+		"a route's hours in and out: %s" % [sums])
+	_check(int(FrontMapRules.route_hours(data, map, [1, 2], pace).fogged) == 1, "a leg into fog counted")
+	_check(FrontMapRules.patrol_on(map, 3).id == 0 and FrontMapRules.patrol_on(map, 0).is_empty(), "a patrol on its path")
+	var army := {}
+	for unit in data.units.units:
+		if data.units.units[unit].family == "scout":
+			army[unit] = int(data.enemyLands.frontMap.fog.scoutsPerRow) * 2
+			break
+	_check(FrontMapRules.rows_seen(data, FrontMapRules.scouts(data, army)) == 2, "scouts see rows deeper")
+	_check(FrontMapText.route(data, map, [1, 3], pace, 1.0).contains("1 patrol"), "the route's patrols counted")
+	_check(FrontMapText.cell(data, map, 3, 1.0, 0.0).contains("walls tier 1") and FrontMapText.cell(data, map, 2, 1.0, 0.0).begins_with("Fog"), "what a place is")
+	var view := FrontMapView.new()
+	view.size = Vector2(200, 200)
+	view.map = map
+	_check(view.custom_minimum_size.y == FrontMapView.height_for(2), "the view is as tall as the rows")
+	_check(view.cell_at(view.cell_center(map.cells[3])) == 3 and view.cell_at(Vector2(-50, -50)) == -1, "a tap finds its place")
+	view.free()
 
 
 func _test_walls() -> void:

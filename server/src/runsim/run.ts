@@ -6,7 +6,8 @@
 // balanced; cycled over the players), --difficulty baron|viscount|count|marquess|duke,
 // --runs N, --speed N (world speed), --days N (game days before giving up),
 // --json (one JSON line per run), --seed N (the map seed of the first run,
-// counting up; random maps without it).
+// counting up; random maps without it), --front-maps (the enemy lands as
+// front maps, enemy-lands.json frontMap).
 import { parseArgs } from 'node:util';
 import { createGuestAccount } from '../db/accounts.js';
 import { findBridge } from '../db/bridges.js';
@@ -26,6 +27,7 @@ import { BOT_KINDS, feedVault, playTurn, stats, terrainOf, type Bot, type BotKin
 const MS_PER_HOUR = 3_600_000;
 
 export interface RunResult {
+  worldId: number;
   outcome: 'won' | 'lost' | 'unfinished';
   days: number;
   players: number;
@@ -43,11 +45,13 @@ export interface RunResult {
   lastStruckBy: string | null;
   commands: number;
   refused: number;
+  // Wall-clock milliseconds the scheduler spent on the world.
+  schedulerMs: number;
 }
 
 export async function runOnce(
   db: Db,
-  opts: { players: number; bots: BotKind[]; difficulty: Difficulty; speed: number; days: number; seed: number; mapSeed?: number; verbose?: boolean },
+  opts: { players: number; bots: BotKind[]; difficulty: Difficulty; speed: number; days: number; seed: number; mapSeed?: number; verbose?: boolean; frontMaps?: boolean },
 ): Promise<RunResult> {
   const deps = { data: loadGameData(), handlers };
   const start = new Date('2030-01-01T06:00:00Z');
@@ -70,6 +74,7 @@ export async function runOnce(
     maxPlayers: opts.players,
     speed: opts.speed,
     difficulty: opts.difficulty,
+    frontMaps: opts.frontMaps ?? false,
   });
   for (const account of accounts.slice(1)) await joinWorldCommand(db, deps, { account, inviteCode: created.inviteCode!, now });
   // A fixed map, so two tunings can be compared on the same worlds.
@@ -81,10 +86,13 @@ export async function runOnce(
   const step = MS_PER_HOUR / opts.speed;
   const end = start.getTime() + (opts.days * 24 * MS_PER_HOUR) / opts.speed;
   let status = world.status;
+  let schedulerMs = 0;
   while (now.getTime() < end) {
     now = new Date(now.getTime() + step);
     // Only this run's world: others in the database keep their own clocks.
+    const t0 = performance.now();
     await processWorld(db, world.id, now, deps);
+    schedulerMs += performance.now() - t0;
     status = (await inTransaction(db, (c) => getWorld(c, world.id))).status;
     if (status === 'won' || status === 'lost') break;
     const day = Math.floor(((now.getTime() - start.getTime()) * opts.speed) / (24 * MS_PER_HOUR));
@@ -96,7 +104,7 @@ export async function runOnce(
       await playTurn(ctx, bot);
     }
   }
-  return summarize(db, deps.data, world.id, opts, now, start, status);
+  return { ...(await summarize(db, deps.data, world.id, opts, now, start, status)), schedulerMs: Math.round(schedulerMs) };
 }
 
 // One line a game day: what each village has, and the bridge.
@@ -128,7 +136,7 @@ async function summarize(
   now: Date,
   start: Date,
   status: string,
-): Promise<RunResult> {
+): Promise<Omit<RunResult, 'schedulerMs'>> {
   return inTransaction(db, async (c) => {
     const world = await getWorld(c, worldId);
     const bridge = await findBridge(c, worldId);
@@ -140,6 +148,7 @@ async function summarize(
       [worldId],
     );
     return {
+      worldId,
       outcome: status === 'won' ? 'won' : status === 'lost' ? 'lost' : 'unfinished',
       days: Math.round((((now.getTime() - start.getTime()) * opts.speed) / (24 * MS_PER_HOUR)) * 10) / 10,
       players: opts.players,
@@ -181,6 +190,7 @@ async function main(): Promise<void> {
       json: { type: 'boolean', default: false },
       verbose: { type: 'boolean', default: false },
       seed: { type: 'string' },
+      'front-maps': { type: 'boolean', default: false },
     },
   });
   const bots = values.bots.split(',').map((b) => b.trim()) as BotKind[];
@@ -198,6 +208,7 @@ async function main(): Promise<void> {
       seed: i,
       ...(values.seed === undefined ? {} : { mapSeed: Number(values.seed) + i }),
       verbose: values.verbose,
+      frontMaps: values['front-maps'],
     });
     results.push(result);
     console.log(values.json ? JSON.stringify(result) : `run ${i + 1}: ${line(result)}`);

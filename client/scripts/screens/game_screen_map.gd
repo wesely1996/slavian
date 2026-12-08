@@ -1678,3 +1678,32 @@ func _on_map_tapped(world_position: Vector2) -> void:
 	_army_stack = []
 	if hex_map.has_hex(cell):
 		_select(cell)
+	else:
+		_front_edge_tapped(cell)
+
+
+## Just beyond the map's edge on an active front's side, in a world of
+## front maps: that front's expedition, from the village looked at.
+func _front_edge_tapped(cell: Vector2i) -> void:
+	var map: Variant = Game.world.get("map")
+	if not Game.world.get("frontMaps", false) or not (map is Dictionary) or Game.map_radius == null:
+		return
+	var beyond := HexMath.distance(cell, Vector2i.ZERO) - int(Game.map_radius)
+	var front := MapgenRules.front_of(cell)
+	if beyond < 1 or beyond > 3 or not front in map.activeFronts:
+		return
+	var village: Dictionary = Game.villages.get(Game.current_village_id, {})
+	if village.is_empty() or not Game.is_mine(village):
+		var mine := Game.my_villages()
+		if mine.is_empty():
+			return
+		village = mine[0]
+	Game.current_village_id = int(village.id)
+	if _raid_front != front:
+		_front_route = []
+		_front_cell = -1
+	_raid_front = front
+	_tab = "troops"
+	_side["troops"] = "raid"
+	_set_view("village")
+	_rebuild_panel()

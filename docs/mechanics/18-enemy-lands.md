@@ -6,6 +6,10 @@ its rivers and the enemy's settlements are there: armies can march in and
 look around. Raids still work as before
 ([page 13](13-events-and-raids.md#raids-beyond-the-edge)).
 
+A world made with **front maps** (an experiment) has none of this: no
+enemy lands beyond the edge, and expeditions go into a map of the front made
+for each of them ([page 19](19-front-maps.md)).
+
 ## Where they lie
 
 - **Beyond the edge belt.** The enemy lands start on the first ring past the

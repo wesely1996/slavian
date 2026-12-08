@@ -234,7 +234,10 @@ makes no front hate the more.
 
 An army can march to the map's edge on a front's side and **raid into the
 enemy's lands**. It can set out from a village, or, already out, from the
-hex or fort where it stands ([expeditions](#expeditions-from-the-field)):
+hex or fort where it stands ([expeditions](#expeditions-from-the-field)).
+In a world made with **front maps**, raids and strikes are expeditions
+along a route on a map of the front instead
+([page 19](19-front-maps.md)):
 
 - **The road in.** It marches to the nearest passable hex of that front on the
   map's last ring. Then it fights its way in: `depth` field battles (1 to 3),
