@@ -78,6 +78,10 @@ var _capacity_labels: Dictionary[String, Label] = {}
 var _stores_button: Button
 
 var _rate_labels: Dictionary[String, Label] = {}
+## Each resource's rate a minute without its unit ("+1.5"), and whether the
+## strip is so tight the rates go without it (_fit_resources).
+var _rate_values: Dictionary[String, String] = {}
+var _rates_compact := false
 
 ## "map", "village" (the inside of your own village) or "battle" (a battle
 ## on its campaign map).
@@ -90,6 +94,8 @@ var _ember_chip: HBoxContainer
 var _ember_label: Label
 ## The season and how long it lasts yet (SeasonText), under the embers.
 var _season_label: Label
+## Mokosh's mercy on you and how long it lasts (under the season).
+var _mercy_label: Label
 var _shown_season := ""
 
 ## Which of the inbox and the chat the shared button opened last.
@@ -422,7 +428,8 @@ func _process(delta: float) -> void:
 			_resource_bars[kind].value = share
 			_resource_bars[kind].modulate = Color(1.6, 0.6, 0.55) if share >= 0.95 else Color.WHITE
 			label.tooltip_text = tr("%s: %s an hour, credited every minute (next in %s)") % [UI.resource_name(kind), UI.signed(TimeUtil.per_real_hour(rate)), TimeUtil.format_duration(Ledger.seconds_to_next(Game.server_now()))]
-			_rate_labels[kind].text = tr("%s/min") % _per_minute(TimeUtil.per_real_hour(rate))
+			_rate_values[kind] = _per_minute(TimeUtil.per_real_hour(rate))
+			_rate_labels[kind].text = _rate_text(kind)
 			# (Only when it turns: an override set again lays the label out again.)
 			if _rate_negative.get(kind) != (rate < 0):
 				_rate_negative[kind] = rate < 0
@@ -454,8 +461,12 @@ func _update_season() -> void:
 	_season_label.text = SeasonText.line(Game.data, Game.world, now)
 	# Mokosh's mercy on you, while it lasts.
 	var mercy: Variant = Game.my_member().get("mercyUntil")
-	if mercy != null and TimeUtil.parse_iso(mercy) > now:
-		_season_label.text += "  ✦ " + tr("Mokosh's mercy %s") % TimeUtil.format_duration(TimeUtil.parse_iso(mercy) - now)
+	var blessed := mercy != null and TimeUtil.parse_iso(mercy) > now
+	_mercy_label.visible = blessed
+	if blessed:
+		var left := TimeUtil.format_duration(TimeUtil.parse_iso(mercy) - now)
+		_mercy_label.text = "✦ " + left
+		_mercy_label.tooltip_text = tr("Mokosh's mercy %s") % left
 	var season: String = at.get("season", "spring")
 	if season == _shown_season:
 		return
@@ -524,11 +535,22 @@ func _build_ui() -> void:
 	_ember_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_ember_chip.add_child(_ember_label)
 	whose.add_child(_ember_chip)
+	# The season, and under it Mokosh's mercy while it lasts. The mercy's
+	# line is cut short rather than ever making the plaque (and so the whole
+	# screen, on a narrow phone) wider: its full name shows on hover.
 	_season_label = UI.label("", 14, UiTheme.ON_WOOD)
 	_season_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_season_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_season_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	whose.add_child(_season_label)
+	_mercy_label = UI.label("", 14, UiTheme.ON_WOOD)
+	_mercy_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_mercy_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_mercy_label.clip_text = true
+	_mercy_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_mercy_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	_mercy_label.visible = false
+	whose.add_child(_mercy_label)
 	# On a plaque of walnut with gold corners.
 	var plaque := PanelContainer.new()
 	var plaque_style := PlatedWood.new(6)
@@ -558,11 +580,12 @@ func _build_ui() -> void:
 		var rate := UI.label("", 18, UI.GOOD)
 		rate.autowrap_mode = TextServer.AUTOWRAP_OFF
 		# Never wider than the screen: in the last resort the rate trims.
+		rate.clip_text = true
 		rate.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		numbers.add_child(rate)
 		var full := ProgressBar.new()
 		full.show_percentage = false
-		full.custom_minimum_size = Vector2(70, 5)
+		full.custom_minimum_size = Vector2(STORE_BAR_WIDTH, 5)
 		full.max_value = 1.0
 		full.step = 0.0
 		# An ink groove on the parchment.
@@ -591,6 +614,15 @@ func _build_ui() -> void:
 	_inbox_button = UI.button("", _show_messages, "icon/inbox")
 	_inbox_button.theme_type_variation = "IconButton"
 	_inbox_button.tooltip_text = tr("Inbox") if Game.is_solo() else tr("Inbox and chat")
+	# Flush with the right margin, as the plaque is with the left.
+	_inbox_button.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_inbox_button.add_theme_constant_override("h_separation", 8)
+	# (Its theme's boxes, once in the tree, without their right margin.)
+	_inbox_button.ready.connect(func() -> void:
+		for state in ["normal", "hover", "pressed"]:
+			var box := _inbox_button.get_theme_stylebox(state).duplicate() as StyleBox
+			box.content_margin_right = 0.0
+			_inbox_button.add_theme_stylebox_override(state, box))
 	bar.add_child(_inbox_button)
 	# The next threat: on a madder ribbon, opens the threats sheet.
 	_threat_button = UI.button("", _show_threats, "icon/threat")
@@ -687,18 +719,42 @@ func _build_ui() -> void:
 ## limits are left out (the bar under each still shows how full it is).
 func _fit_resources() -> void:
 	var parent := _resources.get_parent_control()
-	var room := _top_room()
-	# In landscape it shares the title row with the buttons.
+	var room := _top_room() - 8.0
+	# In landscape it shares the title row with the buttons; in portrait,
+	# with the inbox.
 	if parent is HBoxContainer:
 		for other in parent.get_children():
 			if other != _resources and other is Control and (other as Control).visible:
 				room -= (other as Control).get_combined_minimum_size().x + 8.0
-	var need := _stores_button.custom_minimum_size.x
+	# The plaque as wide as it is (the season under it may widen it).
+	var plaque := (_resources.get_child(0) as Control).get_combined_minimum_size().x
+	var need := func(limits: bool, unit: bool) -> float:
+		var total := plaque
+		for kind in Ledger.KINDS:
+			var stock := _text_width(_resource_labels[kind]) + (2.0 + _text_width(_capacity_labels[kind]) if limits else 0.0)
+			var rate := _text_width(_rate_labels[kind], tr("%s/min") % _rate_values.get(kind, "") if unit else _rate_values.get(kind, ""))
+			total += 4 + 36 + 8 + maxf(maxf(stock, rate), STORE_BAR_WIDTH)
+		return total
+	# The limits go first; then, if still too tight, the rates' "/min".
+	var limits: bool = need.call(true, true) <= room
+	var compact: bool = not limits and need.call(false, true) > room
 	for kind in Ledger.KINDS:
-		need += 4 + 36 + 8 + maxf(_text_width(_resource_labels[kind]) + 2 + _text_width(_capacity_labels[kind]), _text_width(_rate_labels[kind]))
-	var show := need <= room - 8.0
-	for kind in Ledger.KINDS:
-		_capacity_labels[kind].visible = show
+		_capacity_labels[kind].visible = limits
+	if compact != _rates_compact:
+		_rates_compact = compact
+		for kind in _rate_values:
+			_rate_labels[kind].text = _rate_text(kind)
+
+
+## The least width of the bar under each resource's numbers (how full its
+## store is): it grows with the cell.
+const STORE_BAR_WIDTH := 48.0
+
+
+## A resource's rate on the strip: "+1.5/min", or "+1.5" when it is tight.
+func _rate_text(kind: String) -> String:
+	var value: String = _rate_values.get(kind, "")
+	return value if _rates_compact else tr("%s/min") % value
 
 
 ## The bar along the bottom: the five places of the game, each a picture
@@ -871,8 +927,8 @@ func _row_need(row: HBoxContainer) -> float:
 	return need + row.get_theme_constant("separation") * maxi(0, shown - 1)
 
 
-func _text_width(label: Label) -> float:
-	return label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
+func _text_width(label: Label, text: Variant = null) -> float:
+	return label.get_theme_font("font").get_string_size(label.text if text == null else String(text), HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
 
 
 ## The sheet beside the map in landscape, under it in portrait.
