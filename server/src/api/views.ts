@@ -702,6 +702,7 @@ export function worldSummary(world: World) {
     // The enemy lands as front maps (sim/frontMap.ts), and what each front
     // remembers between expeditions.
     frontMaps: world.frontMaps,
+    clockUtcOffset: world.clockUtcOffset,
     frontStates: world.frontMaps ? Object.fromEntries(world.activeFronts.map((f) => [f, frontStateOf(world.frontStates, f)])) : {},
     // Hordes don't arrive in the group's quiet hours (minutes after local midnight).
     quietHours: quietWindow(world),

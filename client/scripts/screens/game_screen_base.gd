@@ -471,6 +471,7 @@ func _update_season() -> void:
 	var now := Game.server_now()
 	var at := SeasonText.at(Game.data, Game.world, now)
 	_season_label.text = SeasonText.line(Game.data, Game.world, now)
+	_season_label.tooltip_text = SeasonText.tooltip(Game.data, Game.world, now)
 	# Mokosh's mercy on you, while it lasts.
 	var mercy: Variant = Game.my_member().get("mercyUntil")
 	var blessed := mercy != null and TimeUtil.parse_iso(mercy) > now
@@ -483,7 +484,6 @@ func _update_season() -> void:
 	if season == _shown_season:
 		return
 	_shown_season = season
-	_season_label.tooltip_text = SeasonText.description(Game.data, season) if not at.is_empty() else ""
 	hex_map.set_season(season)
 	if _village_view != null:
 		_village_view.set_season(season)
@@ -577,6 +577,9 @@ func _build_ui() -> void:
 	for kind in Ledger.KINDS:
 		var cell := UI.hbox(8)
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		# Level with the plaque's foot: clear of a phone's camera cutout,
+		# which the plaque's top shares with them.
+		cell.size_flags_vertical = Control.SIZE_SHRINK_END
 		cell.add_child(UI.icon("resource/" + kind, 36))
 		var numbers := UI.vbox(0)
 		var stock := UI.hbox(2)
@@ -783,8 +786,6 @@ func _fit_safe_area() -> void:
 	var insets := SafeArea.insets(get_viewport())
 	_root.offset_left = insets.left
 	_root.offset_right = -insets.right
-	if _top != null:
-		_top.add_theme_stylebox_override("panel", _top_style())
 	if _nav != null:
 		_nav.add_theme_stylebox_override("panel", _nav_style())
 
@@ -1089,8 +1090,7 @@ func _next_village() -> void:
 ## The wood band, with room at the top for a phone's status bar.
 func _top_style() -> StyleBox:
 	var style := ParchmentBand.new(14)
-	# Below the camera's cutout and the status bar (the band's paper runs under them).
-	style.content_margin_top = 26 + SafeArea.insets(get_viewport()).top
+	style.content_margin_top = 26
 	style.content_margin_left = 18
 	style.content_margin_right = 18
 	return style

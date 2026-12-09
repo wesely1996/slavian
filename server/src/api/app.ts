@@ -175,6 +175,8 @@ const createWorldBody = z.object({
   solo: z.boolean().default(false),
   // The enemy lands as front maps made for each expedition (enemy-lands.json frontMap).
   frontMaps: z.boolean().default(false),
+  // The host's clock, minutes ahead of UTC: the seasons turn at its midnight (sim/seasons.ts).
+  utcOffsetMinutes: z.number().int().min(-14 * 60).max(14 * 60).optional(),
   clan: z.string().max(32).optional(),
   hero: z.string().max(32).optional(),
   // The oaths the group swears for the run (bridge.json oaths).
@@ -599,7 +601,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     }
     const oathTrouble = oathProblem(scheduler.data, body.oaths);
     if (oathTrouble) throw new RuleError(oathTrouble);
-    const world = await createWorldCommand(db, { account, ...body });
+    const { utcOffsetMinutes, ...rest } = body;
+    const world = await createWorldCommand(db, { account, ...rest, clockUtcOffset: utcOffsetMinutes });
     // A solo world starts at once.
     if (body.solo) await startWorldCommand(db, scheduler, { account, worldId: world.id, now: clock() });
     return fullWorldView(world.id);

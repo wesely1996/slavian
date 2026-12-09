@@ -2373,6 +2373,10 @@ msgstr ""
 msgid "Our assassins killed %s in the horde's camp."
 msgstr ""
 
+#: client/scripts/game/season_text.gd:84
+msgid "%s in %s"
+msgstr ""
+
 #: client/scripts/game/site_text.gd:12
 msgid "%s and a Svarog's Ember"
 msgstr ""
@@ -3663,7 +3667,7 @@ msgstr ""
 msgid "%s: %s an hour, credited every minute (next in %s)"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:481
+#: client/scripts/screens/game_screen_base.gd:482
 msgid "Mokosh's mercy %s"
 msgstr ""
 
@@ -3671,39 +3675,39 @@ msgstr ""
 msgid "Your Svarog's Embers: found in ancient sites and lairs, spent on the bridge, the Shrine and the mightiest research."
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:628
+#: client/scripts/screens/game_screen_base.gd:631
 msgid "Inbox"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:628
+#: client/scripts/screens/game_screen_base.gd:631
 msgid "Inbox and chat"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:718
+#: client/scripts/screens/game_screen_base.gd:721
 msgid "Tutorial hidden. More → Tutorial brings it back."
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:747
+#: client/scripts/screens/game_screen_base.gd:750
 msgid "%s/min"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:799
+#: client/scripts/screens/game_screen_base.gd:800
 msgid "Map"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:799
+#: client/scripts/screens/game_screen_base.gd:800
 msgid "Village"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:799
+#: client/scripts/screens/game_screen_base.gd:800
 msgid "More"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1012
+#: client/scripts/screens/game_screen_base.gd:1013
 msgid "Show the sheet"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1012
+#: client/scripts/screens/game_screen_base.gd:1013
 msgid "Fold the sheet away"
 msgstr ""
 

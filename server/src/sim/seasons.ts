@@ -1,5 +1,9 @@
-// Seasons (data/seasons.json): one game day each, in turn from the run's
-// start. Spring changes nothing; summer doubles the grain, winter stops it,
+// Seasons (data/seasons.json): one game day each, in turn. A world at
+// normal speed made with its host's clock (clockUtcOffset) turns them at the
+// host's midnight. Its first spring is never shorter than a day: a run
+// started after midnight has the rest of that day and the whole next one
+// in spring (the long spring). A faster world (its days shorter), or one
+// from before the clock, turns them a game day from the run's start. Spring changes nothing; summer doubles the grain, winter stops it,
 // autumn toughens every soldier, and each season favours some fronts.
 import type { GameData, Season } from '../data/index.js';
 import type { Front } from './mapgen.js';
@@ -17,14 +21,46 @@ export function dayMs(data: GameData, worldSpeed: number): number {
   return (data.seasons.dayHours * MS_PER_HOUR) / worldSpeed;
 }
 
+export interface Calendar {
+  readonly startedAt: Date | null;
+  readonly speed: number;
+  // The host's clock, minutes ahead of UTC (null: a world from before the
+  // clock, its days counted from the run's start).
+  readonly clockUtcOffset?: number | null;
+}
+
+// Whether the world's days are the host's: at normal speed, made with its clock.
+export function onHostClock(world: Calendar): boolean {
+  return world.clockUtcOffset != null && world.speed === 1;
+}
+
+// Whether the run began in a long spring: on the host's clock, started
+// after midnight, its first day too short to be a season of its own.
+export function longSpring(data: GameData, world: Calendar): boolean {
+  return world.startedAt !== null && onHostClock(world) && dayZero(data, world, world.startedAt) < world.startedAt.getTime();
+}
+
+// When the run's first game day began: the host's midnight before the start,
+// or the start itself in a world not on the host's clock.
+export function dayZero(data: GameData, world: Calendar, start: Date): number {
+  if (!onHostClock(world)) return start.getTime();
+  const length = dayMs(data, world.speed);
+  const local = start.getTime() + world.clockUtcOffset! * 60_000;
+  return start.getTime() - (((local % length) + length) % length);
+}
+
 // The season at `at` in a world that started at `startedAt` (before the
 // start: its first season).
-export function seasonAt(data: GameData, world: { startedAt: Date | null; speed: number }, at: Date): SeasonAt {
+export function seasonAt(data: GameData, world: Calendar, at: Date): SeasonAt {
   const start = world.startedAt ?? at;
   const length = dayMs(data, world.speed);
-  const day = Math.max(0, Math.floor((at.getTime() - start.getTime()) / length));
-  const startsAt = new Date(start.getTime() + day * length);
-  return { season: data.seasons.order[day % data.seasons.order.length]!, day, startsAt, endsAt: new Date(startsAt.getTime() + length) };
+  const zero = dayZero(data, world, start);
+  // The long spring: the short first day and the next are both day 0.
+  const extra = longSpring(data, { ...world, startedAt: start }) ? 1 : 0;
+  const day = Math.max(0, Math.floor((at.getTime() - zero) / length) - extra);
+  const startsAt = day === 0 ? start : new Date(zero + (day + extra) * length);
+  const endsAt = new Date(zero + (day + extra + 1) * length);
+  return { season: data.seasons.order[day % data.seasons.order.length]!, day, startsAt, endsAt };
 }
 
 // What a season adds to every unit's defense in battle, as a factor.

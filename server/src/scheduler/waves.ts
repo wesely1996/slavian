@@ -53,6 +53,7 @@ export async function waveContext(client: DbClient, world: World): Promise<WaveC
     playerCount: (await listMembers(client, world.id)).length,
     startedAt: world.startedAt,
     worldSpeed: world.speed,
+    clockUtcOffset: world.clockUtcOffset,
   };
 }
 

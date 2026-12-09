@@ -564,7 +564,7 @@ func _solo_form() -> void:
 	_choice_buttons(BundledData.load_data())
 	var start := UI.primary(tr("Start a solo world"), func() -> void:
 		_start_solo({"name": world_name.text.strip_edges() if world_name.text.strip_edges() != "" else tr("A solo world"),
-			"solo": true, "speed": SPEEDS[int(_form.get("speed", 0))],
+			"solo": true, "speed": SPEEDS[int(_form.get("speed", 0))], "utcOffsetMinutes": int(TimeUtil.local_offset_seconds() / 60.0),
 			"difficulty": GroupText.DIFFICULTIES[int(_form.get("difficulty", 0))], "hero": _choice.hero, "clan": _choice.clan,
 			"oaths": _form.get("oaths", []), "frontMaps": _form.get("frontMaps", false)}), "icon/play")
 	_needs_choices(start)
@@ -806,7 +806,7 @@ func _login_with_code(code: String) -> void:
 
 
 func _create_world(world_name: String, max_players: int, speed: int, difficulty := "baron", pvp := false) -> void:
-	var response := await Api.post_json("/v1/worlds", {"name": world_name, "maxPlayers": max_players, "speed": speed, "difficulty": difficulty, "pvp": pvp, "oaths": _form.get("oaths", []), "frontMaps": _form.get("frontMaps", false)})
+	var response := await Api.post_json("/v1/worlds", {"name": world_name, "maxPlayers": max_players, "speed": speed, "difficulty": difficulty, "pvp": pvp, "oaths": _form.get("oaths", []), "frontMaps": _form.get("frontMaps", false), "utcOffsetMinutes": int(TimeUtil.local_offset_seconds() / 60.0)})
 	_handle_world_response(await _with_choices(response))
 
 

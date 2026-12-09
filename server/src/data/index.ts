@@ -159,6 +159,8 @@ const seasonsFileSchema = z.object({
   version: z.number().int(),
   dayHours: z.number().positive(),
   order: z.array(z.enum(SEASONS)).length(4),
+  // What everyone hears when the long spring ends (sim/seasons.ts longSpring).
+  longSpring: z.object({ endTitle: z.string(), endBody: z.string() }),
   // Frozen lakes (sim/ice.ts).
   ice: z.object({
     season: z.enum(SEASONS),
