@@ -31,6 +31,9 @@ export interface RoundLog {
   // round, and the engines the ballistae smashed (also in attackerLosses).
   wallLeft?: number;
   breach?: boolean;
+  // A siege's last round run out: the enemy's walls fell and a field battle
+  // followed with those left (sim/raids.ts raidBattle).
+  wallsFell?: boolean;
   // At a fort: the ring (0 inner, 2 outer) the horde battered this round.
   ring?: number;
   smashed?: Record<string, number>;
