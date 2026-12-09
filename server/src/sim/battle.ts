@@ -397,6 +397,31 @@ export function broken(data: GameData, stance: Stance, initial: Units, now: Unit
   return start > 0 && (start - total(now)) / start >= retreatAt;
 }
 
+// A force's power: each unit's attack + defense (as it fights), times its count.
+export function forcePower(units: Units, stats: (unit: string) => UnitStats): number {
+  let power = 0;
+  for (const [unit, n] of Object.entries(units)) {
+    if (n <= 0) continue;
+    const s = stats(unit);
+    power += n * (s.attack + s.defense);
+  }
+  return power;
+}
+
+// What a side that broke loses as it flees (battle.json rout): a share of
+// each unit left, all of it if the side it flees from has more than
+// crushRatio times its power.
+export function routLosses(data: GameData, fleeing: Units, fleeingPower: number, pursuerPower: number): Units {
+  const rules = data.battle.rout;
+  const crushed = pursuerPower > rules.crushRatio * fleeingPower;
+  const lost: Record<string, number> = {};
+  for (const [unit, n] of Object.entries(fleeing)) {
+    const k = crushed ? n : Math.min(n, Math.round(n * rules.losses));
+    if (k > 0) lost[unit] = k;
+  }
+  return lost;
+}
+
 // Whether a horde of `front` fights to the last man: its faction always
 // does (enemies.json personality lastStand), or it carries more hatred than
 // horde.json hatred.lastStandAbove. Camps and the enemy's own lands break as

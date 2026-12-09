@@ -317,7 +317,10 @@ won has a chance at a rare find:
 - **Hatred.** Every battle won adds **+0.05 hatred** to that front, and
   sacking the stronghold +0.15 more.
 - **Going home.** A raid beaten in any battle, or left with no one, comes home
-  with what it carries.
+  with what it carries. One that broke in a field (or once a siege's walls
+  fell) is run down as it flees and goes to its owner's nearest village
+  ([page 6](06-battles.md#the-rout)). The enemy's forces in the fields that
+  break are run down the same way, and those left are gone.
 - **Before it sets out.** Picking how deep to go shows, for each depth, about
   how much loot the campaign would win if every battle is won. The estimate
   assumes each enemy force breaks at its stance's retreat point. Below the
@@ -343,7 +346,9 @@ won has a chance at a rare find:
 - **How much is there.** Only the part of the horde gathered by then fights:
   all of it at the hour it sets out, down to **35%** if the strike lands **24
   game hours** or more before.
-- **For good.** Troops killed are gone from the horde for good.
+- **For good.** Troops killed are gone from the horde for good. If they
+  broke once the encampment's walls fell, those who fled scatter and are
+  gone from it too.
 - **Hatred.** Win or lose, the front's hatred rises by **+0.6**. Its next horde
   takes it all as extra attack and defense.
 - **Going home.** The army comes home after the one battle.

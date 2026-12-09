@@ -34,6 +34,9 @@ export interface RoundLog {
   // A siege's last round run out: the enemy's walls fell and a field battle
   // followed with those left (sim/raids.ts raidBattle).
   wallsFell?: boolean;
+  // The side that broke in a field battle (or once the walls were down) and
+  // what it lost as it fled (battle.json rout), on top of the round's losses.
+  rout?: { side: SideId; lost: Record<string, number> };
   // At a fort: the ring (0 inner, 2 outer) the horde battered this round.
   ring?: number;
   smashed?: Record<string, number>;

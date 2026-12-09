@@ -486,6 +486,9 @@ const battleFileSchema = z.object({
   // Burning: `share` of a burning unit's blow hurts its target again in
   // each of the next `rounds` rounds. Poison: a side struck by a poisoner
   // fights at `factor` of its attack and defense for the next `rounds` rounds.
+  // A side that breaks in a field battle (or once walls fell) is run down
+  // as it flees (sim/battle.ts routLosses).
+  rout: z.object({ losses: z.number().min(0).max(1), crushRatio: z.number().positive() }),
   afflictions: z.object({
     burn: z.object({ share: z.number().min(0).max(1), rounds: z.number().int().positive() }),
     poison: z.object({ factor: z.number().positive().max(1), rounds: z.number().int().positive() }),

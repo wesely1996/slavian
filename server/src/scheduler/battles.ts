@@ -30,10 +30,12 @@ import {
   broken,
   enemyLastStand,
   enemyStats,
+  forcePower,
   playerStats,
   raidLoot,
   resolveRound,
   roundMs,
+  routLosses,
   subtractUnits,
   total,
   withAfflictions,
@@ -219,15 +221,16 @@ export const battleHandlers: HandlerRegistry = {
       return stats.family === 'archers' ? stats : { ...stats, attack: 0 };
     };
     const homeStats = volley ? shotStats : defenderStats;
+    const hordeFighting = (unit: string) => {
+      const base = led.stats(unit);
+      return { ...base, attack: base.attack * river * weak * (base.family === 'archers' ? 1 : held), defense: base.defense * weak };
+    };
     const result = resolveRound(
       data,
       {
         units: assault,
         stance: battle.attackerStance,
-        stats: (unit) => {
-          const base = led.stats(unit);
-          return { ...base, attack: base.attack * river * weak * (base.family === 'archers' ? 1 : held), defense: base.defense * weak };
-        },
+        stats: hordeFighting,
         home: false,
       },
       {
@@ -260,8 +263,8 @@ export const battleHandlers: HandlerRegistry = {
       ),
       seasonDefense(data, seasonAt(data, world, at).season),
     );
-    const attackerLosses = addUnits(result.attackerLosses, smashed);
-    const attackerNow = subtractUnits(wave.composition, attackerLosses);
+    let attackerLosses = addUnits(result.attackerLosses, smashed);
+    let attackerNow = subtractUnits(wave.composition, attackerLosses);
     // The horde batters the walls with what came at them this round.
     let wallLeft: number | undefined;
     // Burning and poison carry into the next round, and so do the lines.
@@ -290,7 +293,7 @@ export const battleHandlers: HandlerRegistry = {
     // Settlers who fall make the next ones cheaper again (units.json costStep).
     if ((shares[0]![SETTLER] ?? 0) > 0 && village.ownerAccountId !== null) await addBought(client, world.id, village.ownerAccountId, SETTLER, -shares[0]![SETTLER]!);
     let defenderLosses: Record<string, number> = { ...shares[0]! };
-    const armies: Army[] = [];
+    let armies: Army[] = [];
     for (const [i, army] of engaged.entries()) {
       let losses = shares[i + 1]!;
       // Harassers strike and ride off before the horde can close.
@@ -334,6 +337,36 @@ export const battleHandlers: HandlerRegistry = {
       outcome === 'ongoing' && !leaving(a) && total(combatants(data, a.units)) > 0 && broken(data, a.stance, combatants(data, a.engagedUnits ?? a.units), combatants(data, a.units), 1, a.lastStand);
     // Scouts left without fighters ride home.
     const spent = (a: Army) => total(a.units) > 0 && total(combatants(data, a.units)) === 0;
+    // Once the walls have fallen (battered down, not spared by a sally), a
+    // side that breaks is run down as it flees (battle.json rout): an army
+    // as it breaks (or still standing when the village fell), the horde
+    // when it does. The garrison is at home: it stays.
+    const wallsDown = !standing && !battle.setup.sally && (!!wall || (battle.setup.rings?.length ?? 0) > 0);
+    const fleeing = new Set(armies.filter((a) => wallsDown && !leaving(a) && total(combatants(data, a.units)) > 0 && (breaks(a) || outcome === 'raided')).map((a) => a.id));
+    let rout: RoundLog['rout'];
+    if (fleeing.size) {
+      const pursuer = forcePower(attackerNow, hordeFighting);
+      let lostAll: Record<string, number> = {};
+      const routed: Army[] = [];
+      for (const a of armies) {
+        const fighting = combatants(data, a.units);
+        const lost = fleeing.has(a.id) ? routLosses(data, fighting, forcePower(fighting, defenderStats), pursuer) : {};
+        lostAll = addUnits(lostAll, lost);
+        routed.push(total(lost) ? await armyLosses(client, data, world, a, lost, at) : a);
+      }
+      armies = routed;
+      rout = { side: 'defender', lost: lostAll };
+    }
+    if (
+      wallsDown && outcome === 'defended' && total(attackerNow) > 0 &&
+      broken(data, battle.attackerStance, battle.attackerInitial, attackerNow, personality(data, wave).nerve * (1 + led.nerve), enemyLastStand(data, wave.front, wave.hatred))
+    ) {
+      const lost = routLosses(data, attackerNow, forcePower(attackerNow, hordeFighting), forcePower(defendersNow, defenderStats));
+      attackerLosses = addUnits(attackerLosses, lost);
+      attackerNow = subtractUnits(attackerNow, lost);
+      await setWaveStrength(client, wave.id, attackerNow);
+      rout = { side: 'attacker', lost };
+    }
     const homeBroke = outcome === 'ongoing' && !homeBroken && total(garrisonNow) > 0 && broken(data, state.stance, battle.setup.home?.initial ?? battle.defenderInitial, garrisonNow, 1, state.lastStand ?? false);
     if (homeBroke) setup = { ...setup, home: { initial: battle.setup.home?.initial ?? battle.defenderInitial, broken: true } };
     if (setup !== battle.setup) await saveSetup(client, battle.id, setup);
@@ -356,6 +389,7 @@ export const battleHandlers: HandlerRegistry = {
       ...(battle.setup.sally && !battle.rounds.some((r) => r.sally) ? { sally: true } : {}),
       ...(total(smashed) ? { smashed } : {}),
       ...(over > 0 ? { over: Math.round(over * 100) / 100 } : {}),
+      ...(rout ? { rout } : {}),
       ...(engaged.length ? { garrisonLosses: shares[0]! } : {}),
       ...linesLog(result.lines),
     };
@@ -365,7 +399,7 @@ export const battleHandlers: HandlerRegistry = {
     // reinforcements go home.
     const kills = total(battle.attackerInitial) - total(attackerNow);
     for (const army of armies) {
-      if (breaks(army)) await fallBack(client, data, world, army, { kills, battleId: battle.id, at });
+      if (breaks(army) || fleeing.has(army.id)) await fallBack(client, data, world, army, { kills, battleId: battle.id, at, rout: fleeing.has(army.id) });
       else if (leaving(army) || spent(army) || (outcome !== 'ongoing' && (army.orders !== 'support' || army.returnHome))) await afterBattle(client, data, world, army, at);
       else if (outcome !== 'ongoing') {
         if (total(army.units)) await planHunger(client, data, world, { ...army, status: 'stationed', battleId: null, joinsRound: null, joinBonus: 0 }, at);
