@@ -155,7 +155,9 @@ losing men, with a gauge to the moment it is lost.
 - **Answering.** Every standing army has an **answer** toggle, on by default.
   When a battle starts within **3 hexes** of it, at a village, in the field or
   at the Holy City, it marches there as a reinforcement and goes back to where
-  it stood once the battle is over. If it is beaten, it goes home instead.
+  it stood once the battle is over. If it is beaten, it goes home instead
+  (routed in the open, to its owner's nearest village,
+  [page 6](06-battles.md#the-rout)).
 - **Already there.** Armies standing in a village or on a fort fight its
   battles from the first round.
 - **Arriving later.** Armies arriving during a battle join at the next round.

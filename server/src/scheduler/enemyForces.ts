@@ -12,7 +12,7 @@ import type { GameData } from '../data/index.js';
 import { loadArmy, listArmies, saveArmy, type Army } from '../db/armies.js';
 import { insertBattle, recordRound, type RoundLog } from '../db/battles.js';
 import { deleteEnemyBand, insertEnemyBand, listEnemyBands, loadEnemyBand, saveEnemyBand, type EnemyBand } from '../db/enemyBands.js';
-import { listEnemySettlements, setSallyReady, type EnemySettlement } from '../db/enemySettlements.js';
+import { listEnemySettlements, refugeOf, setSallyReady, type EnemySettlement } from '../db/enemySettlements.js';
 import { generalWithArmy } from '../db/generals.js';
 import { heroWithArmy } from '../db/heroes.js';
 import { notifyWorld } from '../db/notify.js';
@@ -161,6 +161,8 @@ async function bandBattle(client: DbClient, data: GameData, world: World, band: 
   // The army holds its hex with those left (none left: it is gone).
   const after = await armyLosses(client, data, world, army, lost, at);
   if (total(after.units) === 0) await sendHome(client, world, after, at, data);
+  // Broken, it is run down and flees to its owner's nearest village, else an ally's.
+  else if (result.routed === 'attacker') await sendHome(client, world, after, at, data, { rout: true });
   else await saveArmy(client, after);
   for (const [i, round] of result.rounds.entries()) {
     const log: RoundLog = {
@@ -170,6 +172,7 @@ async function bandBattle(client: DbClient, data: GameData, world: World, band: 
       defenderLosses: round.attackerLosses,
       attackerLeft: round.defenderLeft,
       defenderLeft: round.attackerLeft,
+      ...(round.rout ? { rout: { side: round.rout.side === 'attacker' ? 'defender' : 'attacker', lost: round.rout.lost } } : {}),
     };
     await recordRound(client, battle.id, log, i === result.rounds.length - 1 ? { status: result.won ? 'defended' : 'raided', at, loot: null } : null);
   }
@@ -177,7 +180,13 @@ async function bandBattle(client: DbClient, data: GameData, world: World, band: 
   if (hero && !result.fallen.includes('hero')) await heroAfterBattle(client, data, world, hero, { kills, won: result.won, battleId: battle.id, at });
   if (general && !result.fallen.includes('general')) await generalAfterBattle(client, data, world, general, { kills, won: result.won, at });
   if (total(result.enemyNow) === 0) await deleteEnemyBand(client, band.id);
-  else await goHome(client, data, world, { ...band, units: result.enemyNow }, at);
+  else if (result.routed === 'defender') {
+    // Broken, it flees to its front's nearest standing settlement, else
+    // another front's (none: it is gone).
+    const refuge = refugeOf(settlements, band.front, cell, at);
+    if (refuge) await goHome(client, data, world, { ...band, units: result.enemyNow, settlementId: refuge.id }, at);
+    else await deleteEnemyBand(client, band.id);
+  } else await goHome(client, data, world, { ...band, units: result.enemyNow }, at);
   await tell(client, world, army.ownerAccountId, {
     kind: 'battle_result',
     tier: 'push',

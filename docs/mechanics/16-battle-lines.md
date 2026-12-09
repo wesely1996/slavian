@@ -51,7 +51,9 @@ fight turns (losses, help arriving, a commander falling) it may make another
 in a later round. Players and hordes alike.
 
 **Nobody maneuvers** behind standing walls (a siege, a raid's stronghold)
-or at a bridge.
+or at a bridge. Once the enemy's walls fall
+([page 7](07-walls-and-sieges.md#when-their-walls-fall)), the field battle
+that follows is fought like any other: the larger side maneuvers again.
 
 ## Breakthrough
 

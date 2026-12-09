@@ -680,50 +680,62 @@ msgid "The garrison broke and fights no more."
 msgstr ""
 
 #: client/scripts/game/battle_story.gd:210
+msgid "They broke and fled, and we cut down %s as they ran."
+msgstr ""
+
+#: client/scripts/game/battle_story.gd:212
+msgid "Our line broke, and %s were cut down as we fled."
+msgstr ""
+
+#: client/scripts/game/battle_story.gd:216
+msgid "Their stores spent, they threw their gates open to fight or die: the siege is over, the battle goes on in the open."
+msgstr ""
+
+#: client/scripts/game/battle_story.gd:221
 msgid "In the hospital, %s got up again."
 msgstr ""
 
-#: client/scripts/game/battle_story.gd:221
+#: client/scripts/game/battle_story.gd:232
 msgid "The enemy broke and fled. The field is ours."
 msgstr ""
 
-#: client/scripts/game/battle_story.gd:221
+#: client/scripts/game/battle_story.gd:232
 msgid "We fell back; they still hold their ground."
 msgstr ""
 
-#: client/scripts/game/battle_story.gd:223
+#: client/scripts/game/battle_story.gd:234
 msgid "The last of them fell. The camp is ours to burn."
 msgstr ""
 
-#: client/scripts/game/battle_story.gd:226
+#: client/scripts/game/battle_story.gd:237
 msgid "Our line broke and fell back; the horde marched on."
 msgstr ""
 
-#: client/scripts/game/battle_story.gd:229
+#: client/scripts/game/battle_story.gd:240
 msgid "Our line broke. The horde stayed to burn %s."
 msgstr ""
 
-#: client/scripts/game/battle_story.gd:230
+#: client/scripts/game/battle_story.gd:241
 msgid "Our line broke. The horde carried off %s."
 msgstr ""
 
-#: client/scripts/game/battle_story.gd:231
+#: client/scripts/game/battle_story.gd:242
 msgid "The fight goes on."
 msgstr ""
 
-#: client/scripts/game/battle_story.gd:236
+#: client/scripts/game/battle_story.gd:247
 msgid "Both lines stood and glared."
 msgstr ""
 
-#: client/scripts/game/battle_story.gd:238
+#: client/scripts/game/battle_story.gd:249
 msgid "Their ranks are thinning fast."
 msgstr ""
 
-#: client/scripts/game/battle_story.gd:240
+#: client/scripts/game/battle_story.gd:251
 msgid "Our line bends under the weight."
 msgstr ""
 
-#: client/scripts/game/battle_story.gd:241
+#: client/scripts/game/battle_story.gd:252
 msgid "Neither side gives ground."
 msgstr ""
 

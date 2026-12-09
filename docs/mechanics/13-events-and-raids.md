@@ -280,7 +280,9 @@ along a route on a map of the front instead
   ×1.3 at a stronghold after three fields.
 - **The stronghold** has 1.8× that, fights Defensive from behind its walls
   (home bonus, +40% defense), and **battering rams** take a quarter of its
-  walls off each.
+  walls off each. If the 12 rounds pass with neither side broken, its walls
+  fall and a field battle follows with those left
+  ([page 7](07-walls-and-sieges.md#when-their-walls-fall)).
 - **Grain.** The army eats its own grain all the way: only what its military
   reserve and wagons carry. Each battle it wins refills **a quarter** of its
   full supply from the enemy's stores (**half** for sacking the stronghold),
@@ -318,7 +320,10 @@ won has a chance at a rare find:
 - **Hatred.** Every battle won adds **+0.05 hatred** to that front, and
   sacking the stronghold +0.15 more.
 - **Going home.** A raid beaten in any battle, or left with no one, comes home
-  with what it carries.
+  with what it carries. One that broke in a field (or once a siege's walls
+  fell) is run down as it flees and goes to its owner's nearest village
+  ([page 6](06-battles.md#the-rout)). The enemy's forces in the fields that
+  break are run down the same way, and those left are gone.
 - **Before it sets out.** Picking how deep to go shows, for each depth, about
   how much loot the campaign would win if every battle is won. The estimate
   assumes each enemy force breaks at its stance's retreat point. Below the
@@ -339,11 +344,14 @@ won has a chance at a rare find:
 
 - **The strike.** An army can march to the edge on the side of a **scheduled**
   horde and attack its **Horde Encampment** before it sets out. The encampment
-  fights from behind walls, like a stronghold.
+  fights from behind walls, like a stronghold (and, like it, comes out to
+  fight once the rounds run out).
 - **How much is there.** Only the part of the horde gathered by then fights:
   all of it at the hour it sets out, down to **35%** if the strike lands **24
   game hours** or more before.
-- **For good.** Troops killed are gone from the horde for good.
+- **For good.** Troops killed are gone from the horde for good. If they
+  broke once the encampment's walls fell, those who fled scatter and are
+  gone from it too.
 - **Hatred.** Win or lose, the front's hatred rises by **+0.6**. Its next horde
   takes it all as extra attack and defense.
 - **Going home.** The army comes home after the one battle.

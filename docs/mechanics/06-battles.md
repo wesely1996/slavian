@@ -21,7 +21,9 @@ larger side may flank, close a pincer or encircle
 - **Length.** A battle is fought in **rounds of 10 real minutes**, whatever
   the world speed, so help can arrive while it goes on.
 - **At most 12 rounds** (2 hours). If neither side has broken by then, the
-  defenders hold.
+  defenders hold. Behind the enemy's walls it's different: there the walls
+  fall and a field battle follows
+  ([page 7](07-walls-and-sieges.md#when-their-walls-fall)).
 - **Both sides strike at once** in a round, each with the numbers it had when
   the round began.
 - **Joining.** Reinforcements that arrive join at the next round.
@@ -194,7 +196,8 @@ get no bonus at all.
 - **The players' side** doesn't break as one:
   - **Each army** fights in its own stance and breaks on its own losses since
     it joined. It falls back home beaten: its hero is wounded and its general
-    killed.
+    killed. In the open it is also run down as it flees
+    ([below](#the-rout)).
   - **The garrison** fights in the village's stance. Once it breaks, it stops
     fighting.
   - **The defenders lose** once every army and the garrison have broken or
@@ -202,6 +205,33 @@ get no bonus at all.
 - **How it ends.** The horde wins when the defenders have all broken or
   fallen. The defenders win when the horde breaks or is wiped out. If both
   fall in the same round, the defenders hold.
+
+### The rout
+
+A side that breaks **in the open** is run down as it flees. In the open
+means every field battle (an army holding a hex, at a wagon fort, a raid's
+fields, a war band's attack) and every battle once its walls are down: the
+enemy's walls fallen ([page 7](07-walls-and-sieges.md#when-their-walls-fall)),
+a village's or a fort's battered down. Behind standing walls, and at the
+Holy City, nobody is run down.
+
+- **Run down.** It loses another **20%** of what it had left (each unit
+  rounded), on top of the round's losses.
+- **Crushed.** Against more than **10×** its power, nobody gets away: all of
+  it is lost. Power is each unit's attack + defense, as it fought, times
+  its count.
+- **Where your armies flee.** A routed army goes to its owner's **nearest
+  standing village**, which becomes its home (its old home or not). With
+  none, it goes to the nearest ally's and supports it. Its hero is wounded
+  and its general killed, as for any army that breaks. The armies still standing when
+  the horde takes a village (with its walls down) or wins a field battle
+  were broken too, and rout the same way. A village's own garrison is at
+  home: it stays.
+- **Where the enemy flees.** To its front's nearest standing settlement,
+  else another front's ([page 18](18-enemy-lands.md#storming-their-walls)).
+  Those with nowhere on the map to go (a horde, a raid's fields, a
+  stronghold, an encampment) are gone.
+- **The report** says how many were cut down as they fled.
 
 ## Champions: heroes and generals in the ranks
 

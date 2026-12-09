@@ -976,6 +976,18 @@ func _test_battle_story() -> void:
 	var two := BattleStory.narrate(data, battle, 2, ctx)
 	_check(two.contains("Help from Mila's village struck from behind with 5 Spearmen (+20%)") and two.contains("20 Grey Wolves fell") and two.ends_with("The field is ours."), "round two told: %s" % two)
 	_check(BattleStory.narrate(data, battle, 3, ctx) == "", "no third round")
+	# A siege run out of rounds: the walls fall and the fight goes on in the open.
+	var siege := battle.duplicate(true)
+	siege.status = "ongoing"
+	siege.rounds[1]["wallsFell"] = true
+	_check(BattleStory.narrate(data, siege, 2, ctx).contains("the siege is over, the battle goes on in the open."), "walls fall in a siege")
+	_check(not BattleStory.narrate(data, siege, 1, ctx).contains("the siege is over"), "walls stand before")
+	# Run down as they fled: theirs and ours.
+	var routed := battle.duplicate(true)
+	routed.rounds[1]["rout"] = {"side": "attacker", "lost": {"grey_wolf": 4}}
+	_check(BattleStory.narrate(data, routed, 2, ctx).contains("we cut down 4 Grey Wolves as they ran."), "their rout told")
+	routed.rounds[1]["rout"] = {"side": "defender", "lost": {"spearman": 2}}
+	_check(BattleStory.narrate(data, routed, 2, ctx).contains("Our line broke, and 2 Spearmen were cut down as we fled."), "our rout told")
 
 
 func _test_leaders() -> void:

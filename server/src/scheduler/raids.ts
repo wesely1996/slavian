@@ -7,7 +7,7 @@
 import { presetOf } from '../sim/difficulty.js';
 import { deleteEnemyBand, listEnemyBands, saveEnemyBand } from '../db/enemyBands.js';
 import { deleteEdgeWall, edgeWallsAt } from '../db/edgeWalls.js';
-import { listEnemySettlements, sacked, setChampionSlain, setSacked } from '../db/enemySettlements.js';
+import { addToGarrison, listEnemySettlements, refugeOf, sacked, setChampionSlain, setSacked } from '../db/enemySettlements.js';
 import { breachEdgeWall } from './edgeWalls.js';
 import { bandHexAt } from './enemyForces.js';
 import { championEmber, championFactors, settlementChampion } from '../sim/enemyChampions.js';
@@ -305,6 +305,9 @@ export async function fightRaid(
       defenderLosses: round.attackerLosses,
       attackerLeft: round.defenderLeft,
       defenderLeft: round.attackerLeft,
+      ...(round.wallsFell ? { wallsFell: true } : {}),
+      // Reports keep the enemy as the attacker.
+      ...(round.rout ? { rout: { side: round.rout.side === 'attacker' ? 'defender' : 'attacker', lost: round.rout.lost } } : {}),
     };
     const last = i === result.rounds.length - 1;
     await recordRound(client, battle.id, log, last ? { status: result.won ? 'cleared' : 'repelled', at, loot: result.won ? loot : null } : null);
@@ -437,6 +440,8 @@ async function strikeBattle(client: DbClient, data: GameData, world: World, army
       defenderLosses: round.attackerLosses,
       attackerLeft: round.defenderLeft,
       defenderLeft: round.attackerLeft,
+      ...(round.wallsFell ? { wallsFell: true } : {}),
+      ...(round.rout ? { rout: { side: round.rout.side === 'attacker' ? 'defender' : 'attacker', lost: round.rout.lost } } : {}),
     };
     const last = i === result.rounds.length - 1;
     await recordRound(client, battle.id, log, last ? { status: result.won ? 'cleared' : 'repelled', at, loot: null } : null);
@@ -447,10 +452,12 @@ async function strikeBattle(client: DbClient, data: GameData, world: World, army
     await heroAfterBattle(client, data, world, result.won ? hero : { ...hero, villageId: army.homeVillageId, armyId: null }, { kills, won: result.won, battleId: battle.id, at });
   }
   if (general && !result.fallen.includes('general')) await generalAfterBattle(client, data, world, general, { kills, won: result.won, at });
-  // Its dead are gone from the horde.
+  // Its dead are gone from the horde; routed once the walls were down,
+  // those who fled scatter and are gone too.
+  const scattered = result.routed === 'defender';
   const left: Record<string, number> = {};
   for (const [unit, n] of Object.entries(wave.composition)) {
-    const now = n - Math.max(0, (stage.enemy[unit] ?? 0) - (result.enemyNow[unit] ?? 0));
+    const now = n - Math.max(0, (stage.enemy[unit] ?? 0) - (scattered ? 0 : (result.enemyNow[unit] ?? 0)));
     if (now > 0) left[unit] = now;
   }
   if (total(left) === 0) {
@@ -475,7 +482,7 @@ async function strikeBattle(client: DbClient, data: GameData, world: World, army
     loot: emptyResources(),
   };
   after = { ...after, raid: { ...raid, stage: 1, battles: [entry] } };
-  await sendHome(client, world, after, at, data);
+  await sendHome(client, world, after, at, data, { rout: result.routed === 'attacker' });
   await tell(client, world, army.ownerAccountId, {
     kind: 'battle_result',
     tier: 'push',
@@ -497,7 +504,8 @@ async function wallDefenders(client: DbClient, data: GameData, world: World, cel
     ? garrisonOf(data, settlement, settlementLevel(data, settlement.foundedAt, at, world.speed), world.seed, (await listMembers(client, world.id)).length, presetOf(data, world.difficulty).landsScale)
     : {};
   const bands = (await listEnemyBands(client, world.id)).filter((b) => hexEquals(bandHexAt(b, at), cell));
-  const enemy = bands.reduce<Record<string, number>>((sum, b) => addUnits(sum, b.units), { ...garrison });
+  // With those who fled into it from battles lost (its garrison column).
+  const enemy = bands.reduce<Record<string, number>>((sum, b) => addUnits(sum, b.units), addUnits(garrison, settlement?.garrison ?? {}));
   const champion = settlement && !settlement.championSlainAt ? settlementChampion(data, world.seed, settlement) : null;
   const name = settlement ? settlementName(data, settlement.front, settlement.kind) : bands[0]?.kind === 'sally' ? 'Sally' : 'Patrol';
   return { settlement, bands, enemy, champion, name };
@@ -511,6 +519,15 @@ async function bandsAfter(client: DbClient, bands: Awaited<ReturnType<typeof wal
     if (won || total(units) === 0) await deleteEnemyBand(client, b.id);
     else await saveEnemyBand(client, { ...b, units });
   }
+}
+
+// The defenders broke once their walls were down: those left after the
+// rout flee to their front's nearest standing settlement, else another
+// front's (none: they are gone).
+async function wallRefugees(client: DbClient, world: World, front: string, cell: Hex, survivors: Readonly<Record<string, number>>, except: number | null, at: Date): Promise<void> {
+  if (total(survivors) === 0) return;
+  const refuge = refugeOf(await listEnemySettlements(client, world.id), front, cell, at, except);
+  if (refuge) await addToGarrison(client, refuge.id, survivors);
 }
 
 // The walls stormed: each a tier lower (the last: gone); the settlement
@@ -575,6 +592,7 @@ export const raidHandlers: HandlerRegistry = {
     // What is left of the defenders, each in the same share.
     await bandsAfter(client, bands, total(result.enemyNow) / total(enemy), result.won);
     const ember = result.won ? await wallsStormed(client, data, world, army, walls, defenders, army.raid!.front, at) : false;
+    if (result.routed === 'defender') await wallRefugees(client, world, army.raid!.front, cell, result.enemyNow, settlement?.id ?? null, at);
     const entry = {
       stage: army.raid!.stage,
       name,
@@ -593,7 +611,8 @@ export const raidHandlers: HandlerRegistry = {
     const raid = army.raid!;
     const next: Army = { ...after, raid: { ...raid, battles: [...raid.battles, entry], finds: ember ? [...raid.finds, "a Svarog's Ember"] : raid.finds }, loot };
     const done = !result.won || total(combatants(data, next.units)) === 0;
-    if (done) await sendHome(client, world, next, at, data);
+    // Routed, it flees to the nearest village of its owner's, else an ally's.
+    if (done) await sendHome(client, world, next, at, data, { rout: result.routed === 'attacker' });
     else await saveArmy(client, next);
     await tell(client, world, army.ownerAccountId, {
       kind: 'battle_result',
@@ -653,10 +672,13 @@ export const raidHandlers: HandlerRegistry = {
     });
     await bandsAfter(client, defenders.bands, total(result.enemyNow) / total(enemy), result.won);
     const ember = result.won ? await wallsStormed(client, data, world, army, walls, defenders, front, at) : false;
+    if (result.routed === 'defender') await wallRefugees(client, world, front, cell, result.enemyNow, defenders.settlement?.id ?? null, at);
     const next: Army = { ...after, loot };
     // Beaten, or none left to fight: it stops outside the walls.
     const halted: Army = { ...next, status: 'stationed', orders: 'hold', targetVillageId: null, targetQ: prev.q, targetR: prev.r, path: road.slice(0, i), arrivesAt: at, battleId: null };
     if (total(combatants(data, next.units)) === 0) await sendHome(client, world, halted, at, data);
+    // Routed, it flees to the nearest village of its owner's, else an ally's.
+    else if (result.routed === 'attacker') await sendHome(client, world, halted, at, data, { rout: true });
     else if (!result.won) await saveArmy(client, halted);
     else await saveArmy(client, next);
     await tell(client, world, army.ownerAccountId, {
@@ -732,7 +754,7 @@ export const raidHandlers: HandlerRegistry = {
     after = { ...after, raid: nextRaid, loot };
     const done = !result.won || stage.stronghold || total(combatants(data, after.units)) === 0;
     if (done) {
-      await sendHome(client, world, after, at, data);
+      await sendHome(client, world, after, at, data, { rout: result.routed === 'attacker' });
     } else {
       // Fed again: hunger comes at another time.
       if (fed > 0) await planHunger(client, data, world, after, at);

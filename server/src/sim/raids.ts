@@ -4,7 +4,7 @@
 import { gateRingLevel } from './edgeWalls.js';
 import type { GameData, Stance, TerrainId } from '../data/index.js';
 import { linesFor, linesLog, type LineSetup, type LineState, type Move, type SideId } from './lines.js';
-import { battleOutcome, battleRng, enemyStats, NO_AFFLICTIONS, resolveRound, subtractUnits, total, type Champion, type UnitStats } from './battle.js';
+import { battleOutcome, battleRng, broken, forcePower, routLosses, enemyStats, NO_AFFLICTIONS, resolveRound, subtractUnits, total, type Champion, type UnitStats } from './battle.js';
 import { findPath, hex, hexDistance, hexKey, ring, type Hex } from './hex.js';
 import { bandOf as enemyBand, enemyLands } from './enemyLands.js';
 import { fastestStep, moveCostOn, openLand, type Land } from './land.js';
@@ -88,15 +88,35 @@ export function strikeStage(data: GameData, composition: Units, share: number): 
   return { stage: 1, name: data.raids.strike.name, stronghold: true, field: null, enemy };
 }
 
-// A raid battle: the army attacks, round by round, until one side breaks or
-// the last round passes (the army falls back). On a field the terrain
-// scales both sides; the stronghold's defenders fight from behind its walls.
+// A round of a raid battle, for the report. `wallsFell`: the siege's last
+// round, after which the walls opened and a field battle began.
+export interface RaidRound {
+  round: number;
+  maneuver?: { by: SideId; kind: Move };
+  breakthrough?: { by: SideId; kind: Move };
+  attackerLosses: Units;
+  defenderLosses: Units;
+  attackerLeft: number;
+  defenderLeft: number;
+  wallsFell?: boolean;
+  // The side that broke in a field battle, and what it lost as it fled
+  // (battle.json rout), on top of the round's losses.
+  rout?: { side: SideId; lost: Units };
+}
+
 // The enemy's stance in a raid battle: behind a stronghold's walls, behind
 // other walls (a siege), or in the field.
 export function raidStance(data: GameData, stage: { stronghold: boolean }, wallDefense = 0): Stance {
   return stage.stronghold ? data.raids.stronghold.stance : wallDefense > 0 ? data.raids.siege.stance : data.raids.fieldStance;
 }
 
+// A raid battle: the army attacks, round by round, until one side breaks or
+// the last round passes (the army falls back). On a field the terrain
+// scales both sides; behind walls (a stronghold, a siege, an encampment)
+// the defenders fight sheltered, and if the last round passes with both
+// sides standing the walls fall: a field battle follows with those left,
+// as many rounds again, and only if that one too runs out does the army
+// fall back.
 export function raidBattle(
   data: GameData,
   input: {
@@ -123,67 +143,115 @@ export function raidBattle(
     // A hero or general fighting with the enemy (sim/enemyChampions.ts).
     enemyFactors?: { attack: number; defense: number } | undefined;
   },
-): { won: boolean; rounds: { round: number; maneuver?: { by: SideId; kind: Move }; breakthrough?: { by: SideId; kind: Move }; attackerLosses: Units; defenderLosses: Units; attackerLeft: number; defenderLeft: number }[]; armyNow: Units; enemyNow: Units; fallen: string[] } {
+): { won: boolean; rounds: RaidRound[]; armyNow: Units; enemyNow: Units; fallen: string[]; routed: SideId | null } {
   const rules = data.raids;
   const field = input.stage.field;
   // Battering rams take the stronghold's walls off its defenders, a share each.
   let breach = 0;
   for (const [unit, n] of Object.entries(input.army)) breach += (data.units.units[unit]?.breach ?? 0) * n;
   const sheltered = input.stage.stronghold || (input.wallDefense ?? 0) > 0;
-  const walls = 1 + (input.stage.stronghold ? rules.stronghold.walls : (input.wallDefense ?? 0)) * Math.max(0, 1 - breach);
+  const wallsUp = 1 + (input.stage.stronghold ? rules.stronghold.walls : (input.wallDefense ?? 0)) * Math.max(0, 1 - breach);
   const led = input.enemyFactors ?? { attack: 1, defense: 1 };
   const base = enemyStats(data, input.front);
   // The deeper, the tougher.
   const tough = 1 + rules.enemy.toughnessPerStage * Math.max(0, input.stage.stage - 1);
-  const enemyStatsAt = (unit: string): UnitStats => {
-    const s = base(unit);
-    return { ...s, attack: s.attack * (field?.enemy.attack ?? 1) * tough * led.attack, defense: s.defense * (field?.enemy.defense ?? 1) * walls * tough * led.defense };
-  };
   let champions = [...(input.champions ?? [])];
   const fallen: string[] = [];
   const armyStatsAt = (unit: string): UnitStats => {
     const s = (fallen.includes('hero') && input.statsWithoutHero ? input.statsWithoutHero : input.armyStats)(unit);
     return { ...s, attack: s.attack * (field?.army.attack ?? 1), defense: s.defense * (field?.army.defense ?? 1) };
   };
-  const enemyStance = raidStance(data, input.stage, input.wallDefense);
   let armyNow = { ...input.army };
   let enemyNow = { ...input.stage.enemy };
-  const rounds = [];
-  // Burning and poison carry from round to round.
+  const rounds: RaidRound[] = [];
+  // Burning and poison carry from round to round, and on past the walls.
   let afflictions = NO_AFFLICTIONS;
-  let lineState: LineState | undefined;
-  const lines = input.lines ? { ...input.lines, still: sheltered } : undefined;
-  for (let round = 1; round <= data.battle.maxRounds; round++) {
-    const result = resolveRound(
-      data,
-      { units: armyNow, stance: input.armyStance, stats: armyStatsAt, home: false, champions },
-      { units: enemyNow, stance: enemyStance, stats: enemyStatsAt, home: sheltered },
-      battleRng(input.seed, input.id + 0x30000, round),
-      afflictions,
-      undefined,
-      lines ? linesFor(lines, round, lineState) : undefined,
-      input.season ?? 1,
-    );
-    afflictions = result.afflictions;
-    lineState = result.lines?.state;
-    for (const id of result.attackerFallen[0] ?? []) fallen.push(id);
-    champions = champions.filter((c) => !fallen.includes(c.id));
-    armyNow = subtractUnits(armyNow, result.attackerLosses);
-    enemyNow = subtractUnits(enemyNow, result.defenderLosses);
-    rounds.push({ ...linesLog(result.lines), round, attackerLosses: result.attackerLosses, defenderLosses: result.defenderLosses, attackerLeft: total(armyNow), defenderLeft: total(enemyNow) });
-    const outcome = battleOutcome(data, {
-      round,
-      attackerStance: input.armyStance,
-      attackerInitial: input.army,
-      attackerNow: armyNow,
-      defenderStance: enemyStance,
-      defenderInitial: input.stage.enemy,
-      defenderNow: enemyNow,
-      attackerLastStand: input.armyLastStand ?? false,
-    });
-    if (outcome !== 'ongoing') return { won: outcome === 'raided', rounds, armyNow, enemyNow, fallen };
+  // One battle: behind the walls (a siege) or in the open. A siege whose
+  // rounds run out ends with the walls falling (sheltered: false next).
+  // Who broke ('army', 'enemy'), who was wiped out, or the rounds ran out.
+  type End = 'won' | 'lost' | 'rounds' | 'enemyBroke' | 'armyBroke';
+  let enemyStatsNow: (unit: string) => UnitStats = base;
+  const fight = (sheltered: boolean, first: number): End => {
+    const walls = sheltered ? wallsUp : 1;
+    const enemyStatsAt = (unit: string): UnitStats => {
+      const s = base(unit);
+      return { ...s, attack: s.attack * (field?.enemy.attack ?? 1) * tough * led.attack, defense: s.defense * (field?.enemy.defense ?? 1) * walls * tough * led.defense };
+    };
+    enemyStatsNow = enemyStatsAt;
+    const enemyStance = sheltered ? raidStance(data, input.stage, input.wallDefense) : data.raids.fieldStance;
+    const armyInitial = armyNow;
+    const enemyInitial = enemyNow;
+    let lineState: LineState | undefined;
+    // Behind standing walls nobody maneuvers; out of them, the lines meet at once.
+    const lines = input.lines ? { ...input.lines, still: sheltered, ...(first > 1 ? { noOpening: true } : {}) } : undefined;
+    for (let n = 1; n <= data.battle.maxRounds; n++) {
+      const round = first + n - 1;
+      const result = resolveRound(
+        data,
+        { units: armyNow, stance: input.armyStance, stats: armyStatsAt, home: false, champions },
+        { units: enemyNow, stance: enemyStance, stats: enemyStatsAt, home: sheltered },
+        battleRng(input.seed, input.id + 0x30000, round),
+        afflictions,
+        undefined,
+        lines ? linesFor(lines, n, lineState) : undefined,
+        input.season ?? 1,
+      );
+      afflictions = result.afflictions;
+      lineState = result.lines?.state;
+      for (const id of result.attackerFallen[0] ?? []) fallen.push(id);
+      champions = champions.filter((c) => !fallen.includes(c.id));
+      armyNow = subtractUnits(armyNow, result.attackerLosses);
+      enemyNow = subtractUnits(enemyNow, result.defenderLosses);
+      rounds.push({ ...linesLog(result.lines), round, attackerLosses: result.attackerLosses, defenderLosses: result.defenderLosses, attackerLeft: total(armyNow), defenderLeft: total(enemyNow) });
+      const outcome = battleOutcome(data, {
+        round: n,
+        attackerStance: input.armyStance,
+        attackerInitial: armyInitial,
+        attackerNow: armyNow,
+        defenderStance: enemyStance,
+        defenderInitial: enemyInitial,
+        defenderNow: enemyNow,
+        attackerLastStand: input.armyLastStand ?? false,
+      });
+      if (outcome === 'raided') return total(enemyNow) > 0 ? 'enemyBroke' : 'won';
+      // Out of rounds: the last round's outcome reads 'defended' though
+      // nobody broke.
+      if (outcome === 'defended') {
+        if (total(armyNow) === 0) return 'lost';
+        return broken(data, input.armyStance, armyInitial, armyNow, 1, input.armyLastStand ?? false) ? 'armyBroke' : 'rounds';
+      }
+    }
+    return 'rounds';
+  };
+  let end = fight(sheltered, 1);
+  // The siege's rounds ran out with both sides standing: the defenders,
+  // their stores spent, open their walls to fight or die, and a field
+  // battle begins with those left.
+  if (end === 'rounds' && sheltered) {
+    rounds.at(-1)!.wallsFell = true;
+    end = fight(false, rounds.length + 1);
   }
-  return { won: false, rounds, armyNow, enemyNow, fallen };
+  // Broken in the field (or once the walls are down), a side is run down
+  // as it flees.
+  let routed: SideId | null = null;
+  if (!sheltered || rounds.some((x) => x.wallsFell)) {
+    const armyPower = () => forcePower(armyNow, armyStatsAt);
+    const enemyPower = () => forcePower(enemyNow, enemyStatsNow);
+    if (end === 'enemyBroke') {
+      const lost = routLosses(data, enemyNow, enemyPower(), armyPower());
+      enemyNow = subtractUnits(enemyNow, lost);
+      routed = 'defender';
+      rounds.at(-1)!.rout = { side: 'defender', lost };
+      rounds.at(-1)!.defenderLeft = total(enemyNow);
+    } else if (end === 'armyBroke') {
+      const lost = routLosses(data, armyNow, armyPower(), enemyPower());
+      armyNow = subtractUnits(armyNow, lost);
+      routed = 'attacker';
+      rounds.at(-1)!.rout = { side: 'attacker', lost };
+      rounds.at(-1)!.attackerLeft = total(armyNow);
+    }
+  }
+  return { won: end === 'won' || end === 'enemyBroke', rounds, armyNow, enemyNow, fallen, routed };
 }
 
 // The defense the enemy's walls on an edge give it in a siege: each as a

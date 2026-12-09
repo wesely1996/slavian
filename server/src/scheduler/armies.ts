@@ -682,7 +682,9 @@ export async function rehomeArmies(client: DbClient, data: GameData, world: Worl
 // Turns an army for home, along the road it came. An army with no one left
 // is done; its hero is carried home wounded, and its general is dead. With
 // its home in ruins it goes to its shelter instead (shelterOf).
-export async function sendHome(client: DbClient, world: World, army: Army, at: Date, data?: GameData): Promise<Army> {
+// `rout`: it broke in a field battle and flees to the nearest village of
+// its owner's, else of an ally's (battle.json rout), its home or not.
+export async function sendHome(client: DbClient, world: World, army: Army, at: Date, data?: GameData, opts: { rout?: boolean } = {}): Promise<Army> {
   if (total(army.units) === 0) {
     const gone: Army = { ...army, status: 'done', battleId: null, leavesAt: at, returnsAt: at };
     await saveArmy(client, gone);
@@ -699,7 +701,8 @@ export async function sendHome(client: DbClient, world: World, army: Army, at: D
   }
   if (data) army = await setOff(client, data, world, army, at);
   if (data) {
-    const shelter = await shelterOf(client, army, hex(army.targetQ, army.targetR));
+    const from = hex(army.targetQ, army.targetR);
+    const shelter = opts.rout ? pickShelter(await listVillages(client, army.worldId), army.ownerAccountId, from) : await shelterOf(client, army, from);
     if (shelter && shelter.village.id !== army.homeVillageId) {
       if (shelter.own) army = { ...army, homeVillageId: shelter.village.id };
       else {
