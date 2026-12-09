@@ -225,8 +225,9 @@ the defenders can't hold out forever:
 - **A field battle follows** at once with those left on both sides, as a
   battle of its own: up to **12 rounds** more. The defenders fight
   **Balanced**, without the walls' defense or the home bonus. Each side
-  breaks on its losses in this battle. The lines meet at once (no opening
-  volley), and the larger side maneuvers again
+  breaks on its losses in this battle, and a side that breaks is run down
+  as it flees ([page 6](06-battles.md#the-rout)). The lines meet at once
+  (no opening volley), and the larger side maneuvers again
   ([page 16](16-battle-lines.md#maneuvers)). Burning and poison carry on.
 - **Only if that one runs out too** is your army beaten.
 - **The report** tells both as one battle, rounds 1 to 24. The siege's last
@@ -236,6 +237,7 @@ the defenders can't hold out forever:
   rounds as any field battle.
 - **Not at your walls.** A horde at your walls must batter them down
   ([above](#battering-the-walls)). If the rounds run out first, you hold.
+  Once they are battered down, a side that breaks there is run down too.
 
 So an army that vastly outnumbers a garrison takes it almost always (150
 men against a camp of 10 win 50 times in 50, whatever the walls). A strong

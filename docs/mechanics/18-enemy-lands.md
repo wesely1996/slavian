@@ -211,7 +211,10 @@ don't) to where the army was spotted.
 - **Caught.** If the army is within 1 hex when they arrive, they fight it
   where it stands: a battle like a raid's ([page 13](13-events-and-raids.md#raids-beyond-the-edge)),
   the army against the band. The army stays on its hex (or falls); what's
-  left of the band goes home.
+  left of the band goes home. A side that breaks is run down as it flees
+  ([page 6](06-battles.md#the-rout)): a broken army flees to its owner's
+  nearest village, a broken band to its front's nearest standing settlement
+  (else another front's).
 - **Chase.** An army that moved off is followed up to **3 hexes** further,
   while it is still in the enemy lands. Otherwise the band goes home.
 - **Patrols.** Each front keeps up to **2 patrols** marching between its
@@ -249,10 +252,15 @@ are no need, only a help.
   there are gone. The settlement is **sacked**: no garrison and no sallies
   for **24 game hours**. Its champion is slain. The front's hatred rises
   as for any battle won, and the army marches on.
+- **Broken once the walls fell.** The defenders are run down as they flee
+  ([page 6](06-battles.md#the-rout)). Those left join the garrison of their
+  front's nearest standing settlement (else another front's), and fight
+  with it there. A settlement sacked loses them with its garrison.
 - **Lost.** The war bands there keep what is left of them. A raid comes
   home with what it carries. An army on the march stops on the hex before
   the walls and holds there with what is left of it (if nothing is, it
-  heads home).
+  heads home). An army that broke after the walls fell is run down and
+  flees to its owner's nearest village instead.
 - **Off a temporary bridge or out of a lake,** it storms weaker
   ([page 2](02-map-and-movement.md#getting-across)): a wall on the bank
   of a river it bridged is stormed at −20%.

@@ -981,6 +981,12 @@ func _test_battle_story() -> void:
 	siege.rounds[1]["wallsFell"] = true
 	_check(BattleStory.narrate(data, siege, 2, ctx).contains("the siege is over, the battle goes on in the open."), "walls fall in a siege")
 	_check(not BattleStory.narrate(data, siege, 1, ctx).contains("the siege is over"), "walls stand before")
+	# Run down as they fled: theirs and ours.
+	var routed := battle.duplicate(true)
+	routed.rounds[1]["rout"] = {"side": "attacker", "lost": {"grey_wolf": 4}}
+	_check(BattleStory.narrate(data, routed, 2, ctx).contains("we cut down 4 Grey Wolves as they ran."), "their rout told")
+	routed.rounds[1]["rout"] = {"side": "defender", "lost": {"spearman": 2}}
+	_check(BattleStory.narrate(data, routed, 2, ctx).contains("Our line broke, and 2 Spearmen were cut down as we fled."), "our rout told")
 
 
 func _test_leaders() -> void:

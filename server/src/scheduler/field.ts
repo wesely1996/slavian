@@ -42,7 +42,7 @@ import { runLost } from './ritual.js';
 import { damageSanctity, getWorld, listMembers, type World } from '../db/worlds.js';
 import { RuleError } from '../errors.js';
 import { addUnits } from '../sim/armies.js';
-import { battleOutcome, battleRng, broken, enemyLastStand, enemyStats, playerStats, resolveRound, roundMs, subtractUnits, total, withAfflictions } from '../sim/battle.js';
+import { battleOutcome, battleRng, broken, enemyLastStand, enemyStats, forcePower, playerStats, resolveRound, roundMs, routLosses, subtractUnits, total, withAfflictions, type UnitStats } from '../sim/battle.js';
 import { cameOverRiver, setupAt, setupFactors, stepInto, wagonFortBonus, type Setup } from '../sim/field.js';
 import { sanctityDamage } from '../sim/horde.js';
 import { combine, heroBonuses } from '../sim/heroes.js';
@@ -51,7 +51,7 @@ import { hex, hexDistance, hexEquals, hexKey, type Hex } from '../sim/hex.js';
 import { mapResources, spend, type Resources } from '../sim/resources.js';
 import { groundOf, roadAt } from './ground.js';
 import { commandOf, linesFor, linesLog, withLines } from '../sim/lines.js';
-import { afterBattle, answerBattle, armyLosses, sendHome, staysOut, terrainOf } from './armies.js';
+import { afterBattle, answerBattle, armyLosses, pickShelter, sendHome, staysOut, terrainOf } from './armies.js';
 import { scheduleEvent, type HandlerRegistry } from './events.js';
 import { heroAfterBattle } from './heroes.js';
 import { combatants, withIntel } from '../sim/scouting.js';
@@ -261,13 +261,20 @@ async function startFieldBattle(client: DbClient, data: GameData, world: World, 
 }
 
 // An army that broke falls back home beaten: its hero carried home
-// wounded, its general killed (data/battle.json).
-export async function fallBack(client: DbClient, data: GameData, world: World, army: Army, input: { kills: number; battleId: number; at: Date }): Promise<void> {
+// wounded, its general killed (data/battle.json). Routed (`rout`, it broke
+// in a field battle), it flees to its owner's nearest village instead, else
+// an ally's, and its hero is carried there.
+export async function fallBack(client: DbClient, data: GameData, world: World, army: Army, input: { kills: number; battleId: number; at: Date; rout?: boolean }): Promise<void> {
+  let fleeing = army;
+  if (input.rout) {
+    const shelter = pickShelter(await listVillages(client, world.id), army.ownerAccountId, hex(army.targetQ, army.targetR));
+    if (shelter?.own) fleeing = { ...army, homeVillageId: shelter.village.id };
+  }
   const led = await heroWithArmy(client, army.id);
-  if (led) await heroAfterBattle(client, data, world, { ...led, villageId: army.homeVillageId, armyId: null }, { kills: input.kills, won: false, battleId: input.battleId, at: input.at });
+  if (led) await heroAfterBattle(client, data, world, { ...led, villageId: fleeing.homeVillageId, armyId: null }, { kills: input.kills, won: false, battleId: input.battleId, at: input.at });
   const commander = await generalWithArmy(client, army.id);
   if (commander) await generalAfterBattle(client, data, world, commander, { kills: input.kills, won: false, at: input.at });
-  await sendHome(client, world, army, input.at, data);
+  await sendHome(client, world, fleeing, input.at, data, { rout: !!input.rout });
 }
 
 // One round of a field battle (battle_round for a battle with no village):
@@ -361,17 +368,18 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
   // Fresh off a temporary bridge or out of a lake (sim/crossing.ts).
   const weak = 1 - spellAt(battle.setup.crossing, at);
   const hordeBase = chief.stats;
+  const hordeFighting = (unit: string): UnitStats => ({
+    ...hordeBase(unit),
+    attack: hordeBase(unit).attack * factors.hordeAttack * weak * (hordeBase(unit).family === 'archers' ? 1 : held),
+    defense: hordeBase(unit).defense * weak,
+  });
   const result = resolveRound(
     data,
     {
       units: assault,
       // Caught by surprise, the horde can't keep its formation.
       stance: factors.hordeStanceless ? 'balanced' : battle.attackerStance,
-      stats: (unit) => ({
-        ...hordeBase(unit),
-        attack: hordeBase(unit).attack * factors.hordeAttack * weak * (hordeBase(unit).family === 'archers' ? 1 : held),
-        defense: hordeBase(unit).defense * weak,
-      }),
+      stats: hordeFighting,
       home: false,
     },
     {
@@ -401,8 +409,8 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
     ),
     seasonDefense(data, seasonAt(data, world, at).season),
   );
-  const attackerLosses = addUnits(result.attackerLosses, smashed);
-  const attackerNow = subtractUnits(wave.composition, attackerLosses);
+  let attackerLosses = addUnits(result.attackerLosses, smashed);
+  let attackerNow = subtractUnits(wave.composition, attackerLosses);
   // The horde batters the ring with what came at it this round; once it is
   // down the next one takes its place.
   let ringsNow = rings;
@@ -419,7 +427,7 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
   for (const [i, army] of engaged.entries()) {
     await championsFall(client, data, world, result.defenderFallen[i + offset] ?? [], { ...armyLeaders[i]!, homeVillageId: army.homeVillageId }, { kills: 0, battleId: battle.id, at });
   }
-  const armies: Army[] = [];
+  let armies: Army[] = [];
   for (const [i, army] of engaged.entries()) armies.push(await armyLosses(client, data, world, army, shares[i + offset]!, at));
   const guardFighting = guardNow && !guardBroken ? guardNow : {};
   const defendersNow = armies.reduce<Record<string, number>>((sum, a) => addUnits(sum, combatants(data, a.units, ringed(a))), { ...guardFighting });
@@ -445,6 +453,41 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
     outcome === 'ongoing' && total(combatants(data, a.units, ringed(a))) > 0 && broken(data, a.stance, combatants(data, a.engagedUnits ?? a.units, ringed(a)), combatants(data, a.units, ringed(a)), 1, a.lastStand);
   // Scouts left without fighters ride home.
   const spent = (a: Army) => total(a.units) > 0 && total(combatants(data, a.units, ringed(a))) === 0;
+  // In the open (no wall standing, not the Holy City) a side that broke is
+  // run down as it flees (battle.json rout): an army as it breaks, the
+  // horde when it does; the armies still standing when the horde won broke
+  // too.
+  const open = !holy && !wallPlots;
+  const fleeing = new Set(armies.filter((a) => open && total(combatants(data, a.units, ringed(a))) > 0 && (breaks(a) || outcome === 'raided')).map((a) => a.id));
+  let rout: RoundLog['rout'];
+  if (fleeing.size) {
+    const pursuer = forcePower(attackerNow, hordeFighting);
+    let lostAll: Record<string, number> = {};
+    const routed: Army[] = [];
+    for (const a of armies) {
+      if (!fleeing.has(a.id)) {
+        routed.push(a);
+        continue;
+      }
+      const fighting = combatants(data, a.units, ringed(a));
+      const lost = routLosses(data, fighting, forcePower(fighting, statsFor(a.stance)), pursuer);
+      lostAll = addUnits(lostAll, lost);
+      routed.push(total(lost) ? await armyLosses(client, data, world, a, lost, at) : a);
+    }
+    armies = routed;
+    rout = { side: 'defender', lost: lostAll };
+  }
+  const hordeBroke =
+    open && outcome === 'defended' && total(attackerNow) > 0 &&
+    broken(data, battle.attackerStance, battle.attackerInitial, attackerNow, personality(data, wave).nerve * (1 + chief.nerve), enemyLastStand(data, wave.front, wave.hatred));
+  if (hordeBroke) {
+    const fightingNow = armies.reduce<Record<string, number>>((sum, a) => addUnits(sum, combatants(data, a.units, ringed(a))), { ...guardFighting });
+    const lost = routLosses(data, attackerNow, forcePower(attackerNow, hordeFighting), forcePower(fightingNow, statsFor('balanced')));
+    attackerLosses = addUnits(attackerLosses, lost);
+    attackerNow = subtractUnits(attackerNow, lost);
+    await setWaveStrength(client, wave.id, attackerNow);
+    rout = { side: 'attacker', lost };
+  }
   const homeInitial = battle.setup.home?.initial ?? battle.defenderInitial;
   const homeBroke = outcome === 'ongoing' && guard !== null && !guardBroken && total(guardFighting) > 0 && broken(data, guardStance, homeInitial, guardFighting);
   // Burning and poison carry into the next round, and so do the lines.
@@ -463,13 +506,14 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
     ...(Object.keys(smashed).length ? { smashed } : {}),
     ...(armies.some(breaks) ? { broke: armies.filter(breaks).map((a) => ({ armyId: a.id, villageId: a.homeVillageId, stance: a.stance, units: combatants(data, a.units, ringed(a)) })) } : {}),
     ...(homeBroke ? { homeBroke: true } : {}),
+    ...(rout ? { rout } : {}),
     ...linesLog(result.lines),
   };
 
   if (outcome === 'ongoing') {
     const kills = total(battle.attackerInitial) - total(attackerNow);
     for (const army of armies) {
-      if (breaks(army)) await fallBack(client, data, world, army, { kills, battleId: battle.id, at });
+      if (breaks(army) || fleeing.has(army.id)) await fallBack(client, data, world, army, { kills, battleId: battle.id, at, rout: fleeing.has(army.id) });
       else if (spent(army)) await sendHome(client, world, army, at, data);
       else await saveArmy(client, total(army.units) ? army : { ...army, status: 'done' });
     }
@@ -505,7 +549,7 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
       // Won, it holds on (one told to come home once done, unless it guards a shipyard, turns back).
       if (won && army.post) await afterBattle(client, data, world, army, at);
       else if (won && total(army.units) && (await staysOut(client, world, army))) await saveArmy(client, { ...army, status: 'stationed', battleId: null, joinsRound: null, joinBonus: 0 });
-      else await sendHome(client, world, army, at, data);
+      else await sendHome(client, world, army, at, data, { rout: fleeing.has(army.id) });
     }
     // A wall or gatehouse battered down loses a tier (the last: it is gone).
     await breachWallRings(client, world.id, ringsNow);

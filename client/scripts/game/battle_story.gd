@@ -203,6 +203,13 @@ static func narrate(data: Dictionary, battle: Dictionary, round: int, ctx: Dicti
 	var walls := WallText.round_text(battle, entry)
 	if walls != "":
 		lines.append(walls)
+	# A side that broke in the open was run down as it fled.
+	var rout: Variant = entry.get("rout")
+	if rout is Dictionary and BattleText.total(rout.get("lost", {})) > 0:
+		if String(rout.get("side", "")) == "attacker":
+			lines.append(UI.t("They broke and fled, and we cut down %s as they ran.") % units_text(data, rout.lost))
+		else:
+			lines.append(UI.t("Our line broke, and %s were cut down as we fled.") % units_text(data, rout.lost))
 	# A siege run out of rounds: the enemy's walls fall and the fight goes
 	# on in the open.
 	if entry.get("wallsFell", false):

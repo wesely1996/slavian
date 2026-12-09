@@ -44,6 +44,11 @@
     "road": { "ratioCut": 0.1, "rankCut": 1 },
     "fort": { "holderFactor": 0.8, "attackerFactor": 1.25 }
   },
+  "rout": {
+    "_comment": "A side that breaks in a field battle (an army's own field battles, a raid's fields, a war band's attack, and every battle once the walls are down) is run down as it flees: it loses `losses` of what it had left (each unit rounded), all of it if the side it flees from had more than `crushRatio` times its power (each unit's attack + defense as it fought, times its count). A player's army that broke goes to its owner's nearest standing village, else an ally's; the enemy's go to their front's nearest standing settlement, else another front's, and are gone with none on the map.",
+    "losses": 0.2,
+    "crushRatio": 10
+  },
   "afflictions": {
     "burn": { "share": 0.1, "rounds": 3 },
     "poison": { "factor": 0.85, "rounds": 2 }

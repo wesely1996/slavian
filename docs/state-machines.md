@@ -158,11 +158,12 @@ stateDiagram-v2
   marching --> returning: army_arrive attacking a rival's village (PvP: fought at once, then home)
   stationed --> engaged: a battle starts there, or it answers one within 3 hexes
   stationed --> marching: move, reinforce, an expedition (raid or strike from the field or a fort)
-  stationed --> returning: recall, come home when done
+  stationed --> returning: recall, come home when done, routed by a war band (to its owner's nearest village)
+  stationed --> marching: routed by a war band with no village of its owner's standing (to an ally's, `support`)
   stationed --> done: disband, merge, join the garrison where it stands
   engaged --> stationed: battle won and it stays
   engaged --> returning: beaten, or done and coming home
-  engaged --> marching: goes back to where it stood (answered a battle)
+  engaged --> marching: goes back to where it stood (answered a battle), or routed with no village of its owner's standing (to an ally's, `support`)
   returning --> marching: move (turned), shelter after its home is razed
   returning --> done: army_return (troops, grain and loot into the garrison)
   stationed --> done: army_hunger (24 game hours without food), or none left after a war band's battle
@@ -170,12 +171,16 @@ stateDiagram-v2
   returning --> done: army_ice (fell through a frozen lake)
   marching --> stationed: army_wall (beaten at the enemy's walls: holds before them)
   returning --> stationed: army_wall (beaten at the enemy's walls: holds before them)
+  marching --> returning: army_wall (broke once the walls fell: routed to its owner's nearest village)
+  returning --> returning: army_wall (broke once the walls fell: routed to its owner's nearest village)
   done --> [*]
 ```
 
 - **Shelter.** An army whose home is razed turns for its owner's nearest
   standing village, then the owner's refugee camp, then an ally's village (as
-  `support`).
+  `support`). A routed army (broke in the open, battle.json rout) does the
+  same from where it broke, whether its home stands or not: an own village
+  it reaches becomes its home.
 - **Quarters.** A `stationed` army in a settlement or fort is
   quartered (`quarteredAt`). That is a flag, not a state.
 - **Army groups.** An army group (`army_groups`, no status of its own) names
@@ -197,7 +202,9 @@ stateDiagram-v2
   whose road runs through the enemy's walls breaks them, or storms them when
   defended, as it comes up to them (`army_wall`). Won, it keeps its state
   and its road; beaten, it stands `stationed` on the hex before the walls
-  (and `stationed → returning` at once when no fighters are left).
+  (and `stationed → returning` at once when no fighters are left). Broken
+  once the walls fell, it is routed: `returning` to its owner's nearest
+  village.
 - **Crossings.** Temporary bridges and swum lakes are hours on the road and
   a weakness after it, not a state (`sim/crossing.ts`); a horde's battle
   carries the weakness as `setup.crossing`.
