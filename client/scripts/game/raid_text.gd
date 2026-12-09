@@ -53,6 +53,10 @@ static func progress(army: Dictionary) -> String:
 	if raid.is_empty():
 		return ""
 	var stages := int(raid.depth) + 1
+	if raid.get("expedition") is Dictionary:
+		var e: Dictionary = raid.expedition
+		if String(army.status) == "stationed":
+			return UI.t("On the enemy's map: %d of %d places along its route reached") % [int(e.at) + 1, e.route.size()]
 	match String(army.status):
 		"marching":
 			return UI.t("On the way to the edge of the map")
@@ -73,6 +77,10 @@ static func battles(raid: Dictionary) -> Array:
 		var line := (UI.t("Won at the %s") if b.won else UI.t("Beaten at the %s")) % name
 		if b.stronghold and b.won:
 			line = UI.t("Sacked the %s") % name
+		elif b.get("kind") == "patrol":
+			line = UI.t("Broke a patrol") if b.won else UI.t("Beaten by a patrol")
+		elif b.get("kind") == "sally":
+			line = (UI.t("Beat a sally from the %s") if b.won else UI.t("Beaten by a sally from the %s")) % name
 		var parts := PackedStringArray()
 		if b.get("army") != null:
 			parts.append(UI.t("%d against %d") % [int(b.army), int(b.enemy)])

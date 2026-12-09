@@ -70,8 +70,9 @@ export function enemyLands(data: GameData, seed: number, radius: number, activeF
 }
 
 // A world's terrain with its enemy lands added (what armies walk on).
-export function withEnemyLands<T extends ReadonlyMap<string, TerrainId>>(data: GameData, land: T, world: { seed: number; radius: number | null; activeFronts: readonly string[] }): T {
-  if (world.radius === null) return land;
+export function withEnemyLands<T extends ReadonlyMap<string, TerrainId>>(data: GameData, land: T, world: { seed: number; radius: number | null; activeFronts: readonly string[]; frontMaps?: boolean }): T {
+  // A world with front maps has no lands beyond its edge.
+  if (world.radius === null || world.frontMaps) return land;
   const out = land as unknown as Map<string, TerrainId>;
   for (const e of enemyLands(data, world.seed, world.radius, world.activeFronts as Front[])) out.set(hexKey(e.cell), e.terrain);
   return land;
@@ -85,8 +86,8 @@ export function sightOf(data: GameData, world: { enemySight?: Partial<Record<str
 // The front and band of an enemy-lands hex (null: not in them).
 const byKey = new WeakMap<readonly EnemyHex[], Map<string, EnemyHex>>();
 
-export function enemyHexAt(data: GameData, cell: Hex, world: { seed: number; radius: number | null; activeFronts: readonly string[] }): EnemyHex | null {
-  if (world.radius === null) return null;
+export function enemyHexAt(data: GameData, cell: Hex, world: { seed: number; radius: number | null; activeFronts: readonly string[]; frontMaps?: boolean }): EnemyHex | null {
+  if (world.radius === null || world.frontMaps) return null;
   const lands = enemyLands(data, world.seed, world.radius, world.activeFronts as Front[]);
   let known = byKey.get(lands);
   if (!known) {

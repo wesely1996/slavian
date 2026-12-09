@@ -3,6 +3,8 @@
 // winning a raid or a raze (horde.ts) and onward until its rampage clock
 // runs out and it settles into a camp. A spawn also plans the next wave, so `waves.upcoming` waves are
 // always announced ahead.
+import { ruinCut, seatQuietUntil } from './frontMaps.js';
+import { shareOf } from '../sim/enemyForces.js';
 import type { WallRing } from './edgeWalls.js';
 import { notorietyLure } from './pvp.js';
 import { assignLeader } from './leaders.js';
@@ -363,6 +365,17 @@ export const waveHandlers: HandlerRegistry = {
     if (wave.status !== 'scheduled') return;
     if (wave.errand !== null) return sendErrand(client, data, world, wave, event.dueAt);
     if (wave.bandOf !== null) return sendBand(client, data, world, wave, event.dueAt);
+    // Front maps: its seat sacked, the front sends no horde for a while;
+    // its towns in ruins, it comes the smaller.
+    const quiet = wave.ritual ? null : seatQuietUntil(data, world, wave.front);
+    if (quiet && quiet.getTime() > event.dueAt.getTime()) {
+      await client.query('UPDATE waves SET spawn_at = $2 WHERE id = $1', [wave.id, quiet]);
+      await scheduleEvent(client, world.id, quiet, 'wave_spawn', { waveId: wave.id } satisfies WavePayload);
+      await notifyWorld(client, { worldId: world.id, type: 'waves' });
+      return;
+    }
+    const cut = ruinCut(data, world, wave.front, event.dueAt);
+    if (cut > 0) await setWaveStrength(client, wave.id, shareOf(wave.composition, 1 - cut));
     // It takes all of its front's hatred, and what the blessings set for good.
     await setWaveHatred(client, wave.id, (await drainFrontHatred(client, world.id, wave.front)) + lastingHatred(data, world, wave.front));
     // The front's leader takes its head, if free to.

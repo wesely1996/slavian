@@ -22,7 +22,7 @@ import { z } from 'zod';
 import type { GameData, Stance } from '../data/index.js';
 import { loadArmy, saveArmy, type Army, type ArmyRaid } from '../db/armies.js';
 import { insertBattle, recordRound, type RoundLog } from '../db/battles.js';
-import { heroWithArmy, loadHero, saveHero } from '../db/heroes.js';
+import { heroWithArmy, loadHero, saveHero, type Hero } from '../db/heroes.js';
 import { generalWithArmy } from '../db/generals.js';
 import { notifyWorld } from '../db/notify.js';
 import type { DbClient } from '../db/pool.js';
@@ -86,6 +86,7 @@ function stageMs(data: GameData, worldSpeed: number): number {
 
 // Sends an army from a village to raid a front's lands.
 export async function startRaid(client: DbClient, data: GameData, world: World, input: RaidOrder): Promise<Army> {
+  if (world.frontMaps) throw new RuleError("This world's enemy lands are front maps: plan an expedition on one");
   if (!world.activeFronts.includes(input.front)) throw new RuleError('No enemy comes from that side in this world');
   if (!Number.isInteger(input.depth) || input.depth < 1 || input.depth > data.raids.maxDepth) throw new RuleError(`A raid goes 1 to ${data.raids.maxDepth} fields deep`);
   if (world.radius === null) throw new RuleError('This world has no map yet');
@@ -124,6 +125,7 @@ export interface StrikeOrder {
 // Sends an army from a village to strike a horde still gathering beyond
 // the map's edge, before it sets out (raids.json strike).
 export async function startStrike(client: DbClient, data: GameData, world: World, input: StrikeOrder): Promise<Army> {
+  if (world.frontMaps) throw new RuleError("In this world a horde gathers at its front's muster ground: strike it there on an expedition");
   const wave = await loadWave(client, input.waveId).catch(() => null);
   if (!wave || wave.worldId !== world.id || wave.bandOf !== null) throw new RuleError('No such horde');
   if (wave.status !== 'scheduled') throw new RuleError('That horde has already set out');
@@ -164,6 +166,7 @@ export async function expedition(
   if (army.raid) throw new RuleError('They are on a raid already');
   if (total(combatants(data, army.units)) === 0) throw new RuleError('Scouts alone don\'t raid');
   if (world.radius === null) throw new RuleError('This world has no map yet');
+  if (world.frontMaps) throw new RuleError("This world's enemy lands are front maps: plan an expedition on one");
   let raid: ArmyRaid;
   if ('waveId' in order) {
     const wave = await loadWave(client, order.waveId).catch(() => null);
@@ -228,7 +231,7 @@ export async function reachEdge(client: DbClient, data: GameData, world: World, 
 // `wallDefense` a siege at the enemy's walls): its losses, the loot it
 // carries off (won), the supplies it takes, the report, and what befalls
 // its champions. What it means for the raid is the caller's.
-async function fightRaid(
+export async function fightRaid(
   client: DbClient,
   data: GameData,
   world: World,
@@ -341,6 +344,35 @@ function pickFind(data: GameData, find: RaidFind, owned: Set<string>, found: Set
   }
   const scrolls = Object.keys(data.lore.scrolls).filter((s) => !found.has(s)).sort();
   return scrolls.length ? { kind: 'scroll', scroll: scrolls[Math.floor(rng() * scrolls.length)]! } : null;
+}
+
+// Rare finds made concrete and given (a raid's in the North, a seat's on a
+// front map): gear for the hero (the army's, or its owner's), a scroll the
+// group lacks, an Ember. What they were, as told.
+export async function takeFinds(client: DbClient, data: GameData, world: World, army: Army, hero: Hero | null, found: readonly RaidFind[], salt: number, at: Date): Promise<string[]> {
+  const finds: string[] = [];
+  const ownerHero = hero ?? (army.ownerAccountId !== null ? await loadHero(client, world.id, army.ownerAccountId).catch(() => null) : null);
+  for (const [i, find] of found.entries()) {
+    const current = ownerHero ? await loadHero(client, world.id, ownerHero.accountId) : null;
+    const owned = new Set(current ? [...current.inventory, ...Object.values(current.gear)] : []);
+    const scrolls = new Set((await listScrolls(client, world.id)).map((s) => s.scroll));
+    const picked = pickFind(data, find, owned, scrolls, world.seed ^ Math.imul(army.id + 1, 0x9e3779b1) ^ (salt + i));
+    if (!picked) continue;
+    if (picked.kind === 'ember') {
+      await addEmbers(client, world.id, army.ownerAccountId, 1);
+      finds.push("a Svarog's Ember");
+    } else if (picked.kind === 'gear' && current) {
+      await saveHero(client, { ...current, inventory: [...current.inventory, picked.item] });
+      await notifyWorld(client, { worldId: world.id, type: 'heroes' });
+      finds.push(data.heroes.items[picked.item]?.name ?? picked.item);
+    } else if (picked.kind === 'scroll') {
+      await addScroll(client, world.id, { scroll: picked.scroll, accountId: army.ownerAccountId, siteId: null, foundAt: at });
+      await refreshBonuses(client, data, world, (await listMembers(client, world.id)).map((m) => m.accountId), at);
+      await notifyWorld(client, { worldId: world.id, type: 'research' });
+      finds.push(`the scroll "${data.lore.scrolls[picked.scroll]?.name ?? picked.scroll}"`);
+    }
+  }
+  return finds;
 }
 
 // The battle at a gathering horde's encampment: the share of it gathered
@@ -701,27 +733,7 @@ export const raidHandlers: HandlerRegistry = {
       }
       // The North: rare finds besides.
       if (front === 'north') {
-        const ownerHero = hero ?? (army.ownerAccountId !== null ? await loadHero(client, world.id, army.ownerAccountId).catch(() => null) : null);
-        for (const [i, find] of northFinds(data, { stronghold: stage.stronghold, seed: world.seed, id: army.id, stage: payload.stage }).entries()) {
-          const current = ownerHero ? await loadHero(client, world.id, ownerHero.accountId) : null;
-          const owned = new Set(current ? [...current.inventory, ...Object.values(current.gear)] : []);
-          const found = new Set((await listScrolls(client, world.id)).map((s) => s.scroll));
-          const picked = pickFind(data, find, owned, found, world.seed ^ Math.imul(army.id + 1, 0x9e3779b1) ^ (payload.stage * 16 + i));
-          if (!picked) continue;
-          if (picked.kind === 'ember') {
-            await addEmbers(client, world.id, army.ownerAccountId, 1);
-            finds.push("a Svarog's Ember");
-          } else if (picked.kind === 'gear' && current) {
-            await saveHero(client, { ...current, inventory: [...current.inventory, picked.item] });
-            await notifyWorld(client, { worldId: world.id, type: 'heroes' });
-            finds.push(data.heroes.items[picked.item]?.name ?? picked.item);
-          } else if (picked.kind === 'scroll') {
-            await addScroll(client, world.id, { scroll: picked.scroll, accountId: army.ownerAccountId, siteId: null, foundAt: at });
-            await refreshBonuses(client, data, world, (await listMembers(client, world.id)).map((m) => m.accountId), at);
-            await notifyWorld(client, { worldId: world.id, type: 'research' });
-            finds.push(`the scroll "${data.lore.scrolls[picked.scroll]?.name ?? picked.scroll}"`);
-          }
-        }
+        finds.push(...(await takeFinds(client, data, world, army, hero, northFinds(data, { stronghold: stage.stronghold, seed: world.seed, id: army.id, stage: payload.stage }), payload.stage * 16, at)));
       }
     }
     const entry = {

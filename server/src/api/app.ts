@@ -40,6 +40,11 @@ import {
   setFortFloorCommand,
   buildInFortCommand,
   armyExpeditionCommand,
+  armyFrontExpeditionCommand,
+  expeditionRouteCommand,
+  expeditionCommand,
+  expeditionMapQuery,
+  frontPlanQuery,
   tearDownFortCommand,
   armyHomeCommand,
   armyRespondCommand,
@@ -168,6 +173,8 @@ const createWorldBody = z.object({
   pvp: z.boolean().default(false),
   // A solo world: for this player alone, with their clan and hero, started at once.
   solo: z.boolean().default(false),
+  // The enemy lands as front maps made for each expedition (enemy-lands.json frontMap).
+  frontMaps: z.boolean().default(false),
   clan: z.string().max(32).optional(),
   hero: z.string().max(32).optional(),
   // The oaths the group swears for the run (bridge.json oaths).
@@ -316,6 +323,28 @@ const strikeBody = z.object({
   stance: z.enum(STANCES).optional(),
   lastStand: z.boolean().optional(),
 });
+// An expedition on a front map: the map planned on (its number and day)
+// and the route on it (cell ids, from the first row to the target).
+const expeditionFields = {
+  front: z.enum(['north', 'east', 'south', 'west']),
+  route: z.array(z.number().int().min(0).max(1000)).min(1).max(64),
+  number: z.number().int().min(0),
+  day: z.number().int().min(0),
+  // Past the route's end it goes on by itself.
+  pressOn: z.boolean().optional(),
+};
+const expeditionBody = z.object({
+  ...expeditionFields,
+  units: z.record(z.string().max(64), z.number().int().min(0).max(100_000)),
+  withHero: z.boolean().optional(),
+  generalId: z.number().int().positive().optional(),
+  stance: z.enum(STANCES).optional(),
+  lastStand: z.boolean().optional(),
+});
+const armyExpeditionBody = z.object(expeditionFields);
+const expeditionRouteBody = z.object({ route: expeditionFields.route, pressOn: z.boolean().optional() });
+const frontParams = z.object({ id: z.coerce.number().int().positive(), front: z.enum(['north', 'east', 'south', 'west']) });
+const frontQuery = z.object({ scouts: z.coerce.number().int().min(0).max(100_000).default(0) });
 // An army out in the field setting out on a raid or a strike.
 const armyRaidBody = z.object({ front: z.enum(['north', 'east', 'south', 'west']), depth: z.number().int().min(1).max(10) });
 const armyStrikeBody = z.object({ waveId: z.number().int().positive() });
@@ -729,6 +758,15 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   // The group chat: the latest messages (older ones with ?before=id), what
   // you have read, and how many from others you haven't.
+  // A front's map to plan the next expedition on, as `scouts` scouts see it from the edge.
+  app.get('/v1/worlds/:id/fronts/:front/map', async (request) => {
+    const account = await authenticate(db, request);
+    const { id, front } = frontParams.parse(request.params);
+    const { scouts } = frontQuery.parse(request.query);
+    await requireMember(account, id);
+    return { map: await frontPlanQuery(db, scheduler, { worldId: id, front, scouts, now: clock() }), serverTime: clock().toISOString() };
+  });
+
   app.get('/v1/worlds/:id/chat', async (request) => {
     const account = await authenticate(db, request);
     const { id } = idParams.parse(request.params);
@@ -992,6 +1030,15 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     return { army: armyView(army), serverTime: clock().toISOString() };
   });
 
+  // An expedition on a front map (worlds with front maps).
+  app.post('/v1/villages/:id/expeditions', async (request) => {
+    const account = await authenticate(db, request);
+    const { id } = idParams.parse(request.params);
+    const body = expeditionBody.parse(request.body);
+    const army = await expeditionCommand(db, scheduler, { accountId: account.id, villageId: id, ...body, now: clock() });
+    return { army: armyView(army), serverTime: clock().toISOString() };
+  });
+
   app.post('/v1/villages/:id/strike', async (request) => {
     const account = await authenticate(db, request);
     const { id } = idParams.parse(request.params);
@@ -1235,6 +1282,31 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     const { front, depth } = armyRaidBody.parse(request.body);
     const army = await armyExpeditionCommand(db, scheduler, { accountId: account.id, armyId: id, order: { front, depth }, now: clock() });
     return { army: armyView(army), serverTime: clock().toISOString() };
+  });
+
+  app.post('/v1/armies/:id/expedition', async (request) => {
+    const account = await authenticate(db, request);
+    const { id } = idParams.parse(request.params);
+    const body = armyExpeditionBody.parse(request.body);
+    const army = await armyFrontExpeditionCommand(db, scheduler, { accountId: account.id, armyId: id, ...body, now: clock() });
+    return { army: armyView(army), serverTime: clock().toISOString() };
+  });
+
+  // A new route on for an expedition under way (the places it has been and
+  // the one it is heading to stay); turning it back is /recall.
+  app.post('/v1/armies/:id/expedition-route', async (request) => {
+    const account = await authenticate(db, request);
+    const { id } = idParams.parse(request.params);
+    const body = expeditionRouteBody.parse(request.body);
+    const army = await expeditionRouteCommand(db, scheduler, { accountId: account.id, armyId: id, ...body, now: clock() });
+    return { army: armyView(army), serverTime: clock().toISOString() };
+  });
+
+  // An expedition's map as its army sees it now.
+  app.get('/v1/armies/:id/front-map', async (request) => {
+    const account = await authenticate(db, request);
+    const { id } = idParams.parse(request.params);
+    return { map: await expeditionMapQuery(db, scheduler, { accountId: account.id, armyId: id, now: clock() }), serverTime: clock().toISOString() };
   });
 
   app.post('/v1/armies/:id/strike', async (request) => {

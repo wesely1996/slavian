@@ -34,6 +34,8 @@ export interface ScenarioStart {
   displayName: string;
   speed: number;
   difficulty: string;
+  // A world made with front maps (enemy-lands.json frontMap).
+  frontMaps?: boolean;
 }
 
 // Requests use short ids ("/v1/villages/1/build", local-ids.ts); `advance`
@@ -130,7 +132,7 @@ export function scenario(name: string, start: ScenarioStart, script: (session: S
         return { status: res.statusCode, body: res.json() };
       };
       const { token } = (await call('POST', '/v1/auth/guest', undefined, { displayName: start.displayName })).body;
-      const world = (await call('POST', '/v1/worlds', token, { name: start.name, maxPlayers: 1, speed: start.speed, difficulty: start.difficulty })).body;
+      const world = (await call('POST', '/v1/worlds', token, { name: start.name, maxPlayers: 1, speed: start.speed, difficulty: start.difficulty, ...(start.frontMaps ? { frontMaps: true } : {}) })).body;
       await db.query('UPDATE worlds SET seed = $2 WHERE id = $1', [world.id, start.seed]);
       await call('POST', `/v1/worlds/${world.id}/start`, token);
       const started = (await call('GET', `/v1/worlds/${world.id}`, token)).body;

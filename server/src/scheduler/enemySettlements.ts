@@ -35,7 +35,8 @@ async function pending(client: DbClient, worldId: number, type: string): Promise
 // settlements and the calendar of what comes next (worlds from before them
 // too: from now).
 export async function ensureEnemyLands(client: DbClient, data: GameData, world: World, now: Date): Promise<void> {
-  if (world.status !== 'running' || !world.startedAt || world.radius === null || !world.activeFronts.length) return;
+  // Front maps: no lands beyond the edge, nobody there to found or build.
+  if (world.status !== 'running' || !world.startedAt || world.radius === null || !world.activeFronts.length || world.frontMaps) return;
   if (!(await pending(client, world.id, 'enemy_found'))) {
     await insertRivers(client, world.id, enemyRivers(data, world));
     if (!(await listEnemySettlements(client, world.id)).length) await foundSettlements(client, data, world, now);

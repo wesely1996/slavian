@@ -328,6 +328,9 @@ func _picked_units(home_units: Dictionary) -> Dictionary:
 ## the stronghold, what it brings, how long it takes against the grain it
 ## carries, and who goes.
 func _raid_tab(village: Dictionary) -> void:
+	if Game.world.get("frontMaps", false):
+		_expedition_tab(village)
+		return
 	var data := Game.data
 	var village_id := int(village.id)
 	_panel_body.add_child(UI.with_info(UI.label(tr("Raid"), UI.HEADING_SIZE),
@@ -423,6 +426,150 @@ func _raid_tab(village: Dictionary) -> void:
 	_panel_body.add_child(go)
 	_picked_hint(go, home_units)
 	_campaign_reports()
+
+
+## An expedition on a front's map (a world's frontMaps): the front, its
+## map as far as the scouts picked see (fetched, kept by front and rows
+## seen), the route tapped out on it, what each place is, and who goes.
+func _expedition_tab(village: Dictionary) -> void:
+	var data := Game.data
+	var village_id := int(village.id)
+	_panel_body.add_child(UI.with_info(UI.label(tr("Expedition"), UI.HEADING_SIZE),
+		tr("An army marches to the edge of the map on a front's side and goes into the enemy's lands along a route you pick on that front's map: it fights for each place on it, sacks those it takes, and comes home the way it went with what it carries. A battle lost turns it home. Scouts see deeper rows; every battle won makes that front hate you the more. It eats its own grain all the way.")))
+	var map: Variant = Game.world.get("map")
+	var fronts: Array = map.activeFronts if map is Dictionary else []
+	if fronts.is_empty():
+		return
+	if not _raid_front in fronts:
+		_raid_front = String(fronts[0])
+	_panel_body.add_child(UI.label(tr("Which front"), UI.SMALL_SIZE, UI.MUTED))
+	var front_choices: Array = []
+	for front in fronts:
+		var hatred := roundi(float(Game.world.get("hatred", {}).get(front, 0.0)) * 100.0)
+		front_choices.append({"text": RaidText.front_name(String(front)).capitalize(), "icon": WaveMath.front_icon(String(front)),
+			"selected": _raid_front == front, "pick": func() -> void:
+				_raid_front = String(front)
+				_front_route = []
+				_front_cell = -1,
+			"info": tr("%s · hatred now +%d%%") % [tr(Game.front_faction(String(front))), hatred]})
+	_choice_rows(front_choices)
+	var home_units := Rules.garrison_at(village, Game.server_now())
+	var front_now := _raid_front
+	var plan := _front_route_picker(front_now, FrontMapRules.scouts(data, _picked_units(home_units)),
+		func() -> Dictionary: return _picked_units(home_units))
+	if plan.is_empty():
+		return
+	var speed := float(Game.world.speed)
+	_unit_pickers(home_units, true, "raid")
+	var hero := Game.my_hero()
+	var hero_ready: bool = not hero.is_empty() and hero.status == "home" and hero.villageId != null and int(hero.villageId) == village_id
+	if hero_ready:
+		_panel_body.add_child(UI.button(tr("%s leads it: %s") % [hero.name, tr("yes") if _army_hero else tr("no")], func() -> void:
+			_army_hero = not _army_hero
+			_rebuild_panel()))
+	_general_picker(village_id)
+	_army_stance_picker(village)
+	var sums := UI.label("", UI.SMALL_SIZE, UI.MUTED)
+	sums.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_panel_body.add_child(sums)
+	_tick(sums, func() -> String:
+		var picked := _picked_units(home_units)
+		if picked.is_empty():
+			return ""
+		var eats := RaidText.upkeep(data, picked)
+		var current: Dictionary = Game.villages.get(village_id, village)
+		var spare := FieldRules.village_spare(data, current, float(Ledger.amounts_at(current.resources, Game.server_now()).grain))
+		var grain := minf(SupplyRules.full_supply(data, picked), spare)
+		var lasts := grain / eats if eats > 0.0 else INF
+		var hours := FrontMapRules.route_hours(data, plan, _front_route, FrontMapRules.pace(data, picked))
+		return tr("Carries up to %d loot · grain for about %s · %s beyond the edge, besides the march there and back") % [
+			RaidText.capacity(data, picked), TimeUtil.format_duration(lasts * 3600.0 / speed) if lasts < INF else tr("ever"),
+			TimeUtil.format_duration((float(hours.in) + float(hours.out)) * 3600.0 / speed)])
+	var go := UI.button(tr("March on %s") % RaidText.front_name(front_now), func() -> void:
+		var body := {"front": front_now, "route": _front_route, "number": int(plan.number), "day": int(plan.day),
+			"units": _picked_units(home_units), "withHero": _army_hero and hero_ready, "stance": _army_stance, "lastStand": _sending_last_stand(village), "pressOn": _press_on}
+		if _ready_general(village_id) > 0:
+			body.generalId = _ready_general(village_id)
+		# Whatever comes of it, the map is looked at afresh next time.
+		_front_plans.clear()
+		if await _send_raid(village_id, body, "expeditions"):
+			_front_route = []
+			_front_cell = -1, "map/camp_bandit")
+	_panel_body.add_child(go)
+	var hint := UI.label("", UI.SMALL_SIZE, UI.MUTED)
+	_panel_body.add_child(hint)
+	_tick(hint, func() -> String:
+		var none := _picked_units(home_units).is_empty()
+		go.disabled = none or _front_route.is_empty()
+		if none:
+			return tr("Pick the troops below.")
+		return tr("Tap out a route on the map above.") if _front_route.is_empty() else "")
+	_campaign_reports()
+
+
+## A front's map to tap a route out on, as `scouts` see it (fetched first:
+## {} until it comes), what the place tapped is, and the route's sums at the
+## pace of `units` (a Callable: the troops picked now).
+func _front_route_picker(front: String, scouts: int, units: Callable) -> Dictionary:
+	var data := Game.data
+	var key := "%s:%d" % [front, FrontMapRules.rows_seen(data, scouts)]
+	var plan: Dictionary = _front_plans.get(key, {})
+	if plan.is_empty():
+		_panel_body.add_child(UI.label(tr("Looking beyond the edge…"), UI.SMALL_SIZE, UI.MUTED))
+		_fetch_front_plan(key, front, scouts)
+		return {}
+	var view := FrontMapView.new()
+	view.map = plan
+	_front_route = _front_route.filter(func(c: Variant) -> bool: return int(c) < plan.cells.size())
+	if _front_cell >= plan.cells.size():
+		_front_cell = -1
+	view.route = _front_route
+	view.selected = _front_cell
+	view.choices = FrontMapRules.next_cells(plan, _front_route)
+	_panel_body.add_child(view)
+	_panel_body.add_child(FrontMapView.legend(front))
+	_panel_body.add_child(UI.button(tr("Look again with the scouts picked"), func() -> void:
+		_front_plans.erase(key)
+		_rebuild_panel()))
+	var place := UI.label(FrontMapText.cell(data, plan, _front_cell, float(Game.world.speed), Game.server_now()) if _front_cell >= 0 else "", UI.SMALL_SIZE, UI.ACCENT)
+	place.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_panel_body.add_child(place)
+	var summary := UI.label("", UI.SMALL_SIZE, UI.MUTED)
+	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_panel_body.add_child(summary)
+	var retaliation := FrontMapText.retaliation(data)
+	if retaliation != "":
+		var warn := UI.label(retaliation, UI.SMALL_SIZE, UI.ERROR)
+		warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_panel_body.add_child(warn)
+	_panel_body.add_child(_press_on_check(_press_on, func(on: bool) -> void: _press_on = on))
+	var speed := float(Game.world.speed)
+	var show_route := func() -> void:
+		summary.text = FrontMapText.route(data, plan, _front_route, FrontMapRules.pace(data, units.call()), speed)
+	show_route.call()
+	view.cell_tapped.connect(func(cell: int) -> void:
+		_front_cell = cell
+		_front_route = FrontMapRules.tap(plan, _front_route, cell)
+		view.route = _front_route
+		view.choices = FrontMapRules.next_cells(plan, _front_route)
+		view.selected = cell
+		place.text = FrontMapText.cell(data, plan, cell, float(Game.world.speed), Game.server_now())
+		show_route.call())
+	return plan
+
+
+## Fetches a front's map as `scouts` would see it, then shows it.
+func _fetch_front_plan(key: String, front: String, scouts: int) -> void:
+	if _front_plans.has(key):
+		return
+	_front_plans[key] = {}
+	var response := await Api.get_json("/v1/worlds/%d/fronts/%s/map?scouts=%d" % [Game.world_id(), front, scouts])
+	if not response.ok or not (response.data is Dictionary) or not (response.data.get("map") is Dictionary):
+		_front_plans.erase(key)
+		_status.text = response.error
+		return
+	_front_plans[key] = response.data.map
+	_rebuild_panel()
 
 
 ## The campaigns of yours that came home lately (their armies' raid
@@ -526,14 +673,16 @@ func _strike_tab(village: Dictionary) -> void:
 	_picked_hint(go, home_units)
 
 
-func _send_raid(village_id: int, body: Dictionary, route := "raids") -> void:
+func _send_raid(village_id: int, body: Dictionary, route := "raids") -> bool:
 	_status.text = ""
 	var response := await Api.post_json("/v1/villages/%d/%s" % [village_id, route], body)
 	if not response.ok:
 		_status.text = response.error
 		# Refused for troops the screen thought were at home: show what is.
 		_sync_after_command()
-		return
+		return false
+	if route == "expeditions" and response.data is Dictionary and response.data.get("army") is Dictionary:
+		_side["troops"] = "exp%d" % int(response.data.army.id)
 	_army_units.clear()
 	_forget_drafts(["units:", "send:", "escort:", "raid:"])
 	_army_hero = false
@@ -542,6 +691,7 @@ func _send_raid(village_id: int, body: Dictionary, route := "raids") -> void:
 	_army_last_stand = -1
 	Game.note_server_time(response.data.serverTime)
 	_sync_after_command()
+	return true
 
 
 func _send_army(village_id: int, body: Dictionary) -> void:
@@ -754,15 +904,13 @@ func _army_tab_orders(army: Dictionary) -> void:
 		var raid: Dictionary = army.raid
 		if raid.get("waveId") != null:
 			_panel_body.add_child(UI.label(tr("Strike on the horde of %s") % RaidText.front_name(String(raid.front)), UI.HEADING_SIZE))
+		elif raid.get("expedition") is Dictionary:
+			_expedition_panel(army)
 		else:
 			_panel_body.add_child(UI.label(tr("Raid on %s") % RaidText.front_name(String(raid.front)), UI.HEADING_SIZE))
 			_panel_body.add_child(UI.label(RaidText.plan(Game.data, String(raid.front), int(raid.depth)), UI.SMALL_SIZE, UI.MUTED))
-		for line in RaidText.battles(raid):
-			_panel_body.add_child(UI.label(line, UI.SMALL_SIZE))
-		if not raid.get("finds", []).is_empty():
-			_panel_body.add_child(UI.label(tr("Found: %s") % ", ".join(raid.finds), UI.SMALL_SIZE, UI.GOOD))
-		var carried := int(LogisticsRules.total(army.loot)) if army.get("loot") is Dictionary else 0
-		_panel_body.add_child(UI.label(tr("Carries %d of %d loot") % [carried, RaidText.capacity(Game.data, army.units)], UI.SMALL_SIZE, UI.MUTED))
+		if not raid.get("expedition") is Dictionary:
+			_raid_record(army)
 	# Its stance: yours can be changed while it is out, not in a battle.
 	var own: bool = army.get("ownerAccountId") != null and int(army.ownerAccountId) == Game.my_account_id()
 	var stance: String = army.get("stance", "balanced")
@@ -1068,6 +1216,133 @@ func _army_orders_row(army: Dictionary, with_supply := true) -> void:
 		_expedition_rows(army)
 
 
+## What a raid has done so far: each battle, what it found, what it carries.
+func _raid_record(army: Dictionary) -> void:
+	var raid: Dictionary = army.raid
+	for line in RaidText.battles(raid):
+		var row := UI.label(line, UI.SMALL_SIZE)
+		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_panel_body.add_child(row)
+	if not raid.get("finds", []).is_empty():
+		_panel_body.add_child(UI.label(tr("Found: %s") % ", ".join(raid.finds), UI.SMALL_SIZE, UI.GOOD))
+	var carried := int(LogisticsRules.total(army.loot)) if army.get("loot") is Dictionary else 0
+	_panel_body.add_child(UI.label(tr("Carries %d of %d loot") % [carried, RaidText.capacity(Game.data, army.units)], UI.SMALL_SIZE, UI.MUTED))
+
+
+## An expedition on its own: its map as its army has seen it (its route,
+## how far along it got, the places it sacked), how it goes, and, while it
+## is under way, your orders: a new way on from the place it is heading
+## to, pressing on past the route's end or not, and turning back.
+func _expedition_panel(army: Dictionary) -> void:
+	if army.is_empty() or not (army.get("raid") is Dictionary) or not (army.raid.get("expedition") is Dictionary):
+		_panel_body.add_child(UI.label(tr("This expedition is over."), UI.SMALL_SIZE, UI.MUTED))
+		return
+	var e: Dictionary = army.raid.expedition
+	var army_id := int(army.id)
+	_panel_body.add_child(UI.with_info(UI.label(tr("Expedition into %s") % RaidText.front_name(String(army.raid.front)), UI.HEADING_SIZE),
+		tr("It goes along its route by itself and fights for each place on it. While it is under way you can tap out a new way on from the place it is heading to, let it press on past the route's end (each time down the road to the place with the fewest defenders), or turn it back: it comes out the way it went, with what it carries.")))
+	var status := UI.label("", UI.SMALL_SIZE, UI.ACCENT)
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_panel_body.add_child(status)
+	_tick(status, func() -> String:
+		var current := _find_army(army_id)
+		if current.is_empty():
+			return ""
+		if current.status == "stationed" and current.get("raid") is Dictionary:
+			var now_e: Dictionary = current.raid.expedition
+			if now_e.get("outAt") != null and TimeUtil.parse_iso(String(now_e.outAt)) > Game.server_now():
+				return tr("Turned home: back at the edge in %s") % TimeUtil.format_duration(TimeUtil.parse_iso(String(now_e.outAt)) - Game.server_now())
+			return RaidText.progress(current)
+		return ArmyText.status(current, ArmyText.target_name(current, Game.village_name), Game.server_now(), 0.0))
+	var key := "%d:%d:%d" % [army_id, int(e.at), e.sacked.size()]
+	var map: Dictionary = _expedition_maps.get(key, {})
+	if map.is_empty():
+		_panel_body.add_child(UI.label(tr("Looking beyond the edge…"), UI.SMALL_SIZE, UI.MUTED))
+		if not _expedition_maps.has(key):
+			_expedition_maps[key] = {}
+			var response := await Api.get_json("/v1/armies/%d/front-map" % army_id)
+			if response.ok and response.data is Dictionary and response.data.get("map") is Dictionary:
+				_expedition_maps[key] = response.data.map
+				_rebuild_panel()
+			else:
+				_expedition_maps.erase(key)
+		return
+	var mine: bool = army.get("ownerAccountId") != null and int(army.ownerAccountId) == Game.my_account_id()
+	var under_way: bool = mine and army.status in ["marching", "stationed"] and e.get("outAt") == null and army.orders == "raid"
+	# Where it has been and where it is heading stay; past the edge, that is.
+	var fixed: int = mini(int(e.at) + 2, e.route.size()) if e.get("edgeAt") != null else 0
+	var planned: Array = FrontMapView._ints(e.route)
+	var pending: Array = _redirects.get(army_id, planned) if under_way else planned
+	var view := FrontMapView.new()
+	view.map = map
+	view.route = pending
+	view.sacked = e.sacked
+	view.reached = int(e.at) if e.get("edgeAt") != null else (-1 if army.status == "stationed" else -2)
+	if under_way:
+		view.choices = FrontMapRules.next_cells(map, pending)
+	_panel_body.add_child(view)
+	_panel_body.add_child(FrontMapView.legend(String(map.front)))
+	var place := UI.label("", UI.SMALL_SIZE, UI.ACCENT)
+	place.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_panel_body.add_child(place)
+	var speed := float(Game.world.speed)
+	if under_way:
+		var orders := UI.flow(8)
+		var change := UI.button(tr("Take this way"), func() -> void:
+			_redirect_expedition(army_id, _redirects.get(army_id, planned), bool(e.get("pressOn", false))), "icon/map")
+		var undo := UI.button(tr("Keep the old way"), func() -> void:
+			_redirects.erase(army_id)
+			_rebuild_panel())
+		var changed := func() -> void:
+			var now: Array = _redirects.get(army_id, planned)
+			change.disabled = now == planned or now.size() < maxi(fixed, 1)
+			undo.disabled = now == planned
+		changed.call()
+		orders.add_child(change)
+		orders.add_child(undo)
+		_panel_body.add_child(orders)
+		_panel_body.add_child(UI.label(tr("Tap the places ahead to change its way on: the lit ones are where the roads lead next.") if fixed > 0 or army.status == "marching"
+			else tr("Tap out a new route: it has not reached the edge yet."), UI.SMALL_SIZE, UI.MUTED))
+		_panel_body.add_child(_press_on_check(bool(e.get("pressOn", false)), func(on: bool) -> void:
+			_redirect_expedition(army_id, planned, on)))
+		_panel_body.add_child(UI.wide_button(tr("Turn back now"), func() -> void: _recall_army(army_id), "icon/back"))
+		view.cell_tapped.connect(func(cell: int) -> void:
+			view.selected = cell
+			place.text = FrontMapText.cell(Game.data, map, cell, speed, Game.server_now())
+			var next := FrontMapRules.tap(map, _redirects.get(army_id, planned), cell, fixed)
+			if next != _redirects.get(army_id, planned):
+				_redirects[army_id] = next
+				view.route = next
+				view.choices = FrontMapRules.next_cells(map, next)
+				changed.call())
+	else:
+		view.cell_tapped.connect(func(cell: int) -> void:
+			view.selected = cell
+			place.text = FrontMapText.cell(Game.data, map, cell, speed, Game.server_now()))
+	_raid_record(army)
+
+
+## Pressing on past the route's end by itself, or stopping there.
+func _press_on_check(on: bool, toggled: Callable) -> Control:
+	var check := CheckBox.new()
+	check.text = tr("Press on past the route's end")
+	check.add_theme_font_size_override("font_size", UI.SMALL_SIZE)
+	check.button_pressed = on
+	check.toggled.connect(func(next: bool) -> void: toggled.call(next))
+	return UI.with_info(check, tr("At the end of its route it goes on by itself, each time down the road to the place with the fewest defenders, until it reaches the seat or a battle is lost. Off, it turns home there."))
+
+
+## A new way on for an expedition under way, and whether it presses on.
+func _redirect_expedition(army_id: int, route: Array, press_on: bool) -> void:
+	_status.text = ""
+	var response := await Api.post_json("/v1/armies/%d/expedition-route" % army_id, {"route": route, "pressOn": press_on})
+	if not response.ok:
+		_status.text = response.error
+		return
+	_redirects.erase(army_id)
+	_sync_after_command()
+
+
 ## For your army standing out in the field or in a fort: set out from
 ## where it stands on a raid beyond the edge (as deep as picked on the raid
 ## tab) or a strike on a horde still gathering. What it wins goes home.
@@ -1079,6 +1354,9 @@ func _expedition_rows(army: Dictionary) -> void:
 	if fronts.is_empty():
 		return
 	var army_id := int(army.id)
+	if Game.world.get("frontMaps", false):
+		_field_expedition(army, fronts)
+		return
 	_panel_body.add_child(UI.with_info(UI.label(tr("Expeditions from here"), UI.SMALL_SIZE, UI.MUTED),
 		tr("This army sets out from where it stands, to the map's edge on that side nearest to it: a raid into the enemy's lands, or a strike on a horde still gathering. It carries what it wins home to its own settlement at the end.")))
 	var depth := clampi(_raid_depth, 1, int(Game.data.raids.maxDepth))
@@ -1090,6 +1368,42 @@ func _expedition_rows(army: Dictionary) -> void:
 	for wave in Game.waves.filter(func(w: Dictionary) -> bool: return w.status == "scheduled" and w.get("bandOf") == null):
 		var wave_id := int(wave.id)
 		_panel_body.add_child(UI.wide_button(tr("Strike the gathering horde of %s") % RaidText.front_name(String(wave.front)), func() -> void: _army_command(army_id, "strike", {"waveId": wave_id}), "map/camp_bandit"))
+
+
+## A front-map expedition for an army out in the field: the front, a route
+## tapped out on its map (as its own scouts see it), and off it goes.
+func _field_expedition(army: Dictionary, fronts: Array) -> void:
+	var army_id := int(army.id)
+	_panel_body.add_child(UI.with_info(UI.label(tr("Expedition from here"), UI.SMALL_SIZE, UI.MUTED),
+		tr("This army sets out from where it stands to the map's edge on that front's side nearest to it, and goes into the enemy's lands along the route you tap out. It carries what it wins home to its own settlement at the end.")))
+	if not _raid_front in fronts:
+		_raid_front = String(fronts[0])
+	var row := UI.flow(8)
+	for front in fronts:
+		var picked := String(front)
+		var b := UI.button(RaidText.front_name(picked).capitalize(), func() -> void:
+			_raid_front = picked
+			_front_route = []
+			_front_cell = -1
+			_rebuild_panel(), WaveMath.front_icon(picked))
+		b.disabled = picked == _raid_front
+		row.add_child(b)
+	_panel_body.add_child(row)
+	var front_now := _raid_front
+	var plan := _front_route_picker(front_now, FrontMapRules.scouts(Game.data, army.units), func() -> Dictionary: return army.units)
+	if plan.is_empty():
+		return
+	var go := UI.wide_button(tr("March on %s") % RaidText.front_name(front_now), func() -> void:
+		_front_plans.clear()
+		_army_command(army_id, "expedition", {"front": front_now, "route": _front_route, "number": int(plan.number), "day": int(plan.day), "pressOn": _press_on})
+		_front_route = []
+		_front_cell = -1, "map/camp_bandit")
+	_panel_body.add_child(go)
+	var hint := UI.label("", UI.SMALL_SIZE, UI.MUTED)
+	_panel_body.add_child(hint)
+	_tick(hint, func() -> String:
+		go.disabled = _front_route.is_empty()
+		return tr("Tap out a route on the map above.") if _front_route.is_empty() else "")
 
 
 ## For your army holding open ground with wagons: draw them into a ring.
@@ -1163,7 +1477,22 @@ func _troops_section(village: Dictionary) -> void:
 		["armies", "icon/troops", tr("Armies"), _armies_section.bind(village)],
 		["send", "unit/border_rider", tr("Send troops"), _send_troops.bind(village)],
 		["ruins", "site/stone_idol", tr("Search for ruins"), _ruins_tab.bind(village)],
-		["raid", "map/camp_bandit", tr("Raid"), _raid_tab.bind(village)]], VILLAGE_TOP)
+		["raid", "map/camp_bandit", tr("Raid"), _raid_tab.bind(village)]] + _expedition_tabs(village), VILLAGE_TOP)
+
+
+## A tab for each of your expeditions out from `village`, under way or
+## coming home: its own map, how it goes and your orders to it.
+func _expedition_tabs(village: Dictionary) -> Array:
+	var tabs: Array = []
+	for army in Game.armies:
+		if int(army.homeVillageId) != int(village.id) or army.status == "done" or not (army.get("raid") is Dictionary) \
+				or not (army.raid.get("expedition") is Dictionary) or army.get("ownerAccountId") == null or int(army.ownerAccountId) != Game.my_account_id():
+			continue
+		var front := String(army.raid.front)
+		var army_id := int(army.id)
+		tabs.append(["exp%d" % army_id, WaveMath.front_icon(front), RaidText.front_name(front).capitalize(),
+			func() -> void: _expedition_panel(_find_army(army_id))])
+	return tabs
 
 
 ## Who guards the village and how they fight: the stance, the hero, the

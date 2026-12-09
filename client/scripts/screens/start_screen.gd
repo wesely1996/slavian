@@ -554,12 +554,13 @@ func _solo_form() -> void:
 	row.add_child(UI.info(GroupText.difficulty_info(BundledData.load_data())))
 	_content.add_child(row)
 	_oath_picker(BundledData.load_data())
+	_front_maps_toggle()
 	_choice_buttons(BundledData.load_data())
 	var start := UI.primary(tr("Start a solo world"), func() -> void:
 		_start_solo({"name": world_name.text.strip_edges() if world_name.text.strip_edges() != "" else tr("A solo world"),
 			"solo": true, "speed": SPEEDS[int(_form.get("speed", 0))],
 			"difficulty": GroupText.DIFFICULTIES[int(_form.get("difficulty", 0))], "hero": _choice.hero, "clan": _choice.clan,
-			"oaths": _form.get("oaths", [])}), "icon/play")
+			"oaths": _form.get("oaths", []), "frontMaps": _form.get("frontMaps", false)}), "icon/play")
 	_needs_choices(start)
 	_content.add_child(start)
 
@@ -579,6 +580,20 @@ func _form_options(key: String, items: Array, default: int) -> OptionButton:
 	pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pick.item_selected.connect(func(i: int) -> void: _form[key] = i)
 	return pick
+
+
+## The enemy lands as front maps (an experiment, off unless ticked): no
+## rings of enemy lands beyond the edge; an expedition plans its route on a
+## map of the front made for it.
+func _front_maps_toggle() -> void:
+	var box := CheckBox.new()
+	box.text = tr("Front maps (experiment)")
+	box.button_pressed = bool(_form.get("frontMaps", false))
+	box.toggled.connect(func(on: bool) -> void: _form["frontMaps"] = on)
+	var row := UI.hbox()
+	row.add_child(box)
+	row.add_child(UI.info(tr("The enemy's lands are not drawn beyond the map's edge. Instead, an expedition into a front plans its route on a map of that front made for it: camps, watch posts, forts, towns, the muster ground where its next horde gathers, and the seat at the back, each sacked for an effect.")))
+	_content.add_child(row)
 
 
 ## The oaths to swear for the run (data/bridge.json oaths), at most
@@ -715,6 +730,7 @@ func _friends_form() -> void:
 	pvp_row.add_child(UI.info(tr("In a PvP world any player may send an army to plunder or raze another player's village. A village is safe for %d game hours after it is founded. Armies help only their own player's villages; caravans still go anywhere.") % int(BundledData.load_data().armies.pvp.protectionHours)))
 	_content.add_child(pvp_row)
 	_oath_picker(BundledData.load_data())
+	_front_maps_toggle()
 	if not await _choices_with_data():
 		return
 	var create := UI.primary(tr("Create world"), func() -> void:
@@ -784,7 +800,7 @@ func _login_with_code(code: String) -> void:
 
 
 func _create_world(world_name: String, max_players: int, speed: int, difficulty := "baron", pvp := false) -> void:
-	var response := await Api.post_json("/v1/worlds", {"name": world_name, "maxPlayers": max_players, "speed": speed, "difficulty": difficulty, "pvp": pvp, "oaths": _form.get("oaths", [])})
+	var response := await Api.post_json("/v1/worlds", {"name": world_name, "maxPlayers": max_players, "speed": speed, "difficulty": difficulty, "pvp": pvp, "oaths": _form.get("oaths", []), "frontMaps": _form.get("frontMaps", false)})
 	_handle_world_response(await _with_choices(response))
 
 

@@ -1,3 +1,4 @@
+import type { FrontMapInput } from '../sim/frontMap.js';
 import type { Front } from '../sim/mapgen.js';
 import { NotFoundError } from '../errors.js';
 import type { Stance } from '../data/index.js';
@@ -78,6 +79,8 @@ export interface RaidBattleEntry {
   stronghold: boolean;
   // A siege at the enemy's walls on its road (scheduler/raids.ts raid_wall).
   siege?: boolean;
+  // On a front map: a patrol on the path, or a sally from the place named.
+  kind?: 'patrol' | 'sally';
   won: boolean;
   battleId: number;
   kills: number;
@@ -111,6 +114,38 @@ export interface ArmyRaid {
   road?: PathStep[];
   edgeAt?: string;
   stageAt?: number[];
+  // An expedition on a front map (worlds with front maps; sim/frontMap.ts).
+  expedition?: ArmyExpedition;
+}
+
+// Where an expedition goes on its front's map and what it has done there.
+// The map itself is not kept: `input` makes it again.
+export interface ArmyExpedition {
+  input: FrontMapInput;
+  // The cells it marches through, the first in the first row, the last its target.
+  route: number[];
+  // The step of the route it last reached (-1: not in yet).
+  at: number;
+  // Its scouts when it set out (how far it sees).
+  scouts: number;
+  // Places it sacked (cell ids), places that sallied against it, patrols it met.
+  sacked: number[];
+  sallied: number[];
+  patrols: number[];
+  // What is left of garrisons that sallied (cell id -> troops).
+  left: Record<string, Record<string, number>>;
+  // Rows more it sees (war camps sacked).
+  extraRows: number;
+  // A border fort sacked: the deepest one's row (paths beyond it are open; -1 none).
+  openFrom: number;
+  // When it stood at the edge, and when it is out again on its way home (ISO).
+  edgeAt?: string;
+  outAt?: string;
+  // When it reached each step (ISO).
+  reached: string[];
+  // Past its route's end it goes on by itself, a place at a time, to the
+  // weakest road ahead (old expeditions lack it: they come home).
+  pressOn?: boolean;
 }
 
 interface ArmyRow {

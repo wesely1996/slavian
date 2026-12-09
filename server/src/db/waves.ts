@@ -49,7 +49,9 @@ export interface Wave {
 }
 
 export interface WaveErrand {
-  kind: 'bridge' | 'quest' | 'avatar' | 'fled' | 'leshen';
+  // A retaliation: a band of a front's horde striking back at the village
+  // whose army sacked one of its places (front maps).
+  kind: 'bridge' | 'quest' | 'avatar' | 'fled' | 'leshen' | 'retaliation';
   target: number | null;
   // The Avatar of Černobog rises where its cultists stood, the Leshen where
   // a forest burnt; those who fled a burnt camp set out from where it stood.

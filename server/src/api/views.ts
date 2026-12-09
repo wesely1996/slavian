@@ -1,3 +1,4 @@
+import { frontStateOf } from '../sim/frontMap.js';
 import { settlementChampion } from '../sim/enemyChampions.js';
 import { sightOf } from '../sim/enemyLands.js';
 import { listTerraforms } from '../db/terraforms.js';
@@ -39,6 +40,7 @@ import { listGenerals, type General } from '../db/generals.js';
 import { generalBonuses, generalXpToNext, generalTrait } from '../sim/generals.js';
 import { listOrders, type StoredOrder } from '../db/orders.js';
 import { listArmies, type Army } from '../db/armies.js';
+import { expeditionProgress } from '../scheduler/frontMaps.js';
 import { listNotifications, unreadCount, type Notification } from '../db/notifications.js';
 import { heroBonuses, xpToNext } from '../sim/heroes.js';
 import { loadVault, type Vault } from '../db/vaults.js';
@@ -602,7 +604,9 @@ export function armyView(army: Army) {
     returnHome: army.returnHome,
     crossIce: army.crossIce,
     // A raid beyond the map's edge: front, depth, stage reached, battles, finds.
-    raid: army.raid,
+    // An expedition on a front map keeps its map's seed to itself (the
+    // map is read through /v1/armies/:id/front-map, fogged).
+    raid: army.raid?.expedition ? { ...army.raid, expedition: expeditionProgress(army.raid.expedition) } : army.raid,
     // Quartered in a settlement or fort since then: the place
     // feeds it, and its own grain keeps (null: it eats its own).
     quarteredAt: army.quarteredAt?.toISOString() ?? null,
@@ -695,6 +699,10 @@ export function worldSummary(world: World) {
     pvp: world.pvp,
     // A solo world: one player, nobody joins.
     solo: world.solo,
+    // The enemy lands as front maps (sim/frontMap.ts), and what each front
+    // remembers between expeditions.
+    frontMaps: world.frontMaps,
+    frontStates: world.frontMaps ? Object.fromEntries(world.activeFronts.map((f) => [f, frontStateOf(world.frontStates, f)])) : {},
     // Hordes don't arrive in the group's quiet hours (minutes after local midnight).
     quietHours: quietWindow(world),
     // When Ritual Night's hordes set out, and when the run ended.
@@ -827,7 +835,8 @@ export async function worldView(base: DbClient, data: GameData, world: World, at
           // [q, r, action, villageId, completesAt]: land being reshaped (field.json terraform).
           terraforms: (await listTerraforms(client, world.id)).map((t) => [t.cell.q, t.cell.r, t.action, t.villageId, t.completesAt.toISOString()]),
           // The enemy lands beyond the edge: their seed and each front's bands seen.
-          enemy: enemyView(data, world),
+          // Front maps: no lands beyond the edge to draw.
+          enemy: world.frontMaps ? null : enemyView(data, world),
           // The enemy's settlements in the bands seen (sim/enemySettlements.ts).
           settlements: (await listEnemySettlements(client, world.id))
             .filter((s) => s.band <= sightOf(data, world, s.front))

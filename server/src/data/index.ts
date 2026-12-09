@@ -239,6 +239,44 @@ const enemyLandsFileSchema = z.object({
     general: z.object({ attack: z.number().nonnegative(), defense: z.number().nonnegative() }),
     generalTitles: z.record(z.string(), z.string()),
   }),
+  // Worlds made with front maps (sim/frontMap.ts): each front's lands a
+  // small map of places, made afresh for each expedition.
+  frontMap: z.object({
+    lanes: z.object({ min: z.number().int().positive(), max: z.number().int().positive() }),
+    rows: z.object({ base: z.number().int().min(4), perDays: z.number().positive(), perHatred: z.number().nonnegative(), max: z.number().int().min(4) }),
+    level: z.object({ base: z.number().int().positive(), perDays: z.number().positive(), perRow: z.number().nonnegative(), max: z.number().int().positive() }),
+    // The shares of the rows before the last that are the March, the Forts and the Heartland.
+    bands: z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]),
+    placeChance: z.number().min(0).max(1),
+    watchShare: z.number().min(0).max(1),
+    kinds: z.record(
+      z.string(),
+      z.object({ scouts: z.number().int().nonnegative(), garrison: z.number().nonnegative().optional(), wallTier: z.number().int().nonnegative().optional() }),
+    ),
+    names: z.record(z.string(), z.record(z.string(), z.string())),
+    seatFeatures: z.array(z.enum(['shrine', 'forge'])).min(1),
+    paths: z.object({
+      minHours: z.number().positive(),
+      maxHours: z.number().positive(),
+      pace: z.number().positive(),
+      fordChance: z.number().min(0).max(1),
+      fordHours: z.number().nonnegative(),
+      entryHours: z.number().nonnegative(),
+      walks: z.number().int().positive(),
+    }),
+    patrols: z.object({ min: z.number().int().nonnegative(), max: z.number().int().nonnegative(), share: z.number().positive(), scouts: z.number().int().nonnegative() }),
+    fog: z.object({ scoutsPerRow: z.number().int().positive() }),
+    spotting: z.object({ range: z.number().int().nonnegative(), sallyRange: z.number().int().nonnegative(), sallyShare: z.number().positive().max(1) }),
+    effects: z.object({
+      camp: z.object({ on: z.boolean(), reveal: z.number().int().nonnegative() }),
+      watch: z.object({ on: z.boolean() }),
+      fort: z.object({ on: z.boolean() }),
+      town: z.object({ on: z.boolean(), waveCut: z.number().min(0).max(1), maxCut: z.number().min(0).max(1), ruinHours: z.number().positive() }),
+      muster: z.object({ on: z.boolean() }),
+      seat: z.object({ on: z.boolean(), quietHours: z.number().nonnegative(), lastingHatred: z.number().nonnegative() }),
+      retaliation: z.object({ on: z.boolean(), share: z.number().positive().max(1) }),
+    }),
+  }),
 });
 export type EnemyLandsData = z.infer<typeof enemyLandsFileSchema>;
 
