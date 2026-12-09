@@ -56,6 +56,7 @@ func _initialize() -> void:
 	_test_leaders()
 	_test_translation()
 	_test_walls()
+	_test_safe_area()
 	_test_front_maps()
 	_test_map_drawing()
 	_test_everything_loads("res://scripts")
@@ -1021,6 +1022,15 @@ func _test_translation() -> void:
 
 
 ## Front maps (server/src/sim/frontMap.ts): routes tapped out, leg hours.
+func _test_safe_area() -> void:
+	var none := SafeArea.insets(null)
+	_check(none.top == 0.0 and none.bottom == 0.0 and none.left == 0.0 and none.right == 0.0, "no cutouts off a phone")
+	SafeArea.override = {"top": 48.0}
+	var notched := SafeArea.insets(null)
+	SafeArea.override = {}
+	_check(notched.top == 48.0 and notched.bottom == 0.0, "a phone's cutout keeps the top clear: %s" % notched)
+
+
 func _test_front_maps() -> void:
 	var data := BundledData.load_data()
 	# Two lanes, two rows: 0 1 in the first row, 2 3 behind; a fort at 3.

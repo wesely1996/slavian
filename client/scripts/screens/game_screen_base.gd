@@ -769,13 +769,31 @@ func _rate_text(kind: String) -> String:
 	return value if _rates_compact else tr("%s/min") % value
 
 
+## The bottom bar's wood, clear of the gesture bar.
+func _nav_style() -> StyleBox:
+	var style := UiTheme.wood_style(6)
+	style.content_margin_bottom = 14 + SafeArea.insets(get_viewport()).bottom
+	return style
+
+
+## Keeps the interface clear of the phone's cutout, status bar and gesture
+## bar (SafeArea): the top band and the bottom bar grow by them, the sides
+## step in (a phone on its side has the camera at one).
+func _fit_safe_area() -> void:
+	var insets := SafeArea.insets(get_viewport())
+	_root.offset_left = insets.left
+	_root.offset_right = -insets.right
+	if _top != null:
+		_top.add_theme_stylebox_override("panel", _top_style())
+	if _nav != null:
+		_nav.add_theme_stylebox_override("panel", _nav_style())
+
+
 ## The bar along the bottom: the five places of the game, each a picture
 ## and a word. The one you are in is lit.
 func _build_nav() -> void:
 	_nav = UI.wood(6)
-	var style := UiTheme.wood_style(6)
-	style.content_margin_bottom = 14
-	_nav.add_theme_stylebox_override("panel", style)
+	_nav.add_theme_stylebox_override("panel", _nav_style())
 	var row := UI.hbox(0)
 	_nav.add_child(row)
 	for place in [["map", tr("Map"), "icon/map"], ["village", tr("Village"), "icon/village"], ["army", tr("Army"), "icon/troops"], ["hero", tr("Hero"), "icon/profile"], ["more", tr("More"), "icon/settings"]]:
@@ -945,6 +963,7 @@ func _text_width(label: Label, text: Variant = null) -> float:
 
 ## The sheet beside the map in landscape, under it in portrait.
 func _arrange() -> void:
+	_fit_safe_area()
 	var area := get_viewport().get_visible_rect().size
 	var landscape := area.x > area.y * 1.05
 	# On some phones the on-screen keyboard resizes the window: the sheet is
@@ -1070,7 +1089,8 @@ func _next_village() -> void:
 ## The wood band, with room at the top for a phone's status bar.
 func _top_style() -> StyleBox:
 	var style := ParchmentBand.new(14)
-	style.content_margin_top = 26
+	# Below the camera's cutout and the status bar (the band's paper runs under them).
+	style.content_margin_top = 26 + SafeArea.insets(get_viewport()).top
 	style.content_margin_left = 18
 	style.content_margin_right = 18
 	return style
