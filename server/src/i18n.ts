@@ -28,6 +28,8 @@ const SERBIAN: Record<string, string> = {
 	'Autumn has come': 'Stigla je jesen',
 	'The harvest is in and the ground is firm: every soldier holds 20% better. The Order marches half as often again; the nomads go home to winter.': 'Žetva je završena i tlo je čvrsto: svaki vojnik se drži 20% bolje. Red maršira još upola češće; nomadi odlaze kući da prezime.',
 	'Winter has come': 'Stigla je zima',
+	'The long spring has ended': 'Dugo proleće je prošlo',
+	'The seasons have begun to turn with the arrival of summer.': 'Godišnja doba su počela da se smenjuju: stiglo je leto.',
 	'Snow on the fields: no grain at all, the stores must last. The Monsters of the North come twice as often.': 'Sneg na poljima: nimalo žita, zalihe moraju da potraju. Čudovišta sa Severa dolaze dvostruko češće.',
 	// Wave warnings
 	'A horde is coming to {village}': 'Horda dolazi u {village}',

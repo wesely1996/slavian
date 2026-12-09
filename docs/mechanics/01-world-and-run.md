@@ -175,10 +175,26 @@ is scouted ([page 12](12-scouting-and-expansion.md#scouting-a-horde)).
 
 ## Seasons
 
-Every game day (24 game hours) is a season, in turn from the run's start:
-spring, summer, autumn, winter, then spring again. The run begins in spring;
-the first horde sets out on day 5, a summer. The season and how long it
-lasts yet show under your Embers, and the map wears it: golden grass in
+Every game day (24 game hours) is a season, in turn: spring, summer,
+autumn, winter, then spring again. The run begins in spring.
+
+- **At normal speed (x1)** the seasons keep the host's clock: they turn at
+  midnight, the host's time when the world was made. A run started after
+  midnight has a short first day, too short to be a season of its own, so
+  it and the whole next day are spring: the long spring (between one and
+  two days). When it ends, everyone hears that the long spring is over and
+  the seasons have begun to turn, with summer. A run started at midnight
+  has a full first day of spring and turns as usual. The first horde, 5
+  days after the start, usually comes in the second spring.
+- **In a faster world** the game days are shorter (24 hours divided by the
+  speed), and so are its seasons: each lasts one game day, counted from the
+  run's start, spring no longer than the rest. Worlds started on an older
+  version of the game keep this calendar too.
+
+The season and how long it lasts yet (HH:mm, hours and minutes) show under
+your Embers; at x1 the countdown runs out at the host's midnight. A long
+spring shows no countdown until its last 24 hours. Tap it for the season's
+effects and when the next one comes. The map wears the season: golden grass in
 summer, rust leaves in autumn, snow in winter, and frozen lakes. So do the
 village and fort views: their ground, trees, fields and roofs take the
 season's colours, with leaves falling in autumn and snow in winter. Every

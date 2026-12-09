@@ -56,6 +56,8 @@ func _initialize() -> void:
 	_test_leaders()
 	_test_translation()
 	_test_walls()
+	_test_safe_area()
+	_test_season_clock()
 	_test_front_maps()
 	_test_map_drawing()
 	_test_everything_loads("res://scripts")
@@ -1021,6 +1023,38 @@ func _test_translation() -> void:
 
 
 ## Front maps (server/src/sim/frontMap.ts): routes tapped out, leg hours.
+func _test_season_clock() -> void:
+	var data := {"seasons": {"dayHours": 24, "order": ["spring", "summer", "autumn", "winter"], "seasons": {"spring": {"name": "Spring"}}}}
+	# Started at 15:30 in Belgrade (UTC+2), as the server's seasons-clock test.
+	var start := TimeUtil.parse_iso("2026-06-01T13:30:00Z")
+	var world := {"startedAt": "2026-06-01T13:30:00Z", "speed": 1, "clockUtcOffset": 120}
+	var spring := SeasonText.at(data, world, start + 3600.0)
+	_check(spring.season == "spring" and is_equal_approx(float(spring.endsAt), TimeUtil.parse_iso("2026-06-02T22:00:00Z")), "a short first day: a long spring, to midnight the day after: %s" % spring)
+	_check(SeasonText.at(data, world, TimeUtil.parse_iso("2026-06-02T22:00:00Z")).season == "summer", "summer at midnight")
+	_check(SeasonText.at(data, world, TimeUtil.parse_iso("2026-06-05T22:30:00Z")).season == "spring", "a season a day after that")
+	var midnight := {"startedAt": "2026-06-01T22:00:00Z", "speed": 1, "clockUtcOffset": 120}
+	var whole := SeasonText.at(data, midnight, TimeUtil.parse_iso("2026-06-01T23:00:00Z"))
+	_check(whole.season == "spring" and is_equal_approx(float(whole.endsAt), TimeUtil.parse_iso("2026-06-02T22:00:00Z")), "started at midnight: a spring of one day: %s" % whole)
+	_check(SeasonText.time_left(data, world, start) == "", "no countdown on the long spring's first day: %s" % SeasonText.time_left(data, world, start))
+	var last_day := TimeUtil.parse_iso("2026-06-02T12:30:00Z")
+	_check(SeasonText.time_left(data, world, last_day) == "09:30", "on its last day, to the host's midnight: %s" % SeasonText.time_left(data, world, last_day))
+	var fast := {"startedAt": "2026-06-01T13:30:00Z", "speed": 2, "clockUtcOffset": 120}
+	var quick := SeasonText.at(data, fast, start + 3600.0)
+	_check(quick.season == "spring" and is_equal_approx(float(quick.endsAt), start + 12 * 3600.0), "a faster world's seasons run from its start: %s" % quick)
+	_check(SeasonText.at(data, fast, start + 13 * 3600.0).season == "summer", "and are as short as its days")
+	_check(SeasonText.time_left(data, fast, start + 6 * 3600.0) == "06:00", "its countdown is in real time: %s" % SeasonText.time_left(data, fast, start + 6 * 3600.0))
+	_check(SeasonText.line(data, world, last_day).ends_with(" · 09:30") and not SeasonText.line(data, world, start).contains("·"), "the line: %s / %s" % [SeasonText.line(data, world, start), SeasonText.line(data, world, last_day)])
+
+
+func _test_safe_area() -> void:
+	var none := SafeArea.insets(null)
+	_check(none.top == 0.0 and none.bottom == 0.0 and none.left == 0.0 and none.right == 0.0, "no cutouts off a phone")
+	SafeArea.override = {"top": 48.0}
+	var notched := SafeArea.insets(null)
+	SafeArea.override = {}
+	_check(notched.top == 48.0 and notched.bottom == 0.0, "a phone's cutout keeps the top clear: %s" % notched)
+
+
 func _test_front_maps() -> void:
 	var data := BundledData.load_data()
 	# Two lanes, two rows: 0 1 in the first row, 2 3 behind; a fort at 3.

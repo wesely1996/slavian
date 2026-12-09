@@ -471,6 +471,7 @@ func _update_season() -> void:
 	var now := Game.server_now()
 	var at := SeasonText.at(Game.data, Game.world, now)
 	_season_label.text = SeasonText.line(Game.data, Game.world, now)
+	_season_label.tooltip_text = SeasonText.tooltip(Game.data, Game.world, now)
 	# Mokosh's mercy on you, while it lasts.
 	var mercy: Variant = Game.my_member().get("mercyUntil")
 	var blessed := mercy != null and TimeUtil.parse_iso(mercy) > now
@@ -483,7 +484,6 @@ func _update_season() -> void:
 	if season == _shown_season:
 		return
 	_shown_season = season
-	_season_label.tooltip_text = SeasonText.description(Game.data, season) if not at.is_empty() else ""
 	hex_map.set_season(season)
 	if _village_view != null:
 		_village_view.set_season(season)
@@ -577,6 +577,9 @@ func _build_ui() -> void:
 	for kind in Ledger.KINDS:
 		var cell := UI.hbox(8)
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		# Level with the plaque's foot: clear of a phone's camera cutout,
+		# which the plaque's top shares with them.
+		cell.size_flags_vertical = Control.SIZE_SHRINK_END
 		cell.add_child(UI.icon("resource/" + kind, 36))
 		var numbers := UI.vbox(0)
 		var stock := UI.hbox(2)
@@ -769,13 +772,29 @@ func _rate_text(kind: String) -> String:
 	return value if _rates_compact else tr("%s/min") % value
 
 
+## The bottom bar's wood, clear of the gesture bar.
+func _nav_style() -> StyleBox:
+	var style := UiTheme.wood_style(6)
+	style.content_margin_bottom = 14 + SafeArea.insets(get_viewport()).bottom
+	return style
+
+
+## Keeps the interface clear of the phone's cutout, status bar and gesture
+## bar (SafeArea): the top band and the bottom bar grow by them, the sides
+## step in (a phone on its side has the camera at one).
+func _fit_safe_area() -> void:
+	var insets := SafeArea.insets(get_viewport())
+	_root.offset_left = insets.left
+	_root.offset_right = -insets.right
+	if _nav != null:
+		_nav.add_theme_stylebox_override("panel", _nav_style())
+
+
 ## The bar along the bottom: the five places of the game, each a picture
 ## and a word. The one you are in is lit.
 func _build_nav() -> void:
 	_nav = UI.wood(6)
-	var style := UiTheme.wood_style(6)
-	style.content_margin_bottom = 14
-	_nav.add_theme_stylebox_override("panel", style)
+	_nav.add_theme_stylebox_override("panel", _nav_style())
 	var row := UI.hbox(0)
 	_nav.add_child(row)
 	for place in [["map", tr("Map"), "icon/map"], ["village", tr("Village"), "icon/village"], ["army", tr("Army"), "icon/troops"], ["hero", tr("Hero"), "icon/profile"], ["more", tr("More"), "icon/settings"]]:
@@ -945,6 +964,7 @@ func _text_width(label: Label, text: Variant = null) -> float:
 
 ## The sheet beside the map in landscape, under it in portrait.
 func _arrange() -> void:
+	_fit_safe_area()
 	var area := get_viewport().get_visible_rect().size
 	var landscape := area.x > area.y * 1.05
 	# On some phones the on-screen keyboard resizes the window: the sheet is

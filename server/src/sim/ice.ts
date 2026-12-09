@@ -6,11 +6,11 @@ import type { GameData } from '../data/index.js';
 import { hexKey } from './hex.js';
 import { edgeKey, lanesOf, type Land } from './land.js';
 import { createRng } from './rng.js';
-import { seasonAt } from './seasons.js';
+import { seasonAt, type Calendar } from './seasons.js';
 import type { PathStep } from './waves.js';
 
 // Until when the lakes stay frozen, if they are at `at` (null: open water).
-export function iceUntil(data: GameData, world: { startedAt: Date | null; speed: number }, at: Date): Date | null {
+export function iceUntil(data: GameData, world: Calendar, at: Date): Date | null {
   if (!world.startedAt) return null;
   const now = seasonAt(data, world, at);
   return now.season === data.seasons.ice.season ? now.endsAt : null;

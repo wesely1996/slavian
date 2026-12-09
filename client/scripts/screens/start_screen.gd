@@ -199,6 +199,10 @@ func _arrange() -> void:
 		frame.plates = [CORNER_TOP_LEFT, CORNER_TOP_RIGHT]
 	frame.content_margin_left = 26.0 if wide else 16.0
 	frame.content_margin_top = 18.0 if wide else 24.0
+	# Above the gesture bar; in landscape, clear of a side cutout.
+	var insets := SafeArea.insets(get_viewport())
+	frame.content_margin_bottom = 18.0 + insets.bottom
+	frame.content_margin_right = 18.0 + (insets.right if wide else 0.0)
 	_frame.add_theme_stylebox_override("panel", frame)
 	_place_logo.call_deferred()
 
@@ -209,9 +213,11 @@ func _place_logo() -> void:
 	if _logo.texture == null or box.x <= 0.0:
 		return
 	var aspect := float(_logo.texture.get_width()) / float(_logo.texture.get_height())
-	var height := minf(box.y * 0.5, box.x * 0.78 / aspect)
+	# Below the camera's cutout, which the painting runs under.
+	var below: float = SafeArea.insets(get_viewport()).top
+	var height := minf((box.y - below) * 0.5, box.x * 0.78 / aspect)
 	var size := Vector2(height * aspect, height)
-	_logo.position = Vector2((box.x - size.x) / 2.0, box.y * 0.05)
+	_logo.position = Vector2((box.x - size.x) / 2.0, below + (box.y - below) * 0.05)
 	_logo.size = size
 	_tagline.position = Vector2(box.x * 0.05, _logo.position.y + size.y + 2.0)
 	_tagline.size = Vector2(box.x * 0.9, 0)
@@ -558,7 +564,7 @@ func _solo_form() -> void:
 	_choice_buttons(BundledData.load_data())
 	var start := UI.primary(tr("Start a solo world"), func() -> void:
 		_start_solo({"name": world_name.text.strip_edges() if world_name.text.strip_edges() != "" else tr("A solo world"),
-			"solo": true, "speed": SPEEDS[int(_form.get("speed", 0))],
+			"solo": true, "speed": SPEEDS[int(_form.get("speed", 0))], "utcOffsetMinutes": int(TimeUtil.local_offset_seconds() / 60.0),
 			"difficulty": GroupText.DIFFICULTIES[int(_form.get("difficulty", 0))], "hero": _choice.hero, "clan": _choice.clan,
 			"oaths": _form.get("oaths", []), "frontMaps": _form.get("frontMaps", false)}), "icon/play")
 	_needs_choices(start)
@@ -800,7 +806,7 @@ func _login_with_code(code: String) -> void:
 
 
 func _create_world(world_name: String, max_players: int, speed: int, difficulty := "baron", pvp := false) -> void:
-	var response := await Api.post_json("/v1/worlds", {"name": world_name, "maxPlayers": max_players, "speed": speed, "difficulty": difficulty, "pvp": pvp, "oaths": _form.get("oaths", []), "frontMaps": _form.get("frontMaps", false)})
+	var response := await Api.post_json("/v1/worlds", {"name": world_name, "maxPlayers": max_players, "speed": speed, "difficulty": difficulty, "pvp": pvp, "oaths": _form.get("oaths", []), "frontMaps": _form.get("frontMaps", false), "utcOffsetMinutes": int(TimeUtil.local_offset_seconds() / 60.0)})
 	_handle_world_response(await _with_choices(response))
 
 

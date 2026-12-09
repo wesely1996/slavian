@@ -52,6 +52,8 @@ export interface WaveContext {
   readonly playerCount: number;
   readonly startedAt: Date;
   readonly worldSpeed: number;
+  // The world's clock (sim/seasons.ts Calendar).
+  readonly clockUtcOffset?: number | null;
   // Difficulty and group power (difficulty.ts): base size × this.
   readonly sizeFactor?: number;
   // Stages of the Kalinov Bridge standing: each turns the pressure clock back.
@@ -229,7 +231,7 @@ export function pickFront(data: GameData, fronts: readonly Front[], season: Seas
 export function planWave(data: GameData, ctx: WaveContext, index: number, previousSpawnAt: Date | null, front?: Front, at?: Date): PlannedWave {
   const fronts = waveFronts(data, ctx.activeFronts);
   const spawnAt = at ?? spawnTime(data, ctx, index, previousSpawnAt);
-  const { season } = seasonAt(data, { startedAt: ctx.startedAt, speed: ctx.worldSpeed }, spawnAt);
+  const { season } = seasonAt(data, { startedAt: ctx.startedAt, speed: ctx.worldSpeed, clockUtcOffset: ctx.clockUtcOffset ?? null }, spawnAt);
   const joining = previousSpawnAt !== null && spawnAt.getTime() === previousSpawnAt.getTime() ? (ctx.alongside ?? []) : [];
   const free = fronts.filter((f) => !joining.includes(f));
   front ??= pickFront(data, free.length > 0 ? free : fronts, season, rngFor(ctx.seed, index, 0x5e), index);

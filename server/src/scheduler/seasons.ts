@@ -7,9 +7,10 @@ import { notifyWorld } from '../db/notify.js';
 import type { DbClient } from '../db/pool.js';
 import { listVillages, saveVillageState } from '../db/villages.js';
 import { listMembers, type World } from '../db/worlds.js';
-import { seasonAt, seasonBonuses } from '../sim/seasons.js';
+import { longSpring, seasonAt, seasonBonuses } from '../sim/seasons.js';
 import { withSeason } from '../sim/village.js';
 import { scheduleEvent, type HandlerRegistry } from './events.js';
+import { localize } from '../i18n.js';
 import { tell } from './notices.js';
 
 export const seasonTurnPayload = z.object({ day: z.number().int() });
@@ -44,8 +45,14 @@ export const seasonHandlers: HandlerRegistry = {
     await applySeason(client, data, world, event.dueAt);
     const { season, endsAt } = seasonAt(data, world, event.dueAt);
     const def = data.seasons.seasons[season];
+    // The long spring over: the seasons start to turn.
+    const { endTitle, endBody } = data.seasons.longSpring;
+    const notice =
+      day === 1 && longSpring(data, world)
+        ? { title: endTitle, body: endBody, bodyFor: (language: string) => `${localize(language, endBody)} ${localize(language, def.description)}` }
+        : { title: `${def.name} has come`, body: def.description };
     for (const member of await listMembers(client, world.id)) {
-      await tell(client, world, member.accountId, { kind: 'season', tier: 'push', title: `${def.name} has come`, body: def.description }, event.dueAt);
+      await tell(client, world, member.accountId, { kind: 'season', tier: 'push', ...notice }, event.dueAt);
     }
     await notifyWorld(client, { worldId: world.id, type: 'world' });
     await scheduleEvent(client, world.id, endsAt, 'season_turn', { day: day + 1 });

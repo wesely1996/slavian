@@ -82,6 +82,8 @@ export interface World {
   frontMaps: boolean;
   // What the run remembers of each front between expeditions (absent: nothing yet).
   frontStates: Partial<Record<Front, Partial<FrontState>>>;
+  // The host's clock, minutes ahead of UTC (sim/seasons.ts; null: a world from before it).
+  clockUtcOffset: number | null;
 }
 
 export interface Blessings {
@@ -141,6 +143,7 @@ export interface NewWorld {
   pvp?: boolean;
   solo?: boolean;
   frontMaps?: boolean;
+  clockUtcOffset?: number | null;
 }
 
 const COLUMNS = `id, name, seed, speed, status, invite_code AS "inviteCode", host_account_id AS "hostAccountId",
@@ -148,13 +151,13 @@ const COLUMNS = `id, name, seed, speed, status, invite_code AS "inviteCode", hos
   (SELECT COALESCE(sum(m.embers), 0) FROM world_members m WHERE m.world_id = worlds.id AND m.left_at IS NULL)::int AS embers,
   difficulty, quiet_start AS "quietStart", quiet_end AS "quietEnd", quiet_utc_offset AS "quietUtcOffset",
   ritual_at AS "ritualAt", ritual_called_at AS "ritualCalledAt", ritual_watch AS "ritualWatch", ended_at AS "endedAt", black_moon_at AS "blackMoonAt", victory, patron, city_works AS "cityWorks", oaths, oaths_kept AS "oathsKept", grade, chronicle, lowest_sanctity AS "lowestSanctity", hatred, pvp, solo, elites_unlocked_at AS "elitesUnlockedAt", legacy_unlocks AS "legacyUnlocks", blessings, enemy_sight AS "enemySight",
-  front_maps AS "frontMaps", front_states AS "frontStates"`;
+  front_maps AS "frontMaps", front_states AS "frontStates", clock_utc_offset AS "clockUtcOffset"`;
 
 export async function createWorld(client: DbClient, world: NewWorld): Promise<World> {
   const { rows } = await client.query<World>(
-    `INSERT INTO worlds (name, seed, speed, host_account_id, max_players, invite_code, difficulty, pvp, solo, front_maps)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING ${COLUMNS}`,
-    [world.name, world.seed, world.speed, world.hostAccountId ?? null, world.maxPlayers ?? 6, world.inviteCode ?? null, world.difficulty ?? 'baron', world.pvp ?? false, world.solo ?? false, world.frontMaps ?? false],
+    `INSERT INTO worlds (name, seed, speed, host_account_id, max_players, invite_code, difficulty, pvp, solo, front_maps, clock_utc_offset)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING ${COLUMNS}`,
+    [world.name, world.seed, world.speed, world.hostAccountId ?? null, world.maxPlayers ?? 6, world.inviteCode ?? null, world.difficulty ?? 'baron', world.pvp ?? false, world.solo ?? false, world.frontMaps ?? false, world.clockUtcOffset ?? null],
   );
   return rows[0]!;
 }
