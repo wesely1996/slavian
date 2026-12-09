@@ -212,6 +212,35 @@ behind it is checked as the horde reaches the hex before the wall.
 - **A fort's own gatehouse** is met once: a horde that came over it doesn't
   batter it again as the fort's ring.
 
+## When their walls fall
+
+When **your** army besieges the enemy behind walls (their walls on its road,
+[page 18](18-enemy-lands.md#storming-their-walls); a raid's stronghold or a
+horde's encampment, [page 13](13-events-and-raids.md#raids-beyond-the-edge)),
+the defenders can't hold out forever:
+
+- **The siege ends** if the **12 rounds** pass with neither side broken.
+  Their stores are spent, and they throw their gates open to fight or die.
+  The walls have fallen.
+- **A field battle follows** at once with those left on both sides, as a
+  battle of its own: up to **12 rounds** more. The defenders fight
+  **Balanced**, without the walls' defense or the home bonus. Each side
+  breaks on its losses in this battle. The lines meet at once (no opening
+  volley), and the larger side maneuvers again
+  ([page 16](16-battle-lines.md#maneuvers)). Burning and poison carry on.
+- **Only if that one runs out too** is your army beaten.
+- **The report** tells both as one battle, rounds 1 to 24. The siege's last
+  round says the gates were thrown open.
+- **Not at wagon forts.** A wagon fort is not a siege
+  ([page 8](08-armies-and-field.md#wagon-fort)): its battle ends after 12
+  rounds as any field battle.
+- **Not at your walls.** A horde at your walls must batter them down
+  ([above](#battering-the-walls)). If the rounds run out first, you hold.
+
+So an army that vastly outnumbers a garrison takes it almost always (150
+men against a camp of 10 win 50 times in 50, whatever the walls). A strong
+garrison can still hold the siege and then win the field.
+
 ## The Holy City
 
 The Holy City has no walls to build (walls can still run along its edges,

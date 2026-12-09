@@ -203,6 +203,10 @@ static func narrate(data: Dictionary, battle: Dictionary, round: int, ctx: Dicti
 	var walls := WallText.round_text(battle, entry)
 	if walls != "":
 		lines.append(walls)
+	# A siege run out of rounds: the enemy's walls fall and the fight goes
+	# on in the open.
+	if entry.get("wallsFell", false):
+		lines.append(UI.t("Their stores spent, they threw their gates open to fight or die: the siege is over, the battle goes on in the open."))
 	lines.append(_mood(share_theirs, share_ours))
 	if round == rounds.size() and battle.get("status", "ongoing") != "ongoing":
 		lines.append(ending(battle, ctx))

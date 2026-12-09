@@ -140,6 +140,10 @@ Fights resolved at once (camps, sites, raid stages, sieges at the enemy's walls,
 `ongoing` to their end in the same handler: a war band's is `defended` when
 the army beats it off, `raided` when the band wins. A maneuver under way and a breakthrough
 (battle.json lines) ride in the battle's setup (`lines`), not its status.
+A siege behind the enemy's walls whose 12 rounds run out stays `ongoing`
+in the same handler: its walls fall and a field battle follows in the same
+record (rounds 13 to 24, the siege's last round marked `wallsFell`), which
+ends it `cleared` or `repelled` as above.
 
 ## Army
 

@@ -302,6 +302,7 @@ async function fightRaid(
       defenderLosses: round.attackerLosses,
       attackerLeft: round.defenderLeft,
       defenderLeft: round.attackerLeft,
+      ...(round.wallsFell ? { wallsFell: true } : {}),
     };
     const last = i === result.rounds.length - 1;
     await recordRound(client, battle.id, log, last ? { status: result.won ? 'cleared' : 'repelled', at, loot: result.won ? loot : null } : null);
@@ -405,6 +406,7 @@ async function strikeBattle(client: DbClient, data: GameData, world: World, army
       defenderLosses: round.attackerLosses,
       attackerLeft: round.defenderLeft,
       defenderLeft: round.attackerLeft,
+      ...(round.wallsFell ? { wallsFell: true } : {}),
     };
     const last = i === result.rounds.length - 1;
     await recordRound(client, battle.id, log, last ? { status: result.won ? 'cleared' : 'repelled', at, loot: null } : null);

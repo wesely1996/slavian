@@ -21,7 +21,9 @@ larger side may flank, close a pincer or encircle
 - **Length.** A battle is fought in **rounds of 10 real minutes**, whatever
   the world speed, so help can arrive while it goes on.
 - **At most 12 rounds** (2 hours). If neither side has broken by then, the
-  defenders hold.
+  defenders hold. Behind the enemy's walls it's different: there the walls
+  fall and a field battle follows
+  ([page 7](07-walls-and-sieges.md#when-their-walls-fall)).
 - **Both sides strike at once** in a round, each with the numbers it had when
   the round began.
 - **Joining.** Reinforcements that arrive join at the next round.

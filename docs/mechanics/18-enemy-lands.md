@@ -241,7 +241,10 @@ are no need, only a help.
     **+3%** defense per level of the wall line the tier makes (levels 3, 6
     and 10: **+9%**, **+18%**, **+30%**), a wall on each bank adding up;
   - battering rams take a quarter of those walls off each, as at a
-    stronghold.
+    stronghold;
+  - if the 12 rounds pass with neither side broken, the walls fall and a
+    field battle follows with those left
+    ([page 7](07-walls-and-sieges.md#when-their-walls-fall)).
 - **Won.** Each wall loses **1 tier** (at tier 1, it is gone). The war bands
   there are gone. The settlement is **sacked**: no garrison and no sallies
   for **24 game hours**. Its champion is slain. The front's hatred rises
