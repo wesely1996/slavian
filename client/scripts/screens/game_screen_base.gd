@@ -716,6 +716,7 @@ func _build_ui() -> void:
 	_quest_card = QuestCard.new()
 	_quest_card.claim.connect(_claim_onboarding)
 	_quest_card.show_me.connect(_show_me)
+	_quest_card.skip_chain.connect(_ask_skip_chain)
 	_quest_card.hide_tutorial.connect(func() -> void:
 		Session.set_tutorial_flag(Game.world_id(), "hidden", true)
 		_status.text = tr("Tutorial hidden. More → Tutorial brings it back.")
@@ -1920,6 +1921,9 @@ func _claim_onboarding(step_id: String) -> void:
 	pass
 
 func _show_me(target: String) -> void:
+	pass
+
+func _ask_skip_chain() -> void:
 	pass
 
 func _go_to(cell: Vector2i) -> void:

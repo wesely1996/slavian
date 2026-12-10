@@ -294,9 +294,10 @@ Each player has a chain of six getting-started quests for the first days:
   card until claimed, and goes to the player's first village.
 - **A camp to clear.** Every village starts with a small bandit camp of 3
   units, 2–3 hexes away.
-- **Skipping.** A player can skip the whole chain at once. Every unclaimed
-  reward then comes at 55% of its value, and a Storehouse is raised to
-  level 3 on a free slot of the first village to hold it.
+- **Skipping.** A player can skip the whole chain at once, from the welcome
+  note or with Skip on the quest card. Every unclaimed reward then comes at
+  55% of its value, and a Storehouse is raised to level 3 on a free slot of
+  the first village to hold it.
 
 ### The later quests
 
@@ -309,8 +310,6 @@ finale claimed, or skipped):
 |---|---|---|
 | Raise the walls | Finish a level of the walls | 500 / 700 / 300 / 200 |
 | Scout a horde | Send scouts to a horde | 300 / 300 / 400 / 200 |
-| Beat a horde at home | Win a battle against a horde at your village | 600 / 600 / 600 / 400 |
-| Hold a road | Beat a horde in the field with an army holding its road | 600 / 500 / 700 / 500 |
 | Research a fortification | Finish a tech of the Fortification branch | 500 / 700 / 400 / 300 |
 | Finale: "The line holds" | | 1500 / 1500 / 1500 / 1000 |
 
@@ -323,13 +322,20 @@ finale claimed, or skipped):
 | Raid beyond the edge | Win a raid battle in enemy lands | 800 / 600 / 1000 / 800 |
 | Build the bridge | Donate to the bridge | 700 / 900 / 700 / 500 |
 | Forge at the Blacksmith | Finish a unit improvement | 600 / 600 / 600 / 900 |
+| Beat a horde at home | Win a battle against a horde at your village | 600 / 600 / 600 / 400 |
+| Hold a road | Beat a horde in the field with an army holding its road | 600 / 500 / 700 / 500 |
 | Finale: "A realm, not a village" | | 3000 / 3000 / 3000 / 2000 |
 
 - **Done early.** A step of a later chain done before its chain opens still
   counts, but its reward can be claimed only once the chain opens.
-- **Skipping** skips the open chain only, as above.
+- **The hordes last.** The two steps that need a horde (beat one at home,
+  hold a road) are the last of the tutorial: the first horde comes only
+  days into the run, so nothing earlier waits on it.
+- **Skipping** skips the open chain only, with Skip on the quest card: its
+  unclaimed rewards come at the same 55%, without a Storehouse.
 - **Runs already under way** when these came in have both chains done and
-  claimed.
+  claimed. A player who had claimed everything left in "Hold the line" when
+  its horde steps moved gets its finale, and "Grow the realm" opens.
 
 ## Notifications
 

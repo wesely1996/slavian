@@ -52,8 +52,8 @@ export async function reward(client: DbClient, world: World, accountId: number, 
 
 // Skips the open chain: its every step and its finale count as done and
 // claimed, and what was not yet claimed comes now, a share of it
-// (data/onboarding.json `skip`), with a building raised in the player's
-// first village to hold it.
+// (data/onboarding.json `skip`); skipping the first chain raises a
+// building in the player's first village to hold it.
 export async function skipOnboarding(client: DbClient, data: GameData, world: World, accountId: number, at: Date): Promise<{ villageId: number | null; reward: Resources; building: string | null }> {
   const member = (await listMembers(client, world.id)).find((m) => m.accountId === accountId);
   if (!member) throw new ForbiddenError('You are not in this world');
@@ -72,7 +72,7 @@ export async function skipOnboarding(client: DbClient, data: GameData, world: Wo
   // The building first, so the stores are bigger when the reward lands.
   let building: string | null = null;
   const home = (await listVillages(client, world.id)).filter((v) => v.ownerAccountId === accountId && !v.ruin).sort((a, b) => a.id - b.id)[0];
-  if (home) {
+  if (home && chain.id === 'start') {
     const raised = grantBuilding(data, home.state, data.onboarding.skip.building, data.onboarding.skip.level, at, world.speed);
     if (raised) {
       await saveVillageState(client, home.id, raised);
@@ -82,6 +82,24 @@ export async function skipOnboarding(client: DbClient, data: GameData, world: Wo
   const villageId = await reward(client, world, accountId, amounts, at);
   await notifyWorld(client, { worldId: world.id, type: 'world' });
   return { villageId, reward: amounts, building };
+}
+
+// Players whose open chain has every step claimed but not its finale (a
+// step moved to a later chain after they claimed the rest): its finale is
+// theirs now, and the next chain opens.
+export async function finishSpentChains(client: DbClient, data: GameData, world: World, at: Date): Promise<number> {
+  if (world.status !== 'running') return 0;
+  let finished = 0;
+  for (const member of await listMembers(client, world.id)) {
+    const claimed: Record<string, unknown> = { ...member.onboardingClaimed };
+    for (let chain = openChain(data, claimed); chain && chain.steps.every((s) => claimed[s.id]); chain = openChain(data, claimed)) {
+      claimed[chain.finaleKey] = at.toISOString();
+      if (!(await markClaimed(client, world.id, member.accountId, chain.finaleKey, at))) continue;
+      await reward(client, world, member.accountId, chain.finale.reward, at);
+      finished++;
+    }
+  }
+  return finished;
 }
 
 // Claims a done step's reward (its chain open); with the chain's last one,

@@ -3709,67 +3709,67 @@ msgstr "Prijemno sanduče"
 msgid "Inbox and chat"
 msgstr "Obaveštenja i ćaskanje"
 
-#: client/scripts/screens/game_screen_base.gd:721
+#: client/scripts/screens/game_screen_base.gd:722
 msgid "Tutorial hidden. More → Tutorial brings it back."
 msgstr "Uputstvo je sakriveno. Više → Uputstvo ga vraća."
 
-#: client/scripts/screens/game_screen_base.gd:750
+#: client/scripts/screens/game_screen_base.gd:751
 msgid "%s/min"
 msgstr "%s/min"
 
-#: client/scripts/screens/game_screen_base.gd:800
+#: client/scripts/screens/game_screen_base.gd:801
 msgid "Map"
 msgstr "Mapa"
 
-#: client/scripts/screens/game_screen_base.gd:800
+#: client/scripts/screens/game_screen_base.gd:801
 msgid "Village"
 msgstr "Selo"
 
-#: client/scripts/screens/game_screen_base.gd:800
+#: client/scripts/screens/game_screen_base.gd:801
 msgid "More"
 msgstr "Više"
 
-#: client/scripts/screens/game_screen_base.gd:1013
+#: client/scripts/screens/game_screen_base.gd:1014
 msgid "Show the sheet"
 msgstr "Prikaži list"
 
-#: client/scripts/screens/game_screen_base.gd:1013
+#: client/scripts/screens/game_screen_base.gd:1014
 msgid "Fold the sheet away"
 msgstr "Skloni list"
 
-#: client/scripts/screens/game_screen_base.gd:1358
+#: client/scripts/screens/game_screen_base.gd:1359
 msgid "Come home when done"
 msgstr "Vrati se kad završi"
 
-#: client/scripts/screens/game_screen_base.gd:1369
+#: client/scripts/screens/game_screen_base.gd:1370
 msgid "Cross frozen lakes (winter)"
 msgstr "Preko zaleđenih jezera (zimi)"
 
-#: client/scripts/screens/game_screen_base.gd:1374
+#: client/scripts/screens/game_screen_base.gd:1375
 msgid "In winter the lakes freeze, and the march may go over them. Every lake hex it enters is a risk: %d%% for each soldier in the army that the ice gives way and all of them drown. Off: it goes round the lakes."
 msgstr "Zimi se jezera zalede i vojska može da pređe preko njih. Svako polje jezera na koje stupi je rizik: %d%% za svakog vojnika u vojsci da led popusti i da se svi udave. Isključeno: obilazi jezera."
 
-#: client/scripts/screens/game_screen_base.gd:1387
+#: client/scripts/screens/game_screen_base.gd:1388
 msgid "Set out later"
 msgstr "Kreni kasnije"
 
-#: client/scripts/screens/game_screen_base.gd:1390
+#: client/scripts/screens/game_screen_base.gd:1391
 msgid "The army sets out at the time you pick (your clock), as if you sent it then: from the troops at home then. If it can't, you are told why."
 msgstr "Vojska kreće u vreme koje izabereš (po tvom satu), kao da si je tada poslao: od trupa koje su tada kod kuće. Ako ne može, saznaćeš zašto."
 
-#: client/scripts/screens/game_screen_base.gd:1403
+#: client/scripts/screens/game_screen_base.gd:1404
 msgid "At"
 msgstr "U"
 
-#: client/scripts/screens/game_screen_base.gd:1408
+#: client/scripts/screens/game_screen_base.gd:1409
 msgid "in %s"
 msgstr "za %s"
 
-#: client/scripts/screens/game_screen_base.gd:1635
+#: client/scripts/screens/game_screen_base.gd:1636
 msgid "No troops"
 msgstr "Nema trupa"
 
-#: client/scripts/screens/game_screen_base.gd:1664
+#: client/scripts/screens/game_screen_base.gd:1665
 msgid "No troops yet."
 msgstr "Još nema trupa."
 
@@ -5260,119 +5260,147 @@ msgstr "Počnimo"
 msgid "Skip the tutorial"
 msgstr "Preskoči uputstvo"
 
+#: client/scripts/screens/game_screen_messages.gd:313
+msgid "What is left of its rewards comes at once, %d%% of it."
+msgstr "Ono što je ostalo od njenih nagrada stiže odmah, %d%% od toga."
+
+#: client/scripts/screens/game_screen_messages.gd:316
+msgid "A %s (level %d) is raised to hold it."
+msgstr "Podiže se %s (nivo %d) da ih primi."
+
+#: client/scripts/screens/game_screen_messages.gd:317
+msgid "That ends the tutorial."
+msgstr "Time se uputstvo završava."
+
+#: client/scripts/screens/game_screen_messages.gd:317
+msgid "Then the next part of the tutorial opens."
+msgstr "Zatim se otvara sledeći deo uputstva."
+
 #: client/scripts/screens/game_screen_messages.gd:318
+msgid "Skip \"%s\"?"
+msgstr "Preskočiti „%s“?"
+
+#: client/scripts/screens/game_screen_messages.gd:318
+msgid "Keep playing"
+msgstr "Nastavi da igraš"
+
+#: client/scripts/screens/game_screen_messages.gd:318
+msgid "Skip it"
+msgstr "Preskoči"
+
+#: client/scripts/screens/game_screen_messages.gd:334
 msgid "Tutorial skipped: %s"
 msgstr "Uvod preskočen: %s"
 
-#: client/scripts/screens/game_screen_messages.gd:366
+#: client/scripts/screens/game_screen_messages.gd:382
 msgid "How to play"
 msgstr "Kako se igra"
 
-#: client/scripts/screens/game_screen_messages.gd:424
+#: client/scripts/screens/game_screen_messages.gd:440
 msgid "What went wrong?"
 msgstr "Šta je pošlo naopako?"
 
-#: client/scripts/screens/game_screen_messages.gd:430
+#: client/scripts/screens/game_screen_messages.gd:446
 msgid "The current game state is attached to the report."
 msgstr "Trenutno stanje igre se prilaže uz prijavu."
 
-#: client/scripts/screens/game_screen_messages.gd:435
+#: client/scripts/screens/game_screen_messages.gd:451
 msgid "Write what went wrong first."
 msgstr "Prvo napiši šta je pošlo naopako."
 
-#: client/scripts/screens/game_screen_messages.gd:466
+#: client/scripts/screens/game_screen_messages.gd:482
 msgid "Sending the report…"
 msgstr "Šaljem prijavu…"
 
-#: client/scripts/screens/game_screen_messages.gd:470
+#: client/scripts/screens/game_screen_messages.gd:486
 msgid "Report sent. Saved to %s"
 msgstr "Prijava poslata. Sačuvana u %s"
 
-#: client/scripts/screens/game_screen_messages.gd:472
+#: client/scripts/screens/game_screen_messages.gd:488
 msgid "Report saved to %s (the server did not take it: %s)"
 msgstr "Prijava sačuvana u %s (server je nije prihvatio: %s)"
 
-#: client/scripts/screens/game_screen_messages.gd:507
+#: client/scripts/screens/game_screen_messages.gd:523
 msgid "Notifications"
 msgstr "Obaveštenja"
 
-#: client/scripts/screens/game_screen_messages.gd:507
+#: client/scripts/screens/game_screen_messages.gd:523
 msgid "Chat"
 msgstr "Ćaskanje"
 
-#: client/scripts/screens/game_screen_messages.gd:522
+#: client/scripts/screens/game_screen_messages.gd:538
 msgid "Achievement: %s"
 msgstr "Dostignuće: %s"
 
-#: client/scripts/screens/game_screen_messages.gd:581
+#: client/scripts/screens/game_screen_messages.gd:597
 msgid "Earlier messages"
 msgstr "Starije poruke"
 
-#: client/scripts/screens/game_screen_messages.gd:583
+#: client/scripts/screens/game_screen_messages.gd:599
 msgid "No messages yet: say hello to your group."
 msgstr "Još nema poruka: pozdravi svoju grupu."
 
-#: client/scripts/screens/game_screen_messages.gd:600
+#: client/scripts/screens/game_screen_messages.gd:616
 msgid "Write to your group"
 msgstr "Piši svojoj grupi"
 
-#: client/scripts/screens/game_screen_messages.gd:669
+#: client/scripts/screens/game_screen_messages.gd:685
 msgid "Danger is pushed to your phone; everything else waits for the daily digest."
 msgstr "Opasnost stiže na telefon; sve ostalo čeka dnevni sažetak."
 
-#: client/scripts/screens/game_screen_messages.gd:675
+#: client/scripts/screens/game_screen_messages.gd:691
 msgid "Messages"
 msgstr "Poruke"
 
-#: client/scripts/screens/game_screen_messages.gd:689
+#: client/scripts/screens/game_screen_messages.gd:705
 msgid "Battles"
 msgstr "Bitke"
 
-#: client/scripts/screens/game_screen_messages.gd:689
+#: client/scripts/screens/game_screen_messages.gd:705
 msgid "Economy"
 msgstr "Privreda"
 
-#: client/scripts/screens/game_screen_messages.gd:689
+#: client/scripts/screens/game_screen_messages.gd:705
 msgid "Other"
 msgstr "Ostalo"
 
-#: client/scripts/screens/game_screen_messages.gd:703
+#: client/scripts/screens/game_screen_messages.gd:719
 msgid "Nothing here."
 msgstr "Ovde nema ničega."
 
-#: client/scripts/screens/game_screen_messages.gd:730
+#: client/scripts/screens/game_screen_messages.gd:746
 msgid "Quiet hours %s–%s"
 msgstr "Tihi sati %s–%s"
 
-#: client/scripts/screens/game_screen_messages.gd:730
+#: client/scripts/screens/game_screen_messages.gd:746
 msgid "No quiet hours"
 msgstr "Nema tihih sati"
 
-#: client/scripts/screens/game_screen_messages.gd:733
+#: client/scripts/screens/game_screen_messages.gd:749
 msgid "Off"
 msgstr "Isključi"
 
-#: client/scripts/screens/game_screen_messages.gd:733
+#: client/scripts/screens/game_screen_messages.gd:749
 msgid "On"
 msgstr "Uključi"
 
-#: client/scripts/screens/game_screen_messages.gd:738
+#: client/scripts/screens/game_screen_messages.gd:754
 msgid "From −1h"
 msgstr "Od −1h"
 
-#: client/scripts/screens/game_screen_messages.gd:738
+#: client/scripts/screens/game_screen_messages.gd:754
 msgid "From +1h"
 msgstr "Od +1h"
 
-#: client/scripts/screens/game_screen_messages.gd:738
+#: client/scripts/screens/game_screen_messages.gd:754
 msgid "Until −1h"
 msgstr "Do −1h"
 
-#: client/scripts/screens/game_screen_messages.gd:738
+#: client/scripts/screens/game_screen_messages.gd:754
 msgid "Until +1h"
 msgstr "Do +1h"
 
-#: client/scripts/screens/game_screen_messages.gd:747
+#: client/scripts/screens/game_screen_messages.gd:763
 msgid "Daily digest at %s"
 msgstr "Dnevni sažetak u %s"
 
@@ -7178,29 +7206,33 @@ msgstr "%d / %d"
 msgid "Skip"
 msgstr "Preskoči"
 
-#: client/scripts/ui/quest_card.gd:48
+#: client/scripts/ui/quest_card.gd:51
 msgid "Fold the card"
 msgstr "Skupi karticu"
 
-#: client/scripts/ui/quest_card.gd:48
+#: client/scripts/ui/quest_card.gd:51
 msgid "Open the card"
 msgstr "Otvori karticu"
 
-#: client/scripts/ui/quest_card.gd:53
+#: client/scripts/ui/quest_card.gd:56
 msgid "Done! Its reward is waiting for you."
 msgstr "Gotovo! Nagrada te čeka."
 
-#: client/scripts/ui/quest_card.gd:63
+#: client/scripts/ui/quest_card.gd:66
 msgid "Claim reward"
 msgstr "Preuzmi nagradu"
 
-#: client/scripts/ui/quest_card.gd:67
+#: client/scripts/ui/quest_card.gd:70
 msgid "Show me"
 msgstr "Pokaži mi"
 
-#: client/scripts/ui/quest_card.gd:70
+#: client/scripts/ui/quest_card.gd:73
 msgid "Hide"
 msgstr "Sakrij"
+
+#: client/scripts/ui/quest_card.gd:75
+msgid "Skip this part of the tutorial"
+msgstr "Preskoči ovaj deo uputstva"
 
 #: client/scripts/ui/threat_line.gd:48
 msgid "now"
@@ -9887,54 +9919,6 @@ msgid "Tap Send scouts."
 msgstr "Dodirni Pošalji izviđače."
 
 #: data/onboarding.json
-msgid "Beat a horde at home"
-msgstr "Pobedi hordu kod kuće"
-
-#: data/onboarding.json
-msgid "Hold one of your villages against a horde."
-msgstr "Odbrani jedno od svojih sela od horde."
-
-#: data/onboarding.json
-msgid "\"They will come to your gate. Let them leave without it.\""
-msgstr "„Doći će do tvoje kapije. Neka odu bez nje.“"
-
-#: data/onboarding.json
-msgid "Keep a garrison in the village a horde is coming for (the threat line says which)."
-msgstr "Drži posadu u selu na koje horda kreće (linija pretnje kaže koje)."
-
-#: data/onboarding.json
-msgid "Pick its stance in the village's Troops tab: Defensive behind walls."
-msgstr "Izaberi njen stav na kartici Trupe u selu: Odbrana iza zidina."
-
-#: data/onboarding.json
-msgid "Wait for the battle; the report tells how it went."
-msgstr "Sačekaj bitku; izveštaj govori kako je prošla."
-
-#: data/onboarding.json
-msgid "Hold a road"
-msgstr "Drži put"
-
-#: data/onboarding.json
-msgid "Beat a horde in the field with an army holding a hex on its road."
-msgstr "Pobedi hordu na polju vojskom koja drži polje na njenom putu."
-
-#: data/onboarding.json
-msgid "\"A ford, a pass, a bridge: one place where few can stop many.\""
-msgstr "„Gaz, prevoj, most: jedno mesto gde malo njih može da zaustavi mnoge.“"
-
-#: data/onboarding.json
-msgid "Tap a hex on a horde's road (its red dots), at a ford or in the woods."
-msgstr "Dodirni polje na putu horde (njene crvene tačke), kod gaza ili u šumi."
-
-#: data/onboarding.json
-msgid "Send an army there with the Hold orders."
-msgstr "Pošalji tamo vojsku s naredbom Drži."
-
-#: data/onboarding.json
-msgid "Let the horde come to you."
-msgstr "Pusti hordu da dođe do tebe."
-
-#: data/onboarding.json
 msgid "Research a fortification"
 msgstr "Istraži utvrđenje"
 
@@ -10089,6 +10073,54 @@ msgstr "Otvori njen list i izaberi jedinicu."
 #: data/onboarding.json
 msgid "Forge one of its improvements."
 msgstr "Iskuj jedno od njenih poboljšanja."
+
+#: data/onboarding.json
+msgid "Beat a horde at home"
+msgstr "Pobedi hordu kod kuće"
+
+#: data/onboarding.json
+msgid "Hold one of your villages against a horde."
+msgstr "Odbrani jedno od svojih sela od horde."
+
+#: data/onboarding.json
+msgid "\"They will come to your gate. Let them leave without it.\""
+msgstr "„Doći će do tvoje kapije. Neka odu bez nje.“"
+
+#: data/onboarding.json
+msgid "Keep a garrison in the village a horde is coming for (the threat line says which)."
+msgstr "Drži posadu u selu na koje horda kreće (linija pretnje kaže koje)."
+
+#: data/onboarding.json
+msgid "Pick its stance in the village's Troops tab: Defensive behind walls."
+msgstr "Izaberi njen stav na kartici Trupe u selu: Odbrana iza zidina."
+
+#: data/onboarding.json
+msgid "Wait for the battle; the report tells how it went."
+msgstr "Sačekaj bitku; izveštaj govori kako je prošla."
+
+#: data/onboarding.json
+msgid "Hold a road"
+msgstr "Drži put"
+
+#: data/onboarding.json
+msgid "Beat a horde in the field with an army holding a hex on its road."
+msgstr "Pobedi hordu na polju vojskom koja drži polje na njenom putu."
+
+#: data/onboarding.json
+msgid "\"A ford, a pass, a bridge: one place where few can stop many.\""
+msgstr "„Gaz, prevoj, most: jedno mesto gde malo njih može da zaustavi mnoge.“"
+
+#: data/onboarding.json
+msgid "Tap a hex on a horde's road (its red dots), at a ford or in the woods."
+msgstr "Dodirni polje na putu horde (njene crvene tačke), kod gaza ili u šumi."
+
+#: data/onboarding.json
+msgid "Send an army there with the Hold orders."
+msgstr "Pošalji tamo vojsku s naredbom Drži."
+
+#: data/onboarding.json
+msgid "Let the horde come to you."
+msgstr "Pusti hordu da dođe do tebe."
 
 #: data/onboarding.json
 msgid "A realm, not a village"

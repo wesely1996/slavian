@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_comment": "The getting-started chain for each player's first days (M4 step 6, M5 step 23). Each step is done by doing it once, in any order; its reward then waits to be claimed from the quest card and goes to the player's first village. `how` says what to tap, step by step; `show` is what the quest card's Show me points at. The `story` is the elder's reason for asking. `finale` is the reward for claiming every step. A step's `solo` replaces its words in a solo world, where there are no teammates. `skip`: a player may skip the chain at once: every reward not yet claimed (the finale's too) comes now, `share` of it, and a `building` is raised at `level` on a free slot of their first village to hold it (with no slot free, one that already stands there is raised to that level). After the first chain come the others in `chains`, in order: each opens once the one before is over (its finale claimed, or skipped), and is played the same way, with a finale of its own. A step done before its chain opens counts as done and waits. Skipping skips the open chain. Runs under way when the later chains came have them marked done and claimed.",
+  "_comment": "The getting-started chain for each player's first days (M4 step 6, M5 step 23). Each step is done by doing it once, in any order; its reward then waits to be claimed from the quest card and goes to the player's first village. `how` says what to tap, step by step; `show` is what the quest card's Show me points at. The `story` is the elder's reason for asking. `finale` is the reward for claiming every step. A step's `solo` replaces its words in a solo world, where there are no teammates. `skip`: a player may skip the chain at once: every reward not yet claimed (the finale's too) comes now, `share` of it, and (for this first chain only) a `building` is raised at `level` on a free slot of their first village to hold it (with no slot free, one that already stands there is raised to that level). After the first chain come the others in `chains`, in order: each opens once the one before is over (its finale claimed, or skipped), and is played the same way, with a finale of its own. A step done before its chain opens counts as done and waits. Skipping skips the open chain (from the quest card, any chain). The steps that wait on a horde (beat one at home, hold a road) come last, at the end of the last chain, as the first horde comes days into the run. Runs under way when the later chains came have them marked done and claimed.",
   "steps": [
     {
       "id": "build",
@@ -177,42 +177,6 @@
           "show": "threats"
         },
         {
-          "id": "defend",
-          "title": "Beat a horde at home",
-          "hint": "Hold one of your villages against a horde.",
-          "story": "\"They will come to your gate. Let them leave without it.\"",
-          "reward": {
-            "wood": 600,
-            "stone": 600,
-            "grain": 600,
-            "iron": 400
-          },
-          "how": [
-            "Keep a garrison in the village a horde is coming for (the threat line says which).",
-            "Pick its stance in the village's Troops tab: Defensive behind walls.",
-            "Wait for the battle; the report tells how it went."
-          ],
-          "show": "troops"
-        },
-        {
-          "id": "hold",
-          "title": "Hold a road",
-          "hint": "Beat a horde in the field with an army holding a hex on its road.",
-          "story": "\"A ford, a pass, a bridge: one place where few can stop many.\"",
-          "reward": {
-            "wood": 600,
-            "stone": 500,
-            "grain": 700,
-            "iron": 500
-          },
-          "how": [
-            "Tap a hex on a horde's road (its red dots), at a ford or in the woods.",
-            "Send an army there with the Hold orders.",
-            "Let the horde come to you."
-          ],
-          "show": "threats"
-        },
-        {
           "id": "fortify",
           "title": "Research a fortification",
           "hint": "Have the group research any tech of the Fortification branch.",
@@ -335,6 +299,42 @@
             "Forge one of its improvements."
           ],
           "show": "village"
+        },
+        {
+          "id": "defend",
+          "title": "Beat a horde at home",
+          "hint": "Hold one of your villages against a horde.",
+          "story": "\"They will come to your gate. Let them leave without it.\"",
+          "reward": {
+            "wood": 600,
+            "stone": 600,
+            "grain": 600,
+            "iron": 400
+          },
+          "how": [
+            "Keep a garrison in the village a horde is coming for (the threat line says which).",
+            "Pick its stance in the village's Troops tab: Defensive behind walls.",
+            "Wait for the battle; the report tells how it went."
+          ],
+          "show": "troops"
+        },
+        {
+          "id": "hold",
+          "title": "Hold a road",
+          "hint": "Beat a horde in the field with an army holding a hex on its road.",
+          "story": "\"A ford, a pass, a bridge: one place where few can stop many.\"",
+          "reward": {
+            "wood": 600,
+            "stone": 500,
+            "grain": 700,
+            "iron": 500
+          },
+          "how": [
+            "Tap a hex on a horde's road (its red dots), at a ford or in the woods.",
+            "Send an army there with the Hold orders.",
+            "Let the horde come to you."
+          ],
+          "show": "threats"
         }
       ],
       "finale": {

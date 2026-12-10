@@ -303,9 +303,25 @@ func _tutorial_claimed() -> bool:
 	return Game.my_member().get("onboardingClaimed", {}).has("finale")
 
 
-## The tutorial skipped: what is left of its rewards comes now, a share of it.
+## Skip from the quest card: the open part of the tutorial, asked first.
+func _ask_skip_chain() -> void:
+	var chain := OnboardingText.open_chain(Game.data, _me())
+	if chain.is_empty():
+		return
+	var share := roundi(float(Game.data.onboarding.get("skip", {}).get("share", 0.0)) * 100.0)
+	var last: bool = OnboardingText.chains(Game.data).back().finaleKey == chain.finaleKey
+	var text := tr("What is left of its rewards comes at once, %d%% of it.") % share
+	var skip: Dictionary = Game.data.onboarding.get("skip", {})
+	if chain.id == "start" and not skip.is_empty():
+		text += " " + tr("A %s (level %d) is raised to hold it.") % [tr(Game.data.buildings.buildings[skip.building].name), int(skip.get("level", 1))]
+	text += " " + (tr("That ends the tutorial.") if last else tr("Then the next part of the tutorial opens."))
+	_show_note(tr("Skip \"%s\"?") % tr(String(chain.title)), text, tr("Keep playing"), tr("Skip it"), _skip_tutorial)
+
+
+## The open part of the tutorial skipped (the first part from the welcome):
+## what is left of its rewards comes now, a share of it.
 func _skip_tutorial() -> void:
-	if _tutorial_claimed():
+	if OnboardingText.open_chain(Game.data, _me()).is_empty():
 		return
 	var response := await Api.post_json("/v1/worlds/%d/onboarding/skip" % Game.world_id(), {})
 	if not response.ok:
