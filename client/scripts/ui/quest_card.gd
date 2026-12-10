@@ -2,12 +2,15 @@ class_name QuestCard
 extends PanelContainer
 ## The getting-started quest card (M5 step 23): always on screen over
 ## the map and the village while the chain is open. Folded, it shows the step
-## and its reward; open, the elder's reason, what to tap, and Show me. A done
-## step's reward waits behind Claim, and the card pulses until it is taken.
+## and its reward; open, the elder's reason, what to tap, Show me, and Skip
+## for the whole of the open chain. A done step's reward waits behind Claim,
+## and the card pulses until it is taken.
 
 signal claim(step_id: String)
 signal show_me(target: String)
 signal hide_tutorial
+## The open chain skipped (asked first).
+signal skip_chain
 
 var _open := true
 var _pulse: Tween
@@ -68,6 +71,9 @@ func show_for(data: Dictionary, member: Dictionary) -> void:
 		point.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		buttons.add_child(point)
 		buttons.add_child(UI.button(UI.t("Hide"), func() -> void: hide_tutorial.emit()))
+		var skip := UI.button(UI.t("Skip"), func() -> void: skip_chain.emit())
+		skip.tooltip_text = UI.t("Skip this part of the tutorial")
+		buttons.add_child(skip)
 	if buttons.get_child_count() > 0:
 		body.add_child(buttons)
 	if ready:

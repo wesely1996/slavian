@@ -8,6 +8,7 @@ import { loadVillage, saveVillageState } from './villages.js';
 import { WALL_PLOT } from '../sim/walls.js';
 import { ensureDigests } from '../scheduler/notices.js';
 import { ensureMapEvents } from '../scheduler/mapEvents.js';
+import { finishSpentChains } from '../scheduler/onboarding.js';
 import { ensureSeasons } from '../scheduler/seasons.js';
 import { ensureEnemyLands } from '../scheduler/enemySettlements.js';
 import { ensurePrune } from '../scheduler/prune.js';
@@ -112,6 +113,8 @@ export async function upgradeMapEvents(db: Db, data: GameData, now: Date): Promi
       await ensureEnemyLands(client, data, world, now);
       // And daily pruning.
       await ensurePrune(client, world, now);
+      // And quest chains left with nothing to claim but their finale.
+      await finishSpentChains(client, data, world, now);
     }
   });
 }

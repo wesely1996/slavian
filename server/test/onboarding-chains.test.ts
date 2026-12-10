@@ -7,9 +7,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/api/app.js';
 import { loadGameData } from '../src/data/index.js';
 import { inTransaction, type Db } from '../src/db/pool.js';
-import { getWorld } from '../src/db/worlds.js';
+import { getWorld, listMembers, markClaimed } from '../src/db/worlds.js';
 import { handlers } from '../src/scheduler/handlers.js';
-import { onboardingStep } from '../src/scheduler/onboarding.js';
+import { finishSpentChains, onboardingStep } from '../src/scheduler/onboarding.js';
 import { createTestDb, TEST_DATABASE_URL } from './db.js';
 
 const scheduler = { data: loadGameData(), handlers };
@@ -65,5 +65,34 @@ describe.skipIf(!TEST_DATABASE_URL)('onboarding chains (postgres)', () => {
     // The last chain skipped as well: nothing left.
     expect((await call('POST', `/v1/worlds/${world.id}/onboarding/skip`, token)).status).toBe(200);
     expect((await call('POST', `/v1/worlds/${world.id}/onboarding/skip`, token)).body.message).toMatch(/nothing left/);
+  });
+
+  it('keeps the steps that wait on a horde for the end', () => {
+    const last = scheduler.data.onboarding.chains.at(-1)!;
+    expect(last.steps.slice(-2).map((s) => s.id)).toEqual(['defend', 'hold']);
+    for (const chain of scheduler.data.onboarding.chains.slice(0, -1)) {
+      expect(chain.steps.some((s) => s.id === 'defend' || s.id === 'hold')).toBe(false);
+    }
+  });
+
+  it('pays a chain left with only its finale to claim, and opens the next', async () => {
+    const res = await app.inject({ method: 'POST', url: '/v1/auth/guest', payload: { displayName: 'Mara' } });
+    const { token, account } = res.json();
+    const clan = Object.keys(scheduler.data.clans.clans)[0];
+    const created = await app.inject({ method: 'POST', url: '/v1/worlds', headers: { authorization: `Bearer ${token}` }, payload: { name: 'Spent', solo: true, speed: 10, clan, hero: 'vasilisa' } });
+    const worldId = created.json().id as number;
+    // The first chain over, and every step left in "Hold the line" claimed
+    // (the horde's steps claimed back when they were in it).
+    const finished = await inTransaction(db, async (client) => {
+      await markClaimed(client, worldId, account.id, 'finale', now);
+      for (const s of scheduler.data.onboarding.chains[0]!.steps) await markClaimed(client, worldId, account.id, s.id, now);
+      return finishSpentChains(client, scheduler.data, await getWorld(client, worldId), now);
+    });
+    expect(finished).toBe(1);
+    const member = (await inTransaction(db, (client) => listMembers(client, worldId)))[0]!;
+    expect(member.onboardingClaimed['finale:defence']).toBeTruthy();
+    expect(member.onboardingClaimed['finale:growth']).toBeUndefined();
+    // Nothing more to do the second time.
+    expect(await inTransaction(db, async (client) => finishSpentChains(client, scheduler.data, await getWorld(client, worldId), now))).toBe(0);
   });
 });

@@ -3683,67 +3683,67 @@ msgstr ""
 msgid "Inbox and chat"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:721
+#: client/scripts/screens/game_screen_base.gd:722
 msgid "Tutorial hidden. More → Tutorial brings it back."
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:750
+#: client/scripts/screens/game_screen_base.gd:751
 msgid "%s/min"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:800
+#: client/scripts/screens/game_screen_base.gd:801
 msgid "Map"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:800
+#: client/scripts/screens/game_screen_base.gd:801
 msgid "Village"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:800
+#: client/scripts/screens/game_screen_base.gd:801
 msgid "More"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1013
+#: client/scripts/screens/game_screen_base.gd:1014
 msgid "Show the sheet"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1013
+#: client/scripts/screens/game_screen_base.gd:1014
 msgid "Fold the sheet away"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1358
+#: client/scripts/screens/game_screen_base.gd:1359
 msgid "Come home when done"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1369
+#: client/scripts/screens/game_screen_base.gd:1370
 msgid "Cross frozen lakes (winter)"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1374
+#: client/scripts/screens/game_screen_base.gd:1375
 msgid "In winter the lakes freeze, and the march may go over them. Every lake hex it enters is a risk: %d%% for each soldier in the army that the ice gives way and all of them drown. Off: it goes round the lakes."
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1387
+#: client/scripts/screens/game_screen_base.gd:1388
 msgid "Set out later"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1390
+#: client/scripts/screens/game_screen_base.gd:1391
 msgid "The army sets out at the time you pick (your clock), as if you sent it then: from the troops at home then. If it can't, you are told why."
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1403
+#: client/scripts/screens/game_screen_base.gd:1404
 msgid "At"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1408
+#: client/scripts/screens/game_screen_base.gd:1409
 msgid "in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1635
+#: client/scripts/screens/game_screen_base.gd:1636
 msgid "No troops"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1664
+#: client/scripts/screens/game_screen_base.gd:1665
 msgid "No troops yet."
 msgstr ""
 
@@ -5229,119 +5229,147 @@ msgstr ""
 msgid "Skip the tutorial"
 msgstr ""
 
+#: client/scripts/screens/game_screen_messages.gd:313
+msgid "What is left of its rewards comes at once, %d%% of it."
+msgstr ""
+
+#: client/scripts/screens/game_screen_messages.gd:316
+msgid "A %s (level %d) is raised to hold it."
+msgstr ""
+
+#: client/scripts/screens/game_screen_messages.gd:317
+msgid "That ends the tutorial."
+msgstr ""
+
+#: client/scripts/screens/game_screen_messages.gd:317
+msgid "Then the next part of the tutorial opens."
+msgstr ""
+
 #: client/scripts/screens/game_screen_messages.gd:318
+msgid "Skip \"%s\"?"
+msgstr ""
+
+#: client/scripts/screens/game_screen_messages.gd:318
+msgid "Keep playing"
+msgstr ""
+
+#: client/scripts/screens/game_screen_messages.gd:318
+msgid "Skip it"
+msgstr ""
+
+#: client/scripts/screens/game_screen_messages.gd:334
 msgid "Tutorial skipped: %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:366
+#: client/scripts/screens/game_screen_messages.gd:382
 msgid "How to play"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:424
+#: client/scripts/screens/game_screen_messages.gd:440
 msgid "What went wrong?"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:430
+#: client/scripts/screens/game_screen_messages.gd:446
 msgid "The current game state is attached to the report."
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:435
+#: client/scripts/screens/game_screen_messages.gd:451
 msgid "Write what went wrong first."
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:466
+#: client/scripts/screens/game_screen_messages.gd:482
 msgid "Sending the report…"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:470
+#: client/scripts/screens/game_screen_messages.gd:486
 msgid "Report sent. Saved to %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:472
+#: client/scripts/screens/game_screen_messages.gd:488
 msgid "Report saved to %s (the server did not take it: %s)"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:507
+#: client/scripts/screens/game_screen_messages.gd:523
 msgid "Notifications"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:507
+#: client/scripts/screens/game_screen_messages.gd:523
 msgid "Chat"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:522
+#: client/scripts/screens/game_screen_messages.gd:538
 msgid "Achievement: %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:581
+#: client/scripts/screens/game_screen_messages.gd:597
 msgid "Earlier messages"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:583
+#: client/scripts/screens/game_screen_messages.gd:599
 msgid "No messages yet: say hello to your group."
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:600
+#: client/scripts/screens/game_screen_messages.gd:616
 msgid "Write to your group"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:669
+#: client/scripts/screens/game_screen_messages.gd:685
 msgid "Danger is pushed to your phone; everything else waits for the daily digest."
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:675
+#: client/scripts/screens/game_screen_messages.gd:691
 msgid "Messages"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:689
+#: client/scripts/screens/game_screen_messages.gd:705
 msgid "Battles"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:689
+#: client/scripts/screens/game_screen_messages.gd:705
 msgid "Economy"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:689
+#: client/scripts/screens/game_screen_messages.gd:705
 msgid "Other"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:703
+#: client/scripts/screens/game_screen_messages.gd:719
 msgid "Nothing here."
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:730
+#: client/scripts/screens/game_screen_messages.gd:746
 msgid "Quiet hours %s–%s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:730
+#: client/scripts/screens/game_screen_messages.gd:746
 msgid "No quiet hours"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:733
+#: client/scripts/screens/game_screen_messages.gd:749
 msgid "Off"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:733
+#: client/scripts/screens/game_screen_messages.gd:749
 msgid "On"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:738
+#: client/scripts/screens/game_screen_messages.gd:754
 msgid "From −1h"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:738
+#: client/scripts/screens/game_screen_messages.gd:754
 msgid "From +1h"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:738
+#: client/scripts/screens/game_screen_messages.gd:754
 msgid "Until −1h"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:738
+#: client/scripts/screens/game_screen_messages.gd:754
 msgid "Until +1h"
 msgstr ""
 
-#: client/scripts/screens/game_screen_messages.gd:747
+#: client/scripts/screens/game_screen_messages.gd:763
 msgid "Daily digest at %s"
 msgstr ""
 
@@ -7145,28 +7173,32 @@ msgstr ""
 msgid "Skip"
 msgstr ""
 
-#: client/scripts/ui/quest_card.gd:48
+#: client/scripts/ui/quest_card.gd:51
 msgid "Fold the card"
 msgstr ""
 
-#: client/scripts/ui/quest_card.gd:48
+#: client/scripts/ui/quest_card.gd:51
 msgid "Open the card"
 msgstr ""
 
-#: client/scripts/ui/quest_card.gd:53
+#: client/scripts/ui/quest_card.gd:56
 msgid "Done! Its reward is waiting for you."
 msgstr ""
 
-#: client/scripts/ui/quest_card.gd:63
+#: client/scripts/ui/quest_card.gd:66
 msgid "Claim reward"
 msgstr ""
 
-#: client/scripts/ui/quest_card.gd:67
+#: client/scripts/ui/quest_card.gd:70
 msgid "Show me"
 msgstr ""
 
-#: client/scripts/ui/quest_card.gd:70
+#: client/scripts/ui/quest_card.gd:73
 msgid "Hide"
+msgstr ""
+
+#: client/scripts/ui/quest_card.gd:75
+msgid "Skip this part of the tutorial"
 msgstr ""
 
 #: client/scripts/ui/threat_line.gd:48
@@ -9854,54 +9886,6 @@ msgid "Tap Send scouts."
 msgstr ""
 
 #: data/onboarding.json
-msgid "Beat a horde at home"
-msgstr ""
-
-#: data/onboarding.json
-msgid "Hold one of your villages against a horde."
-msgstr ""
-
-#: data/onboarding.json
-msgid "\"They will come to your gate. Let them leave without it.\""
-msgstr ""
-
-#: data/onboarding.json
-msgid "Keep a garrison in the village a horde is coming for (the threat line says which)."
-msgstr ""
-
-#: data/onboarding.json
-msgid "Pick its stance in the village's Troops tab: Defensive behind walls."
-msgstr ""
-
-#: data/onboarding.json
-msgid "Wait for the battle; the report tells how it went."
-msgstr ""
-
-#: data/onboarding.json
-msgid "Hold a road"
-msgstr ""
-
-#: data/onboarding.json
-msgid "Beat a horde in the field with an army holding a hex on its road."
-msgstr ""
-
-#: data/onboarding.json
-msgid "\"A ford, a pass, a bridge: one place where few can stop many.\""
-msgstr ""
-
-#: data/onboarding.json
-msgid "Tap a hex on a horde's road (its red dots), at a ford or in the woods."
-msgstr ""
-
-#: data/onboarding.json
-msgid "Send an army there with the Hold orders."
-msgstr ""
-
-#: data/onboarding.json
-msgid "Let the horde come to you."
-msgstr ""
-
-#: data/onboarding.json
 msgid "Research a fortification"
 msgstr ""
 
@@ -10055,6 +10039,54 @@ msgstr ""
 
 #: data/onboarding.json
 msgid "Forge one of its improvements."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Beat a horde at home"
+msgstr ""
+
+#: data/onboarding.json
+msgid "Hold one of your villages against a horde."
+msgstr ""
+
+#: data/onboarding.json
+msgid "\"They will come to your gate. Let them leave without it.\""
+msgstr ""
+
+#: data/onboarding.json
+msgid "Keep a garrison in the village a horde is coming for (the threat line says which)."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Pick its stance in the village's Troops tab: Defensive behind walls."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Wait for the battle; the report tells how it went."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Hold a road"
+msgstr ""
+
+#: data/onboarding.json
+msgid "Beat a horde in the field with an army holding a hex on its road."
+msgstr ""
+
+#: data/onboarding.json
+msgid "\"A ford, a pass, a bridge: one place where few can stop many.\""
+msgstr ""
+
+#: data/onboarding.json
+msgid "Tap a hex on a horde's road (its red dots), at a ford or in the woods."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Send an army there with the Hold orders."
+msgstr ""
+
+#: data/onboarding.json
+msgid "Let the horde come to you."
 msgstr ""
 
 #: data/onboarding.json
