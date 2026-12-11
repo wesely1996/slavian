@@ -160,7 +160,7 @@ func _terrain_panel() -> Array:
 		_panel_body.add_child(UI.label(tr("Hordes fear this place: they were beaten here (%.0f).") % Game.fear[_selected], UI.SMALL_SIZE, UI.MUTED))
 	if id == "holy_city":
 		_panel_body.add_child(UI.label(HordeText.sanctity(Game.world, Game.data), UI.SMALL_SIZE, UI.MUTED))
-		return [["bridge", "ui/hero", tr("Kalinov Bridge"), _bridge_panel], ["works", "icon/village", tr("The city's works"), _works_panel], ["vault", "icon/coin", tr("Vault"), _vault_panel]]
+		return [["bridge", "ui/hero", tr("Kalinov Bridge"), _bridge_panel], ["works", "icon/village", tr("The city's works"), _works_panel], ["vault", "icon/coin", tr("Vault"), _vault_panel], ["forge", "resource/iron", tr("God Forge"), _god_forge_section]]
 	# The enemy lands beyond the edge: only armies go there.
 	var band := Game.enemy_band(_selected)
 	if band > 0:
@@ -986,6 +986,7 @@ func _settlement_panel(s: Dictionary) -> void:
 		var info: Dictionary = Game.data.enemyLands.champions[champion.kind]
 		_panel_body.add_child(UI.with_info(UI.label((tr("Hero %s is stationed here") if hero else tr("%s commands here")) % String(champion.name), UI.SMALL_SIZE, UI.ERROR),
 			tr("Behind its walls the garrison fights %d%% harder with them. Beaten in a siege, they fall for good%s.") % [roundi(float(info.attack) * 100.0), tr(", and a hero may leave a Svarog's Ember") if hero else ""]))
+		_blessed_line(champion)
 	if s.get("sackedUntil") != null:
 		_panel_body.add_child(UI.label(tr("Sacked by a raid: no garrison for %s.") % TimeUtil.format_duration(TimeUtil.parse_iso(s.sackedUntil) - Game.server_now()), UI.SMALL_SIZE, UI.GOOD))
 
@@ -1711,3 +1712,14 @@ func _front_edge_tapped(cell: Vector2i) -> void:
 	_side["troops"] = "raid"
 	_set_view("village")
 	_rebuild_panel()
+
+
+## A blessed item an enemy hero carries: how much harder its garrison
+## fights for it, and that it is the army's to take.
+func _blessed_line(champion: Dictionary) -> void:
+	if champion.get("blessed") == null:
+		return
+	var rules: Dictionary = Game.data.enemyLands.champions.hero.blessed
+	var item := String(champion.blessed)
+	_panel_body.add_child(UI.with_info(UI.label(tr("Carries the blessed %s") % tr(String(Game.data.heroes.items.get(item, {}).get("name", item))), UI.SMALL_SIZE, UI.ACCENT),
+		tr("Its garrison fights %d%% harder still. Slain, the hero leaves it to yours, if yours leads the army and lacks it (else to the Holy City's armory).") % roundi(float(rules.attack) * 100.0)))

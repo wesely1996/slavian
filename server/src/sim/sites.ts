@@ -6,6 +6,7 @@ import { hex, hexDistance, hexKey, ring, type Hex } from './hex.js';
 import { mapResources, type Resources } from './resources.js';
 import { createRng } from './rng.js';
 import { composeWave } from './waves.js';
+import { commonItems } from './heroes.js';
 
 export interface PlacedSite {
   readonly kind: string;
@@ -114,7 +115,7 @@ export function rollFind(
   const rng = createRng((input.seed ^ Math.imul(input.siteId + 1, 0x2c1b3c6d) ^ 0xf1d) >>> 0);
   const weights = data.sites.kinds[input.kind]!.finds;
   const scrolls = Object.keys(data.lore.scrolls).filter((s) => !input.foundScrolls.has(s)).sort();
-  const gear = Object.keys(data.heroes.items).filter((i) => !input.ownedGear.has(i)).sort();
+  const gear = commonItems(data).filter((i) => !input.ownedGear.has(i)).sort();
   const options = (['resources', 'gear', 'scroll'] as const).filter(
     (type) => weights[type] > 0 && (type !== 'scroll' || scrolls.length) && (type !== 'gear' || gear.length),
   );

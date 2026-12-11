@@ -774,6 +774,19 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     expect((await world()).vault.armory).toEqual([]);
     await back(fetched.body.caravan);
     expect(await pack(ola.accountId)).toEqual(['bear_tooth', 'perun_axe', 'ash_spear']);
+
+    // The God Forge: three pieces of gear and an Ember for a blessed item.
+    const forge = (body: object) => call('POST', `/v1/worlds/${worldId}/hero/god-forge`, ola.token, body);
+    const offering = { items: ['bear_tooth', 'perun_axe', 'ash_spear'], blessed: 'veles_hide' };
+    await db.query('UPDATE world_members SET embers = 0 WHERE world_id = $1 AND account_id = $2', [worldId, ola.accountId]);
+    expect((await forge(offering)).body.message).toMatch(/Ember/);
+    expect(await pack(ola.accountId)).toEqual(['bear_tooth', 'perun_axe', 'ash_spear']);
+    await db.query('UPDATE world_members SET embers = 2 WHERE world_id = $1 AND account_id = $2', [worldId, ola.accountId]);
+    expect((await forge({ ...offering, items: ['bear_tooth', 'perun_axe'] })).body.message).toMatch(/takes 3/);
+    const forged = await forge(offering);
+    expect(forged.body.hero.inventory).toEqual(['veles_hide']);
+    const { rows } = await db.query<{ embers: number }>('SELECT embers FROM world_members WHERE world_id = $1 AND account_id = $2', [worldId, ola.accountId]);
+    expect(rows[0]!.embers).toBe(1);
   });
 
   it('posts, calls off and takes bounties on the Market board; caravans bring back from your own settlements', async () => {

@@ -1382,6 +1382,10 @@ msgid "walls tier %d"
 msgstr ""
 
 #: client/scripts/game/front_map_text.gd:57
+msgid "a champion with blessed gear"
+msgstr ""
+
+#: client/scripts/game/front_map_text.gd:57
 msgid "a champion"
 msgstr ""
 
@@ -3659,91 +3663,91 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:436
+#: client/scripts/screens/game_screen_base.gd:438
 msgid "The stores of %s: each village keeps its own."
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:446
+#: client/scripts/screens/game_screen_base.gd:448
 msgid "%s: %s an hour, credited every minute (next in %s)"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:486
+#: client/scripts/screens/game_screen_base.gd:488
 msgid "Mokosh's mercy %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:547
+#: client/scripts/screens/game_screen_base.gd:549
 msgid "Your Svarog's Embers: found in ancient sites and lairs, spent on the bridge, the Shrine and the mightiest research."
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:635
+#: client/scripts/screens/game_screen_base.gd:637
 msgid "Inbox"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:635
+#: client/scripts/screens/game_screen_base.gd:637
 msgid "Inbox and chat"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:726
+#: client/scripts/screens/game_screen_base.gd:728
 msgid "Tutorial hidden. More → Tutorial brings it back."
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:755
+#: client/scripts/screens/game_screen_base.gd:757
 msgid "%s/min"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:805
+#: client/scripts/screens/game_screen_base.gd:807
 msgid "Map"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:805
+#: client/scripts/screens/game_screen_base.gd:807
 msgid "Village"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:805
+#: client/scripts/screens/game_screen_base.gd:807
 msgid "More"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1018
+#: client/scripts/screens/game_screen_base.gd:1020
 msgid "Show the sheet"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1018
+#: client/scripts/screens/game_screen_base.gd:1020
 msgid "Fold the sheet away"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1363
+#: client/scripts/screens/game_screen_base.gd:1365
 msgid "Come home when done"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1374
+#: client/scripts/screens/game_screen_base.gd:1376
 msgid "Cross frozen lakes (winter)"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1379
+#: client/scripts/screens/game_screen_base.gd:1381
 msgid "In winter the lakes freeze, and the march may go over them. Every lake hex it enters is a risk: %d%% for each soldier in the army that the ice gives way and all of them drown. Off: it goes round the lakes."
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1392
+#: client/scripts/screens/game_screen_base.gd:1394
 msgid "Set out later"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1395
+#: client/scripts/screens/game_screen_base.gd:1397
 msgid "The army sets out at the time you pick (your clock), as if you sent it then: from the troops at home then. If it can't, you are told why."
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1408
+#: client/scripts/screens/game_screen_base.gd:1410
 msgid "At"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1413
+#: client/scripts/screens/game_screen_base.gd:1415
 msgid "in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1640
+#: client/scripts/screens/game_screen_base.gd:1642
 msgid "No troops"
 msgstr ""
 
-#: client/scripts/screens/game_screen_base.gd:1669
+#: client/scripts/screens/game_screen_base.gd:1671
 msgid "No troops yet."
 msgstr ""
 
@@ -3983,6 +3987,38 @@ msgstr ""
 
 #: client/scripts/screens/game_screen_hero.gd:493
 msgid "%s's quest with the army."
+msgstr ""
+
+#: client/scripts/screens/game_screen_hero.gd:514
+msgid "God Forge"
+msgstr ""
+
+#: client/scripts/screens/game_screen_hero.gd:515
+msgid "Give %d pieces of gear from your hero's pack (not worn, not blessed) and %d Svarog's Ember to the gods' fire for a blessed item of your choice."
+msgstr ""
+
+#: client/scripts/screens/game_screen_hero.gd:520
+msgid "Your hero's pack needs %d pieces of gear that aren't blessed (it has %d)."
+msgstr ""
+
+#: client/scripts/screens/game_screen_hero.gd:522
+msgid "Into the fire (%d of %d):"
+msgstr ""
+
+#: client/scripts/screens/game_screen_hero.gd:551
+msgid "Owned"
+msgstr ""
+
+#: client/scripts/screens/game_screen_hero.gd:551
+msgid "Forge"
+msgstr ""
+
+#: client/scripts/screens/game_screen_hero.gd:555
+msgid "The gods' fire gave the %s"
+msgstr ""
+
+#: client/scripts/screens/game_screen_hero.gd:565
+msgid "Needs %d Svarog's Ember."
 msgstr ""
 
 #: client/scripts/screens/game_screen_logistics.gd:18
@@ -4957,256 +4993,264 @@ msgstr ""
 msgid ", and a hero may leave a Svarog's Ember"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:990
+#: client/scripts/screens/game_screen_map.gd:991
 msgid "Sacked by a raid: no garrison for %s."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1013
+#: client/scripts/screens/game_screen_map.gd:1014
 msgid " (being raised)"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1016
+#: client/scripts/screens/game_screen_map.gd:1017
 msgid " on this bank"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1016
+#: client/scripts/screens/game_screen_map.gd:1017
 msgid " on the far bank"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1017
+#: client/scripts/screens/game_screen_map.gd:1018
 msgid "Gatehouse"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1017
+#: client/scripts/screens/game_screen_map.gd:1018
 msgid "Wall"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1028
+#: client/scripts/screens/game_screen_map.gd:1029
 msgid "A wall along an edge stops every army, caravan and scout. A gatehouse lets the players' own through. A horde tears a wall down if going round would take longer: %s for a palisade, timber-and-stone or stone wall, %d%% longer for a gatehouse. A gatehouse on the edge of your fort's hex becomes the fort's outermost wall ring."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1030
+#: client/scripts/screens/game_screen_map.gd:1031
 msgid "Along a river, a wall stands on one bank: each bank can have its own, built from its side."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1032
+#: client/scripts/screens/game_screen_map.gd:1033
 msgid "Walls stand %s."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1059
+#: client/scripts/screens/game_screen_map.gd:1060
 msgid "Tear down"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1072
+#: client/scripts/screens/game_screen_map.gd:1073
 msgid "Make a gatehouse"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1082
+#: client/scripts/screens/game_screen_map.gd:1083
 msgid "%s to a gatehouse: %s · %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1091
+#: client/scripts/screens/game_screen_map.gd:1092
 msgid "Build a wall"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1091
+#: client/scripts/screens/game_screen_map.gd:1092
 msgid "Build a gatehouse"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1096
+#: client/scripts/screens/game_screen_map.gd:1097
 msgid "Tap the hex across the edge the wall goes along."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1099
+#: client/scripts/screens/game_screen_map.gd:1100
 msgid "A palisade"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1099
+#: client/scripts/screens/game_screen_map.gd:1100
 msgid "A gatehouse"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1104
+#: client/scripts/screens/game_screen_map.gd:1105
 msgid "%s: %s · %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1185
+#: client/scripts/screens/game_screen_map.gd:1186
 msgid "Grain the army takes from the granary to eat on the way. When it runs out the army goes hungry: it marches slower and then loses soldiers. It can fill up again in your villages and forts."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1195
+#: client/scripts/screens/game_screen_map.gd:1196
 msgid "Grain for the march: pick the troops first."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1196
+#: client/scripts/screens/game_screen_map.gd:1197
 msgid "Takes %d grain · lasts %s · they can carry %d"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1227
+#: client/scripts/screens/game_screen_map.gd:1228
 msgid "Nothing guards it: no fight."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1230
+#: client/scripts/screens/game_screen_map.gd:1231
 msgid "Danger unknown: nobody has seen what guards it."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1231
+#: client/scripts/screens/game_screen_map.gd:1232
 msgid "Scouts sent alone count the guardians and turn back; then the odds show here."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1235
+#: client/scripts/screens/game_screen_map.gd:1236
 msgid "A guess from %d fights played out with what you know: the enemy's numbers (who exactly is among them is guessed from their front), your troops, their stance and your bonuses. Heroes and generals are not counted."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1240
+#: client/scripts/screens/game_screen_map.gd:1241
 msgid "%d enemies there."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1253
+#: client/scripts/screens/game_screen_map.gd:1254
 msgid "Your armies standing elsewhere"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1261
+#: client/scripts/screens/game_screen_map.gd:1262
 msgid "Move here"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1291
+#: client/scripts/screens/game_screen_map.gd:1292
 msgid "Settlers on their way to found %s · %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1293
+#: client/scripts/screens/game_screen_map.gd:1294
 msgid "Settlers coming home (%s) · %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1295
+#: client/scripts/screens/game_screen_map.gd:1296
 msgid "Founded %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1296
+#: client/scripts/screens/game_screen_map.gd:1297
 msgid "Settlers came home from (%d, %d)"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1316
+#: client/scripts/screens/game_screen_map.gd:1317
 msgid "On fire: nothing gets through · out in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1317
+#: client/scripts/screens/game_screen_map.gd:1318
 msgid "Under way · done in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1338
+#: client/scripts/screens/game_screen_map.gd:1339
 msgid "A village reshapes the land within %d hexes of it, or in the zone of influence of a fort it built, where nothing stands: paid at once, mostly in grain to feed the workers, and done after a while."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1340
+#: client/scripts/screens/game_screen_map.gd:1341
 msgid "None of your villages is within %d hexes, nor any of your forts' zones."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1362
+#: client/scripts/screens/game_screen_map.gd:1363
 msgid "brings %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1363
+#: client/scripts/screens/game_screen_map.gd:1364
 msgid "%s → %s · %s · %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1368
+#: client/scripts/screens/game_screen_map.gd:1369
 msgid "The camp burns: %d–%d%% of its troops flee at once and march on the nearest village, and its front's hatred rises by %d%%."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1377
+#: client/scripts/screens/game_screen_map.gd:1378
 msgid "No river here to dig on from"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1382
+#: client/scripts/screens/game_screen_map.gd:1383
 msgid "Toward (%d, %d) with a bridge"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1382
+#: client/scripts/screens/game_screen_map.gd:1383
 msgid "Toward (%d, %d)"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1385
+#: client/scripts/screens/game_screen_map.gd:1386
 msgid "A road crosses there: a bridge is built with the river. All in: %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1403
+#: client/scripts/screens/game_screen_map.gd:1404
 msgid "Something stands there"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1405
+#: client/scripts/screens/game_screen_map.gd:1406
 msgid "An army stands there: no fire can be set"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1413
+#: client/scripts/screens/game_screen_map.gd:1414
 msgid "Blessed by the water god: along every river, travel is %d× as fast."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1415
+#: client/scripts/screens/game_screen_map.gd:1416
 msgid "Longest river line your group dug: %d of %d edges"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1416
+#: client/scripts/screens/game_screen_map.gd:1417
 msgid "Dig a river line of %d edges (only rivers the players dug count; a lake between two dug rivers counts its fewest edges) and the water god blesses the world: along every river, armies, caravans and scouts travel %d× as fast, for everyone. The North hates you +%d%% the more for good."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1473
+#: client/scripts/screens/game_screen_map.gd:1474
 msgid "%d settlers from %s walk here and found it (%d at home). Train them in a Settlers' Lodge."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1478
+#: client/scripts/screens/game_screen_map.gd:1479
 msgid "Send settlers"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1504
+#: client/scripts/screens/game_screen_map.gd:1505
 msgid "A %s here would gather %s."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1522
+#: client/scripts/screens/game_screen_map.gd:1523
 msgid "Claim"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1563
+#: client/scripts/screens/game_screen_map.gd:1564
 msgid "Ally: %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1571
+#: client/scripts/screens/game_screen_map.gd:1572
 msgid "Hero %s (Lv %d) leads the garrison"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1574
+#: client/scripts/screens/game_screen_map.gd:1575
 msgid "Send resources"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1583
+#: client/scripts/screens/game_screen_map.gd:1584
 msgid "Hall %d · Building %d/%d · Outposts %d/%d"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1586
+#: client/scripts/screens/game_screen_map.gd:1587
 msgid "Under siege: outposts produce nothing until the battle ends."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1588
+#: client/scripts/screens/game_screen_map.gd:1589
 msgid "In ruins: rebuild it from the village view."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1590
+#: client/scripts/screens/game_screen_map.gd:1591
 msgid "A refugee camp"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1590
+#: client/scripts/screens/game_screen_map.gd:1591
 msgid "Hordes raid a refugee camp but never burn it."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1594
+#: client/scripts/screens/game_screen_map.gd:1595
 msgid "Enter village"
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1609
+#: client/scripts/screens/game_screen_map.gd:1610
 msgid "Merchants trade with another player's village or outpost, or the Holy City."
 msgstr ""
 
-#: client/scripts/screens/game_screen_map.gd:1624
+#: client/scripts/screens/game_screen_map.gd:1625
 msgid "A caravan can go to a village or outpost, the Holy City, a shipyard, or a fort."
+msgstr ""
+
+#: client/scripts/screens/game_screen_map.gd:1724
+msgid "Carries the blessed %s"
+msgstr ""
+
+#: client/scripts/screens/game_screen_map.gd:1725
+msgid "Its garrison fights %d%% harder still. Slain, the hero leaves it to yours, if yours leads the army and lacks it (else to the Holy City's armory)."
 msgstr ""
 
 #: client/scripts/screens/game_screen_messages.gd:20
@@ -6195,10 +6239,6 @@ msgstr ""
 
 #: client/scripts/screens/game_screen_village.gd:574
 msgid "Needs a Blacksmith of level %d"
-msgstr ""
-
-#: client/scripts/screens/game_screen_village.gd:582
-msgid "Forge"
 msgstr ""
 
 #: client/scripts/screens/game_screen_village.gd:640
@@ -9319,6 +9359,46 @@ msgstr ""
 
 #: data/heroes.json
 msgid "A warhorse of the old princes."
+msgstr ""
+
+#: data/heroes.json
+msgid "Wrath of Perun"
+msgstr ""
+
+#: data/heroes.json
+msgid "Forged in the god's own fire; lightning answers its swing."
+msgstr ""
+
+#: data/heroes.json
+msgid "Hide of Veles"
+msgstr ""
+
+#: data/heroes.json
+msgid "The serpent-god's scales, that no blade bites."
+msgstr ""
+
+#: data/heroes.json
+msgid "Eye of Svarog"
+msgstr ""
+
+#: data/heroes.json
+msgid "The smith-god watches over the walls it guards."
+msgstr ""
+
+#: data/heroes.json
+msgid "Standard of Dazhbog"
+msgstr ""
+
+#: data/heroes.json
+msgid "The sun rides before the host."
+msgstr ""
+
+#: data/heroes.json
+msgid "Steed of Svetovit"
+msgstr ""
+
+#: data/heroes.json
+msgid "The white horse of the four-faced god, that sees every road."
 msgstr ""
 
 #: data/heroes.json

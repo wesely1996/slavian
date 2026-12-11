@@ -44,6 +44,7 @@ import { expeditionProgress } from '../scheduler/frontMaps.js';
 import { listNotifications, unreadCount, type Notification } from '../db/notifications.js';
 import { heroBonuses, xpToNext } from '../sim/heroes.js';
 import { loadVault, type Vault } from '../db/vaults.js';
+import { seasonAt } from '../sim/seasons.js';
 import type { GameData } from '../data/index.js';
 import { vaultCapacity } from '../sim/logistics.js';
 import { listMissions, type ScoutMission } from '../db/scouting.js';
@@ -856,7 +857,7 @@ export async function worldView(base: DbClient, data: GameData, world: World, at
               // The hero or general stationed there (enemy-lands.json
               // champions; null: none, or slain), and until when a raid's
               // sack left it without a garrison (null: not sacked).
-              champion: s.championSlainAt ? null : settlementChampion(data, world.seed, s),
+              champion: s.championSlainAt ? null : settlementChampion(data, world.seed, s, seasonAt(data, world, at).day),
               sackedUntil: sacked(s, at) ? s.sackedUntil!.toISOString() : null,
             })),
           // The enemy's war bands seen (scheduler/enemyForces.ts bandsView).

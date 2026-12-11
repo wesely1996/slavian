@@ -39,7 +39,7 @@ import { bridgeQuest } from './bridge.js';
 import { scheduleEvent, type HandlerRegistry } from './events.js';
 import { tell } from './notices.js';
 import { onboardingStep } from './onboarding.js';
-import { fightRaid, takeFinds } from './raids.js';
+import { fightRaid, takeBlessed, takeFinds } from './raids.js';
 import { angerFront, announceNext } from './waves.js';
 import type { Stance } from '../data/index.js';
 
@@ -313,7 +313,11 @@ async function sacked(client: DbClient, data: GameData, world: World, army: Army
     await achieve(client, data, world, army.ownerAccountId, 'stronghold_sacked', at);
     await addMoment(client, world.id, { kind: 'stronghold', front, accountId: army.ownerAccountId }, at);
   }
-  // A slain hero may leave an Ember.
+  // A slain hero leaves its blessed item, and may leave an Ember.
+  if (cell.champion?.blessed) {
+    await takeBlessed(client, data, world, army, cell.champion.blessed, at);
+    finds.push(data.heroes.items[cell.champion.blessed]?.name ?? cell.champion.blessed);
+  }
   if (cell.champion?.kind === 'hero' && championEmber(data, world.seed, cell.id + map.number * 256, army.id)) {
     await addEmbers(client, world.id, army.ownerAccountId, 1);
     finds.push("a Svarog's Ember");

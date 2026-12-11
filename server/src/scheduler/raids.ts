@@ -32,7 +32,8 @@ import { addEmbers, getWorld, listMembers, widenSight, type World } from '../db/
 import { lastingHatred } from './blessings.js';
 import { RuleError } from '../errors.js';
 import { playerStats, total } from '../sim/battle.js';
-import { combine, heroBonuses } from '../sim/heroes.js';
+import { combine, commonItems, handGear, heroBonuses } from '../sim/heroes.js';
+import { loadVault, saveVault } from '../db/vaults.js';
 import { championsFall, championsOf, commandBonuses } from './champions.js';
 import { generalBonuses } from '../sim/generals.js';
 import { hex, hexEquals } from '../sim/hex.js';
@@ -339,7 +340,7 @@ function pickFind(data: GameData, find: RaidFind, owned: Set<string>, found: Set
   const rng = createRng(seed >>> 0);
   if (find.type === 'ember') return { kind: 'ember' };
   if (find.type === 'gear') {
-    const items = Object.keys(data.heroes.items).filter((i) => !owned.has(i)).sort();
+    const items = commonItems(data).filter((i) => !owned.has(i)).sort();
     return items.length ? { kind: 'gear', item: items[Math.floor(rng() * items.length)]! } : null;
   }
   const scrolls = Object.keys(data.lore.scrolls).filter((s) => !found.has(s)).sort();
@@ -506,7 +507,7 @@ async function wallDefenders(client: DbClient, data: GameData, world: World, cel
   const bands = (await listEnemyBands(client, world.id)).filter((b) => hexEquals(bandHexAt(b, at), cell));
   // With those who fled into it from battles lost (its garrison column).
   const enemy = bands.reduce<Record<string, number>>((sum, b) => addUnits(sum, b.units), addUnits(garrison, settlement?.garrison ?? {}));
-  const champion = settlement && !settlement.championSlainAt ? settlementChampion(data, world.seed, settlement) : null;
+  const champion = settlement && !settlement.championSlainAt ? settlementChampion(data, world.seed, settlement, seasonAt(data, world, at).day) : null;
   const name = settlement ? settlementName(data, settlement.front, settlement.kind) : bands[0]?.kind === 'sally' ? 'Sally' : 'Patrol';
   return { settlement, bands, enemy, champion, name };
 }
@@ -530,6 +531,23 @@ async function wallRefugees(client: DbClient, world: World, front: string, cell:
   if (refuge) await addToGarrison(client, refuge.id, survivors);
 }
 
+// A slain enemy hero's blessed item: to the hero leading the army that beat
+// it, or (with none, or one that has it) to the Holy City's armory.
+export async function takeBlessed(client: DbClient, data: GameData, world: World, army: Army, item: string, at: Date): Promise<void> {
+  const hero = await heroWithArmy(client, army.id);
+  const name = data.heroes.items[item]?.name ?? item;
+  if (hero && handGear(hero, [item]).taken.length > 0) {
+    await saveHero(client, { ...hero, inventory: [...hero.inventory, item] });
+    await tell(client, world, army.ownerAccountId, { kind: 'hero', tier: 'digest', title: '{name} took the {item}', body: 'The enemy hero carried a blessed item.', vars: { name: hero.name, item: name } }, at);
+  } else {
+    const vault = await loadVault(client, world.id);
+    await saveVault(client, { ...vault, armory: [...vault.armory, item] });
+    await tell(client, world, army.ownerAccountId, { kind: 'hero', tier: 'digest', title: 'The {item} went to the armory', body: 'The enemy hero carried a blessed item; it waits in the Holy City for any hero to fetch.', vars: { item: name } }, at);
+  }
+  await notifyWorld(client, { worldId: world.id, type: 'heroes' });
+  await notifyWorld(client, { worldId: world.id, type: 'caravans' });
+}
+
 // The walls stormed: each a tier lower (the last: gone); the settlement
 // sacked, its champion slain, a hero leaving an Ember now and then; the
 // front's hatred up. Whether an Ember was found.
@@ -550,6 +568,7 @@ async function wallsStormed(
     await setSacked(client, settlement.id, new Date(at.getTime() + (data.raids.siege.sackHours * MS_PER_HOUR) / world.speed));
     if (champion) {
       await setChampionSlain(client, settlement.id, at);
+      if (champion.blessed) await takeBlessed(client, data, world, army, champion.blessed, at);
       ember = champion.kind === 'hero' && championEmber(data, world.seed, settlement.id, army.id);
       if (ember) await addEmbers(client, world.id, army.ownerAccountId, 1);
     }
@@ -580,7 +599,7 @@ export const raidHandlers: HandlerRegistry = {
       await notifyWorld(client, { worldId: world.id, type: 'world' });
       return;
     }
-    const defenders = { settlement, bands, enemy, champion: settlement && !settlement.championSlainAt ? settlementChampion(data, world.seed, settlement) : null, name: '' };
+    const defenders = { settlement, bands, enemy, champion: settlement && !settlement.championSlainAt ? settlementChampion(data, world.seed, settlement, seasonAt(data, world, at).day) : null, name: '' };
     const { champion } = defenders;
     const name = settlement ? settlementName(data, settlement.front, settlement.kind) : bands[0]!.kind === 'sally' ? 'Sally' : 'Patrol';
     const stage: RaidStage = { stage: army.raid!.stage, name, stronghold: false, field: null, enemy };

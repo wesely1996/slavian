@@ -241,7 +241,7 @@ export function frontMap(data: GameData, input: FrontMapInput): FrontMap {
     const size = troops(data, level, garrisonFactor(data, kind), input.landsScale);
     if (size > 0) cell.garrison = composeWave(data, input.front, level, Math.max(1, size), forceSeed(input.seed, frontIndex, input.number, i, level), input.players);
     // A champion, drawn as for a settlement of the old lands.
-    cell.champion = settlementChampion(data, input.seed, { id: (frontIndex + 1) * 1_000_000 + input.number * 256 + i, front: input.front, kind });
+    cell.champion = settlementChampion(data, input.seed, { id: (frontIndex + 1) * 1_000_000 + input.number * 256 + i, front: input.front, kind }, input.day);
     return cell;
   });
 
