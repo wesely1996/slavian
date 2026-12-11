@@ -7,6 +7,8 @@ export interface Vault {
   amounts: Resources;
   upgradingTo: number | null;
   upgradeCompletesAt: Date | null;
+  // The Holy City's armory: hero gear sent there, for any player to fetch.
+  armory: string[];
 }
 
 interface VaultRow {
@@ -15,6 +17,7 @@ interface VaultRow {
   amounts: Resources;
   upgrading_to: number | null;
   upgrade_completes_at: Date | null;
+  armory: string[] | null;
 }
 
 // Every world has one; it is created the first time anyone looks.
@@ -31,12 +34,13 @@ export async function loadVault(client: DbClient, worldId: number): Promise<Vaul
     amounts: row.amounts,
     upgradingTo: row.upgrading_to,
     upgradeCompletesAt: row.upgrade_completes_at,
+    armory: row.armory ?? [],
   };
 }
 
 export async function saveVault(client: DbClient, vault: Vault): Promise<void> {
   await client.query(
-    `UPDATE vaults SET level = $2, amounts = $3, upgrading_to = $4, upgrade_completes_at = $5 WHERE world_id = $1`,
-    [vault.worldId, vault.level, JSON.stringify(vault.amounts), vault.upgradingTo, vault.upgradeCompletesAt],
+    `UPDATE vaults SET level = $2, amounts = $3, upgrading_to = $4, upgrade_completes_at = $5, armory = $6 WHERE world_id = $1`,
+    [vault.worldId, vault.level, JSON.stringify(vault.amounts), vault.upgradingTo, vault.upgradeCompletesAt, JSON.stringify(vault.armory)],
   );
 }

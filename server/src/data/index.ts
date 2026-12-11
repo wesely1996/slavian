@@ -237,7 +237,20 @@ const enemyLandsFileSchema = z.object({
   // A hero or general stationed in a settlement (sim/enemyChampions.ts).
   champions: z.object({
     chances: z.record(z.string(), z.object({ hero: z.number().min(0).max(1), general: z.number().min(0).max(1) })),
-    hero: z.object({ attack: z.number().nonnegative(), defense: z.number().nonnegative(), emberChance: z.number().min(0).max(1) }),
+    hero: z.object({
+      attack: z.number().nonnegative(),
+      defense: z.number().nonnegative(),
+      emberChance: z.number().min(0).max(1),
+      // Late in the run it may carry a blessed item (heroes.json).
+      blessed: z.object({
+        fromDay: z.number().int().min(0),
+        chance: z.number().min(0).max(1),
+        perDay: z.number().min(0),
+        maxChance: z.number().min(0).max(1),
+        attack: z.number().nonnegative(),
+        defense: z.number().nonnegative(),
+      }),
+    }),
     general: z.object({ attack: z.number().nonnegative(), defense: z.number().nonnegative() }),
     generalTitles: z.record(z.string(), z.string()),
   }),
@@ -737,9 +750,13 @@ const heroesFileSchema = z.object({
       slot: z.enum(HERO_SLOTS),
       effects: effectsSchema,
       set: z.string().optional(),
+      // Forged at the God Forge (or taken from an enemy hero): never drops.
+      blessed: z.boolean().optional(),
       description: z.string(),
     }),
   ),
+  // The Holy City's God Forge: items sacrificed and Embers paid for a blessed item.
+  godForge: z.object({ sacrifice: z.number().int().positive(), embers: z.number().int().min(0) }),
   sets: z.record(z.string(), z.object({ name: z.string(), items: z.array(z.string()).min(2), effects: effectsSchema })),
   // The heroes to pick from: strengths and weaknesses, and traits.
   roster: z.record(

@@ -12,7 +12,7 @@ import { listSites, listScrolls, loadSite } from '../db/sites.js';
 import { loadVillage, saveVillageState } from '../db/villages.js';
 import { getWorld, type World } from '../db/worlds.js';
 import { total } from '../sim/battle.js';
-import { gainXp, woundMs } from '../sim/heroes.js';
+import { commonItems, gainXp, woundMs } from '../sim/heroes.js';
 import { hallLevelAt } from './generals.js';
 import { hex } from '../sim/hex.js';
 import { receive } from '../sim/logistics.js';
@@ -77,7 +77,7 @@ async function questWorld(client: DbClient, data: GameData, world: World, hero: 
     fronts: rows.map((r) => r.front),
     hatred: Object.fromEntries(rows.map((r) => [r.front, Number(world.hatred[r.front] ?? 0)])),
     sites: sites.map((s) => ({ id: s.id, q: s.q, r: s.r })),
-    gearLeft: Object.keys(data.heroes.items).some((item) => !owned.has(item)),
+    gearLeft: commonItems(data).some((item) => !owned.has(item)),
   };
 }
 
@@ -385,7 +385,7 @@ async function fulfil(client: DbClient, data: GameData, world: World, hero: Hero
     }
     case 'hoard': {
       const owned = new Set([...hero.inventory, ...Object.values(hero.gear)]);
-      const left = Object.keys(data.heroes.items).filter((i) => !owned.has(i)).sort();
+      const left = commonItems(data).filter((i) => !owned.has(i)).sort();
       if (!left.length) return { body: 'The hoard had been dug up already.' };
       const item = left[Math.floor(createRng((world.seed ^ Math.imul(hero.accountId + 1, 0x165667b1) ^ left.length) >>> 0)() * left.length)]!;
       await saveHero(client, { ...hero, inventory: [...hero.inventory, item] });

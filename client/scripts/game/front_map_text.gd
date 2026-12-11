@@ -54,7 +54,7 @@ static func cell(data: Dictionary, map: Dictionary, cell_id: int, speed: float, 
 	if walls > 0:
 		head += " · " + UI.t("walls tier %d") % walls
 	if c.get("champion") is Dictionary:
-		head += " · " + UI.t("a champion")
+		head += " · " + (UI.t("a champion with blessed gear") if c.champion.get("blessed") != null else UI.t("a champion"))
 	lines.append(head)
 	var effect := effect_text(data, String(kind), speed, c)
 	if effect != "":

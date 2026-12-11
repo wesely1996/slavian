@@ -9,6 +9,9 @@ import { z } from 'zod';
 import { loadCaravan, markCaravanDone, markReturning, saveCaravanRoute, type Caravan } from '../db/caravans.js';
 import { notifyWorld } from '../db/notify.js';
 import { loadVault, saveVault } from '../db/vaults.js';
+import { loadHero, saveHero } from '../db/heroes.js';
+import { handGear, takeFromPack } from '../sim/heroes.js';
+import type { GameData } from '../data/index.js';
 import { loadVillage, saveVillageState } from '../db/villages.js';
 import type { DbClient } from '../db/pool.js';
 import type { World } from '../db/worlds.js';
@@ -45,12 +48,65 @@ async function merchantsTraded(client: DbClient, world: World, caravan: Caravan,
   }, at);
 }
 
+// A caravan with gear reached where it goes: gear it brings goes into the
+// Holy City's armory, or to the hero of the player whose settlement it
+// reached (who doesn't take what it already has); gear it fetches is taken
+// from the armory, as much as is still there and its hero still lacks.
+// Returns the gear that comes home with it.
+async function handOverGear(client: DbClient, data: GameData, world: World, caravan: Caravan, at: Date): Promise<string[]> {
+  const sender = await loadVillage(client, caravan.villageId);
+  if (caravan.kind === 'fetch') {
+    const vault = await loadVault(client, world.id);
+    const hero = sender.ownerAccountId === null ? null : await loadHero(client, world.id, sender.ownerAccountId).catch(() => null);
+    if (!hero) return [];
+    const wanted = handGear(hero, caravan.gear).taken;
+    const fetched: string[] = [];
+    let armory = vault.armory;
+    for (const item of wanted) {
+      const { pack, missing } = takeFromPack(armory, [item]);
+      if (missing) continue;
+      armory = pack;
+      fetched.push(item);
+    }
+    if (fetched.length > 0) await saveVault(client, { ...vault, armory });
+    await notifyWorld(client, { worldId: world.id, type: 'caravans' });
+    return fetched;
+  }
+  if (caravan.kind !== 'deliver' || caravan.destinationFortId !== null || caravan.destinationShipyardId !== null) return caravan.gear;
+  if (caravan.destinationVillageId === null) {
+    const vault = await loadVault(client, world.id);
+    await saveVault(client, { ...vault, armory: [...vault.armory, ...caravan.gear] });
+    await notifyWorld(client, { worldId: world.id, type: 'caravans' });
+    return [];
+  }
+  const village = await loadVillage(client, caravan.destinationVillageId).catch(() => null);
+  const owner = village && !village.ruin ? village.ownerAccountId : null;
+  if (owner === null || owner === sender.ownerAccountId) return caravan.gear;
+  const hero = await loadHero(client, world.id, owner).catch(() => null);
+  if (!hero) return caravan.gear;
+  const { taken, left } = handGear(hero, caravan.gear);
+  if (taken.length > 0) {
+    await saveHero(client, { ...hero, inventory: [...hero.inventory, ...taken] });
+    await notifyWorld(client, { worldId: world.id, type: 'heroes' });
+    await tell(client, world, owner, {
+      kind: 'caravan_delivered',
+      tier: 'digest',
+      title: 'Gear from {sender} for {name}',
+      body: 'A caravan brought {items} for your hero.',
+      vars: { sender: sender.name, name: hero.name, items: taken.map((item) => data.heroes.items[item]?.name ?? item).join(', ') },
+    }, at);
+  }
+  return left;
+}
+
 export const caravanHandlers: HandlerRegistry = {
   async caravan_arrive({ client, data, world }, event) {
     const caravan = await loadCaravan(client, caravanPayload.parse(event.payload).caravanId);
     // Turned on the road since: a later arrival is planned, or none.
     if (caravan.status !== 'outbound' || caravan.arrivesAt.getTime() !== event.dueAt.getTime()) return;
     let carriedBack = emptyResources();
+    // Gear it carries is handed over, or fetched; what isn't comes home.
+    const gearBack = caravan.gear.length > 0 ? await handOverGear(client, data, world, caravan, event.dueAt) : [];
     if (caravan.kind === 'merchant') {
       // Merchants deliver nothing: they traded along the road, and bring it
       // home. The player they traded with gets as much.
@@ -120,10 +176,10 @@ export const caravanHandlers: HandlerRegistry = {
         }, event.dueAt);
       }
     }
-    await markReturning(client, caravan.id, carriedBack);
+    await markReturning(client, caravan.id, carriedBack, gearBack);
     // The way home goes straight: no halts where it waited for a fire.
     const path = withoutHalts(caravan.path);
-    const home: Caravan = { ...caravan, path, status: 'returning', carriedBack, returnsAt: new Date(caravan.arrivesAt.getTime() + path.at(-1)!.atMs) };
+    const home: Caravan = { ...caravan, path, status: 'returning', carriedBack, gear: gearBack, returnsAt: new Date(caravan.arrivesAt.getTime() + path.at(-1)!.atMs) };
     if (path.length !== caravan.path.length) await saveCaravanRoute(client, home);
     await planAmbushes(client, data, world, home, 'back', event.dueAt);
     const payload: CaravanPayload = { caravanId: caravan.id };
@@ -141,6 +197,17 @@ export const caravanHandlers: HandlerRegistry = {
     for (const [unit, n] of Object.entries(caravan.escort)) state = returnHome(data, state, unit, n, event.dueAt, world.speed);
     const received = receive(state.ledger, event.dueAt, caravan.carriedBack ?? emptyResources());
     await saveVillageState(client, village.id, { ...state, ledger: received.ledger });
+    // Gear it brings goes into its owner's hero's pack (with no owner left,
+    // to the Holy City's armory).
+    if (caravan.gear.length > 0) {
+      const hero = village.ownerAccountId === null ? null : await loadHero(client, world.id, village.ownerAccountId).catch(() => null);
+      if (hero) await saveHero(client, { ...hero, inventory: [...hero.inventory, ...caravan.gear] });
+      else {
+        const vault = await loadVault(client, world.id);
+        await saveVault(client, { ...vault, armory: [...vault.armory, ...caravan.gear] });
+      }
+      await notifyWorld(client, { worldId: world.id, type: 'heroes' });
+    }
     await markCaravanDone(client, caravan.id);
     await notifyWorld(client, { worldId: world.id, type: 'village', villageId: village.id });
     await notifyWorld(client, { worldId: world.id, type: 'caravans' });

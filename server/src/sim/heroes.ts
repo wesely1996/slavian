@@ -148,7 +148,7 @@ export function rollDrop(data: GameData, hero: HeroState, seed: number, battleId
   const rng = createRng((seed ^ Math.imul(battleId + 1, 0x2545f491) ^ 0xd2) >>> 0);
   if (rng() >= data.heroes.dropChance) return null;
   const owned = new Set([...hero.inventory, ...Object.values(hero.gear)]);
-  const candidates = Object.keys(data.heroes.items).filter((item) => !owned.has(item)).sort();
+  const candidates = commonItems(data).filter((item) => !owned.has(item)).sort();
   if (!candidates.length) return null;
   return candidates[Math.floor(rng() * candidates.length)]!;
 }
@@ -165,4 +165,58 @@ export function woundMs(data: GameData, worldSpeed: number, kind: string | null 
 export function friendlyGround(data: GameData, cell: Hex, radius: number | null, holds: readonly Hex[]): boolean {
   if (radius !== null && hexDistance(cell, hex(0, 0)) > radius) return false;
   return holds.some((h) => hexDistance(cell, h) <= data.heroes.assignRange);
+}
+
+// Takes `items` out of a pack, one for each time it is listed: the pack
+// left, and the first item it lacks (null when it had them all).
+export function takeFromPack(pack: readonly string[], items: readonly string[]): { pack: string[]; missing: string | null } {
+  const left = [...pack];
+  for (const item of items) {
+    const at = left.indexOf(item);
+    if (at < 0) return { pack: [...pack], missing: item };
+    left.splice(at, 1);
+  }
+  return { pack: left, missing: null };
+}
+
+// Hands gear to a hero: what it takes (an item it has, worn or packed, it
+// doesn't take twice), and what it leaves.
+export function handGear(hero: Pick<HeroState, 'inventory' | 'gear'>, items: readonly string[]): { taken: string[]; left: string[] } {
+  const owned = new Set([...hero.inventory, ...Object.values(hero.gear)]);
+  const taken: string[] = [];
+  const left: string[] = [];
+  for (const item of items) {
+    if (owned.has(item)) left.push(item);
+    else {
+      taken.push(item);
+      owned.add(item);
+    }
+  }
+  return { taken, left };
+}
+
+// The items that drop and turn up (not the blessed ones, forged at the God
+// Forge or taken from an enemy hero).
+export function commonItems(data: GameData): string[] {
+  return Object.keys(data.heroes.items).filter((item) => !data.heroes.items[item]!.blessed);
+}
+
+export function blessedItems(data: GameData): string[] {
+  return Object.keys(data.heroes.items).filter((item) => data.heroes.items[item]!.blessed);
+}
+
+// The God Forge (heroes.json godForge): `sacrifice` unworn, unblessed items
+// from the pack go into the fire for the blessed item `blessed`, which the
+// hero must not have. The hero after, or why not.
+export function godForge(data: GameData, hero: HeroState, items: readonly string[], blessed: string): HeroState {
+  const def = data.heroes.items[blessed];
+  if (!def?.blessed) throw new RuleError('The God Forge makes only blessed gear');
+  if (handGear(hero, [blessed]).taken.length === 0) throw new RuleError(`The hero already has the ${def.name}`);
+  const { sacrifice } = data.heroes.godForge;
+  if (items.length !== sacrifice) throw new RuleError(`The God Forge takes ${sacrifice} pieces of gear`);
+  const holy = items.find((item) => data.heroes.items[item]?.blessed);
+  if (holy) throw new RuleError(`The ${data.heroes.items[holy]!.name} is blessed already: it won't go into the fire`);
+  const { pack, missing } = takeFromPack(hero.inventory, items);
+  if (missing) throw new RuleError(`The hero carries no ${data.heroes.items[missing]?.name ?? missing} to give (worn gear can't go into the fire)`);
+  return { ...hero, inventory: [...pack, blessed] };
 }

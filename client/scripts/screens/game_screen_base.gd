@@ -185,6 +185,12 @@ var _caravan_load: Dictionary[String, int] = {"wood": 0, "stone": 0, "grain": 0,
 
 # What the caravan brings back from your own settlement or fort.
 var _caravan_back: Dictionary[String, int] = {"wood": 0, "stone": 0, "grain": 0, "iron": 0}
+## Hero gear a caravan takes out (to another player's hero or the armory),
+## and gear it is to fetch from the Holy City's armory.
+var _caravan_gear: Array = []
+var _caravan_fetch_gear: Array = []
+## The God Forge: gear picked to go into the fire.
+var _forge_items: Array = []
 
 ## Army form: the hex it marches to (MAX: none picked yet), troops, and
 ## whether it joins the garrison of your settlement there, or harasses the
@@ -1998,4 +2004,9 @@ func _on_inbox_changed() -> void:
 	pass
 
 func _on_chat_changed() -> void:
+	pass
+
+
+## The Holy City's God Forge (game_screen_hero.gd).
+func _god_forge_section() -> void:
 	pass

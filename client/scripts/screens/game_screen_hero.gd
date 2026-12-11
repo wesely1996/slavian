@@ -497,3 +497,69 @@ func _quest_place_line(quest: Variant) -> void:
 	var place: Dictionary = Game.data.bridge.questPlaces[String(quest)]
 	var asks: Dictionary = Game.data.bridge.quests.get(String(quest), {})
 	_panel_body.add_child(UI.with_info(UI.label(tr(String(place.name)), UI.HEADING_SIZE, UiTheme.GOLD), tr(String(asks.get("description", "")))))
+
+
+## The Holy City's God Forge: three pieces of gear from the hero's pack
+## (not worn, not blessed) and a Svarog's Ember for the blessed item picked.
+func _god_forge_section() -> void:
+	var rules: Dictionary = Game.data.heroes.get("godForge", {})
+	if rules.is_empty() or Game.world.get("status") != "running":
+		return
+	var hero := Game.my_hero()
+	if hero.is_empty():
+		return
+	var sacrifice := int(rules.sacrifice)
+	var embers := int(rules.embers)
+	var items: Dictionary = Game.data.heroes.items
+	_panel_body.add_child(UI.with_info(UI.label(tr("God Forge"), UI.HEADING_SIZE),
+		tr("Give %d pieces of gear from your hero's pack (not worn, not blessed) and %d Svarog's Ember to the gods' fire for a blessed item of your choice.") % [sacrifice, embers]))
+	var pack: Array = hero.get("inventory", [])
+	var fodder := pack.filter(func(item: String) -> bool: return not items.get(item, {}).get("blessed", false))
+	_forge_items = _forge_items.filter(func(item: String) -> bool: return item in fodder)
+	if fodder.size() < sacrifice:
+		_panel_body.add_child(UI.label(tr("Your hero's pack needs %d pieces of gear that aren't blessed (it has %d).") % [sacrifice, fodder.size()], UI.SMALL_SIZE, UI.MUTED))
+		return
+	_panel_body.add_child(UI.label(tr("Into the fire (%d of %d):") % [_forge_items.size(), sacrifice], UI.SMALL_SIZE, UI.MUTED))
+	for i in fodder.size():
+		var item: String = fodder[i]
+		var pick := CheckBox.new()
+		pick.text = tr(String(items.get(item, {}).get("name", item)))
+		pick.add_theme_font_size_override("font_size", UI.SMALL_SIZE)
+		pick.button_pressed = _forge_items.count(item) > fodder.slice(0, i).count(item)
+		pick.disabled = not pick.button_pressed and _forge_items.size() >= sacrifice
+		var chosen := item
+		pick.toggled.connect(func(on: bool) -> void:
+			if on:
+				_forge_items.append(chosen)
+			else:
+				_forge_items.erase(chosen)
+			_rebuild_panel())
+		_panel_body.add_child(pick)
+	var owned: Array = pack + hero.get("gear", {}).values()
+	var ready := _forge_items.size() == sacrifice and Game.my_embers() >= embers
+	for blessed in items:
+		if not items[blessed].get("blessed", false):
+			continue
+		var def: Dictionary = items[blessed]
+		var row := UI.hbox()
+		var info := UI.vbox(2)
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.add_child(UI.label(tr(String(def.name)), 0, UI.ACCENT))
+		info.add_child(UI.label(HeroText.effects(def.get("effects", {})), UI.SMALL_SIZE))
+		row.add_child(info)
+		var has: bool = blessed in owned
+		var go := UI.primary(tr("Owned") if has else tr("Forge"), func() -> void:
+			if await _hero_action("god-forge", {"items": _forge_items.duplicate(), "blessed": blessed}):
+				_forge_items.clear()
+				Sound.effect("coins")
+				_toast(tr("The gods' fire gave the %s") % tr(String(def.name)))
+				_sync_after_command()
+				_rebuild_panel())
+		go.disabled = has or not ready
+		go.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(go)
+		var card := UI.card(10)
+		card.add_child(row)
+		_panel_body.add_child(card)
+	if Game.my_embers() < embers:
+		_panel_body.add_child(UI.label(tr("Needs %d Svarog's Ember.") % embers, UI.SMALL_SIZE, UI.ERROR))

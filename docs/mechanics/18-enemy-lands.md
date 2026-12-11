@@ -187,7 +187,17 @@ it, drawn when the run begins:
 - **Slain** when the army wins, for good.
 - **A hero's Ember.** A slain hero leaves a **Svarog's Ember** to the
   army's owner **half** the time.
-- **On the map,** the settlement's sheet names its champion.
+- **Blessed gear.** Late in the run an enemy hero may carry one of the
+  gods' [blessed items](10-heroes-generals-clans.md#blessed-gear) (never a
+  general). From game day **20** each hero has a **25%** chance, **+3%**
+  for each day after, at most **80%**, drawn by the world's seed for that
+  day. Its garrison then fights **+15%** attack and defense more. Slain, the
+  hero leaves the item to the hero leading the army, if it lacks it;
+  otherwise it goes to the Holy City's armory
+  ([page 4](04-economy-and-logistics.md#gear-by-caravan)) for any player to
+  fetch.
+- **On the map,** the settlement's sheet names its champion, and the
+  blessed item it carries.
 
 ### Being spotted
 

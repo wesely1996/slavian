@@ -155,6 +155,8 @@ Spent on:
 - **The ritual torc:** the last stage's quest.
 - **Ember techs:** the mightiest techs above.
 - **The Shrine:** its levels and changing its god.
+- **The God Forge:** one for each blessed item forged in the Holy City
+  ([page 10](10-heroes-generals-clans.md#blessed-gear)).
 
 ## The Shrine
 

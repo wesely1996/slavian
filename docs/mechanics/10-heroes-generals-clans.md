@@ -79,7 +79,9 @@ own speed and healing count everywhere.
 
 - **Slots.** Five: weapon, armor, amulet, banner, mount.
 - **Sources.** A beaten horde drops gear with a 40% chance. Camps, ancient
-  sites, the "smith's hoard" quest and raids into the North are other sources.
+  sites, the "smith's hoard" quest and raids into the North are other
+  sources. [Blessed gear](#blessed-gear) comes only from the God Forge and
+  enemy heroes.
 
 | Item | Slot | Effect | Set |
 |---|---|---|---|
@@ -97,6 +99,32 @@ own speed and healing count everywhere.
 - **Sets.** A full set adds its own bonus: Perun's Thunder +5% attack, Bear
   Clan +5% defense.
 - **Selling.** Spare gear can be sold at the Market ([page 4](04-economy-and-logistics.md#the-market)).
+- **Giving.** Spare gear can go by caravan to another player's hero, or to
+  the Holy City's armory for any player to fetch
+  ([page 4](04-economy-and-logistics.md#gear-by-caravan)).
+
+### Blessed gear
+
+Five items made by the gods, one for each slot, far stronger than any
+other gear:
+
+| Item | Slot | Effect |
+|---|---|---|
+| Wrath of Perun | Weapon | +20% attack |
+| Hide of Veles | Armor | +20% defense |
+| Eye of Svarog | Amulet | +15% defense at home, +5% defense |
+| Standard of Dazhbog | Banner | +10% attack, +6% defense |
+| Steed of Svetovit | Mount | +20% cavalry attack, scouts +30% speed, caravans +20% speed |
+
+- **Not found.** Hordes, camps, ancient sites and quests never drop them.
+  They come from the God Forge, or from the enemy heroes who carry them
+  late in the run ([page 18](18-enemy-lands.md#champions)).
+- **The God Forge.** In the Holy City's *God Forge* tab, give **3** pieces
+  of gear from the hero's pack (not worn, not blessed) and **1 Svarog's
+  Ember** ([page 11](11-research-faith-smithing.md#svarogs-embers)) to the
+  fire, and choose the blessed item. It is the hero's at once. A hero
+  can't forge one it already has.
+- Like other gear, a blessed item can be worn, sold, or sent by caravan.
 
 ### Wounds
 

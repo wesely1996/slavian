@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_comment": "One hero per player. The hero leads the garrison of the village it stands in, or the army it marches with. Each skill has a `scope`: a `battle` skill (and the hero's gear and legend) adds to the research effects (same keys as research.json) of the troops the hero leads only; a `realm` skill counts for every village, army, scout and caravan of the player's; a `quest` skill counts for the quests the hero goes on alone (`questRisk`: added to the chance to fail; `questFailShare`: added to the share of its reward a failed quest still brings home). The hero (or a general) can be sent to any standing army of its player's in friendly territory: inside the heartland, within `assignRange` hexes of a village of the group's; it travels there and takes command on arrival. XP comes from enemies killed in battles the hero fights in; level L needs `levelXp.base` x `levelXp.growth`^(L-1) more XP to reach L+1 and gives one skill point. A beaten horde may drop gear (`dropChance`); losing a battle wounds the hero for `woundHours` game hours. `speed` is hexes per hour on plains. Each player picks a hero from `roster` before the run (a hero not yet picked by someone else in the group); its `effects` are its strengths (positive) and weaknesses (negative), and each of its `traits` adds its own effects. Hero-only keys: `heroSpeed` (travel), `heroXp` (XP gained), `woundTime` (time spent wounded). In battle the hero also fights in the ranks as a champion (`champion`: attack, defense and health, `growthPerLevel` more each level above 1), one more warrior to strike and be struck; generals likewise with their own, lesser `generals.champion`. One commands a force: its hero, else its general, whose effects stand in for the hero's; a champion struck down falls (a hero is carried home wounded, and the general with it takes command; a general dies). Legends (the hero's apotheosis): a hero at maxLevel chooses one of `legends`, once; its effects count where the hero stands or leads, like its skills and gear.",
+  "_comment": "One hero per player. The hero leads the garrison of the village it stands in, or the army it marches with. Each skill has a `scope`: a `battle` skill (and the hero's gear and legend) adds to the research effects (same keys as research.json) of the troops the hero leads only; a `realm` skill counts for every village, army, scout and caravan of the player's; a `quest` skill counts for the quests the hero goes on alone (`questRisk`: added to the chance to fail; `questFailShare`: added to the share of its reward a failed quest still brings home). The hero (or a general) can be sent to any standing army of its player's in friendly territory: inside the heartland, within `assignRange` hexes of a village of the group's; it travels there and takes command on arrival. XP comes from enemies killed in battles the hero fights in; level L needs `levelXp.base` x `levelXp.growth`^(L-1) more XP to reach L+1 and gives one skill point. A beaten horde may drop gear (`dropChance`); losing a battle wounds the hero for `woundHours` game hours. `speed` is hexes per hour on plains. Each player picks a hero from `roster` before the run (a hero not yet picked by someone else in the group); its `effects` are its strengths (positive) and weaknesses (negative), and each of its `traits` adds its own effects. Hero-only keys: `heroSpeed` (travel), `heroXp` (XP gained), `woundTime` (time spent wounded). In battle the hero also fights in the ranks as a champion (`champion`: attack, defense and health, `growthPerLevel` more each level above 1), one more warrior to strike and be struck; generals likewise with their own, lesser `generals.champion`. One commands a force: its hero, else its general, whose effects stand in for the hero's; a champion struck down falls (a hero is carried home wounded, and the general with it takes command; a general dies). Legends (the hero's apotheosis): a hero at maxLevel chooses one of `legends`, once; its effects count where the hero stands or leads, like its skills and gear. Blessed items (`blessed`) never drop or turn up: a hero gets one at the Holy City's God Forge (`godForge`: `sacrifice` unworn items from its pack, blessed ones not counted, and `embers` of its player's Svarog's Embers, for the blessed item of its choice it doesn't have), or from a late-run enemy hero who carried one (enemy-lands.json champions.hero.blessed).",
   "speed": 6,
   "assignRange": 5,
   "woundHours": 8,
@@ -317,7 +317,60 @@
         "attack.cavalry": 0.08
       },
       "description": "A warhorse of the old princes."
+    },
+    "perun_wrath": {
+      "name": "Wrath of Perun",
+      "slot": "weapon",
+      "blessed": true,
+      "effects": {
+        "attack.all": 0.2
+      },
+      "description": "Forged in the god's own fire; lightning answers its swing."
+    },
+    "veles_hide": {
+      "name": "Hide of Veles",
+      "slot": "armor",
+      "blessed": true,
+      "effects": {
+        "defense.all": 0.2
+      },
+      "description": "The serpent-god's scales, that no blade bites."
+    },
+    "svarog_eye": {
+      "name": "Eye of Svarog",
+      "slot": "amulet",
+      "blessed": true,
+      "effects": {
+        "homeDefense": 0.15,
+        "defense.all": 0.05
+      },
+      "description": "The smith-god watches over the walls it guards."
+    },
+    "dazhbog_standard": {
+      "name": "Standard of Dazhbog",
+      "slot": "banner",
+      "blessed": true,
+      "effects": {
+        "attack.all": 0.1,
+        "defense.all": 0.06
+      },
+      "description": "The sun rides before the host."
+    },
+    "svetovit_steed": {
+      "name": "Steed of Svetovit",
+      "slot": "mount",
+      "blessed": true,
+      "effects": {
+        "attack.cavalry": 0.2,
+        "scoutSpeed": 0.3,
+        "caravanSpeed": 0.2
+      },
+      "description": "The white horse of the four-faced god, that sees every road."
     }
+  },
+  "godForge": {
+    "sacrifice": 3,
+    "embers": 1
   },
   "sets": {
     "thunder": {

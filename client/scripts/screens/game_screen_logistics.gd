@@ -205,6 +205,7 @@ func _caravan_what(village: Dictionary, limits: Dictionary, own_place: Dictionar
 		_tick(trade, func() -> String: return tr("The mountain city trades %s stone for each grain: this load brings back %d stone.") % [String.num(rate, 2), floori(float(_caravan_load.get("grain", 0)) * rate)])
 	elif limits.has("grain") and limits.size() == 1:
 		_panel_body.add_child(UI.label(tr("A store takes only grain."), UI.SMALL_SIZE, UI.MUTED))
+	_caravan_gear_pickers()
 	# From your own settlement or fort it can bring back.
 	if not own_place.is_empty():
 		_panel_body.add_child(UI.with_info(UI.label(tr("Bring back"), UI.HEADING_SIZE),
@@ -245,9 +246,76 @@ func _caravan_what(village: Dictionary, limits: Dictionary, own_place: Dictionar
 		return line)
 
 
-## How many caravans the load (or what it brings back) takes.
+## How many caravans the load (or what it brings back) takes; gear alone
+## takes one.
 func _caravans_needed(village: Dictionary) -> int:
-	return maxi(CaravanMath.needed(Game.data, _caravan_load, Game.village_bonuses(village)), CaravanMath.needed(Game.data, _caravan_back, Game.village_bonuses(village)))
+	var needed := maxi(CaravanMath.needed(Game.data, _caravan_load, Game.village_bonuses(village)), CaravanMath.needed(Game.data, _caravan_back, Game.village_bonuses(village)))
+	return maxi(needed, 1 if not _caravan_gear.is_empty() or not _caravan_fetch_gear.is_empty() else 0)
+
+
+## Whether gear can go to the caravan's destination: the Holy City's
+## armory, or another player's settlement that stands.
+func _gear_goes(target: Dictionary) -> bool:
+	if target.get("kind") == "vault":
+		return true
+	if target.get("kind") != "village":
+		return false
+	var there: Dictionary = Game.villages.get(int(target.id), {})
+	return not there.is_empty() and there.get("ruin") == null and there.get("ownerAccountId") != null and not Game.is_mine(there)
+
+
+## Gear from the hero's pack to take along (not what it wears), and, to the
+## Holy City, gear in its armory to fetch.
+func _caravan_gear_pickers() -> void:
+	if not _gear_goes(_caravan_target):
+		_caravan_gear.clear()
+		_caravan_fetch_gear.clear()
+		return
+	var to_vault: bool = _caravan_target.get("kind") == "vault"
+	if not to_vault:
+		_caravan_fetch_gear.clear()
+	var hero := Game.my_hero()
+	var pack: Array = hero.get("inventory", [])
+	_caravan_gear = _caravan_gear.filter(func(item: String) -> bool: return item in pack)
+	if not pack.is_empty():
+		_panel_body.add_child(UI.with_info(UI.label(tr("Gear from your hero's pack"), UI.SMALL_SIZE, UI.MUTED),
+			tr("To the Holy City's armory, for any player to fetch.") if to_vault else tr("For the hero of the player whose settlement it reaches. Gear that hero already has comes back.")))
+		_gear_checks(pack, _caravan_gear, [])
+	if to_vault:
+		var armory: Array = Game.vault.get("armory", [])
+		_panel_body.add_child(UI.with_info(UI.label(tr("Fetch from the armory"), UI.SMALL_SIZE, UI.MUTED), tr("Gear players sent to the Holy City. A caravan brings it home to your hero, if it is still there when it arrives.")))
+		if armory.is_empty():
+			_panel_body.add_child(UI.label(tr("The armory is empty."), UI.SMALL_SIZE, UI.MUTED))
+		else:
+			var owned: Array = pack + hero.get("gear", {}).values()
+			_caravan_fetch_gear = _caravan_fetch_gear.filter(func(item: String) -> bool: return item in armory)
+			_gear_checks(armory, _caravan_fetch_gear, owned)
+
+
+## A checkbox for each kind of item in `items`, ticking it into `picked`;
+## items in `owned` can't be picked (the hero has them).
+func _gear_checks(items: Array, picked: Array, owned: Array) -> void:
+	var seen := {}
+	for item in items:
+		if seen.has(item):
+			continue
+		seen[item] = true
+		var def: Dictionary = Game.data.heroes.items.get(item, {})
+		var pick := CheckBox.new()
+		pick.text = tr(String(def.get("name", item)))
+		pick.add_theme_font_size_override("font_size", UI.SMALL_SIZE)
+		pick.button_pressed = item in picked
+		pick.disabled = item in owned
+		if item in owned:
+			pick.text += "  " + tr("(your hero has it)")
+		var chosen: String = item
+		pick.toggled.connect(func(on: bool) -> void:
+			if on and not chosen in picked:
+				picked.append(chosen)
+			elif not on:
+				picked.erase(chosen)
+			_rebuild_panel())
+		_panel_body.add_child(UI.with_info(pick, HeroText.effects(def.get("effects", {}))))
 
 
 ## Step 3: the whole trip on one card, and Send.
@@ -262,6 +330,10 @@ func _caravan_confirm(village: Dictionary, free: int, to_step: Callable) -> void
 	var carries := UI.rich("", UI.SMALL_SIZE, UiTheme.INK)
 	carries.text = tr("Carries %s") % UI.costs(_nonzero(_caravan_load), 26) if _sum(_caravan_load) > 0 else tr("Carries nothing there")
 	box.add_child(carries)
+	if not _caravan_gear.is_empty():
+		box.add_child(UI.label(tr("Send takes gear: %s") % _gear_names(_caravan_gear), UI.SMALL_SIZE))
+	if not _caravan_fetch_gear.is_empty():
+		box.add_child(UI.label(tr("Fetch brings from the armory: %s") % _gear_names(_caravan_fetch_gear), UI.SMALL_SIZE))
 	if _sum(_caravan_back) > 0:
 		var back := UI.rich("", UI.SMALL_SIZE, UiTheme.INK)
 		back.text = tr("Brings back %s") % UI.costs(_nonzero(_caravan_back), 26)
@@ -276,22 +348,23 @@ func _caravan_confirm(village: Dictionary, free: int, to_step: Callable) -> void
 	var buttons := UI.hbox(8)
 	buttons.add_child(UI.button(tr("Back"), func() -> void: to_step.call(2)))
 	var target := _caravan_target.duplicate()
-	var send := UI.primary(tr("Send"), func() -> void: _send_caravan(village_id, target, _caravan_load.duplicate(), escort.call(), _caravan_back.duplicate()), "icon/caravan")
+	var send := UI.primary(tr("Send"), func() -> void: _send_caravan(village_id, target, _caravan_load.duplicate(), escort.call(), _caravan_back.duplicate(), _caravan_gear.duplicate()), "icon/caravan")
 	send.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	buttons.add_child(send)
 	_panel_body.add_child(buttons)
 	var fetch: Button = null
 	if _caravan_target.kind == "vault":
-		fetch = UI.button(tr("Fetch from vault"), func() -> void: _fetch_from_vault(village_id, _caravan_load.duplicate(), escort.call()))
-		_panel_body.add_child(UI.with_info(fetch, tr("Brings this much from the Holy City vault home instead of taking it there.")))
+		fetch = UI.button(tr("Fetch from vault"), func() -> void: _fetch_from_vault(village_id, _caravan_load.duplicate(), escort.call(), _caravan_fetch_gear.duplicate()))
+		_panel_body.add_child(UI.with_info(fetch, tr("Brings this much from the Holy City vault home instead of taking it there, and the gear picked from its armory.")))
 	# Whether it can go, as the stores and the yard stand.
 	_tick(summary, func() -> String:
 		var needed := _caravans_needed(village)
 		var current: Dictionary = Game.villages.get(village_id, village)
 		var affordable := Ledger.can_afford(Ledger.amounts_at(current.resources, Game.server_now()), _caravan_load)
-		send.disabled = needed == 0 or needed > free or not affordable
+		var out_needed := maxi(CaravanMath.needed(Game.data, _caravan_load, Game.village_bonuses(village)), CaravanMath.needed(Game.data, _caravan_back, Game.village_bonuses(village)))
+		send.disabled = (out_needed == 0 and _caravan_gear.is_empty()) or needed > free or not affordable
 		if fetch != null:
-			fetch.disabled = CaravanMath.needed(Game.data, _caravan_load, Game.village_bonuses(village)) == 0 or needed > free
+			fetch.disabled = (CaravanMath.needed(Game.data, _caravan_load, Game.village_bonuses(village)) == 0 and _caravan_fetch_gear.is_empty()) or needed > free
 		var line := tr_n("Needs %d caravan", "Needs %d caravans", needed) % needed if needed > 0 else tr("Nothing to carry")
 		if needed > free:
 			line += tr(" (only %d at home)") % free
@@ -328,6 +401,9 @@ func _caravan_trips(village_id: int) -> void:
 		var line := UI.label("", UI.SMALL_SIZE)
 		_panel_body.add_child(line)
 		_tick(line, func() -> String: return CaravanText.describe(caravan, village_id, Game.server_now()))
+		var gear: Array = caravan.get("gear", [])
+		if not gear.is_empty():
+			_panel_body.add_child(UI.label(tr("Gear: %s") % _gear_names(gear), UI.SMALL_SIZE, UI.MUTED))
 		var ambushed := HordeText.ambush(caravan.get("ambush"))
 		if ambushed != "":
 			_panel_body.add_child(UI.label(ambushed, UI.SMALL_SIZE, UI.ERROR))
@@ -430,9 +506,11 @@ func _pick_caravan_target(village_id: int, merchants := false) -> void:
 	_rebuild_panel()
 
 
-func _send_caravan(village_id: int, target: Dictionary, cargo: Dictionary, escort: Dictionary, back := {}) -> void:
+func _send_caravan(village_id: int, target: Dictionary, cargo: Dictionary, escort: Dictionary, back := {}, gear := []) -> void:
 	_status.text = ""
 	var body := {"destinationVillageId": int(target.id) if target.kind == "village" else null, "load": cargo, "escort": escort}
+	if not gear.is_empty():
+		body.gear = gear
 	var brings := 0
 	for kind in back:
 		brings += int(back[kind])
@@ -452,6 +530,8 @@ func _send_caravan(village_id: int, target: Dictionary, cargo: Dictionary, escor
 	_caravan_step = 1
 	_caravan_load = {"wood": 0, "stone": 0, "grain": 0, "iron": 0}
 	_caravan_back = {"wood": 0, "stone": 0, "grain": 0, "iron": 0}
+	_caravan_gear.clear()
+	_caravan_fetch_gear.clear()
 	_army_units.clear()
 	_forget_drafts(["load:", "escort:", "back:"])
 	Game.note_server_time(response.data.serverTime)
@@ -461,13 +541,18 @@ func _send_caravan(village_id: int, target: Dictionary, cargo: Dictionary, escor
 		Game.put_caravan(response.data.caravan)
 
 
-func _fetch_from_vault(village_id: int, cargo: Dictionary, escort: Dictionary) -> void:
+func _fetch_from_vault(village_id: int, cargo: Dictionary, escort: Dictionary, gear := []) -> void:
 	_status.text = ""
-	var response := await Api.post_json("/v1/villages/%d/caravans/fetch" % village_id, {"load": cargo, "escort": escort})
+	var body := {"load": cargo, "escort": escort}
+	if not gear.is_empty():
+		body.gear = gear
+	var response := await Api.post_json("/v1/villages/%d/caravans/fetch" % village_id, body)
 	if not response.ok:
 		_status.text = response.error
 		return
 	_caravan_load = {"wood": 0, "stone": 0, "grain": 0, "iron": 0}
+	_caravan_gear.clear()
+	_caravan_fetch_gear.clear()
 	_forget_drafts(["load:", "escort:"])
 	Game.note_server_time(response.data.serverTime)
 	Game.update_village(response.data.village)

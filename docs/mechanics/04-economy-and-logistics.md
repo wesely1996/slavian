@@ -164,6 +164,9 @@ Caravans:
   your forts (grain only), or the Holy City vault.
 - **Bring back.** When sent to your own settlement or store, they can also
   carry something home.
+- **Carry gear.** Gear from the hero's pack (not worn) can go along to
+  another player's settlement or the Holy City; gear alone takes one caravan
+  ([gear by caravan](#gear-by-caravan)).
 - **Turn on the road.** One going out finishes the hex it is crossing and
   comes home with its load, or is sent somewhere else. One already coming
   home can't be turned.
@@ -202,6 +205,21 @@ The group's shared store, safe until the Holy City falls.
 - **Taking out.** Any member can send a withdrawal to their village by caravan,
   with travel time.
 - **The bridge** draws its costs from the vault ([page 14](14-bridge-and-endgame.md)).
+
+### Gear by caravan
+
+- **Leaving.** Gear sent by caravan leaves the hero's pack when it sets out.
+  Worn gear has to be taken off first.
+- **To another player.** Their hero takes it on arrival. An item that hero
+  already has (worn or packed) rides home again.
+- **To the Holy City.** It goes into the vault's **armory**, shared by every
+  player of the world.
+- **Fetching.** Any player can send a caravan to the Holy City for gear in
+  the armory that their hero lacks. It takes what is still there when it
+  arrives and brings it home to the hero.
+- **On the road.** Ambushes don't take gear. A caravan turned home brings
+  its gear back; one turned elsewhere must still go to another player or the
+  Holy City.
 
 ## Standing orders
 
