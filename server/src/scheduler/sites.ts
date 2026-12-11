@@ -101,7 +101,7 @@ function mainFindText(data: GameData, find: Find): string {
 
 // An army sent to explore has reached the site.
 export async function arriveAtSite(client: DbClient, data: GameData, world: World, army: Army, at: Date): Promise<void> {
-  const site = await siteAt(client, world.id, army.targetQ, army.targetR);
+  const site = await siteAt(client, world.id, army.targetQ, army.targetR, army.ownerAccountId);
   if (!site || site.status === 'explored') {
     await sendHome(client, world, army, at, data);
     return;

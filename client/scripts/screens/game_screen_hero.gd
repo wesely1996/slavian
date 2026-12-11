@@ -265,7 +265,7 @@ func _hero_journey(hero: Dictionary) -> void:
 
 ## The quests the hero is offered, or the one it is on.
 func _quest_section(hero: Dictionary) -> void:
-	_panel_body.add_child(UI.with_info(UI.label(tr("Quests"), UI.HEADING_SIZE), tr("The hero rides out alone: no garrison to lead while away, and a chance to come back wounded. New quests every few hours.")))
+	_panel_body.add_child(UI.with_info(UI.label(tr("Quests"), UI.HEADING_SIZE), tr("Two kinds: quests the hero rides out on alone, and quests it takes the army it leads on. New ones every few hours.")))
 	var kinds: Dictionary = Game.data.get("quests", {}).get("kinds", {})
 	if hero.status == "questing" and hero.get("quest") is Dictionary:
 		var quest: Dictionary = hero.quest
@@ -294,30 +294,45 @@ func _quest_section(hero: Dictionary) -> void:
 		_panel_body.add_child(UI.button(tr("Show on the map"), func() -> void: _go_to(cell), "icon/map"))
 		return
 	var offers: Array = hero.get("offers", [])
-	if offers.is_empty():
-		var why := tr("No quests while the hero is away or wounded.")
-		if hero.status == "with_army":
-			why = tr("Army quests come while the army the hero leads stands still.")
+	var alone := offers.filter(func(o: Dictionary) -> bool: return not o.get("army", false))
+	var with_army := offers.filter(func(o: Dictionary) -> bool: return o.get("army", false))
+	var leading: bool = hero.status == "with_army"
+	# Alone: at home, or leaving the army it leads for it.
+	_panel_body.add_child(UI.with_info(UI.label(tr("Hero alone"), 0, UI.ACCENT),
+		tr("The hero rides out on its own. The more likely a quest is to fail, the more it pays: 1.2 times for every 10% of risk. Failed, the hero comes home wounded with part of the reward.")))
+	if alone.is_empty():
+		_panel_body.add_child(UI.label(tr("No quests while the hero is away or wounded."), UI.SMALL_SIZE, UI.MUTED))
+	else:
+		if leading:
+			_panel_body.add_child(UI.label(tr("Setting out alone, the hero leaves the army it leads."), UI.SMALL_SIZE, UI.MUTED))
+		_paged("quests", alone, 3 if _roomy() else 1, func(offer: Dictionary) -> void: _quest_offer_card(hero, offer))
+	# With the army it leads: sized to that army.
+	_panel_body.add_child(UI.with_info(UI.label(tr("Hero army"), 0, UI.ACCENT),
+		tr("Leading an army, the hero can take it on harder quests sized to that army: their place rises near the army, seen only by you, and the army marches on it at once. Clear it in time for XP and the spoils.")))
+	if with_army.is_empty():
+		var why := tr("Army quests come while the army the hero leads stands still.") if leading else tr("Send the hero to lead an army to be offered army quests.")
 		_panel_body.add_child(UI.label(why, UI.SMALL_SIZE, UI.MUTED))
-		return
-	if hero.status == "with_army":
-		_panel_body.add_child(UI.with_info(UI.label(tr("Army quests"), UI.SMALL_SIZE, UI.MUTED), tr("Leading an army, the hero can take it on harder quests: their place rises near the army, which marches on it at once. Clear it in time for XP and the spoils.")))
-	_paged("quests", offers, 3 if _roomy() else 1, func(offer: Dictionary) -> void:
-		var army: bool = offer.get("army", false)
-		var row := UI.hbox()
-		var info := UI.vbox(2)
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info.add_child(UI.label(tr(HeroText.quest_def(Game.data, offer).get("name", ""))))
-		info.add_child(UI.label(HeroText.quest_description(Game.data, offer, _site_name(offer.get("siteId"))), UI.SMALL_SIZE, UI.MUTED))
-		info.add_child(UI.label(HeroText.quest_terms(offer, float(Game.world.get("speed", 1))), UI.SMALL_SIZE))
-		row.add_child(info)
-		var go := UI.primary(tr("Lead the army") if army else tr("Set out"), func() -> void: _hero_action("quest", {"offer": String(offer.id)}))
-		go.disabled = hero.status != ("with_army" if army else "home")
-		go.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(go)
-		var card := UI.card(10)
-		card.add_child(row)
-		_panel_body.add_child(card))
+	else:
+		_paged("army quests", with_army, 3 if _roomy() else 1, func(offer: Dictionary) -> void: _quest_offer_card(hero, offer))
+
+
+## One quest on offer, with the button to take it.
+func _quest_offer_card(hero: Dictionary, offer: Dictionary) -> void:
+	var army: bool = offer.get("army", false)
+	var row := UI.hbox()
+	var info := UI.vbox(2)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_child(UI.label(tr(HeroText.quest_def(Game.data, offer).get("name", ""))))
+	info.add_child(UI.label(HeroText.quest_description(Game.data, offer, _site_name(offer.get("siteId"))), UI.SMALL_SIZE, UI.MUTED))
+	info.add_child(UI.label(HeroText.quest_terms(offer, float(Game.world.get("speed", 1))), UI.SMALL_SIZE))
+	row.add_child(info)
+	var go := UI.primary(tr("Lead the army") if army else tr("Set out"), func() -> void: _hero_action("quest", {"offer": String(offer.id)}))
+	go.disabled = hero.status != "with_army" if army else not (hero.status in ["home", "with_army"])
+	go.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(go)
+	var card := UI.card(10)
+	card.add_child(row)
+	_panel_body.add_child(card)
 
 
 ## One of your generals: its level, skills (a combat tree) and gear, worn

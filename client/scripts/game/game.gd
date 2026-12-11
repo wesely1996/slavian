@@ -133,6 +133,12 @@ func my_account_id() -> int:
 	return int(Session.account.get("id", 0))
 
 
+## Whether a camp or site is one this player sees: everyone's (no `owner`),
+## or this player's own.
+func _mine_to_see(place: Dictionary) -> bool:
+	return place.get("owner") == null or int(place.owner) == my_account_id()
+
+
 ## A solo world: one player, played on the server like any other.
 func is_solo() -> bool:
 	return bool(world.get("solo", false))
@@ -181,9 +187,11 @@ func set_world(new_world: Dictionary) -> void:
 	armies = new_world.get("armies", [])
 	forts = new_world.get("forts", [])
 	army_groups = new_world.get("armyGroups", [])
-	camps = new_world.get("camps", [])
+	# Another player's private camps and sites (a hero's army quest, a
+	# starter camp) are theirs alone to see.
+	camps = new_world.get("camps", []).filter(_mine_to_see)
 	shipyards = new_world.get("shipyards", [])
-	sites = new_world.get("sites", [])
+	sites = new_world.get("sites", []).filter(_mine_to_see)
 	lore = new_world.get("lore", [])
 	achievements = new_world.get("achievements", [])
 	# Yours are remembered on the device too, across runs; the ones new to

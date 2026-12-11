@@ -123,13 +123,13 @@ export async function dispatchArmy(client: DbClient, data: GameData, world: Worl
   if (input.orders === 'explore') {
     if (!input.targetHex) throw new RuleError('Say which site to explore');
     to = input.targetHex;
-    const site = await siteAt(client, world.id, to.q, to.r);
+    const site = await siteAt(client, world.id, to.q, to.r, home.ownerAccountId);
     if (!site) throw new RuleError('There is no ancient site there');
     if (site.status === 'explored') throw new RuleError('That site has already been explored');
   } else if (input.orders === 'clear') {
     if (!input.targetHex) throw new RuleError('Say which camp to clear');
     to = input.targetHex;
-    if (!(await campAt(client, world.id, to.q, to.r))) throw new RuleError('There is no camp there');
+    if (!(await campAt(client, world.id, to.q, to.r, home.ownerAccountId))) throw new RuleError('There is no camp there');
   } else if (input.orders === 'raid') {
     // To the map's edge (scheduler/raids.ts picks the hex).
     if (!input.targetHex) throw new RuleError('Say where they leave the map');
@@ -349,11 +349,11 @@ export async function moveArmy(
 // ancient site nobody has searched yet, or hold it.
 async function ordersAt(client: DbClient, data: GameData, world: World, army: Army, dest: Hex): Promise<ArmyOrders> {
   const fights = total(combatants(data, army.units)) > 0;
-  if (await campAt(client, world.id, dest.q, dest.r)) {
+  if (await campAt(client, world.id, dest.q, dest.r, army.ownerAccountId)) {
     if (!fights) throw new RuleError('Scouts alone don\'t storm camps');
     return 'clear';
   }
-  const site = await siteAt(client, world.id, dest.q, dest.r);
+  const site = await siteAt(client, world.id, dest.q, dest.r, army.ownerAccountId);
   return site && site.status !== 'explored' ? 'explore' : 'hold';
 }
 
@@ -937,7 +937,7 @@ export const armyHandlers: HandlerRegistry = {
       await notifyWorld(client, { worldId: world.id, type: 'world' });
     }
     // Holding a hex with a site nobody has searched yet: it searches it.
-    if (army.orders === 'hold' && total(army.units) > 0 && (await siteAt(client, world.id, army.targetQ, army.targetR))?.status === 'unexplored') {
+    if (army.orders === 'hold' && total(army.units) > 0 && (await siteAt(client, world.id, army.targetQ, army.targetR, army.ownerAccountId))?.status === 'unexplored') {
       army.orders = 'explore';
     }
     if (army.orders === 'explore') {

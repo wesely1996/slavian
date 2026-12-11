@@ -329,7 +329,11 @@ Bandit camps (human fronts) and monster lairs (the North) rise on the map.
 - **Abandoned forts** become camps of 8: with no grain and no army for 12
   game hours ([page 17](17-forts.md#grain-and-upkeep)).
 - **Starter camps.** Every village gets a small one of 3 at the start of the
-  run, 2–3 hexes away.
+  run, 2–3 hexes away. It is its player's own, like the places of
+  [army quests](10-heroes-generals-clans.md#army-quests): nobody else sees it
+  or may take it, and it is no part of the map's life (it doesn't grow, feed
+  hordes, ambush caravans, count toward its front's camps or keep others
+  from building on its hex).
 
 **Clearing a camp:**
 - **The fight.** An army with orders *clear* storms it on arrival. The fight is

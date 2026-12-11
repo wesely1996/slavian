@@ -1,9 +1,11 @@
 {
   "version": 1,
-  "_comment": "Hero quests (M5 step 22). The hero offers `offers` quests at a time, new ones every `refreshHours` game hours. A quest takes the road there and back (`distance` hexes each way at the hero's speed; for ruins, the way to the site) plus `hours` on the spot; the hero then comes home with `xp` (times its heroXp) or, with chance `risk`, wounded. ambush: the next horde from the front sets out `delayHours` later, and hates the more for it (horde.json hatred); the more that horde already hates, the riskier the ambush (`hatredRisk` x its hatred added to `risk`, at most `maxRisk`) and the more XP it gives (x 1 + `hatredXp` x its hatred). scout: a full report on the next horde from the front. caravan: `resources` (times 1 + `perLevel` x (level - 1)) to the hero's village. hoard: a piece of gear the hero doesn't have. ruins: the hero searches an unguarded ancient site. hunt and tribute: like caravan, `resources` home. shrine: XP only. Army quests (`army`): offered instead while the hero leads an army standing in the field (`offers` of them at a time, one quest at a time): taking one raises its place `minDistance`-`maxDistance` hexes from the army (warband: a camp, warlord: a lair, barrow: a guarded ancient site, hard to take) held by `units` + `unitsPerLevel` x the hero's level of a front's troops, and the army marches on it. Cleared (or searched) within `lastsHours`, it gives the hero `xp` and its `resources` (times 1 + `perLevel` x (level - 1)) ride home with the army; the barrow gives a hard ruin's finds instead. Not done in time, the place is gone.",
+  "_comment": "Hero quests (M5 step 22). The hero offers `offers` quests at a time, new ones every `refreshHours` game hours. A quest takes the road there and back (`distance` hexes each way at the hero's speed; for ruins, the way to the site) plus `hours` on the spot; the hero then comes home with `xp` (times its heroXp) and its finds. With chance `risk` (less the hero's questing skills, heroes.json `quest` scope) it fails: it comes home wounded with a share of the reward drawn between `failure.minShare` and `failure.maxShare` (plus its questFailShare), and an ambush, scout, hoard or ruins quest brings about nothing. Danger pays (`danger`): a quest's XP and resources are times `factor` for every `step` of its own chance to fail (1.2 for every 10%: a quest failing 94% of the time pays about 5.5 times). ambush: the next horde from the front sets out `delayHours` later, and hates the more for it (horde.json hatred); the more that horde already hates, the riskier the ambush (`hatredRisk` x its hatred added to `risk`, at most `maxRisk`) and the more XP it gives (x 1 + `hatredXp` x its hatred). scout: a full report on the next horde from the front. caravan: `resources` (times 1 + `perLevel` x (level - 1)) to the hero's village. hoard: a piece of gear the hero doesn't have. ruins: the hero searches an unguarded ancient site. hunt and tribute: like caravan, `resources` home. shrine: XP only. The quest board has two parts. Alone: the quests above, offered at home or while the hero leads an army (taking one, the hero leaves the army, its general taking over, and comes home to the army's village). Army quests (`army`): offered while the hero leads an army standing in the field (`offers` of them at a time, one quest at a time), seen and fought by that player only: taking one raises its place `minDistance`-`maxDistance` hexes from the army (warband: a camp, warlord: a lair, barrow: a guarded ancient site, hard to take) held by a front's troops, and the army marches on it. Its size is told against the army: the most of that front's troops (at the last horde's level) the army could just beat, found by simulated storms, times a share drawn between the two `strength` values. Scouts count it only roughly: the host found there is that count times 1 - `spread` to 1 + `spread`, drawn when the quest is taken. Its chance to fail is the chance that host is more than the army could beat, and its danger bonus is told from that. Cleared (or searched) within `lastsHours`, it gives the hero `xp` and its `resources` (times 1 + `perLevel` x (level - 1)) ride home with the army; the barrow gives a hard ruin's finds instead. Not done in time, the place is gone.",
   "offers": 3,
   "refreshHours": 8,
   "perLevel": 0.1,
+  "danger": { "step": 0.1, "factor": 1.2 },
+  "failure": { "minShare": 0, "maxShare": 0.5 },
   "kinds": {
     "ambush": {
       "name": "Ambush the horde's road",
@@ -94,14 +96,14 @@
   },
   "army": {
     "offers": 2,
+    "spread": 0.3,
     "kinds": {
       "warband": {
         "name": "Break the raiders' warband",
         "description": "Raiders gather in the wilds to fall on your roads. Take the army and scatter them before they strike.",
         "minDistance": 3,
         "maxDistance": 6,
-        "units": 25,
-        "unitsPerLevel": 4,
+        "strength": [0.6, 1.1],
         "lastsHours": 24,
         "xp": 70,
         "resources": {
@@ -116,8 +118,7 @@
         "description": "A warlord of Nav has made a den in the borderland. Lead the army against him and his guard.",
         "minDistance": 5,
         "maxDistance": 9,
-        "units": 45,
-        "unitsPerLevel": 6,
+        "strength": [0.9, 1.35],
         "lastsHours": 36,
         "xp": 140,
         "resources": {
@@ -132,8 +133,7 @@
         "description": "The dead walk around a chieftain's barrow, and his grave goods lie within. Break their ring and search it.",
         "minDistance": 4,
         "maxDistance": 8,
-        "units": 35,
-        "unitsPerLevel": 5,
+        "strength": [0.75, 1.2],
         "lastsHours": 36,
         "xp": 110
       }

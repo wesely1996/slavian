@@ -370,8 +370,8 @@ export async function claimOutpostCommand(
     const hexes = await loadHexes(client, world.id);
     const terrain = hexes.find(([q, r]) => q === cell.q && r === cell.r)?.[2];
     if (!terrain) throw new RuleError('That hex is not on the map');
-    if (await campAt(client, world.id, cell.q, cell.r)) throw new RuleError('A camp stands there; clear it first');
-    if ((await siteAt(client, world.id, cell.q, cell.r))?.status === 'unexplored') throw new RuleError('An ancient site lies there');
+    if (await campAt(client, world.id, cell.q, cell.r, village.ownerAccountId)) throw new RuleError('A camp stands there; clear it first');
+    if ((await siteAt(client, world.id, cell.q, cell.r, village.ownerAccountId))?.status === 'unexplored') throw new RuleError('An ancient site lies there');
     const taken = new Set<string>();
     for (const other of await listVillages(client, world.id)) {
       taken.add(hexKey(hex(other.q, other.r)));
@@ -453,8 +453,8 @@ export async function foundVillageCommand(
       outposts,
     });
     if (problem) throw new RuleError(problem);
-    if (await campAt(client, world.id, cell.q, cell.r)) throw new RuleError('A camp stands there; clear it first');
-    if ((await siteAt(client, world.id, cell.q, cell.r))?.status === 'unexplored') throw new RuleError('An ancient site lies there');
+    if (await campAt(client, world.id, cell.q, cell.r, village.ownerAccountId)) throw new RuleError('A camp stands there; clear it first');
+    if ((await siteAt(client, world.id, cell.q, cell.r, village.ownerAccountId))?.status === 'unexplored') throw new RuleError('An ancient site lies there');
     if (await outboundTo(client, world.id, cell.q, cell.r)) throw new RuleError('Settlers are already on their way there');
 
     const settlers = deps.data.expansion.settlersNeeded;

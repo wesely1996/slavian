@@ -293,7 +293,8 @@ Each player has a chain of six getting-started quests for the first days:
 - **Order.** Steps can be done in any order. Each reward waits on the quest
   card until claimed, and goes to the player's first village.
 - **A camp to clear.** Every village starts with a small bandit camp of 3
-  units, 2–3 hexes away.
+  units, 2–3 hexes away, seen and taken by its own player only
+  ([starter camps](09-hordes-and-threats.md#camps)).
 - **Skipping.** A player can skip the whole chain at once, from the welcome
   note or with Skip on the quest card. Every unclaimed reward then comes at
   55% of its value, and a Storehouse is raised to level 3 on a free slot of
