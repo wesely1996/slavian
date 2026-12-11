@@ -5,7 +5,7 @@
 // them, which carry their loot home.
 import { seasonAt, seasonDefense } from '../sim/seasons.js';
 import { achieve } from './achievements.js';
-import { parseArmyQuestMark } from '../sim/quests.js';
+import { parseArmyQuestMark, privateOwner, starterMark } from '../sim/quests.js';
 import { armyQuestDone } from './quests.js';
 import { villageBonuses } from '../sim/clans.js';
 import { onboardingStep } from './onboarding.js';
@@ -96,9 +96,9 @@ export async function createCamp(
   at: Date,
 ): Promise<Camp> {
   const created = await insertCamp(client, { reward: null, endsAt: null, ...camp, worldId: world.id, createdAt: at });
-  // Captives' guards only hold them, as a hero's quest camp waits for its
-  // hero: they don't grow or waylay caravans.
-  if (!isEventCamp(created.kind) && !parseArmyQuestMark(created.quest)) {
+  // Captives' guards only hold them, as a private camp (a hero's quest, a
+  // starter camp) waits for its player: they don't grow or waylay caravans.
+  if (!isEventCamp(created.kind) && privateOwner(created.quest) === null) {
     await scheduleEvent(client, world.id, new Date(at.getTime() + hoursMs(data.camps.growth.everyHours, world.speed)), 'camp_grow', {
       campId: created.id,
     });
@@ -114,7 +114,7 @@ async function spawnAfterWave(client: DbClient, data: GameData, world: World, wa
   if (wave.bandOf !== null || isWrath(wave) || wave.errand?.kind === 'fled') return;
   const rules = data.camps.spawn;
   // The limit is per front, so one front's bandits never crowd out another's lairs.
-  const active = (await listCamps(client, world.id)).filter((c) => c.front === wave.front && !isEventCamp(c.kind)).length;
+  const active = (await listCamps(client, world.id)).filter((c) => c.front === wave.front && !isEventCamp(c.kind) && privateOwner(c.quest) === null).length;
   // A horde that came to hate leaves more camps behind, beyond the limit:
   // the whole part of hatred x campChance surely, the rest by chance.
   const hate = wave.hatred * data.horde.hatred.campChance;
@@ -169,7 +169,8 @@ export async function placeStarterCamps(client: DbClient, data: GameData, world:
     if (!cell) continue;
     const front = banditFront(world, cell);
     const units = composeWave(data, front, 0, data.camps.starter.units, world.seed ^ (0x5700 + i), players);
-    await createCamp(client, data, world, { kind: 'bandit', front, q: cell.q, r: cell.r, units, waveId: null }, at);
+    // The village's player's alone (sim/quests.ts privateOwner).
+    await createCamp(client, data, world, { kind: 'bandit', front, q: cell.q, r: cell.r, units, waveId: null, quest: village.ownerAccountId === null ? null : starterMark(village.ownerAccountId) }, at);
   }
 }
 
@@ -177,7 +178,7 @@ export async function placeStarterCamps(client: DbClient, data: GameData, world:
 // one: a lair rises by the road of its latest horde (camp limits aside).
 // Returns whether one rose.
 export async function revealLair(client: DbClient, data: GameData, world: World, at: Date): Promise<boolean> {
-  if ((await listCamps(client, world.id)).some((c) => c.kind === 'lair')) return false;
+  if ((await listCamps(client, world.id)).some((c) => c.kind === 'lair' && privateOwner(c.quest) === null)) return false;
   const { rows } = await client.query<{ id: number }>(
     "SELECT id FROM waves WHERE world_id = $1 AND front = 'north' AND path IS NOT NULL AND band_of IS NULL ORDER BY index DESC LIMIT 1",
     [world.id],
@@ -233,7 +234,7 @@ export async function afterSettling(client: DbClient, data: GameData, world: Wor
 export async function campsJoin(client: DbClient, data: GameData, world: World, wave: Wave): Promise<void> {
   let composition = wave.composition;
   for (const camp of await listCamps(client, world.id)) {
-    if (camp.front !== wave.front || isEventCamp(camp.kind) || parseArmyQuestMark(camp.quest)) continue;
+    if (camp.front !== wave.front || isEventCamp(camp.kind) || privateOwner(camp.quest) !== null) continue;
     const { sent, kept } = feed(data, camp.units);
     if (total(sent) === 0) continue;
     composition = addUnits(composition, sent);
@@ -245,12 +246,9 @@ export async function campsJoin(client: DbClient, data: GameData, world: World, 
 // --- Clearing ---------------------------------------------------------------
 
 // An army sent to clear a camp has arrived: storm it.
-export async function stormCamp(client: DbClient, data: GameData, world: World, army: Army, at: Date): Promise<void> {
-  const camp = await campAt(client, world.id, army.targetQ, army.targetR);
-  if (!camp) {
-    await sendHome(client, world, army, at, data);
-    return;
-  }
+// An army as it storms a camp: its fighters, their stats with its hero
+// (and without, once the hero falls), its champions, stance and resolve.
+export async function stormForces(client: DbClient, data: GameData, world: World, army: Army, at: Date) {
   const home = await loadVillage(client, army.homeVillageId);
   const hero = await heroWithArmy(client, army.id);
   const general = await generalWithArmy(client, army.id);
@@ -261,13 +259,29 @@ export async function stormCamp(client: DbClient, data: GameData, world: World, 
   const succession = commandBonuses(data, owned, null, general);
   // Fresh off a temporary bridge or out of a lake (sim/crossing.ts).
   const weak = await armyWeakness(client, data, world, army, at);
+  return {
+    hero,
+    general,
+    forces: {
+      army: combatants(data, army.units),
+      armyStats: weakened(withIntel(data, army.units, playerStats(data, bonuses, false)), weak),
+      statsWithoutHero: weakened(withIntel(data, army.units, playerStats(data, succession, false)), weak),
+      champions: championsOf(data, hero, general, owned),
+      armyStance: army.stance,
+      armyLastStand: army.lastStand,
+    },
+  };
+}
+
+export async function stormCamp(client: DbClient, data: GameData, world: World, army: Army, at: Date): Promise<void> {
+  const camp = await campAt(client, world.id, army.targetQ, army.targetR, army.ownerAccountId);
+  if (!camp) {
+    await sendHome(client, world, army, at, data);
+    return;
+  }
+  const { hero, general, forces } = await stormForces(client, data, world, army, at);
   const result = assault(data, {
-    army: combatants(data, army.units),
-    armyStats: weakened(withIntel(data, army.units, playerStats(data, bonuses, false)), weak),
-    statsWithoutHero: weakened(withIntel(data, army.units, playerStats(data, succession, false)), weak),
-    champions: championsOf(data, hero, general, owned),
-    armyStance: army.stance,
-    armyLastStand: army.lastStand,
+    ...forces,
     camp: camp.units,
     front: camp.front as Front,
     seed: world.seed,
@@ -326,7 +340,7 @@ export async function stormCamp(client: DbClient, data: GameData, world: World, 
     if (ember) await addEmbers(client, world.id, army.ownerAccountId, 1);
     if (camp.kind === 'lair') await bridgeQuest(client, data, world, 'lair', at);
     // A bridge quest's lair.
-    if (camp.quest && !parseArmyQuestMark(camp.quest)) await bridgeQuest(client, data, world, camp.quest as BridgeQuest, at);
+    if (camp.quest && privateOwner(camp.quest) === null) await bridgeQuest(client, data, world, camp.quest as BridgeQuest, at);
     await onboardingStep(client, data, world, army.ownerAccountId, 'camp', at);
   } else {
     await saveCampUnits(client, camp.id, result.campNow);
@@ -399,7 +413,7 @@ export async function planAmbushes(client: DbClient, data: GameData, world: Worl
   const travelMs = caravan.path.at(-1)!.atMs;
   let best: { campId: number; at: Date } | null = null;
   for (const camp of await listCamps(client, world.id)) {
-    if (isEventCamp(camp.kind)) continue;
+    if (isEventCamp(camp.kind) || privateOwner(camp.quest) !== null) continue;
     const cell = hex(camp.q, camp.r);
     const path = leg === 'out' ? caravan.path : [...caravan.path].reverse().map((s) => ({ ...s, atMs: travelMs - s.atMs }));
     const step = passesCamp(data, path, cell);

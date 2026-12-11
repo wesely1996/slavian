@@ -1449,7 +1449,7 @@ msgstr[1] ""
 msgid "Every place sacked sends %d%% of the front's next horde after your village at once."
 msgstr ""
 
-#: client/scripts/game/game.gd:562
+#: client/scripts/game/game.gd:570
 msgid "a village"
 msgstr ""
 
@@ -1781,12 +1781,12 @@ msgstr ""
 msgid "ancient site"
 msgstr ""
 
-#: client/scripts/game/hero_text.gd:172
-msgid "%d hold it · within %d hexes · gone in %s · +%d XP"
+#: client/scripts/game/hero_text.gd:173
+msgid "~%d hold it · within %d hexes · gone in %s · %d%% to fail · +%d XP%s"
 msgstr ""
 
-#: client/scripts/game/hero_text.gd:173
-msgid "%s · %d%% risk · +%d XP"
+#: client/scripts/game/hero_text.gd:174
+msgid "%s · %d%% risk · +%d XP%s"
 msgstr ""
 
 #: client/scripts/game/horde_text.gd:33
@@ -3894,7 +3894,7 @@ msgid "Rename"
 msgstr ""
 
 #: client/scripts/screens/game_screen_hero.gd:268
-msgid "The hero rides out alone: no garrison to lead while away, and a chance to come back wounded. New quests every few hours."
+msgid "Two kinds: quests the hero rides out on alone, and quests it takes the army it leads on. New ones every few hours."
 msgstr ""
 
 #: client/scripts/screens/game_screen_hero.gd:276
@@ -3921,51 +3921,67 @@ msgstr ""
 msgid "Show on the map"
 msgstr ""
 
-#: client/scripts/screens/game_screen_hero.gd:298
+#: client/scripts/screens/game_screen_hero.gd:301
+msgid "Hero alone"
+msgstr ""
+
+#: client/scripts/screens/game_screen_hero.gd:302
+msgid "The hero rides out on its own. The more likely a quest is to fail, the more it pays: 1.2 times for every 10% of risk. Failed, the hero comes home wounded with part of the reward."
+msgstr ""
+
+#: client/scripts/screens/game_screen_hero.gd:304
 msgid "No quests while the hero is away or wounded."
 msgstr ""
 
-#: client/scripts/screens/game_screen_hero.gd:300
+#: client/scripts/screens/game_screen_hero.gd:307
+msgid "Setting out alone, the hero leaves the army it leads."
+msgstr ""
+
+#: client/scripts/screens/game_screen_hero.gd:310
+msgid "Hero army"
+msgstr ""
+
+#: client/scripts/screens/game_screen_hero.gd:311
+msgid "Leading an army, the hero can take it on harder quests sized to that army: their place rises near the army, seen only by you, and the army marches on it at once. Clear it in time for XP and the spoils."
+msgstr ""
+
+#: client/scripts/screens/game_screen_hero.gd:313
 msgid "Army quests come while the army the hero leads stands still."
 msgstr ""
 
-#: client/scripts/screens/game_screen_hero.gd:304
-msgid "Army quests"
+#: client/scripts/screens/game_screen_hero.gd:313
+msgid "Send the hero to lead an army to be offered army quests."
 msgstr ""
 
-#: client/scripts/screens/game_screen_hero.gd:304
-msgid "Leading an army, the hero can take it on harder quests: their place rises near the army, which marches on it at once. Clear it in time for XP and the spoils."
-msgstr ""
-
-#: client/scripts/screens/game_screen_hero.gd:314
+#: client/scripts/screens/game_screen_hero.gd:329
 msgid "Lead the army"
 msgstr ""
 
-#: client/scripts/screens/game_screen_hero.gd:314
+#: client/scripts/screens/game_screen_hero.gd:329
 msgid "Set out"
 msgstr ""
 
-#: client/scripts/screens/game_screen_hero.gd:337
+#: client/scripts/screens/game_screen_hero.gd:352
 msgid "General"
 msgstr ""
 
-#: client/scripts/screens/game_screen_hero.gd:344
+#: client/scripts/screens/game_screen_hero.gd:359
 msgid "XP comes from enemies slain in its battles; each level brings a skill point."
 msgstr ""
 
-#: client/scripts/screens/game_screen_hero.gd:362
+#: client/scripts/screens/game_screen_hero.gd:377
 msgid "A general's skills count only for the troops it leads."
 msgstr ""
 
-#: client/scripts/screens/game_screen_hero.gd:397
+#: client/scripts/screens/game_screen_hero.gd:412
 msgid "A general wears gear from your hero's pack; what it takes off, or wore when it falls, goes back to the pack."
 msgstr ""
 
-#: client/scripts/screens/game_screen_hero.gd:420
+#: client/scripts/screens/game_screen_hero.gd:435
 msgid "Your hero's pack is empty."
 msgstr ""
 
-#: client/scripts/screens/game_screen_hero.gd:478
+#: client/scripts/screens/game_screen_hero.gd:493
 msgid "%s's quest with the army."
 msgstr ""
 
@@ -9062,6 +9078,10 @@ msgid "Wayfinder"
 msgstr ""
 
 #: data/heroes.json
+msgid "Seeker"
+msgstr ""
+
+#: data/heroes.json
 msgid "Bogatyr"
 msgstr ""
 
@@ -9155,6 +9175,22 @@ msgstr ""
 
 #: data/heroes.json
 msgid "Every caravan of yours carries 10% more, per rank."
+msgstr ""
+
+#: data/heroes.json
+msgid "Lucky Star"
+msgstr ""
+
+#: data/heroes.json
+msgid "Every quest the hero goes on alone is 4 points less likely to fail, per rank. Its danger bonus stays."
+msgstr ""
+
+#: data/heroes.json
+msgid "Salvage"
+msgstr ""
+
+#: data/heroes.json
+msgid "A failed quest still brings home 10 points more of its reward, per rank."
 msgstr ""
 
 #: data/heroes.json

@@ -686,7 +686,7 @@ const skillSchema = z.object({
   name: z.string(),
   branch: z.string(),
   // battle: for the troops it leads only; realm: for all of its player's.
-  scope: z.enum(['battle', 'realm']).default('battle'),
+  scope: z.enum(['battle', 'realm', 'quest']).default('battle'),
   maxRank: z.number().int().positive(),
   effectsPerRank: effectsSchema,
   description: z.string(),
@@ -779,8 +779,9 @@ const armyQuestKindSchema = z.object({
   description: z.string(),
   minDistance: z.number().int().positive(),
   maxDistance: z.number().int().positive(),
-  units: z.number().int().positive(),
-  unitsPerLevel: z.number().nonnegative(),
+  // How many hold its place: a share, drawn between these, of the most the
+  // army could just beat.
+  strength: z.tuple([z.number().positive(), z.number().positive()]),
   lastsHours: z.number().positive(),
   xp: z.number().int().nonnegative(),
   resources: z.object({ wood: z.number(), stone: z.number(), grain: z.number(), iron: z.number() }).optional(),
@@ -812,10 +813,18 @@ const questsFileSchema = z.object({
   offers: z.number().int().positive(),
   refreshHours: z.number().positive(),
   perLevel: z.number().nonnegative(),
+  // The danger bonus: a quest's reward times `factor` for every `step` of
+  // its chance to fail (sim/quests.ts dangerBoost).
+  danger: z.object({ step: z.number().positive(), factor: z.number().min(1) }),
+  // A quest the hero fails comes home wounded with a share of its reward,
+  // drawn between these (more with the questing skills).
+  failure: z.object({ minShare: z.number().min(0).max(1), maxShare: z.number().min(0).max(1) }),
   kinds: z.object(Object.fromEntries(QUEST_KINDS.map((k) => [k, questKindSchema])) as Record<QuestKind, typeof questKindSchema>),
   // Quests the hero takes its army on (sim/quests.ts armyQuestOffers).
   army: z.object({
     offers: z.number().int().positive(),
+    // Battles simulated to tell an army quest's chance to fail.
+    spread: z.number().positive().lt(1),
     kinds: z.object(Object.fromEntries(ARMY_QUEST_KINDS.map((k) => [k, armyQuestKindSchema])) as Record<ArmyQuestKind, typeof armyQuestKindSchema>),
   }),
 });

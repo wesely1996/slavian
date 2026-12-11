@@ -1458,7 +1458,7 @@ msgstr[2] "i %d deonica u maglu"
 msgid "Every place sacked sends %d%% of the front's next horde after your village at once."
 msgstr "Svako opljačkano mesto odmah šalje %d%% sledeće horde fronta na tvoje selo."
 
-#: client/scripts/game/game.gd:562
+#: client/scripts/game/game.gd:570
 msgid "a village"
 msgstr "selo"
 
@@ -1792,13 +1792,13 @@ msgstr "Junak %s (nivo %d) stoji u %s"
 msgid "ancient site"
 msgstr "drevno mesto"
 
-#: client/scripts/game/hero_text.gd:172
-msgid "%d hold it · within %d hexes · gone in %s · +%d XP"
-msgstr "%d ga drži · do %d polja · nestaje za %s · +%d iskustva"
-
 #: client/scripts/game/hero_text.gd:173
-msgid "%s · %d%% risk · +%d XP"
-msgstr "%s · %d%% rizik · +%d iskustva"
+msgid "~%d hold it · within %d hexes · gone in %s · %d%% to fail · +%d XP%s"
+msgstr "~%d ga drži · do %d polja · nestaje za %s · %d%% neuspeha · +%d iskustva%s"
+
+#: client/scripts/game/hero_text.gd:174
+msgid "%s · %d%% risk · +%d XP%s"
+msgstr "%s · %d%% rizik · +%d iskustva%s"
 
 #: client/scripts/game/horde_text.gd:33
 msgid "Razed"
@@ -3921,8 +3921,8 @@ msgid "Rename"
 msgstr "Preimenuj"
 
 #: client/scripts/screens/game_screen_hero.gd:268
-msgid "The hero rides out alone: no garrison to lead while away, and a chance to come back wounded. New quests every few hours."
-msgstr "Junak jaše sam: dok je odsutan ne predvodi posadu i može se vratiti ranjen. Novi zadaci na svakih nekoliko sati."
+msgid "Two kinds: quests the hero rides out on alone, and quests it takes the army it leads on. New ones every few hours."
+msgstr "Dve vrste: zadaci na koje junak jaše sam, i pohodi na koje vodi vojsku koju predvodi. Novi stižu svakih nekoliko sati."
 
 #: client/scripts/screens/game_screen_hero.gd:276
 msgid "Back in %s"
@@ -3948,51 +3948,67 @@ msgstr "Na (%d, %d), nestaje za %s"
 msgid "Show on the map"
 msgstr "Prikaži na mapi"
 
-#: client/scripts/screens/game_screen_hero.gd:298
+#: client/scripts/screens/game_screen_hero.gd:301
+msgid "Hero alone"
+msgstr "Junak sam"
+
+#: client/scripts/screens/game_screen_hero.gd:302
+msgid "The hero rides out on its own. The more likely a quest is to fail, the more it pays: 1.2 times for every 10% of risk. Failed, the hero comes home wounded with part of the reward."
+msgstr "Junak jaše sam. Što je zadatak opasniji, to više donosi: 1,2 puta za svakih 10% rizika. Ako ne uspe, junak se vraća ranjen sa delom nagrade."
+
+#: client/scripts/screens/game_screen_hero.gd:304
 msgid "No quests while the hero is away or wounded."
 msgstr "Nema zadataka dok je junak odsutan ili ranjen."
 
-#: client/scripts/screens/game_screen_hero.gd:300
+#: client/scripts/screens/game_screen_hero.gd:307
+msgid "Setting out alone, the hero leaves the army it leads."
+msgstr "Krećući sam, junak napušta vojsku koju predvodi."
+
+#: client/scripts/screens/game_screen_hero.gd:310
+msgid "Hero army"
+msgstr "Junak sa vojskom"
+
+#: client/scripts/screens/game_screen_hero.gd:311
+msgid "Leading an army, the hero can take it on harder quests sized to that army: their place rises near the army, seen only by you, and the army marches on it at once. Clear it in time for XP and the spoils."
+msgstr "Predvodeći vojsku, junak je može povesti u teže pohode po meri te vojske: njihovo mesto se pojavljuje blizu vojske, vidljivo samo tebi, i vojska odmah kreće na njega. Očisti ga na vreme za iskustvo i plen."
+
+#: client/scripts/screens/game_screen_hero.gd:313
 msgid "Army quests come while the army the hero leads stands still."
 msgstr "Pohodi stižu dok vojska koju junak predvodi stoji u mestu."
 
-#: client/scripts/screens/game_screen_hero.gd:304
-msgid "Army quests"
-msgstr "Vojni zadaci"
+#: client/scripts/screens/game_screen_hero.gd:313
+msgid "Send the hero to lead an army to be offered army quests."
+msgstr "Pošalji junaka da predvodi vojsku da bi dobio vojne pohode."
 
-#: client/scripts/screens/game_screen_hero.gd:304
-msgid "Leading an army, the hero can take it on harder quests: their place rises near the army, which marches on it at once. Clear it in time for XP and the spoils."
-msgstr "Predvodeći vojsku, junak je može povesti u teže pohode: njihovo mesto se pojavljuje blizu vojske, koja odmah kreće na njega. Očisti ga na vreme za iskustvo i plen."
-
-#: client/scripts/screens/game_screen_hero.gd:314
+#: client/scripts/screens/game_screen_hero.gd:329
 msgid "Lead the army"
 msgstr "Povedi vojsku"
 
-#: client/scripts/screens/game_screen_hero.gd:314
+#: client/scripts/screens/game_screen_hero.gd:329
 msgid "Set out"
 msgstr "Kreni"
 
-#: client/scripts/screens/game_screen_hero.gd:337
+#: client/scripts/screens/game_screen_hero.gd:352
 msgid "General"
 msgstr "General"
 
-#: client/scripts/screens/game_screen_hero.gd:344
+#: client/scripts/screens/game_screen_hero.gd:359
 msgid "XP comes from enemies slain in its battles; each level brings a skill point."
 msgstr "Iskustvo dolazi od neprijatelja poginulih u njegovim bitkama; svaki nivo donosi poen veštine."
 
-#: client/scripts/screens/game_screen_hero.gd:362
+#: client/scripts/screens/game_screen_hero.gd:377
 msgid "A general's skills count only for the troops it leads."
 msgstr "Veštine generala važe samo za trupe koje predvodi."
 
-#: client/scripts/screens/game_screen_hero.gd:397
+#: client/scripts/screens/game_screen_hero.gd:412
 msgid "A general wears gear from your hero's pack; what it takes off, or wore when it falls, goes back to the pack."
 msgstr "General nosi opremu iz torbe tvog junaka; ono što skine, ili što je nosio kad padne, vraća se u torbu."
 
-#: client/scripts/screens/game_screen_hero.gd:420
+#: client/scripts/screens/game_screen_hero.gd:435
 msgid "Your hero's pack is empty."
 msgstr "Torba tvog junaka je prazna."
 
-#: client/scripts/screens/game_screen_hero.gd:478
+#: client/scripts/screens/game_screen_hero.gd:493
 msgid "%s's quest with the army."
 msgstr "Pohod koji %s vodi sa vojskom."
 
@@ -9095,6 +9111,10 @@ msgid "Wayfinder"
 msgstr "Putokaz"
 
 #: data/heroes.json
+msgid "Seeker"
+msgstr "Pustolov"
+
+#: data/heroes.json
 msgid "Bogatyr"
 msgstr "Bogatir"
 
@@ -9189,6 +9209,22 @@ msgstr "Intendant"
 #: data/heroes.json
 msgid "Every caravan of yours carries 10% more, per rank."
 msgstr "Svaki tvoj karavan nosi 10% više, po rangu."
+
+#: data/heroes.json
+msgid "Lucky Star"
+msgstr "Srećna zvezda"
+
+#: data/heroes.json
+msgid "Every quest the hero goes on alone is 4 points less likely to fail, per rank. Its danger bonus stays."
+msgstr "Svaki zadatak na koji junak ide sam ima 4 poena manje šanse za neuspeh, po rangu. Bonus za opasnost ostaje."
+
+#: data/heroes.json
+msgid "Salvage"
+msgstr "Spasavanje"
+
+#: data/heroes.json
+msgid "A failed quest still brings home 10 points more of its reward, per rank."
+msgstr "Neuspeli zadatak ipak donese 10 poena više svoje nagrade, po rangu."
 
 #: data/heroes.json
 msgid "Axe of Perun"

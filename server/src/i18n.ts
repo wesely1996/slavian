@@ -158,6 +158,8 @@ const SERBIAN: Record<string, string> = {
 	// Hero quests
 	'{name} is back from: {quest}': '{name} se vratio sa zadatka: {quest}',
 	'{name} came back wounded from: {quest}': '{name} se vratio ranjen sa zadatka: {quest}',
+	'It came to nothing, but {name} learned from it: {share}% of the XP.': 'Nije uspelo, ali je {name} ipak nešto naučio: {share}% iskustva.',
+	'Failed, but brought back {share}% of it: {wood} wood, {stone} stone, {grain} grain and {iron} iron.': 'Nije uspelo, ali je doneo {share}% plena: {wood} drveta, {stone} kamena, {grain} žita i {iron} gvožđa.',
 	'Kept vigil under the oak, and came back wiser.': 'Bdeo je pod hrastom i vratio se mudriji.',
 	'{name} has done: {quest}': '{name} je izvršio zadatak: {quest}',
 	'The army quest is done: {xp} XP for {name}.': 'Pohod je završen: {xp} iskustva za {name}.',

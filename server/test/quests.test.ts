@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../src/data/index.js';
 import { hex } from '../src/sim/hex.js';
-import { armyQuestMark, armyQuestOffers, armyQuestUnits, caravanFind, nextOffersAt, parseArmyQuestMark, questFind, questMs, questOffers, questSlot, questWounds, questXp, type QuestWorld } from '../src/sim/quests.js';
+import { armyQuestDraws, armyQuestHost, armyQuestMark, armyQuestOffer, armyQuestRisk, caravanFind, dangerBoost, failShare, nextOffersAt, parseArmyQuestMark, privateOwner, questFind, questMs, questOffers, questRolls, questSlot, questXp, starterMark, visibleTo, type QuestWorld } from '../src/sim/quests.js';
 
 const data = loadGameData();
 const T0 = new Date('2026-06-01T00:00:00Z');
@@ -44,10 +44,38 @@ describe('hero quests', () => {
     expect(caravanFind(data, 11).wood).toBe(Math.round(data.quests.kinds.caravan.resources!.wood * 2));
     expect(questXp(data, { xp: 100 }, 'volkh')).toBe(120);
     expect(questXp(data, { xp: 100 }, 'ilya')).toBe(85);
-    const offer = { id: '0:ambush', risk: 0.5 };
-    expect(questWounds(offer, 1, 2, T0)).toBe(questWounds(offer, 1, 2, T0));
-    expect(questWounds({ ...offer, risk: 0 }, 1, 2, T0)).toBe(false);
-    expect(questWounds({ ...offer, risk: 1 }, 1, 2, T0)).toBe(true);
+    const roll = questRolls(1, 2, T0);
+    expect(questRolls(1, 2, T0)).toEqual(roll);
+    expect(roll.fail).toBeGreaterThanOrEqual(0);
+    expect(roll.fail).toBeLessThan(1);
+  });
+
+  it('pays 1.2 times for every 10% of danger', () => {
+    expect(dangerBoost(data, 0)).toBe(1);
+    expect(dangerBoost(data, 0.1)).toBeCloseTo(1.2);
+    expect(dangerBoost(data, 0.5)).toBeCloseTo(1.2 ** 5);
+    expect(dangerBoost(data, 0.94)).toBeCloseTo(5.55, 2);
+    const [offer] = questOffers(data, { ...world, fronts: [], sites: [], gearLeft: false }, hero, hex(2, 0), T0);
+    const def = data.quests.kinds[offer!.kind];
+    expect(offer!.risk).toBeCloseTo(def.risk);
+    expect(offer!.boost).toBeCloseTo(dangerBoost(data, def.risk));
+    expect(offer!.xp).toBe(Math.round(def.xp * offer!.boost!));
+  });
+
+  it('a lucky hero fails less, keeping the danger bonus', () => {
+    const bare: QuestWorld = { ...world, fronts: [], sites: [], gearLeft: false };
+    const [plain] = questOffers(data, bare, hero, hex(2, 0), T0);
+    const [lucky] = questOffers(data, bare, hero, hex(2, 0), T0, [], { questRisk: -0.12 });
+    expect(lucky!.risk).toBeCloseTo(Math.max(0, plain!.risk - 0.12));
+    expect(lucky!.boost).toBe(plain!.boost);
+    expect(lucky!.xp).toBe(plain!.xp);
+  });
+
+  it('a failed quest brings home a share of its reward', () => {
+    expect(failShare(data, 0)).toBe(data.quests.failure.minShare);
+    expect(failShare(data, 1)).toBe(data.quests.failure.maxShare);
+    expect(failShare(data, 0.5, 0.2)).toBeCloseTo((data.quests.failure.minShare + data.quests.failure.maxShare) / 2 + 0.2);
+    expect(failShare(data, 1, 0.9)).toBe(1);
   });
 
   it('hunts and tribute bring resources home, more with level', () => {
@@ -55,15 +83,52 @@ describe('hero quests', () => {
     expect(questFind(data, data.quests.kinds.tribute.resources, 11).iron).toBe(Math.round(data.quests.kinds.tribute.resources!.iron * 2));
   });
 
-  it('offers army quests, harder for a stronger hero, marked as its own', () => {
-    const offers = armyQuestOffers(data, world, { accountId: 5, level: 3 }, T0);
-    expect(offers).toHaveLength(data.quests.army.offers);
-    expect(offers.every((o) => o.army && o.id.startsWith('0:army:'))).toBe(true);
-    expect(armyQuestOffers(data, world, { accountId: 5, level: 3 }, T0, offers.map((o) => o.id))).toHaveLength(1);
-    expect(armyQuestUnits(data, 'warlord', 10)).toBeGreaterThan(armyQuestUnits(data, 'warlord', 1));
-    expect(armyQuestUnits(data, 'warlord', 1)).toBeGreaterThan(armyQuestUnits(data, 'warband', 1));
-    expect(parseArmyQuestMark(armyQuestMark(5, 'barrow'))).toEqual({ accountId: 5, kind: 'barrow' });
+  it('offers army quests sized to what the army could beat, marked as its own', () => {
+    const draws = armyQuestDraws(data, world, { accountId: 5 }, T0);
+    expect(draws).toHaveLength(data.quests.army.offers);
+    expect(draws.every((o) => o.army && o.id.startsWith('0:army:'))).toBe(true);
+    expect(armyQuestDraws(data, world, { accountId: 5 }, T0, draws.map((o) => o.id))).toHaveLength(1);
+    for (const d of draws) {
+      const [low, high] = data.quests.army.kinds[d.kind].strength;
+      expect(d.share).toBeGreaterThanOrEqual(low);
+      expect(d.share).toBeLessThanOrEqual(high);
+      expect(world.fronts).toContain(d.front);
+      // Told against the army: a stronger one is offered more to beat.
+      const offer = armyQuestOffer(data, d, 200, 1);
+      expect(offer.units).toBe(Math.round(200 * d.share));
+      expect(armyQuestOffer(data, d, 800, 1).units).toBeGreaterThan(offer.units);
+      expect(offer).not.toHaveProperty('share');
+    }
+    // The host is the count give or take 30%: the risk is the chance it is
+    // more than the army could beat.
+    expect(armyQuestRisk(data, 100, 130)).toBe(0);
+    expect(armyQuestRisk(data, 100, 100)).toBeCloseTo(0.5);
+    expect(armyQuestRisk(data, 100, 70)).toBe(1);
+    expect(armyQuestRisk(data, 135, 100)).toBeCloseTo(0.93, 2);
+    for (let seed = 1; seed < 50; seed++) {
+      const host = armyQuestHost(data, 100, seed);
+      expect(host).toBeGreaterThanOrEqual(70);
+      expect(host).toBeLessThanOrEqual(130);
+    }
+    const safe = armyQuestOffer(data, { ...draws[0]!, share: 0.5 }, 200, 1);
+    const risky = armyQuestOffer(data, { ...draws[0]!, share: 1.35 }, 200, 1);
+    expect(safe.risk).toBe(0);
+    expect(safe.xp).toBe(data.quests.army.kinds[draws[0]!.kind].xp);
+    expect(risky.xp).toBe(Math.round(safe.xp * dangerBoost(data, risky.risk)));
+    expect(parseArmyQuestMark(armyQuestMark(5, 'barrow'))).toEqual({ accountId: 5, kind: 'barrow', xp: null });
+    expect(parseArmyQuestMark(armyQuestMark(5, 'barrow', 640))).toEqual({ accountId: 5, kind: 'barrow', xp: 640 });
     expect(parseArmyQuestMark('relic')).toBeNull();
     expect(parseArmyQuestMark('hero:5:dragon')).toBeNull();
+  });
+
+  it('keeps quest places and starter camps to their player', () => {
+    expect(privateOwner(armyQuestMark(5, 'warband', 300))).toBe(5);
+    expect(privateOwner(starterMark(7))).toBe(7);
+    expect(privateOwner('relic')).toBeNull();
+    expect(privateOwner(null)).toBeNull();
+    expect(visibleTo(starterMark(7), 7)).toBe(true);
+    expect(visibleTo(starterMark(7), 8)).toBe(false);
+    expect(visibleTo(starterMark(7), null)).toBe(true);
+    expect(visibleTo(null, 8)).toBe(true);
   });
 });

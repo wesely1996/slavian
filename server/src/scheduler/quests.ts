@@ -18,30 +18,37 @@ import { hex } from '../sim/hex.js';
 import { receive } from '../sim/logistics.js';
 import type { Front } from '../sim/mapgen.js';
 import {
+  armyQuestDraws,
   armyQuestMark,
-  armyQuestOffers,
-  armyQuestUnits,
+  armyQuestOffer,
   caravanFind,
+  failShare,
   parseArmyQuestMark,
   questFind,
   questMs,
   questOffers,
+  questRolls,
   questSlot,
-  questWounds,
   questXp,
+  armyQuestHost,
   type ArmyQuestOffer,
   type QuestOffer,
   type QuestWorld,
 } from '../sim/quests.js';
+import { heroBonuses } from '../sim/heroes.js';
+import { assault } from '../sim/camps.js';
+import { commandOf } from '../sim/lines.js';
+import { seasonAt, seasonDefense } from '../sim/seasons.js';
+import { loadArmy as loadArmyById, setArmyLeaders } from '../db/armies.js';
 import type { ArmyQuestKind } from '../data/index.js';
-import { loadArmy } from '../db/armies.js';
+import { loadArmy, type Army } from '../db/armies.js';
 import { insertQuestSite } from '../db/sites.js';
 import { lastWave } from '../db/waves.js';
 import { listMembers, loadHexes } from '../db/worlds.js';
 import { questCell } from '../sim/bridge.js';
 import { composeWave } from '../sim/waves.js';
 import { moveArmy } from './armies.js';
-import { createCamp, occupiedHexes } from './camps.js';
+import { createCamp, occupiedHexes, stormForces } from './camps.js';
 import { createRng } from '../sim/rng.js';
 import { combatants, scoutReport } from '../sim/scouting.js';
 import { distanceShare, rollFind } from '../sim/sites.js';
@@ -74,19 +81,65 @@ async function questWorld(client: DbClient, data: GameData, world: World, hero: 
   };
 }
 
-// The quests the hero is offered now (none while it has no home). Leading
-// an army standing in the field, with no army quest on, it is offered army
-// quests instead.
+// The quests the hero is offered now: on its own (at home, or leading an
+// army it would leave for it), and, leading an army standing in the field
+// with no army quest on, army quests sized to that army.
 export async function heroQuestOffers(client: DbClient, data: GameData, world: World, hero: Hero, at: Date): Promise<(QuestOffer | ArmyQuestOffer)[]> {
   if (world.status !== 'running') return [];
-  if (hero.status === 'with_army') {
-    if (hero.armyId === null || (await loadArmy(client, hero.armyId)).status !== 'stationed') return [];
-    if (await armyQuestOf(client, world.id, hero.accountId)) return [];
-    return armyQuestOffers(data, { seed: world.seed, speed: world.speed, startedAt: world.startedAt ?? new Date(0) }, hero, at, hero.questsDone);
+  const army = hero.status === 'with_army' && hero.armyId !== null ? await loadArmy(client, hero.armyId) : null;
+  const homeId = hero.status === 'home' ? hero.villageId : (army?.homeVillageId ?? null);
+  const offers: (QuestOffer | ArmyQuestOffer)[] = [];
+  if (homeId !== null) {
+    const home = await loadVillage(client, homeId);
+    offers.push(...questOffers(data, await questWorld(client, data, world, hero), hero, hex(home.q, home.r), at, hero.questsDone, heroBonuses(data, hero, 'quest')));
   }
-  if (hero.villageId === null) return [];
-  const home = await loadVillage(client, hero.villageId);
-  return questOffers(data, await questWorld(client, data, world, hero), hero, hex(home.q, home.r), at, hero.questsDone);
+  if (army && army.status === 'stationed' && !(await armyQuestOf(client, world.id, hero.accountId))) {
+    offers.push(...(await armyOffers(client, data, world, hero, army, at)));
+  }
+  return offers;
+}
+
+// The army quests for the army the hero leads, each sized to the most of
+// its front's troops the army could just beat.
+async function armyOffers(client: DbClient, data: GameData, world: World, hero: Hero, army: Army, at: Date): Promise<ArmyQuestOffer[]> {
+  const { hero: leader, general, forces } = await stormForces(client, data, world, army, at);
+  const fighters = total(forces.army);
+  if (fighters === 0) return [];
+  const draws = armyQuestDraws(data, { seed: world.seed, speed: world.speed, startedAt: world.startedAt ?? new Date(0), fronts: world.activeFronts }, hero, at, hero.questsDone);
+  const lines = { attacker: commandOf(data, [{ hero: leader, general }]), defender: commandOf(data, []) };
+  const season = seasonDefense(data, seasonAt(data, world, at).season);
+  const offers: ArmyQuestOffer[] = [];
+  for (const draw of draws) {
+    const troops = await armyQuestTroops(client, data, world, draw.front, draw.seed);
+    const beats = (units: number) => assault(data, { ...forces, camp: troops(units), front: draw.front, seed: draw.seed, id: 0, lines, season }).cleared;
+    offers.push(armyQuestOffer(data, draw, breakingPoint(beats, fighters), hero.level));
+  }
+  return offers;
+}
+
+// The most `beats` holds for (it holds for fewer, not for more), found to
+// within 2% by halving, starting near `guess`.
+function breakingPoint(beats: (units: number) => boolean, guess: number): number {
+  let low = 0;
+  let high = Math.max(1, guess);
+  while (beats(high)) {
+    low = high;
+    high *= 2;
+    if (high > guess * 64) return high;
+  }
+  while (high - low > Math.max(1, high * 0.02)) {
+    const mid = Math.floor((low + high) / 2);
+    if (beats(mid)) low = mid;
+    else high = mid;
+  }
+  return Math.max(1, low);
+}
+
+// The troops of a front that would hold an army quest's place, by how many.
+async function armyQuestTroops(client: DbClient, data: GameData, world: World, front: Front, seed: number): Promise<(units: number) => Record<string, number>> {
+  const level = Math.max(1, (await lastWave(client, world.id))?.index ?? 1);
+  const players = (await listMembers(client, world.id)).length;
+  return (units) => composeWave(data, front, level, units, seed, players);
 }
 
 // The army quest the hero is on: its place, and when it is gone.
@@ -118,25 +171,24 @@ async function startArmyQuest(client: DbClient, data: GameData, world: World, he
   if (army.status !== 'stationed') throw new RuleError(`${hero.name}'s army must stand in the field to set out`);
   if (total(combatants(data, army.units)) === 0) throw new RuleError(`${hero.name}'s army has nobody to fight`);
   if (await armyQuestOf(client, world.id, hero.accountId)) throw new RuleError(`${hero.name} is already on a quest with the army`);
-  const offer = (await heroQuestOffers(client, data, world, hero, at)).find((o) => o.id === offerId);
-  if (!offer || !('army' in offer)) throw new RuleError('That quest is no longer on offer');
+  const offer = (await heroQuestOffers(client, data, world, hero, at)).find((o): o is ArmyQuestOffer => o.id === offerId && 'army' in o);
+  if (!offer) throw new RuleError('That quest is no longer on offer');
   const def = data.quests.army.kinds[offer.kind];
   const seed = (world.seed ^ Math.imul(hero.accountId + 1, 0x632be5ab) ^ questSlot(data, { startedAt: world.startedAt ?? new Date(0), speed: world.speed }, at)) >>> 0;
   const terrain = new Map((await loadHexes(client, world.id)).map(([q, r, t]) => [`${q},${r}`, t] as const));
   const cell = questCell(data, terrain, await occupiedHexes(client, world.id), seed, def.minDistance, def.maxDistance, hex(army.targetQ, army.targetR));
   if (!cell) throw new RuleError('There is no place for that quest anywhere near the army');
-  const fronts = world.activeFronts;
-  const front = fronts[seed % fronts.length]! as Front;
-  const last = await lastWave(client, world.id);
-  const players = (await listMembers(client, world.id)).length;
-  const units = composeWave(data, front, Math.max(1, last?.index ?? 1), armyQuestUnits(data, offer.kind, hero.level), seed, players);
+  const front = offer.front;
+  // The host found there: the scouts' count, give or take.
+  const units = (await armyQuestTroops(client, data, world, front, offer.seed))(armyQuestHost(data, offer.units, (offer.seed ^ Math.floor(at.getTime() / 1000)) >>> 0));
   const endsAt = new Date(at.getTime() + (def.lastsHours * MS_PER_HOUR) / world.speed);
-  const mark = armyQuestMark(hero.accountId, offer.kind);
+  // Its XP, the danger bonus in, rides on the mark.
+  const mark = armyQuestMark(hero.accountId, offer.kind, offer.xp);
   if (offer.kind === 'barrow') {
     const siteId = await insertQuestSite(client, world.id, { kind: 'kurgan', q: cell.q, r: cell.r, guardians: units }, mark, endsAt);
     await scheduleEvent(client, world.id, endsAt, 'map_event_end', { siteId });
   } else {
-    const reward = def.resources ? { resources: questFind(data, def.resources, hero.level) } : null;
+    const reward = offer.resources ? { resources: offer.resources } : null;
     const camp = await createCamp(
       client,
       data,
@@ -160,14 +212,16 @@ export async function armyQuestDone(client: DbClient, data: GameData, world: Wor
   if (!quest) return;
   const hero = await loadHero(client, world.id, quest.accountId);
   const def = data.quests.army.kinds[quest.kind];
-  await saveHero(client, { ...hero, ...gainXp(data, hero, questXp(data, def, hero.kind)) });
+  // The XP the quest was taken for (its danger bonus in), else the kind's.
+  const xp = questXp(data, { xp: quest.xp ?? def.xp }, hero.kind);
+  await saveHero(client, { ...hero, ...gainXp(data, hero, xp) });
   await notifyWorld(client, { worldId: world.id, type: 'heroes' });
   await tell(client, world, quest.accountId, {
     kind: 'hero',
     tier: 'digest',
     title: '{name} has done: {quest}',
     body: 'The army quest is done: {xp} XP for {name}.',
-    vars: { name: hero.name, quest: def.name, xp: questXp(data, def, hero.kind) },
+    vars: { name: hero.name, quest: def.name, xp },
   }, at);
   await achieve(client, data, world, quest.accountId, 'army_quest', at);
 }
@@ -192,14 +246,27 @@ export async function armyQuestGone(client: DbClient, data: GameData, world: Wor
 // Sends the hero on one of its offers.
 export async function startQuest(client: DbClient, data: GameData, world: World, hero: Hero, offerId: string, at: Date): Promise<Hero> {
   if (offerId.includes(':army:')) return startArmyQuest(client, data, world, hero, offerId, at);
-  if (hero.status !== 'home') throw new RuleError(`${hero.name} must be at home, unhurt, to set out`);
-  const home = await loadVillage(client, hero.villageId!);
-  if (home.state.besieged) throw new RuleError(`${hero.name} won't leave ${home.name} in the middle of a battle`);
+  if (hero.status !== 'home' && hero.status !== 'with_army') throw new RuleError(`${hero.name} must be at home or leading an army, unhurt, to set out`);
   const offer = (await heroQuestOffers(client, data, world, hero, at)).find((o): o is QuestOffer => o.id === offerId && !('army' in o));
   if (!offer) throw new RuleError('That quest is no longer on offer');
+  let villageId = hero.villageId;
+  if (hero.status === 'with_army' && hero.armyId !== null) {
+    // Alone: it leaves the army it leads (its general, if any, takes over),
+    // and comes home to the army's village.
+    const army = await loadArmyById(client, hero.armyId);
+    if (army.status === 'engaged') throw new RuleError(`${hero.name}'s army is in the middle of a battle`);
+    await setArmyLeaders(client, army.id, null, army.generalId ?? null);
+    await notifyWorld(client, { worldId: world.id, type: 'armies' });
+    villageId = army.homeVillageId;
+  } else {
+    const home = await loadVillage(client, hero.villageId!);
+    if (home.state.besieged) throw new RuleError(`${hero.name} won't leave ${home.name} in the middle of a battle`);
+  }
   const returnsAt = new Date(at.getTime() + questMs(offer, world.speed));
   const away: Hero = {
     ...hero,
+    villageId,
+    armyId: null,
     status: 'questing',
     quest: { ...offer, departsAt: at.toISOString(), returnsAt: returnsAt.toISOString() },
     questsDone: [...hero.questsDone, offer.id].slice(-DONE_KEPT),
@@ -246,8 +313,15 @@ async function nextWave(client: DbClient, worldId: number, front: Front | null) 
 type Told = { body: string; vars?: Record<string, string | number> };
 
 // Does what the quest set out to do.
-async function fulfil(client: DbClient, data: GameData, world: World, hero: Hero, quest: NonNullable<Hero["quest"]>, at: Date): Promise<Told> {
+// Quests that bring home resources: a failed one still brings a share.
+const RESOURCE_QUESTS: ReadonlySet<string> = new Set(['caravan', 'hunt', 'tribute']);
+
+// What the quest brings about. `scale` multiplies what it brings home (the
+// danger bonus, and on a failed quest the share it still brings); a failed
+// quest brings about nothing else.
+async function fulfil(client: DbClient, data: GameData, world: World, hero: Hero, quest: NonNullable<Hero["quest"]>, at: Date, failed: boolean, scale: number): Promise<Told> {
   const home = await loadVillage(client, hero.villageId!);
+  if (failed && !RESOURCE_QUESTS.has(quest.kind)) return { body: 'It came to nothing, but {name} learned from it: {share}% of the XP.' };
   switch (quest.kind) {
     case 'ambush': {
       const wave = await nextWave(client, world.id, quest.front);
@@ -301,10 +375,12 @@ async function fulfil(client: DbClient, data: GameData, world: World, hero: Hero
     case 'caravan':
     case 'hunt':
     case 'tribute': {
-      const found = quest.kind === 'caravan' ? caravanFind(data, hero.level) : questFind(data, data.quests.kinds[quest.kind].resources, hero.level);
+      const full = quest.kind === 'caravan' ? caravanFind(data, hero.level) : questFind(data, data.quests.kinds[quest.kind].resources, hero.level);
+      const found = { wood: Math.round(full.wood * scale), stone: Math.round(full.stone * scale), grain: Math.round(full.grain * scale), iron: Math.round(full.iron * scale) };
       const { ledger } = receive(home.state.ledger, at, found);
       await saveVillageState(client, home.id, { ...home.state, ledger });
       await notifyWorld(client, { worldId: world.id, type: 'village', villageId: home.id });
+      if (failed) return { body: 'Failed, but brought back {share}% of it: {wood} wood, {stone} stone, {grain} grain and {iron} iron.', vars: found };
       return { body: 'Brought back {wood} wood, {stone} stone, {grain} grain and {iron} iron.', vars: found };
     }
     case 'hoard': {
@@ -351,11 +427,15 @@ export const questHandlers: HandlerRegistry = {
       await notifyWorld(client, { worldId: world.id, type: 'heroes' });
       return;
     }
-    const told = await fulfil(client, data, world, hero, quest, event.dueAt);
+    // Failed, the hero comes home wounded with a share of the reward (its
+    // questing skills raise it); done, with all of it, the danger bonus in.
+    const roll = questRolls(world.seed, accountId, new Date(quest.departsAt));
+    const wounded = roll.fail < quest.risk;
+    const share = wounded ? failShare(data, roll.share, heroBonuses(data, hero, 'quest').questFailShare ?? 0) : 1;
+    const told = await fulfil(client, data, world, hero, quest, event.dueAt, wounded, (quest.boost ?? 1) * share);
     // Finds may have changed the hero (gear); start from what is stored.
     const after = await loadHero(client, world.id, accountId);
-    const wounded = questWounds(quest, world.seed, accountId, new Date(quest.departsAt));
-    let back: Hero = { ...after, ...gainXp(data, after, questXp(data, quest, after.kind)), status: 'home', quest: null };
+    let back: Hero = { ...after, ...gainXp(data, after, Math.round(questXp(data, quest, after.kind) * share)), status: 'home', quest: null };
     if (wounded) {
       const woundedUntil = new Date(event.dueAt.getTime() + woundMs(data, world.speed, after.kind, await hallLevelAt(client, after.villageId), after.legend));
       back = { ...back, status: 'wounded', woundedUntil };
@@ -369,7 +449,7 @@ export const questHandlers: HandlerRegistry = {
       tier: 'digest',
       title: wounded ? '{name} came back wounded from: {quest}' : '{name} is back from: {quest}',
       body: told.body,
-      vars: { ...told.vars, name: hero.name, quest: data.quests.kinds[quest.kind].name },
+      vars: { ...told.vars, name: hero.name, quest: data.quests.kinds[quest.kind].name, share: Math.round(share * 100) },
     }, event.dueAt);
     await achieve(client, data, world, accountId, 'hero_quest', event.dueAt);
   },

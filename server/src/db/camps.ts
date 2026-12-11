@@ -1,3 +1,4 @@
+import { visibleTo } from '../sim/quests.js';
 import type { DbClient } from './pool.js';
 
 // What freeing a camp's captives brings (data/events.json captives).
@@ -77,9 +78,11 @@ export async function loadCamp(client: DbClient, id: number): Promise<Camp | nul
   return rows[0] ? fromRow(rows[0]) : null;
 }
 
-export async function campAt(client: DbClient, worldId: number, q: number, r: number): Promise<Camp | null> {
-  const { rows } = await client.query<CampRow>(`SELECT * FROM camps WHERE world_id = $1 AND q = $2 AND r = $3 AND status = 'active'`, [worldId, q, r]);
-  return rows[0] ? fromRow(rows[0]) : null;
+// The camp on a hex; with `viewer`, only one that player sees (not another
+// player's private camp, sim/quests.ts privateOwner).
+export async function campAt(client: DbClient, worldId: number, q: number, r: number, viewer?: number | null): Promise<Camp | null> {
+  const { rows } = await client.query<CampRow>(`SELECT * FROM camps WHERE world_id = $1 AND q = $2 AND r = $3 AND status = 'active' ORDER BY id`, [worldId, q, r]);
+  return rows.map(fromRow).find((c) => visibleTo(c.quest, viewer)) ?? null;
 }
 
 export async function saveCampUnits(client: DbClient, id: number, units: Record<string, number>): Promise<void> {

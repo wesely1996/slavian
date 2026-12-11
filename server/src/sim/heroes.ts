@@ -99,8 +99,9 @@ export function unequip(hero: HeroState, slot: HeroSlot): HeroState {
 
 // What the hero adds. `battle`: to the troops it leads (battle skills by
 // rank, gear and full sets, its legend); `realm`: to everything of its
-// player's (realm skills); `all`: both.
-export function heroBonuses(data: GameData, hero: HeroState, scope: 'battle' | 'realm' | 'all' = 'battle'): Record<string, number> {
+// player's (realm skills); `quest`: to its own quests (questing skills);
+// `all`: all of them.
+export function heroBonuses(data: GameData, hero: HeroState, scope: 'battle' | 'realm' | 'quest' | 'all' = 'battle'): Record<string, number> {
   const bonuses: Record<string, number> = {};
   const add = (effects: Readonly<Record<string, number>>, times = 1) => {
     for (const [key, value] of Object.entries(effects)) bonuses[key] = (bonuses[key] ?? 0) + value * times;
@@ -109,7 +110,7 @@ export function heroBonuses(data: GameData, hero: HeroState, scope: 'battle' | '
     const def = data.heroes.skills[skill];
     if (def && (scope === 'all' || def.scope === scope)) add(def.effectsPerRank, rank);
   }
-  if (scope === 'realm') return bonuses;
+  if (scope === 'realm' || scope === 'quest') return bonuses;
   return combine(bonuses, gearBonuses(data, hero.gear, hero.legend ?? null));
 }
 

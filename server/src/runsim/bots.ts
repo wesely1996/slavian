@@ -31,6 +31,7 @@ import { researchProblem } from '../sim/research.js';
 import { amountsAt, InsufficientResourcesError, type Resources } from '../sim/resources.js';
 import { buildQueueLimit, outpostLimit, outpostPlots, unlockedSlots } from '../sim/village.js';
 import { claimOutpostCommand } from '../commands/village.js';
+import { visibleTo } from '../sim/quests.js';
 
 export const BOT_KINDS = ['turtle', 'expander', 'balanced'] as const;
 export type BotKind = (typeof BOT_KINDS)[number];
@@ -418,7 +419,7 @@ async function bridgeWork(ctx: TurnContext, bot: Bot, home: Village, go: (fn: ()
     }
   }
   // Clear a lair when the stage asks for it (or any camp close to home).
-  const camps = (await read(db, (c) => listCamps(c, world.id))).sort((a, b) => hexDistance(hex(a.q, a.r), from) - hexDistance(hex(b.q, b.r), from));
+  const camps = (await read(db, (c) => listCamps(c, world.id))).filter((c) => visibleTo(c.quest, bot.accountId)).sort((a, b) => hexDistance(hex(a.q, a.r), from) - hexDistance(hex(b.q, b.r), from));
   const embersShort = world.embers < deps.data.bridge.ritualEmbers + Math.max(0, stage.embers - bridge.embers);
   const lair = open.includes('lair') || embersShort ? camps.find((c) => c.kind === 'lair') : camps.find((c) => hexDistance(hex(c.q, c.r), from) <= 4);
   if (lair) {

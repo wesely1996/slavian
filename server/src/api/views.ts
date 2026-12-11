@@ -56,7 +56,7 @@ import { getWorld, listMembers, loadHexes, quietWindow, type World } from '../db
 import { armyQuestOf, heroQuestOffers, type ArmyQuest } from '../scheduler/quests.js';
 import { forecastMarches } from '../scheduler/waves.js';
 import type { March } from '../sim/waves.js';
-import type { ArmyQuestOffer, QuestOffer } from '../sim/quests.js';
+import { privateOwner, type ArmyQuestOffer, type QuestOffer } from '../sim/quests.js';
 import { listArmyGroups, type ArmyGroup } from '../db/armyGroups.js';
 
 export interface VillageView {
@@ -768,6 +768,9 @@ export async function worldView(base: DbClient, data: GameData, world: World, at
     endsAt: c.endsAt?.toISOString() ?? null,
     // A bridge quest's lair: the quest it answers.
     quest: c.quest ?? null,
+    // The one player it is for, who alone sees it (a hero's army quest, a
+    // starter camp); null: everyone's.
+    owner: privateOwner(c.quest),
   }));
   const sites = (await listSites(client, world.id)).map((s) => ({
     id: s.id,
@@ -785,6 +788,8 @@ export async function worldView(base: DbClient, data: GameData, world: World, at
     endsAt: s.endsAt?.toISOString() ?? null,
     // A bridge quest's ruin: the quest it answers.
     quest: s.quest ?? null,
+    // The one player it is for (a hero's army quest's barrow); null: everyone's.
+    owner: privateOwner(s.quest),
   }));
   // Shipyards (a daily event): what the boat costs and what is paid, while
   // it is built when raiders come next, and the river edge it sails from.

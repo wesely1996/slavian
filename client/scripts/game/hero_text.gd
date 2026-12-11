@@ -164,13 +164,20 @@ static func quest_description(data: Dictionary, offer: Dictionary, site_name := 
 	return text.replace("{site}", site_name if site_name != "" else UI.t("ancient site"))
 
 
-## "3h 20m · 25% risk · +40 XP"
+## "3h 20m · 25% risk · +40 XP (x1.6)"
 static func quest_terms(offer: Dictionary, world_speed: float) -> String:
 	var seconds := float(offer.hours) * 3600.0 / maxf(1.0, world_speed)
+	var boost := danger_text(offer)
 	# An army quest: how many hold its place, and how long it stands.
 	if offer.get("army", false):
-		return UI.t("%d hold it · within %d hexes · gone in %s · +%d XP") % [int(offer.units), int(offer.distance), TimeUtil.format_duration(seconds), int(offer.xp)]
-	return UI.t("%s · %d%% risk · +%d XP") % [TimeUtil.format_duration(seconds), roundi(float(offer.risk) * 100.0), int(offer.xp)]
+		return UI.t("~%d hold it · within %d hexes · gone in %s · %d%% to fail · +%d XP%s") % [int(offer.units), int(offer.distance), TimeUtil.format_duration(seconds), roundi(float(offer.get("risk", 0)) * 100.0), int(offer.xp), boost]
+	return UI.t("%s · %d%% risk · +%d XP%s") % [TimeUtil.format_duration(seconds), roundi(float(offer.risk) * 100.0), int(offer.xp), boost]
+
+
+## " (x1.6)": the danger bonus on a quest's reward, none below x1.05.
+static func danger_text(offer: Dictionary) -> String:
+	var boost := float(offer.get("boost", 1.0))
+	return "" if boost < 1.05 else " (x%.1f)" % boost
 
 
 ## A quest's data: a quest the hero rides out on, or an army quest.

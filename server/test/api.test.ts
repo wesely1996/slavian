@@ -11,8 +11,9 @@ import { handlers } from '../src/scheduler/handlers.js';
 import { tick } from '../src/scheduler/worker.js';
 import { pushPending } from '../src/push/worker.js';
 import { total } from '../src/sim/battle.js';
-import { hex, hexDistance } from '../src/sim/hex.js';
+import { hex, hexDistance, neighbors } from '../src/sim/hex.js';
 import { gainXp, newHero, rosterBonuses } from '../src/sim/heroes.js';
+import { dangerBoost, questXp } from '../src/sim/quests.js';
 import { roadRoute } from '../src/sim/logistics.js';
 import { activeFrontsFor, radiusFor, startSitesFor } from '../src/sim/mapgen.js';
 import { loadLand } from '../src/db/rivers.js';
@@ -665,6 +666,54 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
       expect(near[0]!.kind).toBe('bandit');
       expect(near[0]!.size).toBe(units);
     }
+  });
+
+  it('keeps starter camps to their player, and offers the hero quests alone and with the army it leads', async () => {
+    const lada = await guest('Lada');
+    const ivo = await guest('Ivo');
+    const created = await call('POST', '/v1/worlds', lada.token, { name: 'Quest board', maxPlayers: 2, speed: 10 });
+    const worldId: number = created.body.id;
+    await call('POST', '/v1/worlds/join', ivo.token, { inviteCode: created.body.inviteCode });
+    await call('PUT', `/v1/worlds/${worldId}/hero`, lada.token, { kind: 'dobrynya' });
+    await call('PUT', `/v1/worlds/${worldId}/hero`, ivo.token, { kind: 'ilya' });
+    const started = (await call('POST', `/v1/worlds/${worldId}/start`, lada.token)).body;
+    const home = started.villages.find((v: { ownerAccountId: number }) => v.ownerAccountId === lada.accountId);
+    const theirs = started.villages.find((v: { ownerAccountId: number }) => v.ownerAccountId === ivo.accountId);
+    // Each starter camp is its player's own: nobody else may take it.
+    const camps = started.camps as { id: number; q: number; r: number; owner: number | null }[];
+    const ladas = camps.find((c) => c.owner === lada.accountId)!;
+    expect(ladas).toBeDefined();
+    expect(camps.some((c) => c.owner === ivo.accountId)).toBe(true);
+    await db.query(`UPDATE villages SET garrison = garrison || '{"spearman": 150, "archer": 60}'::jsonb WHERE id = ANY($1)`, [[home.id, theirs.id]]);
+    const raid = await call('POST', `/v1/villages/${theirs.id}/armies`, ivo.token, { target: { q: ladas.q, r: ladas.r }, units: { spearman: 10 }, orders: 'clear' });
+    expect(raid.body.message).toMatch(/no camp/);
+
+    // Lada's hero leads an army standing in the field.
+    const near = neighbors(hex(home.q, home.r)).find((n) => !camps.some((c) => c.q === n.q && c.r === n.r))!;
+    const sent = await call('POST', `/v1/villages/${home.id}/armies`, lada.token, { target: { q: near.q, r: near.r }, units: { spearman: 150, archer: 60 }, orders: 'hold' });
+    now = new Date(sent.body.army.arrivesAt);
+    await tick(db, now, scheduler);
+    const armyId: number = sent.body.army.id;
+    await db.query(`UPDATE heroes SET status = 'with_army', army_id = $2, village_id = NULL WHERE world_id = $1 AND account_id = $3`, [worldId, armyId, lada.accountId]);
+    await db.query(`UPDATE armies SET hero_account_id = $2 WHERE id = $1`, [armyId, lada.accountId]);
+    const hero = (await call('POST', `/v1/worlds/${worldId}/hero/rename`, lada.token, { name: 'Lada' })).body.hero;
+    // Both parts of the board: alone, and with the army, sized to it.
+    const alone = hero.offers.filter((o: { army?: boolean }) => !o.army);
+    const armyOffers = hero.offers.filter((o: { army?: boolean }) => o.army);
+    expect(alone).toHaveLength(scheduler.data.quests.offers);
+    expect(armyOffers).toHaveLength(scheduler.data.quests.army.offers);
+    for (const o of armyOffers as { kind: 'warband' | 'warlord' | 'barrow'; units: number; risk: number; boost: number; xp: number }[]) {
+      expect(o.units).toBeGreaterThan(0);
+      expect(o.risk).toBeGreaterThanOrEqual(0);
+      expect(o.risk).toBeLessThanOrEqual(1);
+      expect(o.boost).toBeCloseTo(dangerBoost(scheduler.data, o.risk));
+      expect(o.xp).toBe(Math.round(scheduler.data.quests.army.kinds[o.kind].xp * o.boost));
+    }
+    // Alone, the hero leaves the army and comes home to its village.
+    const away = (await call('POST', `/v1/worlds/${worldId}/hero/quest`, lada.token, { offer: alone[0].id })).body.hero;
+    expect(away).toMatchObject({ status: 'questing', villageId: home.id, armyId: null });
+    const { rows } = await db.query<{ hero_account_id: number | null }>('SELECT hero_account_id FROM armies WHERE id = $1', [armyId]);
+    expect(rows[0]!.hero_account_id).toBeNull();
   });
 
   it('posts, calls off and takes bounties on the Market board; caravans bring back from your own settlements', async () => {
@@ -2229,14 +2278,18 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     expect(hero).toMatchObject({ status: 'questing', quest: { kind: 'ambush' } });
     expect((await quest('move', { villageId: started.villages[0].id })).body.message).toMatch(/away on a quest/);
     expect((await quest('quest', { offer: ambush.id })).body.message).toMatch(/at home/);
+    // Its danger pays: XP times 1.2 for every 10% of risk.
+    expect(hero.quest.xp).toBe(Math.round(scheduler.data.quests.kinds.ambush.xp * dangerBoost(scheduler.data, hero.quest.risk)));
+    // (It comes off, whatever the roll.)
+    await db.query(`UPDATE heroes SET quest = jsonb_set(quest, '{risk}', '0') WHERE world_id = $1`, [worldId]);
     now = new Date(hero.quest.returnsAt);
     await tick(db, now, scheduler);
     let w = (await call('GET', `/v1/worlds/${worldId}`, zora.token)).body;
     const delayed = w.waves.find((x: { id: number }) => x.id === before.id);
     const delayMs = (scheduler.data.quests.kinds.ambush.delayHours! * 3_600_000) / 10;
     expect(new Date(delayed.spawnAt).getTime() - new Date(before.spawnAt).getTime()).toBe(delayMs);
-    expect(['home', 'wounded']).toContain(w.heroes[0].status);
-    const grown = gainXp(scheduler.data, newHero(scheduler.data, 'dobrynya'), scheduler.data.quests.kinds.ambush.xp);
+    expect(w.heroes[0].status).toBe('home');
+    const grown = gainXp(scheduler.data, newHero(scheduler.data, 'dobrynya'), questXp(scheduler.data, hero.quest, 'dobrynya'));
     expect(w.heroes[0]).toMatchObject({ level: grown.level, xp: grown.xp });
     expect(w.heroes[0].quest).toBeNull();
 
@@ -2245,12 +2298,33 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     hero = (await quest('rename', { name: 'Dobrynya' })).body.hero;
     const scout = hero.offers.find((o: { kind: string }) => o.kind === 'scout');
     hero = (await quest('quest', { offer: scout.id })).body.hero;
+    await db.query(`UPDATE heroes SET quest = jsonb_set(quest, '{risk}', '0') WHERE world_id = $1`, [worldId]);
     now = new Date(hero.quest.returnsAt);
     await tick(db, now, scheduler);
     w = (await call('GET', `/v1/worlds/${worldId}`, zora.token)).body;
     const reported = w.scouting.find((m: { report: { tier: string } | null }) => m.report);
     expect(reported.report.tier).toBe('exact');
     expect(w.heroes[0].offers.some((o: { id: string }) => o.id === scout.id)).toBe(false);
+
+    // A hunt that fails: wounded, with only a share of its game and XP.
+    await db.query(`UPDATE heroes SET status = 'home', wounded_until = NULL WHERE world_id = $1`, [worldId]);
+    const later = (await quest('rename', { name: 'Dobrynya' })).body.hero.offers[0].id.split(':')[0];
+    await db.query(`UPDATE heroes SET quests_done = $2 WHERE world_id = $1`, [worldId, JSON.stringify(['ambush', 'scout', 'caravan', 'hoard', 'ruins', 'tribute', 'shrine'].map((k) => `${later}:${k}`))]);
+    hero = (await quest('rename', { name: 'Dobrynya' })).body.hero;
+    const hunt = hero.offers.find((o: { kind: string }) => o.kind === 'hunt');
+    expect(hunt).toBeDefined();
+    {
+      const was = { level: w.heroes[0].level as number, xp: w.heroes[0].xp as number };
+      hero = (await quest('quest', { offer: hunt.id })).body.hero;
+      await db.query(`UPDATE heroes SET quest = jsonb_set(quest, '{risk}', '1') WHERE world_id = $1`, [worldId]);
+      now = new Date(hero.quest.returnsAt);
+      await tick(db, now, scheduler);
+      w = (await call('GET', `/v1/worlds/${worldId}`, zora.token)).body;
+      expect(w.heroes[0].status).toBe('wounded');
+      const most = gainXp(scheduler.data, { ...newHero(scheduler.data, 'dobrynya'), ...was }, Math.round(questXp(scheduler.data, hero.quest, 'dobrynya') * scheduler.data.quests.failure.maxShare));
+      expect(w.heroes[0].level * 1e6 + w.heroes[0].xp).toBeGreaterThanOrEqual(was.level * 1e6 + was.xp);
+      expect(w.heroes[0].level * 1e6 + w.heroes[0].xp).toBeLessThanOrEqual(most.level * 1e6 + most.xp);
+    }
   });
 
   it('keeps armies to bridges over rivers, and lets players build more', async () => {

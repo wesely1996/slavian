@@ -39,9 +39,10 @@ Within a group, each hero can be taken by only one player.
 - **XP** comes from enemies killed in the battles the hero fights in.
 - **Levelling.** Level L needs 30 × 1.35^(L−1) more XP to reach L + 1, up to
   level 20.
-- **Skill points.** Every level gives one, spent in three branches.
+- **Skill points.** Every level gives one, spent in four branches.
 - **Battle skills** are strong but count only for the army or garrison the
   hero leads. **Realm skills** count for everything of its player's.
+  **Quest skills** count for the quests the hero goes on alone.
 
 | Branch | Skill | Scope | Per rank | Max |
 |---|---|---|---|---|
@@ -54,6 +55,8 @@ Within a group, each hero can be taken by only one player.
 | Wayfinder | Pathfinder | Realm | Every scout 10% faster | 3 |
 | Wayfinder | Keen Eyes | Realm | Every scout 5 points likelier to return | 3 |
 | Wayfinder | Quartermaster | Realm | Every caravan carries 10% more | 3 |
+| Seeker | Lucky Star | Quest | Quests alone 4 points less likely to fail (the danger bonus stays) | 3 |
+| Seeker | Salvage | Quest | A failed quest brings home 10 points more of its reward | 3 |
 
 **Maneuvers** ([page 16](16-battle-lines.md#maneuvers)): Battle Fury 5, or
 Horse Lord 3 on flat land, or Spearhead 3 on hills, lets the hero's side
@@ -104,44 +107,69 @@ own speed and healing count everywhere.
 
 ### Quests
 
-The hero offers **3 quests** at a time, new ones every 8 game hours.
+The hero's quest board has two parts: quests the **hero goes on alone**, and
+**army quests** it takes the army it leads on.
+
+### Quests alone
+
+The hero offers **3 quests** at a time, new ones every 8 game hours, at home
+or while it leads an army.
 
 - **How a quest runs.** The hero takes the road there and back, spends the
-  quest's hours on the spot, and comes home with XP. With the quest's **risk**,
-  it comes home wounded instead.
+  quest's hours on the spot, and comes home with XP and what it found.
+- **Leaving the army.** Taken while it leads an army, the hero leaves it (its
+  general, if it has one, takes over) and comes home to the army's village.
+- **Failing.** With the quest's **risk** (less its Lucky Star), it fails and
+  comes home wounded. It still brings a random 0–50% of the XP and resources
+  (more with Salvage). A failed ambush, ride out, hoard or ruins search
+  brings about nothing else.
+- **Danger pays.** Every quest's XP and resources are **×1.2 for every 10%**
+  of its own risk: a quest failing 94% of the time pays about ×5.5. The board
+  shows the bonus next to the XP.
 - **Resource rewards** grow +10% for every hero level above 1.
 
-| Quest | Away | Distance | XP | Risk | Brings |
-|---|---|---|---|---|---|
-| Ambush the horde's road | 4 h | 5 | 40 | 25% | The front's next horde sets out 6 game hours later, and hates more for it |
-| Ride beyond the border | 3 h | 6 | 25 | 15% | A full report on the front's next horde |
-| Find the lost caravan | 3 h | 4 | 20 | 10% | 300 / 300 / 300 / 150 |
-| The smith's hoard | 5 h | 4 | 30 | 20% | A piece of gear the hero lacks |
-| Search the ruins | 4 h | to the site | 35 | 15% | An unguarded ancient site searched |
-| Hunt the great boar | 4 h | 3 | 30 | 20% | 700 grain |
-| Collect the hill clans' tribute | 5 h | 6 | 25 | 10% | 100 wood, 400 stone, 300 iron |
-| Pilgrimage to Perun's oak | 8 h | 5 | 80 | 5% | XP only |
+| Quest | Away | Distance | XP | Risk | Danger bonus | Brings |
+|---|---|---|---|---|---|---|
+| Ambush the horde's road | 4 h | 5 | 40 | 25% | ×1.58 | The front's next horde sets out 6 game hours later, and hates more for it |
+| Ride beyond the border | 3 h | 6 | 25 | 15% | ×1.31 | A full report on the front's next horde |
+| Find the lost caravan | 3 h | 4 | 20 | 10% | ×1.2 | 300 / 300 / 300 / 150 |
+| The smith's hoard | 5 h | 4 | 30 | 20% | ×1.44 | A piece of gear the hero lacks |
+| Search the ruins | 4 h | to the site | 35 | 15% | ×1.31 | An unguarded ancient site searched |
+| Hunt the great boar | 4 h | 3 | 30 | 20% | ×1.44 | 700 grain |
+| Collect the hill clans' tribute | 5 h | 6 | 25 | 10% | ×1.2 | 100 wood, 400 stone, 300 iron |
+| Pilgrimage to Perun's oak | 8 h | 5 | 80 | 5% | ×1.1 | XP only |
 
 - **The ambush quest** grows riskier and richer with the front's hatred:
-  +60% × hatred to the risk (at most 70%), and XP ×(1 + 3 × hatred).
+  +60% × hatred to the risk (at most 70%), and XP ×(1 + 3 × hatred), times
+  its danger bonus.
 - **Calling a quest off.** It can be called off before the hero turns for
   home. The hero comes back with nothing, no XP and no wound.
 
 ### Army quests
 
-While the hero leads an army standing in the field, it offers **army
-quests** instead: 2 at a time, one at a time.
+While the hero leads an army standing in the field, it is also offered
+**army quests**: 2 at a time, one at a time.
 
-- **How they run.** Taking one raises a place 3–9 hexes away, held by enemies
-  that grow with the hero's level, and the army marches on it.
+- **Sized to the army.** Simulated storms find the most of the front's
+  troops (at the last horde's level) the army could just beat. Each quest is
+  held by a share of that, drawn for the quest (below), so a stronger army
+  is offered bigger hosts.
+- **How likely to fail.** The scouts' count is rough: the host found there
+  is anywhere from 30% fewer to 30% more. The board shows the chance it is
+  more than the army can beat. The XP and resources get the same danger
+  bonus, ×1.2 for every 10% of it.
+- **How they run.** Taking one raises a place near the army, and the army
+  marches on it. The place is the player's own: nobody else sees it or may
+  take it, and it is no part of the map's life (it doesn't grow, ambush
+  caravans or join a horde).
 - **Deadline.** Done in time, it gives XP and resources (or a hard ruin's
   finds). Not done in time, the place is gone.
 
-| Quest | Distance | Defenders | Time | XP | Brings |
+| Quest | Distance | Defenders (× what the army can beat) | Time | XP | Brings |
 |---|---|---|---|---|---|
-| Break the raiders' warband | 3–6 | 25 + 4/level | 24 h | 70 | 600 / 600 / 600 / 300 |
-| Hunt down the Nav warlord | 5–9 | 45 + 6/level | 36 h | 140 | 1,200 / 1,200 / 1,000 / 800 |
-| Storm the haunted barrow | 4–8 | 35 + 5/level | 36 h | 110 | A hard ruin's finds |
+| Break the raiders' warband | 3–6 | 0.6–1.1 | 24 h | 70 | 600 / 600 / 600 / 300 |
+| Hunt down the Nav warlord | 5–9 | 0.9–1.35 | 36 h | 140 | 1,200 / 1,200 / 1,000 / 800 |
+| Storm the haunted barrow | 4–8 | 0.75–1.2 | 36 h | 110 | A hard ruin's finds |
 
 ## Generals
 

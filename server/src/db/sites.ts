@@ -1,3 +1,4 @@
+import { visibleTo } from '../sim/quests.js';
 import type { Find, PlacedSite } from '../sim/sites.js';
 import type { DbClient } from './pool.js';
 
@@ -102,9 +103,11 @@ export async function loadSite(client: DbClient, id: number): Promise<Site | nul
   return rows[0] ? fromRow(rows[0]) : null;
 }
 
-export async function siteAt(client: DbClient, worldId: number, q: number, r: number): Promise<Site | null> {
-  const { rows } = await client.query<SiteRow>('SELECT * FROM sites WHERE world_id = $1 AND q = $2 AND r = $3', [worldId, q, r]);
-  return rows[0] ? fromRow(rows[0]) : null;
+// The site on a hex; with `viewer`, only one that player sees (not another
+// player's private quest site, sim/quests.ts privateOwner).
+export async function siteAt(client: DbClient, worldId: number, q: number, r: number, viewer?: number | null): Promise<Site | null> {
+  const { rows } = await client.query<SiteRow>('SELECT * FROM sites WHERE world_id = $1 AND q = $2 AND r = $3 ORDER BY id', [worldId, q, r]);
+  return rows.map(fromRow).find((s) => visibleTo(s.quest, viewer)) ?? null;
 }
 
 export async function saveGuardians(client: DbClient, id: number, guardians: Record<string, number>): Promise<void> {
