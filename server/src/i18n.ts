@@ -157,6 +157,8 @@ const SERBIAN: Record<string, string> = {
 	'The troops they lead fight a little harder.': 'Trupe koje predvodi bore se malo žešće.',
 	// Hero quests
 	'{name} is back from: {quest}': '{name} se vratio sa zadatka: {quest}',
+	'Gear from {sender} for {name}': 'Oprema iz {sender} za {name}',
+	'A caravan brought {items} for your hero.': 'Karavan je doneo {items} za tvog junaka.',
 	'{name} came back wounded from: {quest}': '{name} se vratio ranjen sa zadatka: {quest}',
 	'It came to nothing, but {name} learned from it: {share}% of the XP.': 'Nije uspelo, ali je {name} ipak nešto naučio: {share}% iskustva.',
 	'Failed, but brought back {share}% of it: {wood} wood, {stone} stone, {grain} grain and {iron} iron.': 'Nije uspelo, ali je doneo {share}% plena: {wood} drveta, {stone} kamena, {grain} žita i {iron} gvožđa.',

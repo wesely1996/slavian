@@ -217,8 +217,11 @@ const caravanBody = z.object({
   // What it brings back from there: only from your own settlement or fort.
   retrieve: loadSchema.optional(),
   escort: escortSchema,
+  // Hero gear from the pack: to another player's hero or the armory.
+  gear: z.array(z.string().max(64)).max(6).optional(),
 });
-const fetchBody = z.object({ load: loadSchema, escort: escortSchema });
+// Gear too: items to take from the Holy City's armory.
+const fetchBody = z.object({ load: loadSchema, escort: escortSchema, gear: z.array(z.string().max(64)).max(6).optional() });
 const merchantBody = z.object({ destinationVillageId: z.number().int().nullable() });
 const smithBody = z.object({ unit: z.string(), line: z.string() });
 const queueIndexBody = z.object({ index: z.number().int().min(0) });

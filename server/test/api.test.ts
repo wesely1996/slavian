@@ -716,6 +716,66 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     expect(rows[0]!.hero_account_id).toBeNull();
   });
 
+  it('sends hero gear by caravan to another player, or to the Holy City armory to be fetched', async () => {
+    const vid = await guest('Vid');
+    const ola = await guest('Ola');
+    const created = await call('POST', '/v1/worlds', vid.token, { name: 'Armory', maxPlayers: 2, speed: 10 });
+    const worldId: number = created.body.id;
+    await call('POST', '/v1/worlds/join', ola.token, { inviteCode: created.body.inviteCode });
+    await call('PUT', `/v1/worlds/${worldId}/hero`, vid.token, { kind: 'dobrynya' });
+    await call('PUT', `/v1/worlds/${worldId}/hero`, ola.token, { kind: 'ilya' });
+    const started = await call('POST', `/v1/worlds/${worldId}/start`, vid.token);
+    await withoutStarterCamps(worldId);
+    const mine = started.body.villages.find((v: { ownerAccountId: number }) => v.ownerAccountId === vid.accountId);
+    const theirs = started.body.villages.find((v: { ownerAccountId: number }) => v.ownerAccountId === ola.accountId);
+    const yard = `plots = plots || '{"c1": {"building": "caravan_yard", "level": 3}}', levels = levels || '{"caravan_yard": 3}'`;
+    await db.query(`UPDATE villages SET ${yard} WHERE id = ANY($1)`, [[mine.id, theirs.id]]);
+    await db.query(`UPDATE heroes SET inventory = '["perun_axe", "bear_tooth", "ash_spear"]', gear = '{"armor": "bear_cloak"}' WHERE world_id = $1 AND account_id = $2`, [worldId, vid.accountId]);
+    await db.query(`UPDATE heroes SET inventory = '["bear_tooth"]' WHERE world_id = $1 AND account_id = $2`, [worldId, ola.accountId]);
+    const load = (wood = 0, stone = 0, grain = 0, iron = 0) => ({ wood, stone, grain, iron });
+    const world = async () => (await call('GET', `/v1/worlds/${worldId}`, vid.token)).body;
+    const pack = async (accountId: number) => (await world()).heroes.find((h: { accountId: number }) => h.accountId === accountId).inventory;
+    const send = (body: object) => call('POST', `/v1/villages/${mine.id}/caravans`, vid.token, body);
+    const arrive = async (caravan: { arrivesAt: string; returnsAt: string }) => {
+      now = new Date(caravan.arrivesAt);
+      await tick(db, now, scheduler);
+    };
+    const back = async (caravan: { returnsAt: string }) => {
+      now = new Date(caravan.returnsAt);
+      await tick(db, now, scheduler);
+    };
+
+    // Only from the pack, and only to another player or the Holy City.
+    expect((await send({ destinationVillageId: theirs.id, load: load(), gear: ['bear_cloak'] })).body.message).toMatch(/worn gear can't be sent/);
+    // Gear alone takes one caravan; it leaves the pack at once. Ola's hero
+    // takes the axe, but already has a bear tooth: that comes back.
+    const gift = await send({ destinationVillageId: theirs.id, load: load(), gear: ['perun_axe', 'bear_tooth'] });
+    expect(gift.body.caravan).toMatchObject({ caravans: 1, gear: ['perun_axe', 'bear_tooth'] });
+    expect(await pack(vid.accountId)).toEqual(['ash_spear']);
+    await arrive(gift.body.caravan);
+    expect(await pack(ola.accountId)).toEqual(['bear_tooth', 'perun_axe']);
+    await back(gift.body.caravan);
+    expect(await pack(vid.accountId)).toEqual(['ash_spear', 'bear_tooth']);
+
+    // To the Holy City's armory, with resources for the vault.
+    const armory = await send({ destinationVillageId: null, load: load(100), gear: ['ash_spear'] });
+    await arrive(armory.body.caravan);
+    expect((await world()).vault.armory).toEqual(['ash_spear']);
+    expect(await pack(vid.accountId)).toEqual(['bear_tooth']);
+    await back(armory.body.caravan);
+
+    // Any player fetches it for their hero (not what is not there, or what
+    // their hero already has).
+    const fetch = (body: object) => call('POST', `/v1/villages/${theirs.id}/caravans/fetch`, ola.token, body);
+    expect((await fetch({ load: load(), gear: ['thunder_banner'] })).body.message).toMatch(/armory holds no/);
+    const fetched = await fetch({ load: load(), gear: ['ash_spear'] });
+    expect(fetched.body.caravan).toMatchObject({ kind: 'fetch', caravans: 1, gear: ['ash_spear'] });
+    await arrive(fetched.body.caravan);
+    expect((await world()).vault.armory).toEqual([]);
+    await back(fetched.body.caravan);
+    expect(await pack(ola.accountId)).toEqual(['bear_tooth', 'perun_axe', 'ash_spear']);
+  });
+
   it('posts, calls off and takes bounties on the Market board; caravans bring back from your own settlements', async () => {
     const vid = await guest('Vid');
     const ola = await guest('Ola');

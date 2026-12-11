@@ -497,6 +497,10 @@ func _vault_panel() -> void:
 		parts.append(tr("%s %d") % [UI.resource_name(kind), int(vault.amounts[kind])])
 	_panel_body.add_child(UI.label("  ".join(parts) + tr("   (of %d each)") % capacity, UI.SMALL_SIZE))
 	_panel_body.add_child(UI.label(tr("Your Svarog's Embers: %d · the group's: %d") % [Game.my_embers(), int(Game.world.get("embers", 0))], UI.SMALL_SIZE, UI.MUTED))
+	# The armory: hero gear sent here, for any player to fetch by caravan.
+	var armory: Array = vault.get("armory", [])
+	_panel_body.add_child(UI.with_info(UI.label(tr("Armory: %s") % (_gear_names(armory) if not armory.is_empty() else tr("empty")), UI.SMALL_SIZE),
+		tr("Hero gear players sent here by caravan. Any player can fetch it for their hero by caravan.")))
 	if vault.upgradingTo != null:
 		var done_at := TimeUtil.parse_iso(vault.upgradeCompletesAt)
 		var line := UI.label("", UI.SMALL_SIZE, UI.MUTED)

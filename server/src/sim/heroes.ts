@@ -166,3 +166,31 @@ export function friendlyGround(data: GameData, cell: Hex, radius: number | null,
   if (radius !== null && hexDistance(cell, hex(0, 0)) > radius) return false;
   return holds.some((h) => hexDistance(cell, h) <= data.heroes.assignRange);
 }
+
+// Takes `items` out of a pack, one for each time it is listed: the pack
+// left, and the first item it lacks (null when it had them all).
+export function takeFromPack(pack: readonly string[], items: readonly string[]): { pack: string[]; missing: string | null } {
+  const left = [...pack];
+  for (const item of items) {
+    const at = left.indexOf(item);
+    if (at < 0) return { pack: [...pack], missing: item };
+    left.splice(at, 1);
+  }
+  return { pack: left, missing: null };
+}
+
+// Hands gear to a hero: what it takes (an item it has, worn or packed, it
+// doesn't take twice), and what it leaves.
+export function handGear(hero: Pick<HeroState, 'inventory' | 'gear'>, items: readonly string[]): { taken: string[]; left: string[] } {
+  const owned = new Set([...hero.inventory, ...Object.values(hero.gear)]);
+  const taken: string[] = [];
+  const left: string[] = [];
+  for (const item of items) {
+    if (owned.has(item)) left.push(item);
+    else {
+      taken.push(item);
+      owned.add(item);
+    }
+  }
+  return { taken, left };
+}

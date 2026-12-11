@@ -185,6 +185,10 @@ var _caravan_load: Dictionary[String, int] = {"wood": 0, "stone": 0, "grain": 0,
 
 # What the caravan brings back from your own settlement or fort.
 var _caravan_back: Dictionary[String, int] = {"wood": 0, "stone": 0, "grain": 0, "iron": 0}
+## Hero gear a caravan takes out (to another player's hero or the armory),
+## and gear it is to fetch from the Holy City's armory.
+var _caravan_gear: Array = []
+var _caravan_fetch_gear: Array = []
 
 ## Army form: the hex it marches to (MAX: none picked yet), troops, and
 ## whether it joins the garrison of your settlement there, or harasses the

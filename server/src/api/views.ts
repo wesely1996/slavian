@@ -364,6 +364,8 @@ export function caravanView(caravan: Caravan) {
     ambush: caravan.ambush,
     // What it brings back from where it goes (its owner's own), or null.
     retrieve: caravan.retrieve,
+    // Hero gear it carries (out, or home).
+    gear: caravan.gear,
   };
 }
 
@@ -374,6 +376,8 @@ export function vaultView(data: GameData, vault: Vault) {
     capacity: vaultCapacity(data, vault.level),
     upgradingTo: vault.upgradingTo,
     upgradeCompletesAt: vault.upgradeCompletesAt?.toISOString() ?? null,
+    // Hero gear any player may fetch.
+    armory: vault.armory,
   };
 }
 

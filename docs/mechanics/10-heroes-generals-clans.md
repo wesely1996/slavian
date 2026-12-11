@@ -97,6 +97,9 @@ own speed and healing count everywhere.
 - **Sets.** A full set adds its own bonus: Perun's Thunder +5% attack, Bear
   Clan +5% defense.
 - **Selling.** Spare gear can be sold at the Market ([page 4](04-economy-and-logistics.md#the-market)).
+- **Giving.** Spare gear can go by caravan to another player's hero, or to
+  the Holy City's armory for any player to fetch
+  ([page 4](04-economy-and-logistics.md#gear-by-caravan)).
 
 ### Wounds
 

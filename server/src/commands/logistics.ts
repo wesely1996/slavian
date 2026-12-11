@@ -2,7 +2,8 @@ import { merchantsRefused } from '../sim/notoriety.js';
 import type { GameData, TerrainId } from '../data/index.js';
 import { loadLand } from '../db/rivers.js';
 import { caravansOut, insertCaravan, loadCaravan, saveCaravanRoute, type Caravan } from '../db/caravans.js';
-import { effectiveBonuses } from '../db/heroes.js';
+import { effectiveBonuses, loadHero, saveHero } from '../db/heroes.js';
+import { handGear, takeFromPack } from '../sim/heroes.js';
 import { notifyWorld } from '../db/notify.js';
 import type { Db, DbClient } from '../db/pool.js';
 import { loadFort } from '../db/forts.js';
@@ -48,6 +49,9 @@ export interface CaravanOrder {
   retrieve?: Resources | undefined;
   // Troops guarding it against camps on the road.
   escort?: Record<string, number> | undefined;
+  // Hero gear: from the hero's pack to another player's hero or the Holy
+  // City's armory (delivering), or to take from the armory (fetching).
+  gear?: string[] | undefined;
 }
 
 // Sends the escort away with the caravan (they come back with it).
@@ -78,20 +82,26 @@ export async function dispatchCaravan(
   const yardBonus = destinationFort ? (fortBonuses(data, destinationFort.plots).caravanCapacity ?? 0) : 0;
   const bonuses = yardBonus > 0 ? { ...own, caravanCapacity: (own.caravanCapacity ?? 0) + yardBonus } : own;
   const retrieve = order.retrieve && total(order.retrieve) > 0 ? order.retrieve : null;
+  const gear = order.gear ?? [];
   // As many caravans as the bigger of the two loads takes (one of them may be empty).
-  // (A merchant goes empty, in one caravan.)
+  // (A merchant goes empty, in one caravan; gear alone takes one.)
   const needed =
     kind === 'merchant'
       ? 1
-      : retrieve && total(order.load) === 0
-        ? caravansFor(data, retrieve, bonuses)
-        : Math.max(caravansFor(data, order.load, bonuses), retrieve ? caravansFor(data, retrieve, bonuses) : 0);
+      : gear.length > 0 && total(order.load) === 0 && !retrieve
+        ? 1
+        : retrieve && total(order.load) === 0
+          ? caravansFor(data, retrieve, bonuses)
+          : Math.max(caravansFor(data, order.load, bonuses), retrieve ? caravansFor(data, retrieve, bonuses) : 0);
   const free = caravansAt(data, yard) - (await caravansOut(client, village.id));
   if (needed > free) {
     throw new RuleError(`That takes ${needed} caravan${needed === 1 ? '' : 's'}; ${Math.max(0, free)} at home`);
   }
 
   let to: Hex = HOLY_CITY;
+  // Gear goes to another player's hero or the armory only.
+  const gearNowhere = 'Gear goes by caravan to another player\'s settlement or the Holy City';
+  if (gear.length > 0 && (order.destinationFortId !== undefined || order.destinationShipyardId !== undefined)) throw new RuleError(gearNowhere);
   if (order.destinationFortId !== undefined) {
     const fort = destinationFort;
     if (!fort || fort.worldId !== world.id) throw new NotFoundError('No such fort');
@@ -119,6 +129,7 @@ export async function dispatchCaravan(
     const destination = await loadVillage(client, order.destinationVillageId).catch(() => null);
     if (!destination || destination.worldId !== world.id) throw new NotFoundError('No such village in this world');
     if (retrieve && destination.ownerAccountId !== village.ownerAccountId) throw new RuleError('Caravans bring back only from your own settlements and forts');
+    if (gear.length > 0 && (destination.ownerAccountId === null || destination.ownerAccountId === village.ownerAccountId || destination.ruin)) throw new RuleError(gearNowhere);
     to = hex(destination.q, destination.r);
   } else if (retrieve && kind === 'deliver') {
     throw new RuleError('Caravans bring back only from your own settlements and forts');
@@ -142,6 +153,7 @@ export async function dispatchCaravan(
     returnsAt: new Date(arrivesAt.getTime() + travelMs),
     escort: Object.fromEntries(Object.entries(order.escort ?? {}).filter(([, n]) => n > 0)),
     retrieve,
+    gear,
   });
   const payload: CaravanPayload = { caravanId: caravan.id };
   await scheduleEvent(client, world.id, arrivesAt, 'caravan_arrive', payload);
@@ -185,6 +197,8 @@ export async function rerouteCaravanCommand(
           status: 'returning',
           carriedBack: caravan.kind === 'deliver' ? caravan.cargo : { wood: 0, stone: 0, grain: 0, iron: 0 },
           retrieve: null,
+          // Gear it took out comes back; gear it was to fetch stays there.
+          gear: caravan.kind === 'deliver' ? caravan.gear : [],
           arrivesAt: new Date(caravan.departsAt.getTime() + there),
           returnsAt: new Date(caravan.departsAt.getTime() + 2 * there),
         };
@@ -197,6 +211,9 @@ export async function rerouteCaravanCommand(
           if (to === village.id) throw new RuleError('Turn it back to bring it home');
           const destination = await loadVillage(client, to).catch(() => null);
           if (!destination || destination.worldId !== world.id) throw new NotFoundError('No such village in this world');
+          if (caravan.gear.length > 0 && (destination.ownerAccountId === null || destination.ownerAccountId === village.ownerAccountId || destination.ruin)) {
+            throw new RuleError("A caravan with gear goes to another player's settlement or the Holy City");
+          }
           dest = hex(destination.q, destination.r);
         }
         const bonuses = await effectiveBonuses(client, deps.data, village);
@@ -245,6 +262,15 @@ export async function sendCaravanCommand(
   const { village, result } = await ownVillageCommand(db, deps, { ...input, action: 'sent a caravan' }, async ({ client, world, village }) => {
     const escorted = withEscort(deps.data, village.state, input.escort, input.now, world.speed);
     const caravan = await dispatchCaravan(client, deps.data, world, village, 'deliver', input, input.now);
+    // Gear it carries leaves the hero's pack (worn gear can't be sent: take
+    // it off first).
+    if (caravan.gear.length > 0) {
+      const hero = await loadHero(client, world.id, village.ownerAccountId!);
+      const { pack, missing } = takeFromPack(hero.inventory, caravan.gear);
+      if (missing) throw new RuleError(`${hero.name} carries no ${deps.data.heroes.items[missing]?.name ?? missing} to send (worn gear can't be sent)`);
+      await saveHero(client, { ...hero, inventory: pack });
+      await notifyWorld(client, { worldId: world.id, type: 'heroes' });
+    }
     const state: VillageState = { ...escorted, ledger: spend(escorted.ledger, input.now, input.load) };
     // A gift: to the vault or a teammate's village, not one's own.
     const destination = input.destinationVillageId === null ? null : await loadVillage(client, input.destinationVillageId);
@@ -257,21 +283,30 @@ export async function sendCaravanCommand(
 }
 
 // Sends empty caravans to the vault to bring back `load` (or as much of it
-// as the vault holds when they get there).
+// as the vault holds when they get there), and `gear` from the armory for
+// the hero (as much of it as is still there, and the hero still lacks).
 export async function fetchFromVaultCommand(
   db: Db,
   deps: SchedulerDeps,
-  input: VillageCommandInput & { load: Resources; escort?: Record<string, number> | undefined },
+  input: VillageCommandInput & { load: Resources; escort?: Record<string, number> | undefined; gear?: string[] | undefined },
 ): Promise<{ village: Village; caravan: Caravan }> {
   const { village, result } = await ownVillageCommand(db, deps, { ...input, action: 'sent caravans to the vault' }, async ({ client, world, village }) => {
     const state = withEscort(deps.data, village.state, input.escort, input.now, world.speed);
+    const gear = input.gear ?? [];
+    if (gear.length > 0) {
+      const { missing } = takeFromPack((await loadVault(client, world.id)).armory, gear);
+      if (missing) throw new RuleError(`The armory holds no ${deps.data.heroes.items[missing]?.name ?? missing}`);
+      const hero = await loadHero(client, world.id, village.ownerAccountId!);
+      const { left } = handGear(hero, gear);
+      if (left.length > 0) throw new RuleError(`${hero.name} already has the ${deps.data.heroes.items[left[0]!]?.name ?? left[0]}`);
+    }
     const caravan = await dispatchCaravan(
       client,
       deps.data,
       world,
       village,
       'fetch',
-      { destinationVillageId: null, load: input.load, escort: input.escort },
+      { destinationVillageId: null, load: input.load, escort: input.escort, gear },
       input.now,
     );
     return { state, result: caravan };
