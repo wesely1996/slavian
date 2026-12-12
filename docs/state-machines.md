@@ -1,6 +1,6 @@
 # State machines
 
-Documented for version: 0.29.0
+Documented for version: 0.30.0
 
 Most things in a world move through a lifecycle kept in a `status` column
 (server `src/db/*.ts`). No single module owns these machines: each
@@ -242,9 +242,10 @@ stateDiagram-v2
   traveling --> with_army: hero_arrive at the army it was sent to
   with_army --> home: the army joins a garrison, the hero stays in a village
   with_army --> traveling: leaves the army in the field, or sent to another army
+  with_army --> questing: hero_quest (leaves its army for a quest, home to the army's village)
   with_army --> wounded: falls in battle, or the army is lost
   questing --> home: quest done, or cancelled
-  questing --> wounded: the quest's fight is lost
+  questing --> wounded: the quest fails (its risk roll), with a share of the reward
   wounded --> home: hero_recover
 ```
 
@@ -274,7 +275,7 @@ hero's pack when it falls or is dismissed.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> outbound: send (trade, with another player's settlement or the Holy City, supply route, vault)
+  [*] --> outbound: send (trade, with another player's settlement or the Holy City, supply route, vault; goods or hero gear)
   outbound --> outbound: turned on the road, caravan_ambush (goods lost, keeps on)
   outbound --> returning: caravan_arrive (unloads what fits), turned back home
   returning --> returning: caravan_ambush
@@ -407,7 +408,7 @@ Castle). Neither is a status. Supply points are no more.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> active: wave settles, after a wave, hatred, map event, abandoned fort
+  [*] --> active: wave settles, after a wave, hatred, map event, abandoned fort, a hero's army quest or a starter camp (private to its player)
   active --> active: camp_grow, joins a horde of its front
   active --> cleared: stormed and beaten
   active --> [*]: burnt (survivors flee as a small horde)
