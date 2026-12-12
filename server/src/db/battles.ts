@@ -59,6 +59,9 @@ export interface RoundLog {
 // integrity (what is left, and in full), and the engines the horde built
 // on site before its assault (sim/walls.ts).
 export interface BattleSetup {
+  // Hordes fighting beside the battle's own that keep to their own roads
+  // after it (retaliation hordes): each and the troops it brought.
+  joined?: { waveId: number; units: Record<string, number> }[];
   // Another player's attack (armies.json pvp): who attacked, with which army, to raze.
   pvp?: { attackerAccountId: number | null; armyId: number; raze: boolean };
   ambush?: boolean;

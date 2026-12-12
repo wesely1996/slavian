@@ -316,3 +316,9 @@ own numbers even when the two hordes come from different fronts (as a
 volley of hordes setting out together often does,
 [page 9](09-hordes-and-threats.md#rising-pressure)). A bridge quest's host
 keeps to its own errand.
+
+A [retaliation horde](09-hordes-and-threats.md#retaliation-hordes) in a
+field battle, or a horde that meets one there, keeps to its own road after
+it: once the battle is over, each takes its share of the survivors (of each
+kind of troop, as many as it brought of it) and marches on, or is beaten
+with the rest.

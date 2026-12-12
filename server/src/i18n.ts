@@ -158,6 +158,8 @@ const SERBIAN: Record<string, string> = {
 	// Hero quests
 	'{name} is back from: {quest}': '{name} se vratio sa zadatka: {quest}',
 	'Gear from {sender} for {name}': 'Oprema iz {sender} za {name}',
+	'The {faction} will strike back': '{faction} će uzvratiti',
+	'Your raid will be avenged: a horde of the {faction} sets out with the next horde against {village}.': 'Tvoj pohod biće osvećen: horda ({faction}) kreće sa sledećom hordom na {village}.',
 	'A caravan brought {items} for your hero.': 'Karavan je doneo {items} za tvog junaka.',
 	'{name} took the {item}': '{name} je uzeo: {item}',
 	'The enemy hero carried a blessed item.': 'Neprijateljski junak je nosio blagosloveni predmet.',

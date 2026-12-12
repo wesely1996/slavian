@@ -646,6 +646,10 @@ func _wave_entry(wave: Dictionary) -> void:
 	elif errand is Dictionary and errand.kind == "quest":
 		# A bridge quest's host, apart from the hordes.
 		_panel_body.add_child(UI.label(tr("%s · %s") % [tr(String(Game.data.bridge.questPlaces.defense.name)), tr(Game.front_faction(wave.front))]))
+	elif errand is Dictionary and errand.kind == "retaliation":
+		# A front striking back at a village whose army raided its lands.
+		_panel_body.add_child(UI.with_info(UI.label(tr("Retaliation · %s, against %s") % [tr(Game.front_faction(wave.front)), Game.village_name(errand.get("target"))], 0, UI.ERROR),
+			tr("A raid into its lands won a battle, so the front strikes back at the village the raid came from. It sets out with the next horde, and it fights as one with any horde on the same hex.")))
 	elif errand is Dictionary:
 		# A band sent at the bridge's builders while a stage is raised.
 		_panel_body.add_child(UI.label(tr("Raiders of the bridge · %s") % tr(Game.front_faction(wave.front))))

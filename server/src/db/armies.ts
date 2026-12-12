@@ -116,6 +116,10 @@ export interface ArmyRaid {
   stageAt?: number[];
   // An expedition on a front map (worlds with front maps; sim/frontMap.ts).
   expedition?: ArmyExpedition;
+  // Its fighters' power as it crossed the edge (sizes the retaliation), and
+  // whether it has drawn its retaliation yet (raids.json retaliation).
+  power?: number;
+  retaliated?: boolean;
 }
 
 // Where an expedition goes on its front's map and what it has done there.

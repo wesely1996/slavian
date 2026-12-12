@@ -388,6 +388,9 @@ func _raid_tab(village: Dictionary) -> void:
 	_panel_body.add_child(UI.label(tr("Each field deeper: +%d%% loot, and its enemies fight %d%% harder. The front's hatred: +%d%% loot.") % [
 		roundi(float(data.raids.loot.perStage) * 100.0), roundi(float(data.raids.enemy.toughnessPerStage) * 100.0),
 		roundi(float(data.raids.loot.perHatred) * _front_hatred(_raid_front) * 100.0)], UI.SMALL_SIZE, UI.MUTED))
+	var raid_warn := UI.label(RaidText.retaliation(data, _front_hatred(_raid_front)), UI.SMALL_SIZE, UI.ERROR)
+	raid_warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_panel_body.add_child(raid_warn)
 	var home_units := Rules.garrison_at(village, Game.server_now())
 	_unit_pickers(home_units, true, "raid")
 	var hero := Game.my_hero()
@@ -537,11 +540,9 @@ func _front_route_picker(front: String, scouts: int, units: Callable) -> Diction
 	var summary := UI.label("", UI.SMALL_SIZE, UI.MUTED)
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_panel_body.add_child(summary)
-	var retaliation := FrontMapText.retaliation(data)
-	if retaliation != "":
-		var warn := UI.label(retaliation, UI.SMALL_SIZE, UI.ERROR)
-		warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_panel_body.add_child(warn)
+	var warn := UI.label(RaidText.retaliation(data, _front_hatred(front)), UI.SMALL_SIZE, UI.ERROR)
+	warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_panel_body.add_child(warn)
 	_panel_body.add_child(_press_on_check(_press_on, func(on: bool) -> void: _press_on = on))
 	var speed := float(Game.world.speed)
 	var show_route := func() -> void:

@@ -53,6 +53,10 @@ export interface WaveErrand {
   // whose army sacked one of its places (front maps).
   kind: 'bridge' | 'quest' | 'avatar' | 'fled' | 'leshen' | 'retaliation';
   target: number | null;
+  // A retaliation: the raider's account, and the raiding armies' power
+  // (raids.json retaliation) it is sized from.
+  raider?: number;
+  power?: number;
   // The Avatar of Černobog rises where its cultists stood, the Leshen where
   // a forest burnt; those who fled a burnt camp set out from where it stood.
   from?: { q: number; r: number };
@@ -175,6 +179,12 @@ export async function markArrived(client: DbClient, id: number, endsAt: Date): P
 }
 
 // A horde grows to hate: `amount` more.
+// A retaliation horde made again (raids.json retaliation): its errand, its
+// troops and threat.
+export async function setRetaliation(client: DbClient, id: number, errand: WaveErrand, composition: Composition, threat: string): Promise<void> {
+  await client.query('UPDATE waves SET errand = $2, composition = $3, initial = $3, threat = $4 WHERE id = $1', [id, JSON.stringify(errand), JSON.stringify(composition), threat]);
+}
+
 // The hatred a horde carries, taken from its front as it set out.
 export async function setWaveHatred(client: DbClient, id: number, hatred: number): Promise<void> {
   await client.query('UPDATE waves SET hatred = $2::double precision WHERE id = $1', [id, hatred]);

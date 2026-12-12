@@ -309,6 +309,30 @@ Hatred belongs to a **front**, not to one horde. It grows, with no limit, for:
   village other than the one the main horde is after. A band leaves no camps
   behind.
 
+## Retaliation hordes
+
+A raid into a front's lands that won at least one battle draws a
+**retaliation horde** of that front once it turns for home
+([page 13](13-events-and-raids.md#raids-beyond-the-edge)). Front-map
+expeditions count as raids; strikes on a gathering horde don't.
+
+- **When.** It sets out with the first horde due to set out at least
+  **3 game hours** after the raid turned for home, at the same time,
+  from the raided front's side (whatever that horde's front).
+- **Target.** The village the raid came from (if it is gone, another of the
+  raider's villages). After it, it goes on only against the raider's
+  villages, never the Holy City.
+- **Size.** The raiding army's fighters' power as it crossed the edge,
+  times **50%** with the front at no hatred, rising evenly to **100%** at
+  100% hatred and **150%** at 200% or more. The hatred counts as it sets
+  out; the horde itself takes none of it.
+- **Several raids** from the same village before that horde sets out make
+  one retaliation horde, their power added together.
+- **Fighting together.** It fights as one with any horde on the same hex
+  ([page 6](06-battles.md#hordes-fighting-together)), but each keeps to its
+  own road after a field battle.
+- It leaves no camps behind, as a band doesn't.
+
 ## Camps and lairs
 
 Bandit camps (human fronts) and monster lairs (the North) rise on the map.

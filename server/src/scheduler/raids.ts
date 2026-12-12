@@ -62,6 +62,7 @@ import type { EdgeWall } from '../db/edgeWalls.js';
 import { crossingWeakness, overTemporaryBridge, weakened } from '../sim/crossing.js';
 import { bandOf as enemyBandOf } from '../sim/enemyLands.js';
 import type { Hex } from '../sim/hex.js';
+import { armyPower } from '../sim/retaliation.js';
 
 const MS_PER_HOUR = 3_600_000;
 
@@ -221,7 +222,7 @@ export async function reachEdge(client: DbClient, data: GameData, world: World, 
       }
     }
   }
-  await saveArmy(client, { ...army, status: 'stationed', raid });
+  await saveArmy(client, { ...army, status: 'stationed', raid: { ...raid, power: armyPower(data, army.units) } });
   const payload: RaidStagePayload = { armyId: army.id, stage: raid.stage + 1 };
   // A strike falls on the encampment at once.
   const delay = raid.waveId !== undefined ? 0 : raid.stageAt ? raid.stageAt[0]! : stageMs(data, world.speed);

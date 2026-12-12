@@ -39,6 +39,7 @@ import { scheduleEvent, type HandlerRegistry } from './events.js';
 import { afterErrand } from './bridgeQuests.js';
 import { avatarTargets } from './horde.js';
 import { lastingHatred } from './blessings.js';
+import { readyRetaliation, sendRetaliationsWith } from './retaliation.js';
 
 const MS_PER_HOUR = 3_600_000;
 
@@ -364,6 +365,10 @@ export const waveHandlers: HandlerRegistry = {
   async wave_spawn({ client, data, world }, event) {
     let wave = await loadWave(client, wavePayload.parse(event.payload).waveId);
     if (wave.status !== 'scheduled') return;
+    if (wave.errand?.kind === 'retaliation') {
+      const ready = await readyRetaliation(client, data, world, wave, event.dueAt);
+      return ready ? sendErrand(client, data, world, ready, event.dueAt) : undefined;
+    }
     if (wave.errand !== null) return sendErrand(client, data, world, wave, event.dueAt);
     if (wave.bandOf !== null) return sendBand(client, data, world, wave, event.dueAt);
     // Front maps: its seat sacked, the front sends no horde for a while;
@@ -409,6 +414,8 @@ export const waveHandlers: HandlerRegistry = {
     await planIntercepts(client, world, wave.id);
     await planWaveIce(client, data, world, wave.id, event.dueAt);
     await planWaveWarning(client, data, world, wave.id, event.dueAt);
+    // Retaliation hordes going with it set out now too (raids.json retaliation).
+    await sendRetaliationsWith(client, world, wave.id, event.dueAt);
 
     // After Ritual Night is called, no more waves are announced.
     if (!wave.ritual && !(await getWorld(client, world.id)).ritualAt) {
