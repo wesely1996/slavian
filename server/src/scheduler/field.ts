@@ -576,6 +576,11 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
       }
     }
     await recordRound(client, battle.id, log, { status: won ? 'defended' : 'raided', at, loot: null });
+    // Hordes that fought beside it on their own roads take their share.
+    if (battle.setup.joined?.length) {
+      attackerNow = await releaseJoined(client, data, world, battle.setup.joined, battle.attackerInitial, attackerNow, won, hex(battle.q, battle.r), at);
+      await setWaveStrength(client, wave.id, attackerNow);
+    }
     if (won) {
       await hordeBeaten(client, data, world, hex(battle.q, battle.r), kills);
       const victor = engaged.find((a) => a.ownerAccountId !== null)?.ownerAccountId ?? fort?.ownerAccountId ?? null;
@@ -612,6 +617,41 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
   }
   await notifyWorld(client, { worldId: world.id, type: 'armies' });
   await notifyWorld(client, { worldId: world.id, type: 'battles' });
+}
+
+// The hordes that fought beside a battle's own keeping to their own roads
+// (retaliation hordes, BattleSetup.joined): each takes its share of the
+// survivors, of each kind as it brought of it; beaten, it is beaten with
+// the horde, else it marches on along its own road. What is left the
+// battle's own horde keeps.
+export async function releaseJoined(
+  client: DbClient,
+  data: GameData,
+  world: World,
+  joined: NonNullable<BattleSetup['joined']>,
+  initial: Record<string, number>,
+  survivors: Record<string, number>,
+  won: boolean,
+  cell: Hex,
+  at: Date,
+): Promise<Record<string, number>> {
+  const rest: Record<string, number> = { ...survivors };
+  for (const j of joined) {
+    const share: Record<string, number> = {};
+    for (const [unit, n] of Object.entries(j.units)) {
+      const k = Math.min(rest[unit] ?? 0, Math.floor(((survivors[unit] ?? 0) * n) / Math.max(n, initial[unit] ?? 0)));
+      if (k > 0) {
+        share[unit] = k;
+        rest[unit] = rest[unit]! - k;
+      }
+    }
+    const beside = await loadWave(client, j.waveId).catch(() => null);
+    if (!beside || beside.status !== 'battling') continue;
+    await setWaveStrength(client, beside.id, share);
+    if (won || total(share) === 0) await finishWave(client, data, world, beside.id, 'defeated', at);
+    else await marchOn(client, data, world, beside, cell, at);
+  }
+  return Object.fromEntries(Object.entries(rest).filter(([, n]) => n > 0));
 }
 
 // A horde beat the Holy City's defenders: Sanctity falls by its survivors,
@@ -802,7 +842,7 @@ export const fieldHandlers: HandlerRegistry = {
       if (wave.targetVillageId === null || (await defended(client, data, wave.targetVillageId))) await arrive(client, data, world, wave, event.dueAt, outer);
       return;
     }
-    if (await joinHordeBattle(client, data, world, wave, cell, event.dueAt)) return;
+    if (await joinHordeBattle(client, data, world, wave, cell, event.dueAt, true)) return;
     await startFieldBattle(client, data, world, wave, cell, event.dueAt, outer);
   },
 
@@ -811,7 +851,7 @@ export const fieldHandlers: HandlerRegistry = {
     const wave = await loadWave(client, payload.waveId);
     if (wave.status !== 'marching' || !wave.path?.some((s) => s.q === payload.q && s.r === payload.r && s.atMs === payload.atMs)) return;
     // Another horde already fighting there: it joins that battle.
-    if (await joinHordeBattle(client, data, world, wave, hex(payload.q, payload.r), event.dueAt)) return;
+    if (await joinHordeBattle(client, data, world, wave, hex(payload.q, payload.r), event.dueAt, true)) return;
     await startFieldBattle(client, data, world, wave, hex(payload.q, payload.r), event.dueAt);
   },
 

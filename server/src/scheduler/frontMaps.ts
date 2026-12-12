@@ -13,7 +13,7 @@ import { heroWithArmy } from '../db/heroes.js';
 import { notifyWorld } from '../db/notify.js';
 import type { DbClient } from '../db/pool.js';
 import { loadVillage } from '../db/villages.js';
-import { endWave, insertWave, loadWave, setWaveStrength, type Wave } from '../db/waves.js';
+import { endWave, loadWave, setWaveStrength, type Wave } from '../db/waves.js';
 import { addEmbers, getWorld, listMembers, saveFrontState, takeExpeditionNumber, type World } from '../db/worlds.js';
 import { RuleError } from '../errors.js';
 import { total } from '../sim/battle.js';
@@ -30,7 +30,6 @@ import { createRng } from '../sim/rng.js';
 import { combatants } from '../sim/scouting.js';
 import { seasonAt } from '../sim/seasons.js';
 import { armySpeed } from '../sim/armies.js';
-import { splitBand, threatOf, type PlannedWave } from '../sim/waves.js';
 import type { Units } from '../sim/training.js';
 import { achieve } from './achievements.js';
 import { dispatchArmy, moveArmy, planHunger, sendHome, terrainOf } from './armies.js';
@@ -42,6 +41,7 @@ import { onboardingStep } from './onboarding.js';
 import { fightRaid, takeBlessed, takeFinds } from './raids.js';
 import { angerFront, announceNext } from './waves.js';
 import type { Stance } from '../data/index.js';
+import { armyPower } from '../sim/retaliation.js';
 
 const MS_PER_HOUR = 3_600_000;
 export const expeditionStepPayload = z.object({ armyId: z.number().int(), step: z.number().int().nonnegative() });
@@ -207,7 +207,7 @@ export async function enterFrontMap(client: DbClient, data: GameData, world: Wor
   const map = frontMap(data, expedition.input);
   const first = expedition.route[0]!;
   const ms = hoursToMs(legHours(data, map, null, first, await paceOf(client, data, army), opened(map, expedition, first)), world.speed);
-  await saveArmy(client, { ...army, status: 'stationed', raid: { ...army.raid!, expedition: { ...expedition, edgeAt: at.toISOString() } } });
+  await saveArmy(client, { ...army, status: 'stationed', raid: { ...army.raid!, power: armyPower(data, army.units), expedition: { ...expedition, edgeAt: at.toISOString() } } });
   await scheduleEvent(client, world.id, new Date(at.getTime() + ms), 'expedition_step', { armyId: army.id, step: 0 });
 }
 
@@ -248,23 +248,6 @@ async function fight(
 // What remains of a place's garrison (less what sallied and fell).
 function garrisonNow(expedition: ArmyExpedition, cell: FrontCell): Units {
   return expedition.left[String(cell.id)] ?? cell.garrison;
-}
-
-// The village the army came from is struck back: a band of the front's
-// next horde marches on it (enemy-lands.json frontMap.effects.retaliation).
-async function retaliate(client: DbClient, data: GameData, world: World, front: Front, villageId: number, at: Date): Promise<void> {
-  const rules = data.enemyLands.frontMap.effects.retaliation;
-  if (!rules.on) return;
-  const horde = await nextHorde(client, world.id, front);
-  const home = await loadVillage(client, villageId).catch(() => null);
-  if (!horde || !home || home.ruin) return;
-  const split = splitBand(horde.composition, rules.share);
-  if (!Object.keys(split.band).length || !Object.keys(split.rest).length) return;
-  await setWaveStrength(client, horde.id, split.rest);
-  const planned: PlannedWave = { index: horde.index, front, spawnAt: at, composition: split.band, threat: threatOf(data, split.band), stance: horde.stance, blessings: horde.blessings };
-  const band = await insertWave(client, world.id, planned, false, horde.id, { kind: 'retaliation', target: villageId });
-  await scheduleEvent(client, world.id, at, 'wave_spawn', { waveId: band.id });
-  await notifyWorld(client, { worldId: world.id, type: 'waves' });
 }
 
 // A place sacked: what it means beyond its loot (frontMap.effects).
@@ -322,7 +305,6 @@ async function sacked(client: DbClient, data: GameData, world: World, army: Army
     await addEmbers(client, world.id, army.ownerAccountId, 1);
     finds.push("a Svarog's Ember");
   }
-  await retaliate(client, data, world, front, army.homeVillageId, at);
   return { expedition: next, finds, told };
 }
 

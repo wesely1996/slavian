@@ -78,10 +78,11 @@ loses it when they return. That is a flag, not a state.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> scheduled: wave planned (or a hatred band / burnt camp's fleeing / a front map's retaliation band)
+  [*] --> scheduled: wave planned (or a hatred band / burnt camp's fleeing / a retaliation horde, as a raid turns for home)
   scheduled --> marching: wave_spawn (after quiet hours)
-  scheduled --> dispersed: Ritual Night replaces it, or no road / nothing left (strike, or a muster ground's battle)
-  marching --> battling: wave_arrive at a village or the Holy City, field_intercept, wall_siege (defenders behind a wall)
+  scheduled --> scheduled: a retaliation horde's wave_spawn waits for the horde it goes with
+  scheduled --> dispersed: Ritual Night replaces it, or no road / nothing left (strike, or a muster ground's battle, or a retaliation with no raider's village)
+  marching --> battling: wave_arrive at a village or the Holy City, field_intercept, wall_siege (defenders behind a wall), or fights beside another horde in the field (a retaliation)
   marching --> dispersed: joins another horde's battle on that hex, or wave_ice (every party fell through the ice)
   marching --> marching: a fire or new road on the way (detour)
   battling --> marching: field battle won (march resumes), raid done (moves on)
@@ -113,11 +114,15 @@ stateDiagram-v2
 - The **Avatar of Černobog** (errand `avatar`) and the **Leshen** (errand
   `leshen`) never settle. Their rampage has no end until no player village
   stands. They always raze, then march on the Holy City.
-- **Front maps.** A **retaliation band** (errand `retaliation`) breaks off a
-  front's next horde when an expedition sacks a place and sets out at once
-  for the village the army came from. A sacked seat holds the front's
-  hordes `scheduled` (their `wave_spawn` moved later) until it is quiet no
-  more.
+- **Retaliation hordes** (errand `retaliation`, `band_of` the horde it goes
+  with) are made `scheduled` when a raid whose battles won called one down turns for home.
+  Its `wave_spawn` waits for its horde (moved later with it), then it goes
+  `marching` against the raider's village, or `dispersed` with none left.
+  In a field battle beside another horde it stays its own: `marching →
+  battling` without a battle of its own, then `battling → marching` with its
+  share of the survivors, or `battling → defeated` with the rest.
+- **Front maps.** A sacked seat holds the front's hordes `scheduled` (their
+  `wave_spawn` moved later) until it is quiet no more.
 - A **band sent at the bridge's builders** (errand `bridge`, one for each of
   the group's villages, setting out a few hours after a stage starts to be
   raised) moves on from each village it strikes to the nearest one it hasn't

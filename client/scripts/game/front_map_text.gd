@@ -108,11 +108,3 @@ static func route(data: Dictionary, map: Dictionary, steps: Array, pace: float, 
 	if int(hours.fogged) > 0:
 		text += " · " + UI.tn("and %d leg into fog", "and %d legs into fog", int(hours.fogged)) % int(hours.fogged)
 	return text
-
-
-## Sacking anything: a share of the next horde comes for you at once.
-static func retaliation(data: Dictionary) -> String:
-	var e: Dictionary = data.enemyLands.frontMap.effects.retaliation
-	if not e.get("on", false):
-		return ""
-	return UI.t("Every place sacked sends %d%% of the front's next horde after your village at once.") % roundi(float(e.share) * 100.0)

@@ -22,7 +22,7 @@ balance changes land there first.
 | 6 | [Battles](06-battles.md) | Rounds, the damage formula, terrain, stances, counters, matchups, breaking, champions, burn and poison, loot |
 | 7 | [Walls and sieges](07-walls-and-sieges.md) | Wall tiers, towers, manning, escalade, siege engines, volley rounds, breaching, charging out, the hospital, walls and gatehouses along hex edges, sieges at them, two wall lines |
 | 8 | [Armies in the field](08-armies-and-field.md) | Armies on the map, orders, army groups (a set make-up recruited by itself), grain and quarters, attrition, reinforcements (pincer, hammer, harassment), field setups, forts and their grain, wagon forts |
-| 9 | [Hordes and threats](09-hordes-and-threats.md) | Fronts and factions, the wave schedule and its rising pressure, wave size, enemy tiers, the horde AI, fear, raiding and razing, enemy leaders, hatred, camps and lairs |
+| 9 | [Hordes and threats](09-hordes-and-threats.md) | Fronts and factions, the wave schedule and its rising pressure, wave size, enemy tiers, the horde AI, fear, raiding and razing, enemy leaders, hatred, retaliation hordes, camps and lairs |
 | 10 | [Heroes, generals and clans](10-heroes-generals-clans.md) | The hero roster, skills, becoming a legend, gear, blessed gear and the God Forge, wounds, quests and army quests, generals, the ten clans |
 | 11 | [Research, faith and the Blacksmith](11-research-faith-smithing.md) | Shared research and its capstones, lore scrolls, Svarog's Embers, the Shrine and its gods, the Blacksmith's forging |
 | 12 | [Scouting, exploration and expansion](12-scouting-and-expansion.md) | Scouts and reports, assassins, ruin searches, ancient sites, outposts, founding villages |

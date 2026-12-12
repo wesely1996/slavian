@@ -309,6 +309,38 @@ Hatred belongs to a **front**, not to one horde. It grows, with no limit, for:
   village other than the one the main horde is after. A band leaves no camps
   behind.
 
+## Retaliation hordes
+
+Each battle a raid wins in a front's lands may call down a **retaliation
+horde** of that front ([page 13](13-events-and-raids.md#raids-beyond-the-edge)).
+Front-map expeditions count as raids; strikes on a gathering horde don't.
+
+- **The roll.** The 1st battle won hits with **25%**, the 2nd **50%**, the
+  3rd **75%**, the 4th and later always (25% = 1 / (3 fields + the
+  stronghold)). Winning the stronghold of a 3-field raid, or a front map's
+  seat, always hits. The first hit calls it down; each later hit makes it
+  **10%** stronger. A raid that wins every battle draws one:
+
+  | Depth (battles) | Chance | Expected hits |
+  |---|---|---|
+  | 1 field (2) | 62.5% | 0.75 |
+  | 2 fields (3) | 90.6% | 1.5 |
+  | 3 fields (4) | 100% | 2.5 |
+
+- **When.** Once the raid turns for home: with the first horde due to set
+  out at least **3 game hours** later, at the same time, from the raided
+  front's side (whatever that horde's front).
+- **Target.** The village the raid came from (if it is gone, another of the
+  raider's villages); then only the raider's villages, never the Holy City.
+- **Size.** The raiding army's fighters' power as it crossed the edge, +10%
+  for each hit after the first, times **50%** at no hatred, rising evenly to
+  **100%** at 100% hatred and **150%** at 200% or more (counted as it sets
+  out; it takes none of the hatred).
+- **Several raids** from one village before it sets out make one horde.
+- **Fighting together.** It fights as one with any horde on the same hex
+  ([page 6](06-battles.md#hordes-fighting-together)), but each keeps to its
+  own road after a field battle. It leaves no camps behind.
+
 ## Camps and lairs
 
 Bandit camps (human fronts) and monster lairs (the North) rise on the map.

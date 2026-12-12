@@ -197,9 +197,9 @@ Each of these can be turned off in the data (`effects`):
 - **The North's seat** sacked counts for the bridge quest's artifact, as the
   Monster Lair's does ([page 14](14-bridge-and-endgame.md)).
 - **A slain hero** may leave a Svarog's Ember, as in the enemy lands.
-- **Retaliation.** After any place is sacked, **10%** of the front's next
-  horde breaks off at once as a band and marches on the village the army
-  came from.
+- **Retaliation.** Each battle an expedition wins may call down a
+  [retaliation horde](09-hordes-and-threats.md#retaliation-hordes), as a
+  raid's does; sacking the seat always does.
 
 ## What a front remembers
 

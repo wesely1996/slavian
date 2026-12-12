@@ -17,7 +17,7 @@ import { z } from 'zod';
 import type { GameData } from '../data/index.js';
 import { armiesInBattle, listArmies, saveArmy } from '../db/armies.js';
 import { answerBattle, rehomeArmies, respondersTo } from './armies.js';
-import { addAttackers, insertBattle, loadBattle, type Battle } from '../db/battles.js';
+import { addAttackers, insertBattle, loadBattle, saveSetup, type Battle } from '../db/battles.js';
 import { listCamps } from '../db/camps.js';
 import { listSites } from '../db/sites.js';
 import { afterSettling, createCamp, finishWave } from './camps.js';
@@ -71,6 +71,7 @@ import { cancelPlans, planIntercepts } from './field.js';
 import { planWaveWarning, tell } from './notices.js';
 import { outpostSites, planRaids } from './outposts.js';
 import { seasonAt, seasonBonuses } from '../sim/seasons.js';
+import { isRetaliation } from './retaliation.js';
 
 const MS_PER_HOUR = 3_600_000;
 
@@ -199,14 +200,16 @@ export async function moveOn(client: DbClient, data: GameData, world: World, wav
   const avatar = isWrath(wave);
   const endsAt = avatar ? null : wave.rampageEndsAt;
   if ((!avatar && (!endsAt || at >= endsAt)) || total(wave.composition) === 0) return settle(client, data, world, wave, from, at);
-  const villages = (await listVillages(client, world.id)).filter((v) => !v.ruin && !wave.struck.includes(v.id));
+  // A retaliation goes on only against the raider's villages.
+  const raider = isRetaliation(wave) ? wave.errand!.raider : undefined;
+  const villages = (await listVillages(client, world.id)).filter((v) => !v.ruin && !wave.struck.includes(v.id) && (raider === undefined || v.ownerAccountId === raider));
   // A band sent at the bridge's builders goes on to the nearest village it hasn't struck.
   const bridgeBand = wave.errand?.kind === 'bridge';
   const sinceSpawn = at.getTime() - wave.spawnAt.getTime();
   const route = routeFrom(data, {
     terrain: await landAt(client, data, world, at),
     from,
-    targets: (avatar ? avatarTargets(villages) : bridgeBand ? [nextConstructionTarget(from, villages.filter((v) => v.ownerAccountId !== null && v.refuge !== true))] : targetsOf(villages)).filter(
+    targets: (avatar ? avatarTargets(villages) : bridgeBand ? [nextConstructionTarget(from, villages.filter((v) => v.ownerAccountId !== null && v.refuge !== true))] : raider !== undefined ? targetsOf(villages).filter((t) => t.id !== null) : targetsOf(villages)).filter(
       (t) => t.cell.q !== from.q || t.cell.r !== from.r,
     ),
     front: wave.front,
@@ -323,7 +326,7 @@ export async function startRebuild(client: DbClient, data: GameData, world: Worl
 // another horde is already fighting joins its battle, its troops added to
 // the attackers (a quest's host keeps to its own errand). Returns whether
 // it joined.
-export async function joinHordeBattle(client: DbClient, data: GameData, world: World, wave: Wave, cell: Hex, at: Date): Promise<boolean> {
+export async function joinHordeBattle(client: DbClient, data: GameData, world: World, wave: Wave, cell: Hex, at: Date, field = false): Promise<boolean> {
   if (wave.errand?.kind === 'quest' || total(wave.composition) === 0) return false;
   const { rows } = await client.query<{ id: number }>(
     `SELECT b.id FROM battles b JOIN waves w ON w.id = b.wave_id
@@ -339,7 +342,16 @@ export async function joinHordeBattle(client: DbClient, data: GameData, world: W
   await setWaveStrength(client, host.id, joined);
   await addAttackers(client, battle.id, wave.composition);
   await cancelPlans(client, world.id, wave.id);
-  await endWave(client, wave.id, 'dispersed', at);
+  if (field && (isRetaliation(wave) || isRetaliation(host))) {
+    // In the field a retaliation (or the horde beside it) keeps to its own
+    // road: it fights as one with the horde there, and takes its share of
+    // the survivors after.
+    await saveSetup(client, battle.id, { ...battle.setup, joined: [...(battle.setup.joined ?? []), { waveId: wave.id, units: wave.composition }] });
+    await setWaveStrength(client, wave.id, {});
+    await markBattling(client, wave.id);
+  } else {
+    await endWave(client, wave.id, 'dispersed', at);
+  }
   // Those fighting it hear of it.
   const told = new Set<number>();
   if (battle.villageId !== null) {

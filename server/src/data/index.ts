@@ -289,7 +289,6 @@ const enemyLandsFileSchema = z.object({
       town: z.object({ on: z.boolean(), waveCut: z.number().min(0).max(1), maxCut: z.number().min(0).max(1), ruinHours: z.number().positive() }),
       muster: z.object({ on: z.boolean() }),
       seat: z.object({ on: z.boolean(), quietHours: z.number().nonnegative(), lastingHatred: z.number().nonnegative() }),
-      retaliation: z.object({ on: z.boolean(), share: z.number().positive().max(1) }),
     }),
   }),
 });
@@ -1134,6 +1133,7 @@ const raidsFileSchema = z.object({
   // A battle won refills this share of the army's full supply (sim/raids.ts raidSupplies).
   supplies: z.object({ field: z.number().min(0).max(1), stronghold: z.number().min(0).max(1) }),
   hatred: z.object({ perBattle: z.number().nonnegative(), stronghold: z.number().nonnegative() }),
+  retaliation: z.object({ chanceStep: z.number().positive().max(1), powerStep: z.number().nonnegative(), leadHours: z.number().nonnegative(), minShare: z.number().nonnegative(), maxShare: z.number().nonnegative(), fullHatred: z.number().positive() }),
   strike: z.object({ name: z.string(), gatherHours: z.number().positive(), minShare: z.number().min(0).max(1), hatred: z.number().nonnegative() }),
   north: z.object({
     resourceShare: z.number().min(0).max(1),

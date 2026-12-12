@@ -71,9 +71,10 @@ it moves into the mechanics docs and out of here.
     weak camp pays little. Loot keeps the 0.23 depth and hatred factors.
 - **Repair.** A sacked camp, fort, town or lair **rebuilds after 12 game
   hours** (the seat too), at full strength.
-- **Retaliation.** Hatred rises with every blow, so pressure comes back as
-  **retaliation bands** aimed at the village that struck. This is today's
-  100%-hatred band, made specific.
+- **Retaliation.** Each battle a raid wins may call down a **retaliation horde**
+  aimed at the village that struck, setting out with the next horde, 50% to
+  150% as strong as the raid by the front's hatred
+  ([mechanics](mechanics/09-hordes-and-threats.md#retaliation-hordes)).
 - **No holding ground.** Nothing beyond the edge can be kept: no villages,
   no forts, no captured camps turned into forts. An army that
   lingers there after its fight (more than 2 game hours on enemy ground
@@ -161,7 +162,7 @@ Each phase is one or two PRs, playable on its own, behind no flag.
    march; towns standing feed wave size.
 4. **Consequences.**
    - Wave reductions for sacked towns; the seat's day without raids.
-   - Retaliation bands at the village that struck; achievements.
+   - Retaliation hordes at the village that struck; achievements.
    - Planned campaigns (target, depth, route) replace the old raid; the
      Campaign tab replaces the Raid tab.
    - The guardian that drives lingering armies home; +3% lasting hatred
@@ -186,7 +187,7 @@ Each phase is one or two PRs, playable on its own, behind no flag.
   events.
 - **No holding ground:** a guardian (a god or a huge monster) drives armies
   that linger beyond the edge back home.
-- **Retaliation:** one band aimed at the village that struck.
+- **Retaliation:** one horde aimed at the village that struck, with the next horde.
 - **Raids:** the old abstract raid is replaced by planned campaigns (target,
   depth and route chosen before setting out).
 - **Hatred** also raises the defences of enemy places, not only hordes.

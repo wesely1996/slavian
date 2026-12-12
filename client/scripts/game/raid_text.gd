@@ -22,6 +22,18 @@ static func prize(front: String) -> String:
 	return UI.t("Resources for every enemy killed, and the stronghold's stores if it falls, as much as the troops and wagons can carry.")
 
 
+## Each battle a raid wins may call down a retaliation horde (raids.json
+## retaliation; server sim/retaliation.ts): how likely, and how strong at the
+## front's `hatred` now.
+static func retaliation(data: Dictionary, hatred: float) -> String:
+	var r: Dictionary = data.raids.retaliation
+	var step := float(r.chanceStep)
+	var share := float(r.minShare) + (float(r.maxShare) - float(r.minShare)) * clampf(hatred / float(r.fullHatred), 0.0, 1.0)
+	return UI.t("Each battle won may make the front strike back: the first with %d%%, the next with %d%%, and so on, sure once %d are won or at the deepest stronghold. Then a horde about %d%% as strong as this army (+%d%% for each later hit) sets out with the next horde, at least %d hours away, against this village. It grows with the front's hatred, from %d%% to %d%%.") % [
+		roundi(step * 100.0), roundi(minf(1.0, 2.0 * step) * 100.0), ceili(1.0 / step - 0.0001),
+		roundi(share * 100.0), roundi(float(r.powerStep) * 100.0), roundi(float(r.leadHours)), roundi(float(r.minShare) * 100.0), roundi(float(r.maxShare) * 100.0)]
+
+
 ## The share of a horde gathered at its encampment `hours_early` game hours
 ## before it sets out (sim/raids.ts strikeShare).
 static func strike_share(data: Dictionary, hours_early: float) -> float:

@@ -57,6 +57,7 @@ import { grainCapacity } from '../sim/forts.js';
 import { enemyHexAt, withEnemyLands } from '../sim/enemyLands.js';
 import { iceUntil } from '../sim/ice.js';
 import { planArmyIce } from './ice.js';
+import { provokeRetaliation } from './retaliation.js';
 
 export const armyPayload = z.object({ armyId: z.number().int() });
 export type ArmyPayload = z.infer<typeof armyPayload>;
@@ -685,6 +686,11 @@ export async function rehomeArmies(client: DbClient, data: GameData, world: Worl
 // `rout`: it broke in a field battle and flees to the nearest village of
 // its owner's, else of an ally's (battle.json rout), its home or not.
 export async function sendHome(client: DbClient, world: World, army: Army, at: Date, data?: GameData, opts: { rout?: boolean } = {}): Promise<Army> {
+  // A raid that won a battle turns for home: its front will strike back.
+  if (data && army.raid && !army.raid.retaliated) {
+    await provokeRetaliation(client, data, world, army, at);
+    army = { ...army, raid: { ...army.raid, retaliated: true } };
+  }
   if (total(army.units) === 0) {
     const gone: Army = { ...army, status: 'done', battleId: null, leavesAt: at, returnsAt: at };
     await saveArmy(client, gone);
