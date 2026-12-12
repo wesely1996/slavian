@@ -5,6 +5,7 @@ import type { Front } from './mapgen.js';
 import { fighters } from './armies.js';
 import { hordePower, unitPower } from './difficulty.js';
 import { composeWave, type Composition } from './waves.js';
+import type { RaidBattleEntry } from '../db/armies.js';
 
 // The military power of an army's fighters (difficulty.json power.weights).
 export function armyPower(data: GameData, units: Readonly<Record<string, number>>): number {
@@ -37,4 +38,30 @@ export function hordeOfPower(data: GameData, front: Front, index: number, seed: 
     out[most] = 1;
   }
   return out;
+}
+
+// How a raid's battles call down a retaliation: the k-th battle won rolls
+// k x chanceStep (at most 1); winning the stronghold of a raid of the full
+// depth (`deepest`; a front map's seat) always hits. The first hit calls it
+// down, each later one makes it powerStep stronger. Returns the hits.
+export function retaliationHits(
+  data: GameData,
+  battles: readonly Pick<RaidBattleEntry, 'won' | 'stronghold'>[],
+  deepest: boolean,
+  rng: () => number,
+): number {
+  let won = 0;
+  let hits = 0;
+  for (const b of battles) {
+    if (!b.won) continue;
+    won++;
+    const roll = rng();
+    if ((b.stronghold && deepest) || roll < Math.min(1, won * data.raids.retaliation.chanceStep)) hits++;
+  }
+  return hits;
+}
+
+// The power a retaliation is sized from: the raid's, stronger for each hit after the first.
+export function hitsPower(data: GameData, power: number, hits: number): number {
+  return hits > 0 ? power * (1 + data.raids.retaliation.powerStep * (hits - 1)) : 0;
 }

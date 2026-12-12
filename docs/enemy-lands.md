@@ -71,7 +71,7 @@ it moves into the mechanics docs and out of here.
     weak camp pays little. Loot keeps the 0.23 depth and hatred factors.
 - **Repair.** A sacked camp, fort, town or lair **rebuilds after 12 game
   hours** (the seat too), at full strength.
-- **Retaliation.** A raid that won a battle draws a **retaliation horde**
+- **Retaliation.** Each battle a raid wins may call down a **retaliation horde**
   aimed at the village that struck, setting out with the next horde, 50% to
   150% as strong as the raid by the front's hatred
   ([mechanics](mechanics/09-hordes-and-threats.md#retaliation-hordes)).

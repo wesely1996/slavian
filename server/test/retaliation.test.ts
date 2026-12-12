@@ -20,7 +20,7 @@ import { provokeRetaliation } from '../src/scheduler/retaliation.js';
 import { tick } from '../src/scheduler/worker.js';
 import { hordePower } from '../src/sim/difficulty.js';
 import { hex } from '../src/sim/hex.js';
-import { armyPower, hordeOfPower, retaliationShare } from '../src/sim/retaliation.js';
+import { armyPower, hitsPower, hordeOfPower, retaliationHits, retaliationShare } from '../src/sim/retaliation.js';
 import { createTestDb, TEST_DATABASE_URL } from './db.js';
 
 const scheduler = { data: loadGameData(), handlers };
@@ -33,6 +33,29 @@ describe('retaliation hordes', () => {
     expect(retaliationShare(data, 1)).toBeCloseTo(1);
     expect(retaliationShare(data, 2)).toBeCloseTo(rules.maxShare);
     expect(retaliationShare(data, 5)).toBeCloseTo(rules.maxShare);
+  });
+
+  it('are called down more surely the more battles a raid wins, and always at the deepest stronghold', () => {
+    // The chance per battle won climbs to 1 by the deepest raid's last battle.
+    expect(rules.chanceStep * (data.raids.maxDepth + 1)).toBeCloseTo(1);
+    const field = { won: true, stronghold: false };
+    const stronghold = { won: true, stronghold: true };
+    const never = () => 0.999;
+    const always = () => 0;
+    // Unlucky rolls: only the deepest stronghold hits.
+    expect(retaliationHits(data, [field, field, field, stronghold], true, never)).toBe(1);
+    expect(retaliationHits(data, [field, stronghold], false, never)).toBe(0);
+    // A 4th battle won anywhere is a sure hit (4 x 25%).
+    expect(retaliationHits(data, [field, field, field, field], false, never)).toBe(1);
+    // Lucky ones: every battle won hits; battles lost roll nothing.
+    expect(retaliationHits(data, [field, { won: false, stronghold: false }, field], false, always)).toBe(2);
+    // The k-th battle won hits with k x chanceStep: the 2nd at 50%.
+    expect(retaliationHits(data, [field, field], false, (() => { const rolls = [0.9, 0.49]; return () => rolls.shift()!; })())).toBe(1);
+    expect(retaliationHits(data, [field, field], false, (() => { const rolls = [0.9, 0.51]; return () => rolls.shift()!; })())).toBe(0);
+    // Each hit after the first: powerStep stronger.
+    expect(hitsPower(data, 100, 0)).toBe(0);
+    expect(hitsPower(data, 100, 1)).toBeCloseTo(100);
+    expect(hitsPower(data, 100, 3)).toBeCloseTo(100 * (1 + 2 * rules.powerStep));
   });
 
   it('are made of the front troops, about as strong as asked', () => {
@@ -76,14 +99,15 @@ describe.skipIf(!TEST_DATABASE_URL)('retaliation hordes (postgres)', () => {
 
   // A raid turning for home (only what provokeRetaliation reads).
   function raider(world: { id: number }, villageId: number, accountId: number, raid: Partial<ArmyRaid>): Army {
-    const won = { stage: 1, name: 'Field', stronghold: false, won: true, battleId: 0, kills: 5, lost: 1 };
+    // It won the stronghold of a raid of the full depth: sure to call one down.
+    const won = { stage: data.raids.maxDepth + 1, name: 'Stronghold', stronghold: true, won: true, battleId: 0, kills: 5, lost: 1 };
     return {
       id: 1,
       worldId: world.id,
       ownerAccountId: accountId,
       homeVillageId: villageId,
       units: { spearman: 30 },
-      raid: { front: 'south', depth: 1, stage: 1, battles: [won], finds: [], power: armyPower(data, { spearman: 40 }), ...raid },
+      raid: { front: 'south', depth: data.raids.maxDepth, stage: data.raids.maxDepth + 1, battles: [won], finds: [], power: armyPower(data, { spearman: 40 }), ...raid },
     } as unknown as Army;
   }
 

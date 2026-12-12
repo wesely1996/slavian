@@ -388,9 +388,7 @@ func _raid_tab(village: Dictionary) -> void:
 	_panel_body.add_child(UI.label(tr("Each field deeper: +%d%% loot, and its enemies fight %d%% harder. The front's hatred: +%d%% loot.") % [
 		roundi(float(data.raids.loot.perStage) * 100.0), roundi(float(data.raids.enemy.toughnessPerStage) * 100.0),
 		roundi(float(data.raids.loot.perHatred) * _front_hatred(_raid_front) * 100.0)], UI.SMALL_SIZE, UI.MUTED))
-	var raid_warn := UI.label(RaidText.retaliation(data, _front_hatred(_raid_front)), UI.SMALL_SIZE, UI.ERROR)
-	raid_warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_panel_body.add_child(raid_warn)
+	_panel_body.add_child(_retaliation_warning(data, _raid_front))
 	var home_units := Rules.garrison_at(village, Game.server_now())
 	_unit_pickers(home_units, true, "raid")
 	var hero := Game.my_hero()
@@ -540,9 +538,7 @@ func _front_route_picker(front: String, scouts: int, units: Callable) -> Diction
 	var summary := UI.label("", UI.SMALL_SIZE, UI.MUTED)
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_panel_body.add_child(summary)
-	var warn := UI.label(RaidText.retaliation(data, _front_hatred(front)), UI.SMALL_SIZE, UI.ERROR)
-	warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_panel_body.add_child(warn)
+	_panel_body.add_child(_retaliation_warning(data, front))
 	_panel_body.add_child(_press_on_check(_press_on, func(on: bool) -> void: _press_on = on))
 	var speed := float(Game.world.speed)
 	var show_route := func() -> void:
@@ -2136,6 +2132,16 @@ func _forces_hero() -> void:
 
 ## A front's hatred as raid loot counts it: what waits for its next horde,
 ## and for the North what the gods' blessings set for good.
+## A raid's battles won may call down a retaliation horde: a short red line,
+## the rules behind a red info mark.
+func _retaliation_warning(data: Dictionary, front: String) -> Control:
+	var row := UI.with_info(UI.label(tr("The front may strike back"), UI.SMALL_SIZE, UI.ERROR), RaidText.retaliation(data, _front_hatred(front)))
+	var mark: Button = row.get_child(1)
+	for state in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color", "icon_hover_pressed_color"]:
+		mark.add_theme_color_override(state, UI.ERROR)
+	return row
+
+
 func _front_hatred(front: String) -> float:
 	return float(Game.world.get("hatred", {}).get(front, 0.0)) + BlessingRules.lasting_hatred(Game.data, Game.world, front)
 

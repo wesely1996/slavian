@@ -115,7 +115,7 @@ stateDiagram-v2
   `leshen`) never settle. Their rampage has no end until no player village
   stands. They always raze, then march on the Holy City.
 - **Retaliation hordes** (errand `retaliation`, `band_of` the horde it goes
-  with) are made `scheduled` when a raid that won a battle turns for home.
+  with) are made `scheduled` when a raid whose battles won called one down turns for home.
   Its `wave_spawn` waits for its horde (moved later with it), then it goes
   `marching` against the raider's village, or `dispersed` with none left.
   In a field battle beside another horde it stays its own: `marching →

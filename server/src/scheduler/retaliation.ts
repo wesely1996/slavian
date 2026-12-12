@@ -10,8 +10,8 @@ import { endWave, insertWave, loadWave, setRetaliation, setWaveHatred, type Wave
 import { getWorld, listMembers, type World } from '../db/worlds.js';
 import { waveStance } from '../sim/battle.js';
 import type { Front } from '../sim/mapgen.js';
-import { armyPower, hordeOfPower, retaliationShare } from '../sim/retaliation.js';
-import { threatOf } from '../sim/waves.js';
+import { armyPower, hitsPower, hordeOfPower, retaliationHits, retaliationShare } from '../sim/retaliation.js';
+import { rngFor, threatOf } from '../sim/waves.js';
 import { lastingHatred } from './blessings.js';
 import { scheduleEvent } from './events.js';
 import { tell } from './notices.js';
@@ -47,8 +47,10 @@ async function troopsFor(client: DbClient, data: GameData, world: World, front: 
 // same village before that horde sets out make one retaliation.
 export async function provokeRetaliation(client: DbClient, data: GameData, world: World, army: Army, at: Date): Promise<void> {
   const raid = army.raid;
-  if (!raid || raid.waveId !== undefined || raid.retaliated || army.ownerAccountId === null || !raid.battles.some((b) => b.won)) return;
-  const power = raid.power ?? armyPower(data, army.units);
+  if (!raid || raid.waveId !== undefined || raid.retaliated || army.ownerAccountId === null) return;
+  // Each battle won may call it down (raids.json retaliation chanceStep).
+  const hits = retaliationHits(data, raid.battles, raid.expedition !== undefined || raid.depth >= data.raids.maxDepth, rngFor(world.seed, army.id, 0x7e7a));
+  const power = hitsPower(data, raid.power ?? armyPower(data, army.units), hits);
   if (power <= 0) return;
   const parent = await hordeToJoin(client, data, world, at);
   if (!parent) return;

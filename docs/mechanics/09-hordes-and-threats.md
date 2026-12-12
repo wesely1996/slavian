@@ -311,27 +311,35 @@ Hatred belongs to a **front**, not to one horde. It grows, with no limit, for:
 
 ## Retaliation hordes
 
-A raid into a front's lands that won at least one battle draws a
-**retaliation horde** of that front once it turns for home
-([page 13](13-events-and-raids.md#raids-beyond-the-edge)). Front-map
-expeditions count as raids; strikes on a gathering horde don't.
+Each battle a raid wins in a front's lands may call down a **retaliation
+horde** of that front ([page 13](13-events-and-raids.md#raids-beyond-the-edge)).
+Front-map expeditions count as raids; strikes on a gathering horde don't.
 
-- **When.** It sets out with the first horde due to set out at least
-  **3 game hours** after the raid turned for home, at the same time,
-  from the raided front's side (whatever that horde's front).
+- **The roll.** The 1st battle won hits with **25%**, the 2nd **50%**, the
+  3rd **75%**, the 4th and later always (25% = 1 / (3 fields + the
+  stronghold)). Winning the stronghold of a 3-field raid, or a front map's
+  seat, always hits. The first hit calls it down; each later hit makes it
+  **10%** stronger. A raid that wins every battle draws one:
+
+  | Depth (battles) | Chance | Expected hits |
+  |---|---|---|
+  | 1 field (2) | 62.5% | 0.75 |
+  | 2 fields (3) | 90.6% | 1.5 |
+  | 3 fields (4) | 100% | 2.5 |
+
+- **When.** Once the raid turns for home: with the first horde due to set
+  out at least **3 game hours** later, at the same time, from the raided
+  front's side (whatever that horde's front).
 - **Target.** The village the raid came from (if it is gone, another of the
-  raider's villages). After it, it goes on only against the raider's
-  villages, never the Holy City.
-- **Size.** The raiding army's fighters' power as it crossed the edge,
-  times **50%** with the front at no hatred, rising evenly to **100%** at
-  100% hatred and **150%** at 200% or more. The hatred counts as it sets
-  out; the horde itself takes none of it.
-- **Several raids** from the same village before that horde sets out make
-  one retaliation horde, their power added together.
+  raider's villages); then only the raider's villages, never the Holy City.
+- **Size.** The raiding army's fighters' power as it crossed the edge, +10%
+  for each hit after the first, times **50%** at no hatred, rising evenly to
+  **100%** at 100% hatred and **150%** at 200% or more (counted as it sets
+  out; it takes none of the hatred).
+- **Several raids** from one village before it sets out make one horde.
 - **Fighting together.** It fights as one with any horde on the same hex
   ([page 6](06-battles.md#hordes-fighting-together)), but each keeps to its
-  own road after a field battle.
-- It leaves no camps behind, as a band doesn't.
+  own road after a field battle. It leaves no camps behind.
 
 ## Camps and lairs
 

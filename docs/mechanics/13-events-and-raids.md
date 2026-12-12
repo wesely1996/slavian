@@ -319,10 +319,10 @@ won has a chance at a rare find:
 
 - **Hatred.** Every battle won adds **+0.05 hatred** to that front, and
   sacking the stronghold +0.15 more.
-- **Retaliation.** Won a battle, the raid draws a
+- **Retaliation.** Each battle won may call down a
   [retaliation horde](09-hordes-and-threats.md#retaliation-hordes) against
-  its village as it turns for home: 50% to 150% as strong as the army, by
-  the front's hatred.
+  its village (25% for the 1st, 50% for the 2nd…, sure at the deepest
+  stronghold): 50% to 150% as strong as the army, by the front's hatred.
 - **Going home.** A raid beaten in any battle, or left with no one, comes home
   with what it carries. One that broke in a field (or once a siege's walls
   fell) is run down as it flees and goes to its owner's nearest village
