@@ -182,6 +182,10 @@ var _merchant_target := {"kind": "vault"}
 var _caravan_pick_mode := ""
 
 var _caravan_load: Dictionary[String, int] = {"wood": 0, "stone": 0, "grain": 0, "iron": 0}
+# How much of each the open research card sends (Academy), and for which
+# village and tech it was chosen.
+var _fund_amounts: Dictionary = {}
+var _fund_for := ""
 
 # What the caravan brings back from your own settlement or fort.
 var _caravan_back: Dictionary[String, int] = {"wood": 0, "stone": 0, "grain": 0, "iron": 0}

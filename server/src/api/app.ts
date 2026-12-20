@@ -206,6 +206,8 @@ const lastStandBody = z.object({ lastStand: z.boolean() });
 const returnHomeBody = z.object({ returnHome: z.boolean() });
 const amount = z.number().int().min(0).max(1_000_000);
 const loadSchema = z.object({ wood: amount, stone: amount, grain: amount, iron: amount });
+// What a village sends to the group's research: as much of each as asked (none: all it can).
+const fundBody = z.object({ amounts: z.object({ wood: amount, stone: amount, grain: amount, iron: amount }).partial().optional() }).optional();
 // No destination: the Holy City vault.
 const escortSchema = z.record(z.string().max(64), z.number().int().min(0).max(100_000)).optional();
 const caravanBody = z.object({
@@ -1410,11 +1412,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     return { army: armyView(army), split: armyView(split), serverTime: clock().toISOString() };
   });
 
-  // Sends from the village what the group's research still needs.
+  // Sends from the village what the group's research still needs (or as
+  // much of each as asked, up to that).
   app.post('/v1/villages/:id/research/fund', async (request) => {
     const account = await authenticate(db, request);
     const { id } = idParams.parse(request.params);
-    const { village, research } = await fundResearchCommand(db, scheduler, { accountId: account.id, villageId: id, now: clock() });
+    const body = fundBody.parse(request.body ?? undefined);
+    const { village, research } = await fundResearchCommand(db, scheduler, { accountId: account.id, villageId: id, now: clock(), ...(body?.amounts ? { amounts: body.amounts } : {}) });
     return { village: villageView(village), research: researchView(research), serverTime: clock().toISOString() };
   });
 

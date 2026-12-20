@@ -22,8 +22,10 @@ tech helps every member's villages.
      lasts, taken from the pool.
    - **Embers.** The mightiest techs also take Svarog's Embers, paid by the
      member who starts them.
-2. **Paying its resources.** Any member sends what they can of the tech's
-   resource cost, from any village.
+2. **Paying its resources.** Any member sends toward the tech's resource
+   cost from any village, choosing how much of each resource to give (at
+   first all the village can of what is still needed). Nothing is sent
+   beyond what is still needed.
 3. **The study.** Once it is all paid, the study begins. It lasts the tech's
    game seconds, shortened by `researchTime` bonuses (Volkh, Gavran) or
    lengthened by maluses (Rys, Marya).

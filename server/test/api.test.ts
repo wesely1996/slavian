@@ -1124,8 +1124,15 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     expect(started1.body.research).toMatchObject({ accountId: jarik.accountId, tech: 'felling_axes', status: 'funding', paid: { wood: 0, stone: 0, grain: 0, iron: 0 } });
     expect((await research('spear_drill')).body.message).toMatch(/one tech at a time/);
     const woodBefore = started1.body.village.resources.ratesPerHour.wood;
-    const funded = await call('POST', `/v1/villages/${village.id}/research/fund`, jarik.token, {});
-    expect(funded.body.research).toMatchObject({ status: 'researching', paid: scheduler.data.research.techs.felling_axes!.cost });
+    // As much of each as chosen: no more than the tech still needs.
+    const fund = (body: object) => call('POST', `/v1/villages/${village.id}/research/fund`, jarik.token, body);
+    expect((await fund({ amounts: { wood: 0 } })).body.message).toMatch(/Choose how much/);
+    const cost = scheduler.data.research.techs.felling_axes!.cost;
+    const part = await fund({ amounts: { wood: 10, iron: 100_000 } });
+    expect(part.body.research).toMatchObject({ status: 'funding', paid: { wood: 10, stone: 0, grain: 0, iron: cost.iron } });
+    // Unasked, all it still needs.
+    const funded = await fund({});
+    expect(funded.body.research).toMatchObject({ status: 'researching', paid: cost });
     expect((await call('POST', `/v1/villages/${village.id}/research/fund`, jarik.token, {})).body.message).toMatch(/not gathering/);
 
     now = new Date(funded.body.research.completesAt);
