@@ -48,6 +48,11 @@ scenario('shipyard-scenario', START, async ({ play }) => {
     }
   }
   if (!shipyard || shipyard.status !== 'building') throw new Error('no shipyard was begun');
+  // Who paid what toward it: all of it, and the caravan's share counts.
+  const given = Object.values(shipyard.donors as Record<string, Record<string, number>>);
+  for (const kind of ['wood', 'stone', 'grain', 'iron']) {
+    if (given.reduce((n, d) => n + (d[kind] ?? 0), 0) !== shipyard.paid[kind]) throw new Error(`the donors' ${kind} isn't what was paid`);
+  }
   // A second payment is turned away: it is paid for.
   await play({ method: 'POST', path: `/v1/villages/1/shipyards/${shipyard.id}` });
 

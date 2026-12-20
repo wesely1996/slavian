@@ -25,7 +25,7 @@ import { listMembers, loadHexes, setHexTerrain, type World } from '../db/worlds.
 import { eventFront, planMapEvent } from '../sim/events.js';
 import { hex, hexKey, hexDistance } from '../sim/hex.js';
 import type { Front } from '../sim/mapgen.js';
-import { amountsAt, mapResources, RESOURCE_KINDS, spend, type Resources } from '../sim/resources.js';
+import { addDonation, amountsAt, mapResources, RESOURCE_KINDS, spend, type Resources } from '../sim/resources.js';
 import { armyLosses, sendHome } from './armies.js';
 import { createCamp } from './camps.js';
 import { ritualEnds, startRitual } from './cultists.js';
@@ -273,17 +273,17 @@ export async function payShipyard(client: DbClient, data: GameData, world: World
   const sent: Resources = mapResources((k) => Math.max(0, Math.min(shipyard.cost[k] - shipyard.paid[k], Math.floor(have[k]))));
   if (total(sent) === 0) throw new RuleError(city ? 'The village has nothing the masons need' : 'The village has nothing the shipyard needs');
   await saveVillageState(client, village.id, { ...village.state, ledger: spend(village.state.ledger, at, sent) });
-  const after = await payIntoShipyard(client, data, world, shipyard, sent, at);
+  const after = await payIntoShipyard(client, data, world, shipyard, sent, at, village.ownerAccountId);
   await notifyWorld(client, { worldId: world.id, type: 'village', villageId: village.id });
   return after;
 }
 
 // Resources reach an open shipyard (from a village nearby, or by caravan):
 // once it is all paid, the boat is begun, and raiders come.
-export async function payIntoShipyard(client: DbClient, data: GameData, world: World, shipyard: Shipyard, sent: Resources, at: Date): Promise<Shipyard> {
+export async function payIntoShipyard(client: DbClient, data: GameData, world: World, shipyard: Shipyard, sent: Resources, at: Date, donor: number | null): Promise<Shipyard> {
   const rules = projectRules(data, shipyard);
   const paid = mapResources((k) => shipyard.paid[k] + sent[k]);
-  let after: Shipyard = { ...shipyard, paid };
+  let after: Shipyard = { ...shipyard, paid, donors: addDonation(shipyard.donors, donor, sent) };
   if (RESOURCE_KINDS.every((k) => paid[k] >= shipyard.cost[k])) {
     const completesAt = new Date(at.getTime() + hoursMs(rules.buildHours, world.speed));
     const raid = new Date(at.getTime() + hoursMs(rules.raidEveryHours, world.speed));

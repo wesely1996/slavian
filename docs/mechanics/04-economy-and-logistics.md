@@ -201,7 +201,9 @@ The group's shared store, safe until the Holy City falls.
 | Upgrade cost | 800 / 1,000 / 400 / 400 at level 2, ×1.6 a level, paid from the vault |
 | Upgrade time | 1 h at level 2, ×1.35 a level |
 
-- **Filling it.** Caravans bring resources in.
+- **Filling it.** Caravans bring resources in. The vault lists what each
+  player has brought in, and what their caravans are still carrying there,
+  so the others can plan (resources taken out don't count against it).
 - **Taking out.** Any member can send a withdrawal to their village by caravan,
   with travel time.
 - **The bridge** draws its costs from the vault ([page 14](14-bridge-and-endgame.md)).
