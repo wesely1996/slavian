@@ -1,7 +1,7 @@
 // Shipyards: the group's river-boat projects (data/events.json `shipyard`),
 // and mountain cities (`mountain_city`), built and defended the same way.
 import { hex, type Hex } from '../sim/hex.js';
-import type { Resources } from '../sim/resources.js';
+import type { Donors, Resources } from '../sim/resources.js';
 import type { DbClient } from './pool.js';
 
 export type ShipyardStatus = 'open' | 'building' | 'done';
@@ -27,6 +27,8 @@ export interface Shipyard {
   endsAt: Date | null;
   completesAt: Date | null;
   nextRaidAt: Date | null;
+  // What each player paid toward it.
+  donors: Donors;
 }
 
 interface Row {
@@ -49,6 +51,7 @@ interface Row {
   ends_at: Date | null;
   completes_at: Date | null;
   next_raid_at: Date | null;
+  donors: Donors | null;
 }
 
 function fromRow(r: Row): Shipyard {
@@ -69,6 +72,7 @@ function fromRow(r: Row): Shipyard {
     endsAt: r.ends_at,
     completesAt: r.completes_at,
     nextRaidAt: r.next_raid_at,
+    donors: r.donors ?? {},
   };
 }
 
@@ -99,8 +103,8 @@ export async function loadShipyard(client: DbClient, id: number): Promise<Shipya
 
 export async function saveShipyard(client: DbClient, s: Shipyard): Promise<void> {
   await client.query(
-    `UPDATE shipyards SET status = $2, paid = $3, raids = $4, completes_at = $5, next_raid_at = $6, burns = $7 WHERE id = $1`,
-    [s.id, s.status, JSON.stringify(s.paid), s.raids, s.completesAt, s.nextRaidAt, s.burns],
+    `UPDATE shipyards SET status = $2, paid = $3, raids = $4, completes_at = $5, next_raid_at = $6, burns = $7, donors = $8 WHERE id = $1`,
+    [s.id, s.status, JSON.stringify(s.paid), s.raids, s.completesAt, s.nextRaidAt, s.burns, JSON.stringify(s.donors)],
   );
 }
 

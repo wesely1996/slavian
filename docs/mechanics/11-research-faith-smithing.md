@@ -25,7 +25,8 @@ tech helps every member's villages.
 2. **Paying its resources.** Any member sends toward the tech's resource
    cost from any village, choosing how much of each resource to give (at
    first all the village can of what is still needed). Nothing is sent
-   beyond what is still needed.
+   beyond what is still needed. The Academy lists what each member has
+   sent so far.
 3. **The study.** Once it is all paid, the study begins. It lasts the tech's
    game seconds, shortened by `researchTime` bonuses (Volkh, Gavran) or
    lengthened by maluses (Rys, Marya).

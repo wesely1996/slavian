@@ -36,7 +36,7 @@ import { hex, hexDistance, hexKey, type Hex } from '../sim/hex.js';
 import { SETTLER, settleProblem } from '../sim/expansion.js';
 import { roadRoute, store, vaultCapacity } from '../sim/logistics.js';
 import { ACADEMY, researchCost, researchMs, researchProblem } from '../sim/research.js';
-import { amountsAt, mapResources, spend, type ResourceKind, type Resources } from '../sim/resources.js';
+import { addDonation, amountsAt, mapResources, spend, type ResourceKind, type Resources } from '../sim/resources.js';
 import { loadVault, saveVault } from '../db/vaults.js';
 import { SCOUT_UNIT, isScout, scoutTarget, scoutTravelMs } from '../sim/scouting.js';
 import { withWorld } from '../scheduler/world.js';
@@ -560,7 +560,7 @@ export async function fundResearchCommand(
     const ledger = spend(village.state.ledger, input.now, sent);
     const now = mapResources((kind) => paid[kind] + sent[kind]);
     const full = (Object.keys(cost) as (keyof typeof cost)[]).every((kind) => now[kind] >= cost[kind]);
-    let next: ResearchEntry = { ...project, paid: now };
+    let next: ResearchEntry = { ...project, paid: now, donors: addDonation(project.donors, village.ownerAccountId, sent) };
     if (full) {
       // All paid: the research begins.
       const completesAt = new Date(input.now.getTime() + researchMs(deps.data, project.tech, world.speed, village.state.bonuses));

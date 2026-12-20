@@ -379,6 +379,8 @@ export function vaultView(data: GameData, vault: Vault) {
     upgradeCompletesAt: vault.upgradeCompletesAt?.toISOString() ?? null,
     // Hero gear any player may fetch.
     armory: vault.armory,
+    // What each player brought in (account id -> resources).
+    donors: vault.donors,
   };
 }
 
@@ -445,6 +447,8 @@ export function researchView(entry: ResearchEntry) {
     // before it was shared).
     cost: entry.cost,
     paid: entry.paid,
+    // What each member sent toward it (account id -> resources).
+    donors: entry.donors,
   };
 }
 
@@ -808,6 +812,8 @@ export async function worldView(base: DbClient, data: GameData, world: World, at
     status: s.status,
     cost: s.cost,
     paid: s.paid,
+    // What each player paid toward it (account id -> resources).
+    donors: s.donors,
     // The land whose raiders strike it.
     front: s.front,
     raiders: total(s.raiders),

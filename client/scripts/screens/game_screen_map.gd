@@ -275,10 +275,8 @@ func _shipyard_panel(yard: Dictionary) -> void:
 	# also send what it needs at once.
 	var cell := Vector2i(int(yard.q), int(yard.r))
 	var yard_id := int(yard.id)
-	var coming := Game.caravans.filter(func(c: Dictionary) -> bool:
-		return c.get("destinationShipyardId") != null and int(c.destinationShipyardId) == yard_id and c.status == "outbound").size()
-	if coming > 0:
-		_panel_body.add_child(UI.label(tr_n("%d caravan is on its way here.", "%d caravans are on their way here.", coming) % coming, UI.SMALL_SIZE, UI.GOOD))
+	_donors_section(yard.get("donors", {}), func(c: Dictionary) -> bool:
+		return c.get("destinationShipyardId") != null and int(c.destinationShipyardId) == yard_id)
 	var any := false
 	for village in Game.my_villages():
 		if village.get("ruin") != null:
@@ -496,6 +494,9 @@ func _vault_panel() -> void:
 	for kind in Ledger.KINDS:
 		parts.append(tr("%s %d") % [UI.resource_name(kind), int(vault.amounts[kind])])
 	_panel_body.add_child(UI.label("  ".join(parts) + tr("   (of %d each)") % capacity, UI.SMALL_SIZE))
+	# Brought in by each player, and on its way here.
+	_donors_section(vault.get("donors", {}), func(c: Dictionary) -> bool:
+		return c.kind == "deliver" and c.get("destinationVillageId") == null and c.get("destinationFortId") == null and c.get("destinationShipyardId") == null)
 	_panel_body.add_child(UI.label(tr("Your Svarog's Embers: %d · the group's: %d") % [Game.my_embers(), int(Game.world.get("embers", 0))], UI.SMALL_SIZE, UI.MUTED))
 	# The armory: hero gear sent here, for any player to fetch by caravan.
 	var armory: Array = vault.get("armory", [])

@@ -45,6 +45,7 @@ func _academy_tab(village: Dictionary) -> void:
 			_panel_body.add_child(bar)
 			var left := ResearchRules.still_needed(current)
 			_panel_body.add_child(UI.rich(tr("Still needed: %s") % UI.costs(left)))
+			_donors_section(current.get("donors", {}))
 			if _fund_pickers(village, String(current.tech), left):
 				_panel_body.add_child(UI.button(tr("Send from %s") % village.name, func() -> void: _fund_research(village_id, _fund_amounts.duplicate()), "icon/coin"))
 			else:

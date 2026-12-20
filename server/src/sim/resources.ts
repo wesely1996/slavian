@@ -92,3 +92,14 @@ export function take(ledger: ResourceLedger, at: Date, amounts: Resources): Reso
   const settled = settle(ledger, at);
   return { ...settled, amounts: mapResources((kind) => Math.max(0, settled.amounts[kind] - amounts[kind])) };
 }
+
+// Who gave what to a group goal (the vault, a shipyard, research): account
+// id -> what they gave.
+export type Donors = Record<string, Resources>;
+
+// `donors` with `given` added to what `accountId` gave.
+export function addDonation(donors: Donors, accountId: number | null, given: Resources): Donors {
+  if (accountId === null || RESOURCE_KINDS.every((k) => given[k] <= 0)) return donors;
+  const before = donors[String(accountId)] ?? emptyResources();
+  return { ...donors, [String(accountId)]: mapResources((k) => before[k] + Math.max(0, given[k])) };
+}

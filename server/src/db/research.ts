@@ -1,5 +1,5 @@
 import type { DbClient } from './pool.js';
-import type { Resources } from '../sim/resources.js';
+import type { Donors, Resources } from '../sim/resources.js';
 
 export interface ResearchEntry {
   worldId: number;
@@ -15,6 +15,8 @@ export interface ResearchEntry {
   // before it was shared, paid when it began).
   cost: Resources | null;
   paid: Resources | null;
+  // What each member sent toward it.
+  donors: Donors;
 }
 
 interface ResearchRow {
@@ -27,6 +29,7 @@ interface ResearchRow {
   completes_at: Date;
   cost: Resources | null;
   paid: Resources | null;
+  donors: Donors | null;
 }
 
 function fromRow(row: ResearchRow): ResearchEntry {
@@ -40,6 +43,7 @@ function fromRow(row: ResearchRow): ResearchEntry {
     completesAt: row.completes_at,
     cost: row.cost ?? null,
     paid: row.paid ?? null,
+    donors: row.donors ?? {},
   };
 }
 
@@ -65,8 +69,8 @@ export async function insertProject(client: DbClient, entry: Pick<ResearchEntry,
 // What a project has been sent, and (once paid) that it is being researched.
 export async function saveProject(client: DbClient, entry: ResearchEntry): Promise<void> {
   await client.query(
-    'UPDATE research SET paid = $4, status = $5, completes_at = $6 WHERE world_id = $1 AND account_id = $2 AND tech = $3',
-    [entry.worldId, entry.accountId, entry.tech, JSON.stringify(entry.paid), entry.status, entry.completesAt],
+    'UPDATE research SET paid = $4, status = $5, completes_at = $6, donors = $7 WHERE world_id = $1 AND account_id = $2 AND tech = $3',
+    [entry.worldId, entry.accountId, entry.tech, JSON.stringify(entry.paid), entry.status, entry.completesAt, JSON.stringify(entry.donors)],
   );
 }
 

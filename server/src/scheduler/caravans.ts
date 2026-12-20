@@ -17,7 +17,7 @@ import type { DbClient } from '../db/pool.js';
 import type { World } from '../db/worlds.js';
 import type { Resources } from '../sim/resources.js';
 import { merchantEarnings, receive, store, total, vaultCapacity, withdraw, withoutHalts } from '../sim/logistics.js';
-import { amountsAt, emptyResources, mapResources, spend } from '../sim/resources.js';
+import { addDonation, amountsAt, emptyResources, mapResources, spend } from '../sim/resources.js';
 import { loadShipyard } from '../db/shipyards.js';
 import { payIntoShipyard } from './mapEvents.js';
 import { loadFort, setFortGrain } from '../db/forts.js';
@@ -134,7 +134,7 @@ export const caravanHandlers: HandlerRegistry = {
         carriedBack = { ...caravan.cargo, grain: 0, stone: caravan.cargo.stone + Math.floor(caravan.cargo.grain * data.events.kinds.mountain_city.stonePerGrain) };
       } else if (shipyard && shipyard.status === 'open') {
         const sent = mapResources((k) => Math.max(0, Math.min(caravan.cargo[k], shipyard.cost[k] - shipyard.paid[k])));
-        if (total(sent) > 0) await payIntoShipyard(client, data, world, shipyard, sent, event.dueAt);
+        if (total(sent) > 0) await payIntoShipyard(client, data, world, shipyard, sent, event.dueAt, (await loadVillage(client, caravan.villageId)).ownerAccountId);
         carriedBack = mapResources((k) => caravan.cargo[k] - sent[k]);
       } else {
         carriedBack = { ...caravan.cargo };
@@ -143,11 +143,12 @@ export const caravanHandlers: HandlerRegistry = {
       const vault = await loadVault(client, world.id);
       if (caravan.kind === 'deliver') {
         const stored = store(vault.amounts, vaultCapacity(data, vault.level), caravan.cargo);
-        await saveVault(client, { ...vault, amounts: stored.amounts });
-        carriedBack = stored.leftover;
-        // What they gave the group, for the run's epilogue.
-        const given = total(caravan.cargo) - total(stored.leftover);
+        // What they gave the group: shown with the vault, and for the run's epilogue.
+        const brought = mapResources((k) => caravan.cargo[k] - stored.leftover[k]);
+        const given = total(brought);
         const sender = given > 0 ? (await loadVillage(client, caravan.villageId)).ownerAccountId : null;
+        await saveVault(client, { ...vault, amounts: stored.amounts, donors: addDonation(vault.donors, sender, brought) });
+        carriedBack = stored.leftover;
         if (sender !== null) await addTally(client, world.id, sender, 'vault', given);
       } else {
         const taken = withdraw(vault.amounts, caravan.cargo);

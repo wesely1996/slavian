@@ -1560,6 +1560,56 @@ var _smith_unit := "spearman"
 var _bounty := {"step": 1, "offer": {"wood": 0, "stone": 0, "grain": 0, "iron": 0}, "want": {"wood": 0, "stone": 0, "grain": 0, "iron": 0}, "items": []}
 
 
+## Who gave what to a group goal (the vault, a shipyard or mountain city,
+## research) and what each player's caravans still carry there, so the
+## others can plan: a line a player, the most given first. `bound` picks the
+## caravans on their way there (none: it takes no caravans).
+func _donors_section(donors: Variant, bound: Callable = Callable()) -> void:
+	var given: Dictionary = donors if donors is Dictionary else {}
+	var coming := {}
+	if bound.is_valid():
+		for caravan in Game.caravans:
+			if caravan.status != "outbound" or not bound.call(caravan):
+				continue
+			var owner: Variant = Game.villages.get(int(caravan.villageId), {}).get("ownerAccountId")
+			if owner == null:
+				continue
+			var key := str(int(owner))
+			var sum: Dictionary = coming.get(key, {})
+			for kind in Ledger.KINDS:
+				var n := int(caravan.get("cargo", {}).get(kind, 0))
+				if n > 0:
+					sum[kind] = int(sum.get(kind, 0)) + n
+			if not sum.is_empty():
+				coming[key] = sum
+	var who: Array = []
+	for key in given.keys() + coming.keys():
+		if not key in who:
+			who.append(key)
+	if who.is_empty():
+		return
+	var total_of := func(key: Variant) -> int:
+		var sum := 0
+		for kind in Ledger.KINDS:
+			sum += int(given.get(key, {}).get(kind, 0))
+		return sum
+	who.sort_custom(func(a: Variant, b: Variant) -> bool: return total_of.call(a) > total_of.call(b) or (total_of.call(a) == total_of.call(b) and str(a) < str(b)))
+	_panel_body.add_child(UI.with_info(UI.label(tr("Given by the players"), UI.SMALL_SIZE, UI.ACCENT),
+		tr("What each player has given so far, and what their caravans are still carrying here, so the others can plan what is left to send.")))
+	for key in who:
+		var parts := PackedStringArray()
+		var mine: Dictionary = {}
+		for kind in Ledger.KINDS:
+			var n := int(given.get(key, {}).get(kind, 0))
+			if n > 0:
+				mine[kind] = n
+		if not mine.is_empty():
+			parts.append(UI.costs(mine, 24))
+		if coming.has(key):
+			parts.append(tr("on the way: %s") % UI.costs(coming[key], 24))
+		_panel_body.add_child(UI.rich(tr("%s: %s") % [Game.member_name(int(key)), "  ·  ".join(parts)]))
+
+
 func _gear_names(items: Array) -> String:
 	return ", ".join(items.map(func(item: String) -> String: return tr(String(Game.data.heroes.items.get(item, {}).get("name", item)))))
 

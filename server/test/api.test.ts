@@ -931,6 +931,8 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     now = new Date(deposit.body.caravan.returnsAt);
     await tick(db, now, scheduler);
     expect((await world()).vault.amounts.wood).toBe(500);
+    // Who brought what in, for the others to see (fetching takes nothing from it).
+    expect((await world()).vault.donors).toEqual({ [String(vid.accountId)]: load(500) });
     const fetch = await call('POST', `/v1/villages/${mine.id}/caravans/fetch`, vid.token, { load: load(300, 100) });
     expect(fetch.body.caravan).toMatchObject({ kind: 'fetch', cargo: load(300, 100) });
     const woodBefore = fetch.body.village.resources.amounts.wood;
@@ -939,6 +941,7 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     w = await world();
     expect(w.vault.amounts).toEqual(load(200));
     expect(w.caravans[0].carriedBack).toEqual(load(300));
+    expect(w.vault.donors).toEqual({ [String(vid.accountId)]: load(500) });
     now = new Date(fetch.body.caravan.returnsAt);
     await tick(db, now, scheduler);
     const home = (await world()).villages.find((v: { id: number }) => v.id === mine.id);
@@ -1133,6 +1136,8 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     // Unasked, all it still needs.
     const funded = await fund({});
     expect(funded.body.research).toMatchObject({ status: 'researching', paid: cost });
+    // Who sent what toward it.
+    expect(funded.body.research.donors).toEqual({ [String(jarik.accountId)]: cost });
     expect((await call('POST', `/v1/villages/${village.id}/research/fund`, jarik.token, {})).body.message).toMatch(/not gathering/);
 
     now = new Date(funded.body.research.completesAt);

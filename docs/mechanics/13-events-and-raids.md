@@ -53,7 +53,8 @@ reaches) that already has a shipyard.
 
 1. **Paying.** Any player sends resources from a village within 8 hexes (or by
    caravan) until **900 wood, 300 stone, 300 grain and 150 iron** are paid. If
-   nobody has paid anything when its time is up, it goes.
+   nobody has paid anything when its time is up, it goes. Its sheet lists
+   what each player has paid and what their caravans still carry there.
 2. **Building.** The boat then takes **24 game hours**.
 3. **Raids.** Every **2 game hours** while it builds, raiders strike it: 5 of
    the land's front, more each day, in an offensive stance.
