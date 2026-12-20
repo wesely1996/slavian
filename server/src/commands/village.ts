@@ -540,15 +540,23 @@ export async function startResearchCommand(
 
 // Sends from the caller's village what it can of what the group's research
 // still needs; once it is all paid, the research begins.
-export async function fundResearchCommand(db: Db, deps: SchedulerDeps, input: VillageCommandInput): Promise<{ village: Village; research: ResearchEntry }> {
+export async function fundResearchCommand(
+  db: Db,
+  deps: SchedulerDeps,
+  input: VillageCommandInput & { amounts?: { [K in keyof Resources]?: number | undefined } },
+): Promise<{ village: Village; research: ResearchEntry }> {
   const { village, result } = await ownVillageCommand(db, deps, { ...input, action: 'sent resources to research' }, async ({ client, world, village }) => {
     const project = (await listResearch(client, world.id)).find((e) => e.status === 'funding');
     if (!project || !project.cost || !project.paid) throw new RuleError('The group is not gathering resources for any research');
     const paid = project.paid;
     const cost = project.cost;
     const have = amountsAt(village.state.ledger, input.now);
-    const sent = mapResources((kind) => Math.max(0, Math.min(Math.floor(have[kind]), cost[kind] - paid[kind])));
-    if (Object.values(sent).every((n) => n <= 0)) throw new RuleError(`${village.name} has none of what it still needs`);
+    // As much of each as asked (all it can, unasked), no more than it holds or the tech still needs.
+    const asked = input.amounts;
+    const sent = mapResources((kind) => Math.max(0, Math.min(Math.floor(have[kind]), cost[kind] - paid[kind], asked ? Math.floor(asked[kind] ?? 0) : Infinity)));
+    if (Object.values(sent).every((n) => n <= 0)) {
+      throw new RuleError(asked ? 'Choose how much to send of what it still needs' : `${village.name} has none of what it still needs`);
+    }
     const ledger = spend(village.state.ledger, input.now, sent);
     const now = mapResources((kind) => paid[kind] + sent[kind]);
     const full = (Object.keys(cost) as (keyof typeof cost)[]).every((kind) => now[kind] >= cost[kind]);

@@ -45,8 +45,10 @@ func _academy_tab(village: Dictionary) -> void:
 			_panel_body.add_child(bar)
 			var left := ResearchRules.still_needed(current)
 			_panel_body.add_child(UI.rich(tr("Still needed: %s") % UI.costs(left)))
-			var send := UI.button(tr("Send what it needs from %s") % village.name, func() -> void: _fund_research(village_id), "icon/coin")
-			_panel_body.add_child(send)
+			if _fund_pickers(village, String(current.tech), left):
+				_panel_body.add_child(UI.button(tr("Send from %s") % village.name, func() -> void: _fund_research(village_id, _fund_amounts.duplicate()), "icon/coin"))
+			else:
+				_panel_body.add_child(UI.label(tr("%s has none of what it still needs.") % village.name, UI.SMALL_SIZE, UI.MUTED))
 		else:
 			var done_at := TimeUtil.parse_iso(current.completesAt)
 			var line := UI.label("", UI.SMALL_SIZE)
@@ -173,14 +175,53 @@ func _research_branch(village: Dictionary, branch: String) -> void:
 			return cost_text if scholarly else tr("%s  (not enough research)") % cost_text))
 
 
-func _fund_research(village_id: int) -> void:
+## How much of each resource the research still needs to send from
+## `village`: typed in or stepped, up to what it holds and what is still
+## needed (all of that, until changed). Whether it has any to send.
+func _fund_pickers(village: Dictionary, tech: String, left: Dictionary) -> bool:
+	var chosen_for := "%d:%s" % [int(village.id), tech]
+	if _fund_for != chosen_for:
+		_fund_for = chosen_for
+		_fund_amounts = {}
+		for kind in Ledger.KINDS:
+			_drafts.erase("fund:%s" % kind)
+	var have := Ledger.amounts_at(village.resources, Game.server_now())
+	var any := false
+	for kind in Ledger.KINDS:
+		if int(left.get(kind, 0)) <= 0:
+			_fund_amounts.erase(kind)
+			continue
+		var most := mini(floori(float(have.get(kind, 0))), int(left[kind]))
+		var value := clampi(int(_fund_amounts.get(kind, most)), 0, most)
+		_fund_amounts[kind] = value
+		any = any or most > 0
+		var row := UI.hbox(8)
+		row.add_child(UI.icon("resource/%s" % kind, 40))
+		row.add_child(_number_field("fund:%s" % kind, value, 0, most, func(n: int) -> void: _fund_amounts[kind] = n))
+		var of := UI.label(tr("of %d") % most, UI.SMALL_SIZE, UI.MUTED)
+		of.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(of)
+		var all := UI.button(tr("All"), func() -> void:
+			_fund_amounts[kind] = most
+			_drafts.erase("fund:%s" % kind)
+			_rebuild_panel())
+		all.focus_mode = Control.FOCUS_NONE
+		row.add_child(all)
+		_panel_body.add_child(row)
+	return any
+
+
+func _fund_research(village_id: int, amounts: Dictionary) -> void:
 	_status.text = ""
-	var response := await Api.post_json("/v1/villages/%d/research/fund" % village_id, {})
+	var response := await Api.post_json("/v1/villages/%d/research/fund" % village_id, {"amounts": amounts})
 	if not response.ok:
 		_status.text = response.error
 		Sound.effect("error")
 		return
 	Sound.effect("done")
+	# What is still needed now: all of it again, until changed.
+	_fund_for = ""
+	_fund_amounts = {}
 	Game.note_server_time(response.data.serverTime)
 	Game.update_village(response.data.village)
 
