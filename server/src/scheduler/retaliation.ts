@@ -11,6 +11,7 @@ import { getWorld, listMembers, type World } from '../db/worlds.js';
 import { waveStance } from '../sim/battle.js';
 import type { Front } from '../sim/mapgen.js';
 import { armyPower, hitsPower, hordeOfPower, retaliationHits, retaliationShare } from '../sim/retaliation.js';
+import { drawBlessings } from '../sim/difficulty.js';
 import { rngFor, threatOf } from '../sim/waves.js';
 import { lastingHatred } from './blessings.js';
 import { scheduleEvent } from './events.js';
@@ -74,7 +75,7 @@ export async function provokeRetaliation(client: DbClient, data: GameData, world
     const wave = await insertWave(
       client,
       world.id,
-      { index: parent.index, front, spawnAt: parent.spawnAt, composition, threat, stance: waveStance(data, front, world.seed, parent.index), blessings: parent.blessings },
+      { index: parent.index, front, spawnAt: parent.spawnAt, composition, threat, stance: waveStance(data, front, world.seed, parent.index), blessings: drawBlessings(data, world.difficulty, front, rngFor(world.seed, parent.index, 0xb1e5)) },
       false,
       parent.id,
       errand,

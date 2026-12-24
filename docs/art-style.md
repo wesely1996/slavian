@@ -189,6 +189,10 @@ towel (*rushnyk*) that hangs in every Slavic house.
   hero, inbox, the village's troops, caravans and research); the
   tutorial's card folds meanwhile. The scroll stays only as a fallback
   (very large text).
+- **Tables** for lists read side by side: the Threats panel's hordes
+  (front, target, when each sets out and arrives) are a grid whose
+  headings sort it (tap again to turn the order round) and whose names
+  are flat buttons that show the place on the map.
 - **Icons** (`icon/...`) are white line drawings that the theme tints: ink on
   flax, flax on wood and on malachite. Resources (`resource/...`) stand in
   for their names on the top band and in every cost line.
