@@ -8632,22 +8632,6 @@ msgid "The whole of Nav against your duchy: twice-blessed hordes of the hardest 
 msgstr ""
 
 #: data/difficulty.json
-msgid "Perun's fury"
-msgstr ""
-
-#: data/difficulty.json
-msgid "Its troops strike 15% harder."
-msgstr ""
-
-#: data/difficulty.json
-msgid "Morana's frost"
-msgstr ""
-
-#: data/difficulty.json
-msgid "Its troops hold 15% better."
-msgstr ""
-
-#: data/difficulty.json
 msgid "Černobog's dread"
 msgstr ""
 
@@ -8656,11 +8640,59 @@ msgid "It breaks only after 15% more losses."
 msgstr ""
 
 #: data/difficulty.json
-msgid "Veles' greed"
+msgid "Viy's gaze"
+msgstr ""
+
+#: data/difficulty.json
+msgid "Its troops strike 15% harder."
+msgstr ""
+
+#: data/difficulty.json
+msgid "Koschei's undying"
+msgstr ""
+
+#: data/difficulty.json
+msgid "Its troops hold 15% better."
+msgstr ""
+
+#: data/difficulty.json
+msgid "Likho's hunger"
 msgstr ""
 
 #: data/difficulty.json
 msgid "It carries off 30% more loot."
+msgstr ""
+
+#: data/difficulty.json
+msgid "Tengri's wrath"
+msgstr ""
+
+#: data/difficulty.json
+msgid "Umay's shelter"
+msgstr ""
+
+#: data/difficulty.json
+msgid "Erlik's oath"
+msgstr ""
+
+#: data/difficulty.json
+msgid "The Grey Wolf's hunger"
+msgstr ""
+
+#: data/difficulty.json
+msgid "The Throne's wrath"
+msgstr ""
+
+#: data/difficulty.json
+msgid "The relics' ward"
+msgstr ""
+
+#: data/difficulty.json
+msgid "The martyrs' zeal"
+msgstr ""
+
+#: data/difficulty.json
+msgid "The holy tithe"
 msgstr ""
 
 #: data/enemies.json

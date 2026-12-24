@@ -114,10 +114,11 @@ export function liftHorde(data: GameData, front: string, composition: Readonly<R
   return Object.fromEntries(Object.entries(composition).map(([unit, n]) => [unit, Math.ceil(n * factor)]));
 }
 
-// The dark gods' blessings a horde carries (difficulty.json hordeBlessings):
-// as many as the title's `blessings`, drawn without repeats by `rng`.
-export function drawBlessings(data: GameData, difficulty: Difficulty, rng: () => number): string[] {
-  const pool = Object.keys(data.difficulty.hordeBlessings).sort();
+// The dark blessings a horde carries (difficulty.json hordeBlessings): as
+// many as the title's `blessings`, drawn without repeats by `rng` from those
+// of its own front's powers.
+export function drawBlessings(data: GameData, difficulty: Difficulty, front: string, rng: () => number): string[] {
+  const pool = Object.keys(data.difficulty.hordeBlessings).filter((id) => data.difficulty.hordeBlessings[id]!.fronts.includes(front)).sort();
   const out: string[] = [];
   for (let i = presetOf(data, difficulty).blessings; i > 0 && pool.length > 0; i--) out.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]!);
   return out;

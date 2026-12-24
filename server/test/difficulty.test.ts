@@ -64,13 +64,23 @@ describe('difficulty', () => {
   });
 
   it('gives higher titles blessed, harder hordes', () => {
-    expect(drawBlessings(data, 'baron', createRng(1))).toEqual([]);
-    expect(drawBlessings(data, 'count', createRng(1))).toHaveLength(1);
-    const two = drawBlessings(data, 'duke', createRng(7));
+    expect(drawBlessings(data, 'baron', 'north', createRng(1))).toEqual([]);
+    expect(drawBlessings(data, 'count', 'north', createRng(1))).toHaveLength(1);
+    const two = drawBlessings(data, 'duke', 'east', createRng(7));
     expect(two).toHaveLength(2);
     expect(new Set(two).size).toBe(2);
+    // Each front is blessed by its own powers, never the Slavic gods: the
+    // North's demons (Černobog among them), the steppe's spirits, the One Throne's relics.
+    for (const front of ['north', 'east', 'south', 'west']) {
+      for (let seed = 1; seed < 40; seed++) {
+        for (const id of drawBlessings(data, 'duke', front, createRng(seed))) expect(data.difficulty.hordeBlessings[id]!.fronts).toContain(front);
+      }
+    }
+    expect(data.difficulty.hordeBlessings.chernobog!.fronts).toEqual(['north']);
+    const slavic = /Perun|Veles|Morana|Mokosh|Svarog|Dazhbog|Stribog|Svetovit|Jarilo|Lada|Rod\b/;
+    for (const b of Object.values(data.difficulty.hordeBlessings)) expect(b.name).not.toMatch(slavic);
     expect(hordeBoons(data, 'baron', [])).toEqual({ attack: 0, defense: 0, nerve: 0, loot: 0 });
-    const duke = hordeBoons(data, 'duke', ['perun', 'veles']);
+    const duke = hordeBoons(data, 'duke', ['tengri', 'boru']);
     expect(duke.attack).toBeCloseTo(0.4 + 0.15);
     expect(duke.defense).toBeCloseTo(0.4);
     expect(duke.loot).toBeCloseTo(0.3);

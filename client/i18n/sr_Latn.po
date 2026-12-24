@@ -8664,22 +8664,6 @@ msgid "The whole of Nav against your duchy: twice-blessed hordes of the hardest 
 msgstr "Cela Nav protiv vašeg vojvodstva: dvaput blagoslovene horde najtvrđih trupa, najkraći predah, najmoćnije neprijateljske zemlje i nimalo milosti."
 
 #: data/difficulty.json
-msgid "Perun's fury"
-msgstr "Perunov gnev"
-
-#: data/difficulty.json
-msgid "Its troops strike 15% harder."
-msgstr "Njene trupe udaraju 15% jače."
-
-#: data/difficulty.json
-msgid "Morana's frost"
-msgstr "Moranin mraz"
-
-#: data/difficulty.json
-msgid "Its troops hold 15% better."
-msgstr "Njene trupe drže 15% bolje."
-
-#: data/difficulty.json
 msgid "Černobog's dread"
 msgstr "Černobogova strava"
 
@@ -8688,12 +8672,60 @@ msgid "It breaks only after 15% more losses."
 msgstr "Lomi se tek posle 15% većih gubitaka."
 
 #: data/difficulty.json
-msgid "Veles' greed"
-msgstr "Velesova pohlepa"
+msgid "Viy's gaze"
+msgstr "Vijev pogled"
+
+#: data/difficulty.json
+msgid "Its troops strike 15% harder."
+msgstr "Njene trupe udaraju 15% jače."
+
+#: data/difficulty.json
+msgid "Koschei's undying"
+msgstr "Košćejeva besmrtnost"
+
+#: data/difficulty.json
+msgid "Its troops hold 15% better."
+msgstr "Njene trupe drže 15% bolje."
+
+#: data/difficulty.json
+msgid "Likho's hunger"
+msgstr "Lihova glad"
 
 #: data/difficulty.json
 msgid "It carries off 30% more loot."
 msgstr "Odnosi 30% više plena."
+
+#: data/difficulty.json
+msgid "Tengri's wrath"
+msgstr "Tengrijev gnev"
+
+#: data/difficulty.json
+msgid "Umay's shelter"
+msgstr "Umajino okrilje"
+
+#: data/difficulty.json
+msgid "Erlik's oath"
+msgstr "Erlikova zakletva"
+
+#: data/difficulty.json
+msgid "The Grey Wolf's hunger"
+msgstr "Glad Sivog vuka"
+
+#: data/difficulty.json
+msgid "The Throne's wrath"
+msgstr "Gnev Prestola"
+
+#: data/difficulty.json
+msgid "The relics' ward"
+msgstr "Zaštita relikvija"
+
+#: data/difficulty.json
+msgid "The martyrs' zeal"
+msgstr "Revnost mučenika"
+
+#: data/difficulty.json
+msgid "The holy tithe"
+msgstr "Sveti desetak"
 
 #: data/enemies.json
 msgid "Monsters of the North"
