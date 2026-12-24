@@ -234,11 +234,10 @@ export async function moveOn(client: DbClient, data: GameData, world: World, wav
   await planRaids(client, data, world, wave.id, sinceSpawn + 1);
   await planIntercepts(client, world, wave.id, sinceSpawn + 1);
   await planWaveIce(client, data, world, wave.id, at);
-  await planWaveWarning(client, data, world, wave.id, at);
-  // Its new target's owner hears of it at once.
-  if (route.targetVillageId !== null && route.targetVillageId !== wave.targetVillageId) {
-    await tellTurned(client, world, wave, route.targetVillageId, arrivesAt, at);
-  }
+  // Its new target's owner hears of it at once (instead of a warning at
+  // once as well, when it is that close already).
+  const turned = route.targetVillageId !== null && route.targetVillageId !== wave.targetVillageId && (await tellTurned(client, world, wave, route.targetVillageId, arrivesAt, at));
+  await planWaveWarning(client, data, world, wave.id, at, turned);
   await notifyWorld(client, { worldId: world.id, type: 'waves' });
 }
 

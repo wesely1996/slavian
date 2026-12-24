@@ -344,7 +344,8 @@ finale claimed, or skipped):
 ## Notifications
 
 - **Push at once.** A horde due within the warning time, a horde on the
-  march that turns its road on your village (after striking another), a
+  march that turns its road on your village (after striking another; it
+  stands for the warning too, when the horde is that close already), a
   battle at your village, a raided outpost, an Elder's Hall level, or any
   building reaching level 5.
 - **Daily digest.** Everything else waits for it, at the player's chosen hour.
