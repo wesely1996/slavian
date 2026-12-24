@@ -9,6 +9,23 @@ const DIFFICULTY_LABELS := ["Baron", "Viscount", "Count", "Marquess", "Duke"]  #
 const QUIET_CHOICES := [[22, 6], [23, 7], [0, 8]]
 
 
+## The choices for a new world's peaceful hours: off first, then each window.
+static func quiet_labels() -> Array:
+	var labels := [UI.t("Off")]
+	for choice in QUIET_CHOICES:
+		labels.append("%02d–%02d" % [choice[0], choice[1]])
+	return labels
+
+
+## The window for pick `index` of quiet_labels(): {start, end} in minutes
+## after local midnight, or null for none.
+static func quiet_choice(index: int) -> Variant:
+	if index <= 0 or index > QUIET_CHOICES.size():
+		return null
+	var choice: Array = QUIET_CHOICES[index - 1]
+	return {"start": int(choice[0]) * 60, "end": int(choice[1]) * 60}
+
+
 static func hhmm(minutes: int) -> String:
 	return "%02d:%02d" % [int(minutes / 60) % 24, minutes % 60]
 

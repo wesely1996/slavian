@@ -89,7 +89,7 @@ async function checkWorldSlots(client: DbClient, accountId: number, solo: boolea
 // and hero now: the caller starts it at once).
 export async function createWorldCommand(
   db: Db,
-  input: { account: Account; name: string; maxPlayers: number; speed: number; difficulty?: Difficulty; pvp?: boolean; solo?: boolean; frontMaps?: boolean; clockUtcOffset?: number | undefined; clan?: string | undefined; hero?: string | undefined; oaths?: string[] },
+  input: { account: Account; name: string; maxPlayers: number; speed: number; difficulty?: Difficulty; pvp?: boolean; solo?: boolean; frontMaps?: boolean; clockUtcOffset?: number | undefined; clan?: string | undefined; hero?: string | undefined; oaths?: string[]; quiet?: { start: number; end: number } | null },
 ): Promise<World> {
   const solo = input.solo ?? false;
   for (let attempt = 0; ; attempt++) {
@@ -112,6 +112,9 @@ export async function createWorldCommand(
         });
         await addMember(client, world.id, input.account.id);
         if (input.oaths?.length) await setOaths(client, world.id, input.oaths);
+        if (input.quiet && input.quiet.start !== input.quiet.end) {
+          await setQuietHours(client, world.id, { ...input.quiet, utcOffsetMinutes: input.clockUtcOffset ?? 0 });
+        }
         if (input.clan) await setClan(client, world.id, input.account.id, input.clan);
         if (input.hero) await setHeroKind(client, world.id, input.account.id, input.hero);
         return world;

@@ -164,6 +164,7 @@ const reportBody = z.object({
   worldId: z.number().int().positive().nullable().default(null),
   state: z.unknown().default({}),
 });
+const minuteOfDay = z.number().int().min(0).max(1439);
 const createWorldBody = z.object({
   name: z.string().trim().min(1).max(48),
   maxPlayers: z.number().int().min(1).max(6).default(6),
@@ -181,6 +182,8 @@ const createWorldBody = z.object({
   hero: z.string().max(32).optional(),
   // The oaths the group swears for the run (bridge.json oaths).
   oaths: z.array(z.string().max(32)).max(8).default([]),
+  // The group's quiet hours from the start, in the host's clock (null: none).
+  quiet: z.object({ start: minuteOfDay, end: minuteOfDay }).nullable().default(null),
 });
 const oathsBody = z.object({ oaths: z.array(z.string().max(32)).max(8) });
 // A run under way can be joined too: the clan and hero chosen go with it.
@@ -251,7 +254,6 @@ const heroQuestBody = z.object({ offer: z.string().min(1).max(40) });
 const emptyBody = z.object({}).default({});
 const shipyardParams = z.object({ id: z.coerce.number().int().positive(), shipyardId: z.coerce.number().int().positive() });
 const orderParams = z.object({ id: z.coerce.number().int().positive(), orderId: z.coerce.number().int().positive() });
-const minuteOfDay = z.number().int().min(0).max(1439);
 // From the vault into the bridge's open stage.
 const donateBody = z.object({ resources: loadSchema, embers: z.number().int().min(0).max(100).default(0) });
 const clanBody = z.object({ clan: z.string().min(1).max(32) });

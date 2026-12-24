@@ -1800,7 +1800,7 @@ func _my_armies() -> Array:
 
 ## What a notice is about, for the inbox's filter.
 const NOTICE_GROUPS := {
-	"battles": ["battle_result", "under_attack", "razing", "wave_soon", "outpost_raided", "bandit", "camp", "lair", "leader"],
+	"battles": ["battle_result", "under_attack", "razing", "wave_soon", "wave_turns", "outpost_raided", "bandit", "camp", "lair", "leader"],
 	"economy": ["build_done", "train", "store", "surplus", "caravan_delivered", "supply", "settlers", "village", "rebuild", "gear"],
 }
 

@@ -70,15 +70,42 @@ export const wavePayload = z.object({ waveId: z.number().int() });
 export const digestPayload = z.object({ accountId: z.number().int() });
 
 // A horde has set out for a village: warn its owner a few hours before it
-// arrives (at once if it is already that close).
-export async function planWaveWarning(client: DbClient, data: GameData, world: World, waveId: number, at: Date): Promise<void> {
+// arrives (at once if it is already that close, unless `toldNow`: its owner
+// has just been told it turned on them).
+export async function planWaveWarning(client: DbClient, data: GameData, world: World, waveId: number, at: Date, toldNow = false): Promise<void> {
   const wave = await loadWave(client, waveId);
   if (wave.targetVillageId === null || !wave.arrivesAt) return;
   // A watchtower sees the horde coming sooner.
   const target = await loadVillage(client, wave.targetVillageId);
   const hours = data.notifications.waveWarningHours + warningHours(data, target.state.plots);
   const warnAt = new Date(wave.arrivesAt.getTime() - (hours * MS_PER_HOUR) / world.speed);
+  if (warnAt <= at && toldNow) return;
   await scheduleEvent(client, world.id, warnAt > at ? warnAt : at, 'wave_warning', { waveId });
+}
+
+// A horde on the march turned its road on another village: tell its owner
+// at once (the warning before it arrives still comes, if it is further off
+// than the warning time).
+export async function tellTurned(
+  client: DbClient,
+  world: World,
+  wave: { threat: string; front: string },
+  villageId: number,
+  arrivesAt: Date,
+  at: Date,
+): Promise<boolean> {
+  const village = await loadVillage(client, villageId);
+  if (village.ownerAccountId === null) return false;
+  const hours = Math.round(Math.max(0, (arrivesAt.getTime() - at.getTime()) / MS_PER_HOUR));
+  const when = hours > 1 ? 'in about {hours} hours' : hours === 1 ? 'in about an hour' : 'within the hour';
+  await tell(client, world, village.ownerAccountId, {
+    kind: 'wave_turns',
+    tier: 'push',
+    title: 'A horde turns on {village}',
+    body: `The {threat} {front} horde has changed its road and now marches on {village}. It arrives ${when}.`,
+    vars: { village: village.name, threat: wave.threat.toLowerCase(), front: wave.front, hours },
+  }, at);
+  return true;
 }
 
 // Every member gets a daily digest at their digest hour.
