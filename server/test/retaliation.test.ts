@@ -92,6 +92,10 @@ describe.skipIf(!TEST_DATABASE_URL)('retaliation hordes (postgres)', () => {
     now = new Date('2026-05-01T10:00:00Z');
     const { token, account } = (await call('POST', '/v1/auth/guest', undefined, { displayName: name })).body;
     const created = (await call('POST', '/v1/worlds', token, { name, maxPlayers: 1, speed: 10 })).body;
+    // A fixed map (seed set before the run starts): on some maps the first
+    // horde takes the undefended Holy City and the run is lost, which stops
+    // the world.
+    await db.query('UPDATE worlds SET seed = 7 WHERE id = $1', [created.id]);
     const started = (await call('POST', `/v1/worlds/${created.id}/start`, token)).body;
     const world = await inTransaction(db, (c) => getWorld(c, created.id));
     return { world, village: started.villages[0] as { id: number }, accountId: (account?.id ?? started.villages[0].ownerAccountId) as number };
