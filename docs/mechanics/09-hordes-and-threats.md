@@ -148,14 +148,15 @@ floor   = average × max(1, 0.5 × players)
 ### Dark blessings
 
 At the Count's title and above, each horde carries dark blessings (one, or
-two for a Duke), drawn when it is planned and shown on its card:
+two for a Duke), drawn when it is planned and shown on its card. They come
+from its own front's powers, never the Slavic gods:
 
-| Blessing | Effect |
-|---|---|
-| Perun's fury | Its troops strike 15% harder |
-| Morana's frost | Its troops hold 15% better |
-| Černobog's dread | It breaks only after 15% more losses |
-| Veles' greed | It carries off 30% more loot |
+| Effect | The North (demons and devils) | The East (the steppe) | South and West (the One Throne) |
+|---|---|---|---|
+| Its troops strike 15% harder | Viy's gaze | Tengri's wrath | The Throne's wrath |
+| Its troops hold 15% better | Koschei's undying | Umay's shelter | The relics' ward |
+| It breaks only after 15% more losses | Černobog's dread | Erlik's oath | The martyrs' zeal |
+| It carries off 30% more loot | Likho's hunger | The Grey Wolf's hunger | The holy tithe |
 
 A band a blessed horde sends out keeps its blessings.
 

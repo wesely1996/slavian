@@ -97,7 +97,7 @@ async function announceWave(
   const lifted = hordePower(data, planned.front, composition) > hordePower(data, planned.front, planned.composition);
   if (lifted) await raiseHordeFloor(client, world.id, hordePower(data, planned.front, composition));
   // A higher title's dark blessings.
-  const blessings = drawBlessings(data, world.difficulty, rngFor(world.seed, index, 0xb1e5));
+  const blessings = drawBlessings(data, world.difficulty, planned.front, rngFor(world.seed, index, 0xb1e5));
   const wave = await insertWave(client, world.id, { ...planned, composition, threat: threatOf(data, composition), blessings });
   const payload: WavePayload = { waveId: wave.id };
   await scheduleEvent(client, world.id, wave.spawnAt, 'wave_spawn', payload);

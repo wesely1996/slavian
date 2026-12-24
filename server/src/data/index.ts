@@ -1193,6 +1193,8 @@ const difficultyFileSchema = z.object({
       defense: z.number().optional(),
       nerve: z.number().optional(),
       loot: z.number().optional(),
+      // The fronts whose hordes it blesses (their own powers, never the Slavic gods).
+      fronts: z.array(z.string()).min(1),
     }),
   ),
   power: z.object({
