@@ -172,6 +172,8 @@ black, and Ritual Night begins **whether or not the Ritual Arch stands**.
 
 As the Black Moon nears, every player is told of it, each omen darker and
 more urgent than the last. Each says how many stages of the bridge stand.
+The latest is shown under the Black Moon's countdown in the Threats panel's
+The run tab, with the Holy City's Sanctity, the oaths and the run's patron.
 
 | Days left | Omen | How |
 |---|---|---|
@@ -235,7 +237,8 @@ group may swear up to **2 oaths**. Each one a **won** run kept puts a
 | Every stronghold sacked | An army of the group sacks the stronghold of every active front ([page 13](13-events-and-raids.md#raids-beyond-the-edge)) |
 | The Holy City untouched | No horde ever wins at the Holy City: its Sanctity never falls |
 
-The oaths sworn are shown in the lobby and in the Threats panel.
+The oaths sworn are shown in the lobby and in the Threats panel's The run
+tab.
 
 ### The epilogue
 

@@ -227,7 +227,8 @@ makes no front hate the more.
 | Svetovid | Svetovid's four faces | +10% defense, scouts +20 points survival ([page 12](12-scouting-and-expansion.md)) |
 | Rod | Rod's hearth | Building 12% and research 10% faster |
 
-- **Told** with a push when the run starts, and shown in the Threats panel.
+- **Told** with a push when the run starts, and shown in the Threats
+  panel's The run tab.
 - **Runs under way** when this came in got theirs then.
 - **Numbers** are in `data/events.json` (`blessings.patrons`).
 

@@ -92,6 +92,10 @@ describe.skipIf(!TEST_DATABASE_URL)('retaliation hordes (postgres)', () => {
     now = new Date('2026-05-01T10:00:00Z');
     const { token, account } = (await call('POST', '/v1/auth/guest', undefined, { displayName: name })).body;
     const created = (await call('POST', '/v1/worlds', token, { name, maxPlayers: 1, speed: 10 })).body;
+    // A fixed map (seed set before the run starts): on some maps the first
+    // horde takes the undefended Holy City and the run is lost, which stops
+    // the world.
+    await db.query('UPDATE worlds SET seed = 7 WHERE id = $1', [created.id]);
     const started = (await call('POST', `/v1/worlds/${created.id}/start`, token)).body;
     const world = await inTransaction(db, (c) => getWorld(c, created.id));
     return { world, village: started.villages[0] as { id: number }, accountId: (account?.id ?? started.villages[0].ownerAccountId) as number };
@@ -165,6 +169,21 @@ describe.skipIf(!TEST_DATABASE_URL)('retaliation hordes (postgres)', () => {
     expect(aimed.ruin).toBeNull();
     expect(out.errand!.target).toBe(out.targetVillageId);
     expect(hordePower(data, 'south', out.composition) / (2 * power * rules.maxShare)).toBeCloseTo(1, 0);
+  });
+
+  it('carries the dark blessings of its own front, not of the horde it sets out with', async () => {
+    const { world, village, accountId } = await startWorld('Own gods');
+    await db.query("UPDATE worlds SET difficulty = 'duke' WHERE id = $1", [world.id]);
+    const [first, second] = await hordes(world.id);
+    // The horde it goes with is the North's, blessed by the North's demons.
+    await db.query(`UPDATE waves SET front = 'north', blessings = '{viy,likho}' WHERE id = ANY($1)`, [[first!.id, second!.id]]);
+    now = new Date(first!.spawnAt.getTime() - (rules.leadHours * 3_600_000) / world.speed / 2);
+    const duke = await inTransaction(db, (c) => getWorld(c, world.id));
+    await inTransaction(db, (c) => provokeRetaliation(c, data, duke, raider(duke, village.id, accountId, {}), now));
+    const [one] = await retaliations(world.id);
+    expect(one!.front).toBe('south');
+    expect(one!.blessings).toHaveLength(data.difficulty.presets.duke.blessings);
+    for (const id of one!.blessings) expect(data.difficulty.hordeBlessings[id]!.fronts).toContain('south');
   });
 
   it('fights as one with a horde on the hex, then takes its share and goes its own way', async () => {

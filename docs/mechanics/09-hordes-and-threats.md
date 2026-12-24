@@ -158,7 +158,8 @@ from its own front's powers, never the Slavic gods:
 | It breaks only after 15% more losses | Černobog's dread | Erlik's oath | The martyrs' zeal |
 | It carries off 30% more loot | Likho's hunger | The Grey Wolf's hunger | The holy tithe |
 
-A band a blessed horde sends out keeps its blessings.
+A band a blessed horde sends out keeps its blessings; a retaliation horde
+draws its own front's, whatever the horde it sets out with.
 
 ## Choosing a target
 
