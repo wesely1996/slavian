@@ -81,6 +81,29 @@ export async function planWaveWarning(client: DbClient, data: GameData, world: W
   await scheduleEvent(client, world.id, warnAt > at ? warnAt : at, 'wave_warning', { waveId });
 }
 
+// A horde on the march turned its road on another village: tell its owner
+// at once (the warning before it arrives still comes as well).
+export async function tellTurned(
+  client: DbClient,
+  world: World,
+  wave: { threat: string; front: string },
+  villageId: number,
+  arrivesAt: Date,
+  at: Date,
+): Promise<void> {
+  const village = await loadVillage(client, villageId);
+  if (village.ownerAccountId === null) return;
+  const hours = Math.round(Math.max(0, (arrivesAt.getTime() - at.getTime()) / MS_PER_HOUR));
+  const when = hours > 1 ? 'in about {hours} hours' : hours === 1 ? 'in about an hour' : 'within the hour';
+  await tell(client, world, village.ownerAccountId, {
+    kind: 'wave_turns',
+    tier: 'push',
+    title: 'A horde turns on {village}',
+    body: `The {threat} {front} horde has changed its road and now marches on {village}. It arrives ${when}.`,
+    vars: { village: village.name, threat: wave.threat.toLowerCase(), front: wave.front, hours },
+  }, at);
+}
+
 // Every member gets a daily digest at their digest hour.
 export async function ensureDigests(client: DbClient, world: World, from: Date): Promise<void> {
   for (const member of await listMembers(client, world.id)) {

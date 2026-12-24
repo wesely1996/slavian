@@ -76,7 +76,7 @@ The main routes; every route, with its body, is in `server/src/api/app.ts`.
 | `GET` | `/v1/costs` | This month's server costs, donations and the donation link (`site/costs.json`). |
 | `POST` | `/v1/reports` | Send a bug report `{ message, worldId, state }`; the app also saves it as a file. |
 | `GET` | `/v1/data` | Game data (buildings, terrain, units, enemies, wave, scouting, battle, logistics, expansion, research, hero and standing-order settings). |
-| `POST` | `/v1/worlds` | Create a world (lobby) with an invite code: `{ name, maxPlayers, speed, difficulty }` (`baron`, `viscount`, `count`, `marquess` or `duke`, easiest first). |
+| `POST` | `/v1/worlds` | Create a world (lobby) with an invite code: `{ name, maxPlayers, speed, difficulty }` (`baron`, `viscount`, `count`, `marquess` or `duke`, easiest first), optional `quiet: { start, end }` (minutes after the host's local midnight, in `utcOffsetMinutes`; `null`, the default: no quiet hours). |
 | `PUT` | `/v1/worlds/:id/quiet` | Host only: the group's quiet hours `{ start, end, utcOffsetMinutes }` (minutes after local midnight; `null` start/end: none). Hordes arriving inside them wait until they end. |
 | `POST` | `/v1/worlds/join` | Join by `{ inviteCode, clan?, hero? }`, in the lobby or while the run is under way (a village is founded for the newcomer). |
 | `GET` | `/v1/worlds/:id` | Full world: members, villages, announced waves, scout missions and reports, ruin searches, recent battles, map, the Kalinov Bridge, `ritualAt` (when Ritual Night's hordes set out) and, once a run is won or lost, `endedAt` and a `run` summary. A finished run stays readable; every command in it answers "This run is over". |

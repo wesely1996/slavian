@@ -225,7 +225,10 @@ turn of the season is pushed to every player.
 
 ## Quiet hours
 
-- **The window.** The group sets one daily window, in local time.
+- **The window.** The group sets one daily window, in local time (in the
+  app, "peaceful hours"): 22–06, 23–07 or 00–08, or none. The host picks it
+  when creating the world (off by default) and can change it any time in
+  the world's settings.
 - **Hordes wait.** A horde whose march would arrive inside it stops outside
   and arrives when the window ends. No horde arrives and no battle starts
   during quiet hours.
@@ -340,9 +343,10 @@ finale claimed, or skipped):
 
 ## Notifications
 
-- **Push at once.** A horde due within the warning time, a battle at your
-  village, a raided outpost, an Elder's Hall level, or any building reaching
-  level 5.
+- **Push at once.** A horde due within the warning time, a horde on the
+  march that turns its road on your village (after striking another), a
+  battle at your village, a raided outpost, an Elder's Hall level, or any
+  building reaching level 5.
 - **Daily digest.** Everything else waits for it, at the player's chosen hour.
 - **Expiry.** A push not delivered within 24 real hours is dropped.
 - **Topics.** Players can turn pushes off by topic: hordes, battles,

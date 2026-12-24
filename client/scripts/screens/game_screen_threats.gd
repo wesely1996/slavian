@@ -342,6 +342,7 @@ func _threats_panel() -> void:
 		_rebuild_panel(), "icon/research"))
 	_panel_body.add_child(top)
 	var tabs := [["hordes", "icon/threat", tr("Hordes"), _hordes_tab]]
+	tabs.append(["run", "settlement/holy_city", tr("The run"), _run_tab])
 	tabs.append(["events", "map/camp_bandit", tr("Events"), _events_tab])
 	var living := Game.leaders.filter(func(chief: Dictionary) -> bool: return chief.status != "dead")
 	if not Game.leaders.is_empty():
@@ -358,18 +359,30 @@ func _threats_panel() -> void:
 	_side_tabs("threats", tabs)
 
 
-## The hordes on their way, and what stands between them and the Holy City.
+## The hordes on their way: Ritual Night's watches when it is called, the
+## line of time, the table of hordes, then each horde in full.
 func _hordes_tab() -> void:
 	var ritual := RunText.ritual_line(Game.world, Game.server_now())
 	if ritual != "":
 		_panel_body.add_child(UI.label(ritual, 0, UI.ERROR))
 		_panel_body.add_child(UI.label(tr(Game.data.bridge.ritualNight.story), UI.SMALL_SIZE, UI.MUTED))
 		_ritual_watches()
+	if Game.waves.is_empty():
+		_panel_body.add_child(UI.label(tr("No waves announced."), UI.SMALL_SIZE, UI.MUTED))
+		return
+	_panel_body.add_child(ThreatLine.new())
+	_horde_table()
+	_paged("waves", Game.waves, 2 if _roomy() else 1, _wave_entry)
+
+
+## What stands between the hordes and the Holy City: the Black Moon and its
+## latest omen, the city's Sanctity, the oaths sworn and the run's patron.
+func _run_tab() -> void:
 	var moon := RunText.black_moon_line(Game.world, Game.server_now())
 	if moon != "":
-		var omen := RunText.last_omen(Game.data, Game.world, Game.server_now())
 		var line := UI.label(moon, 0, UI.ERROR if RunText.black_moon_days(Game.world, Game.server_now()) <= 7.0 else UI.MUTED)
 		_panel_body.add_child(UI.with_info(line, tr("Ritual Night begins when the Black Moon rises, whether or not the Ritual Arch stands. Each stage still missing makes its hordes %d%% bigger, and a city that holds without the Arch wins only the lesser victory.") % roundi(float(Game.data.bridge.blackMoon.perMissingStage) * 100.0)))
+		var omen := RunText.last_omen(Game.data, Game.world, Game.server_now())
 		if not omen.is_empty():
 			_panel_body.add_child(UI.label("%s: %s" % [tr(omen.title), tr(omen.body)], UI.SMALL_SIZE, UI.MUTED))
 	_panel_body.add_child(UI.label(tr("The Holy City: %s") % HordeText.sanctity(Game.world, Game.data), UI.SMALL_SIZE, UI.MUTED))
@@ -380,11 +393,95 @@ func _hordes_tab() -> void:
 	if patron != "":
 		var def: Dictionary = Game.data.events.blessings.patrons[Game.world.patron]
 		_panel_body.add_child(UI.with_info(UI.label(patron, UI.SMALL_SIZE, UI.MUTED), tr(def.story)))
-	if Game.waves.is_empty():
-		_panel_body.add_child(UI.label(tr("No waves announced."), UI.SMALL_SIZE, UI.MUTED))
-	else:
-		_panel_body.add_child(ThreatLine.new())
-	_paged("waves", Game.waves, 2 if _roomy() else 1, _wave_entry)
+
+
+## Which column the table of hordes is sorted by, and which way.
+var _horde_sort := "departs"
+var _horde_sort_up := true
+
+
+## Every horde known of in one table: its front (tap: where it sets out
+## from, on the map), the village it goes for (tap: that village on the
+## map), when it sets out and when it arrives. Tap a heading to sort by it,
+## again to turn the order round.
+func _horde_table() -> void:
+	var headings := {"front": tr("Front"), "target": tr("Target"), "departs": tr("Sets out"), "arrives": tr("Arrives")}
+	var grid := GridContainer.new()
+	grid.columns = HordeTable.COLUMNS.size()
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 2)
+	for column in HordeTable.COLUMNS:
+		var arrow := (" ▲" if _horde_sort_up else " ▼") if column == _horde_sort else ""
+		var head := UI.button(String(headings[column]) + arrow, func() -> void:
+			_horde_sort_up = not _horde_sort_up if _horde_sort == column else true
+			_horde_sort = column
+			_rebuild_panel())
+		head.flat = true
+		head.add_theme_font_size_override("font_size", UI.SMALL_SIZE)
+		head.add_theme_color_override("font_color", UiTheme.GOLD if column == _horde_sort else UI.MUTED)
+		head.custom_minimum_size = Vector2(0, 44)
+		head.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		head.size_flags_horizontal = Control.SIZE_EXPAND_FILL if column == "target" else Control.SIZE_FILL
+		grid.add_child(head)
+	var front_name := func(front: String) -> String: return tr(front.capitalize())
+	for row in HordeTable.sorted(HordeTable.rows(Game.waves), _horde_sort, _horde_sort_up, _target_name, front_name):
+		var front := String(row.front)
+		var source: Variant = row.source
+		var horde := UI.button(String(front_name.call(front)), func() -> void:
+			if source is Vector2i:
+				_set_view("map")
+				_go_to(source), WaveMath.front_icon(front))
+		horde.flat = true
+		horde.add_theme_font_size_override("font_size", UI.SMALL_SIZE)
+		horde.add_theme_color_override("font_color", WaveMath.threat_color(String(row.threat)))
+		horde.custom_minimum_size = Vector2(0, 48)
+		horde.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		horde.expand_icon = false
+		horde.add_theme_constant_override("icon_max_width", 26)
+		horde.disabled = not source is Vector2i
+		horde.tooltip_text = tr("Show where it sets out from")
+		grid.add_child(horde)
+		var target: Variant = row.target
+		var aim := UI.button(_target_name(target) if row.known else tr("not known yet"), func() -> void:
+			_set_view("map")
+			_go_to(HOLY_CITY if target == null else Vector2i(int(Game.villages[int(target)].q), int(Game.villages[int(target)].r))))
+		aim.flat = true
+		aim.add_theme_font_size_override("font_size", UI.SMALL_SIZE)
+		aim.custom_minimum_size = Vector2(0, 48)
+		aim.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		aim.add_theme_color_override("font_color", UiTheme.GOLD)
+		aim.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		aim.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		aim.disabled = not row.known or (target != null and not Game.villages.has(int(target)))
+		aim.tooltip_text = tr("Show the village on the map")
+		grid.add_child(aim)
+		for column in ["departs", "arrives"]:
+			var cell := UI.label("", UI.SMALL_SIZE, UI.MUTED)
+			cell.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			grid.add_child(cell)
+			_tick(cell, _horde_time.bind(row, column))
+	_panel_body.add_child(grid)
+
+
+## A time in the table of hordes: how long until it sets out or arrives, or
+## where it stands once that is past.
+func _horde_time(row: Dictionary, column: String) -> String:
+	var now := Game.server_now()
+	var at := float(row[column])
+	if at < 0.0:
+		return "—"
+	if at > now:
+		return TimeUtil.format_duration(at - now)
+	if column == "departs":
+		return tr("on the march")
+	match String(row.status):
+		"battling":
+			return tr("fighting")
+		"arrived":
+			return tr("at the gates")
+		"razing":
+			return tr("burning")
+	return tr("now")
 
 
 ## Ritual Night's three watches, each with when it comes, and while it

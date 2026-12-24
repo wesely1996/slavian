@@ -68,7 +68,7 @@ import { nextConstructionTarget } from '../sim/bridge.js';
 import { terrainOf } from './armies.js';
 import { scheduleEvent, type HandlerRegistry } from './events.js';
 import { cancelPlans, planIntercepts } from './field.js';
-import { planWaveWarning, tell } from './notices.js';
+import { planWaveWarning, tell, tellTurned } from './notices.js';
 import { outpostSites, planRaids } from './outposts.js';
 import { seasonAt, seasonBonuses } from '../sim/seasons.js';
 import { isRetaliation } from './retaliation.js';
@@ -235,6 +235,10 @@ export async function moveOn(client: DbClient, data: GameData, world: World, wav
   await planIntercepts(client, world, wave.id, sinceSpawn + 1);
   await planWaveIce(client, data, world, wave.id, at);
   await planWaveWarning(client, data, world, wave.id, at);
+  // Its new target's owner hears of it at once.
+  if (route.targetVillageId !== null && route.targetVillageId !== wave.targetVillageId) {
+    await tellTurned(client, world, wave, route.targetVillageId, arrivesAt, at);
+  }
   await notifyWorld(client, { worldId: world.id, type: 'waves' });
 }
 

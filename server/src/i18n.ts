@@ -33,6 +33,13 @@ const SERBIAN: Record<string, string> = {
 	'Snow on the fields: no grain at all, the stores must last. The Monsters of the North come twice as often.': 'Sneg na poljima: nimalo žita, zalihe moraju da potraju. Čudovišta sa Severa dolaze dvostruko češće.',
 	// Wave warnings
 	'A horde is coming to {village}': 'Horda dolazi u {village}',
+	'A horde turns on {village}': 'Horda se okreće ka {village}',
+	'The {threat} {front} horde has changed its road and now marches on {village}. It arrives in about {hours} hours.':
+		'Promena puta: {threat} horda sa {front} sada kreće na {village}. Stiže za oko {hours} h.',
+	'The {threat} {front} horde has changed its road and now marches on {village}. It arrives in about an hour.':
+		'Promena puta: {threat} horda sa {front} sada kreće na {village}. Stiže za oko sat vremena.',
+	'The {threat} {front} horde has changed its road and now marches on {village}. It arrives within the hour.':
+		'Promena puta: {threat} horda sa {front} sada kreće na {village}. Stiže za manje od sat vremena.',
 	'The {threat} {front} horde arrives in about {hours} hours. Check the garrison and its stance.':
 		'Dolazi {threat} horda sa {front}, za oko {hours} h. Proveri posadu i njen stav.',
 	'The {threat} {front} horde arrives in about an hour. Check the garrison and its stance.':

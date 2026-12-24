@@ -42,6 +42,7 @@ func _initialize() -> void:
 	_test_fronts()
 	_test_horde()
 	_test_group()
+	_test_horde_table()
 	_test_sites()
 	_test_events()
 	_test_group_research()
@@ -579,6 +580,34 @@ func _test_group() -> void:
 	_check(GroupText.DIFFICULTIES.size() == 5 and GroupText.DIFFICULTIES[0] == "baron" and GroupText.DIFFICULTIES[4] == "duke", "five titles, Baron first")
 	_check(about.find("Baron:") < about.find("Duke:") and about.find("Baron:") >= 0, "the info lists every title, easiest first: %s" % about.left(200))
 	_check(about.contains("Grace: 5 hordes only plunder before any may burn a village.") and about.contains("Even the first horde may burn a village."), "the info spells out the grace")
+	# A new world's peaceful hours: off first (the default), then each window.
+	_check(GroupText.quiet_labels()[0] == "Off" and GroupText.quiet_labels().size() == GroupText.QUIET_CHOICES.size() + 1, "peaceful hours: off, then the windows")
+	_check(GroupText.quiet_choice(0) == null and GroupText.quiet_choice(99) == null, "peaceful hours off by default")
+	_check(GroupText.quiet_choice(1) == {"start": 1320, "end": 360}, "peaceful hours 22–06: %s" % GroupText.quiet_choice(1))
+
+
+func _test_horde_table() -> void:
+	var waves := [
+		{"id": 1, "front": "north", "status": "scheduled", "threat": "Low", "spawnAt": "2026-01-01T05:00:00.000Z", "targetVillageId": null, "spawn": null,
+			"forecast": {"spawn": {"q": 9, "r": -3}, "targetVillageId": 7, "arrivesAt": "2026-01-01T09:00:00.000Z"}},
+		{"id": 2, "front": "east", "status": "marching", "threat": "High", "spawnAt": "2026-01-01T01:00:00.000Z", "targetVillageId": 4, "spawn": {"q": -9, "r": 2},
+			"arrivesAt": "2026-01-01T03:00:00.000Z", "forecast": null},
+		{"id": 3, "front": "south", "status": "scheduled", "threat": "Low", "spawnAt": "2026-01-02T00:00:00.000Z", "targetVillageId": null, "spawn": null, "forecast": null},
+	]
+	var rows := HordeTable.rows(waves)
+	_check(rows[0].target == 7 and rows[0].source == Vector2i(9, -3) and rows[0].known, "a scheduled horde: its forecast's target and where it sets out")
+	_check(rows[1].target == 4 and rows[1].source == Vector2i(-9, 2) and rows[1].arrives == TimeUtil.parse_iso("2026-01-01T03:00:00.000Z"), "a marching horde: its own target, spawn and arrival")
+	_check(not rows[2].known and rows[2].arrives < 0.0 and rows[2].source == null, "no forecast: target and arrival not known")
+	var names := {7: "Zora", 4: "Brod"}
+	var name_of := func(id: Variant) -> String: return "the Holy City" if id == null else String(names.get(int(id), "?"))
+	var front_name := func(front: String) -> String: return front.capitalize()
+	var ids := func(list: Array) -> Array: return list.map(func(r: Dictionary) -> int: return r.id)
+	_check(ids.call(HordeTable.sorted(rows, "departs", true, name_of, front_name)) == [2, 1, 3], "by when it sets out")
+	_check(ids.call(HordeTable.sorted(rows, "departs", false, name_of, front_name)) == [3, 1, 2], "by when it sets out, latest first")
+	_check(ids.call(HordeTable.sorted(rows, "arrives", true, name_of, front_name)) == [2, 1, 3], "by arrival, unknown last")
+	_check(ids.call(HordeTable.sorted(rows, "target", true, name_of, front_name)) == [2, 1, 3], "by target name, unknown last")
+	_check(ids.call(HordeTable.sorted(rows, "front", true, name_of, front_name)) == [2, 1, 3], "by front name")
+	_check(ids.call(HordeTable.sorted(rows, "front", false, name_of, front_name)) == [3, 1, 2], "by front name, Z first")
 
 
 func _test_raid_text() -> void:
