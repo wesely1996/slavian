@@ -69,7 +69,12 @@ func _battle_panel() -> void:
 	_panel_body.add_child(UI.label(story))
 	_sally_row(battle)
 	if battle.status == "ongoing" and _battle_round >= count:
-		_panel_body.add_child(UI.label(tr("The fight goes on; the next round comes in %s.") % TimeUtil.format_duration(float(Game.data.battle.roundMinutes) * 60.0), UI.SMALL_SIZE, UI.MUTED))
+		var next_round := UI.label("", UI.SMALL_SIZE, UI.MUTED)
+		_panel_body.add_child(next_round)
+		var next_at := BattleText.next_round_at(Game.data, battle)
+		_tick(next_round, func() -> String:
+			var left := next_at - Game.server_now()
+			return tr("The fight goes on; the next round comes in %s.") % TimeUtil.format_duration(left) if left > 0.0 else tr("The fight goes on; the next round is being fought."))
 	_panel_body.add_child(UI.button(tr("Back to the map"), func() -> void: _set_view("map"), "icon/map"))
 
 
@@ -802,7 +807,12 @@ func _wave_entry(wave: Dictionary) -> void:
 				return tr("Burning %s · done in %s") % [Game.village_name(wave.targetVillageId), TimeUtil.format_duration(TimeUtil.parse_iso(wave.endsAt) - now)]
 			"battling":
 				var battle := Game.battle_for(int(wave.id))
-				return tr("Fighting at %s · round %d of %d · %d of them left") % [Game.battle_place(battle) if not battle.is_empty() else Game.village_name(wave.targetVillageId), int(battle.get("round", 0)), int(Game.data.battle.maxRounds), BattleText.total(battle.get("attackerNow", {}))]
+				var fighting := tr("Fighting at %s · round %d of %d · %d of them left") % [Game.battle_place(battle) if not battle.is_empty() else Game.village_name(wave.targetVillageId), int(battle.get("round", 0)), int(Game.data.battle.maxRounds), BattleText.total(battle.get("attackerNow", {}))]
+				if not battle.is_empty() and battle.get("status") == "ongoing" and battle.get("startedAt") != null:
+					var left := BattleText.next_round_at(Game.data, battle) - now
+					if left > 0.0:
+						fighting += tr(" · next round in %s") % TimeUtil.format_duration(left)
+				return fighting
 		return String(wave.status).capitalize())
 	var chief := Game.leader(wave.get("leaderId"))
 	if not chief.is_empty():

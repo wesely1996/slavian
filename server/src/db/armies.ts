@@ -71,6 +71,9 @@ export interface ArmyPost {
   r: number;
   // A settlement it stood in (null: a hex).
   villageId: number | null;
+  // A garrison's fighters that answered a battle: they rejoin the garrison
+  // there (or go on to another battle nearby) instead of standing as an army.
+  join?: boolean;
 }
 
 export interface RaidBattleEntry {

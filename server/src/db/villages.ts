@@ -17,6 +17,8 @@ export interface Village {
   ruin?: Ruin | null;
   // A refugee camp: raided, never razed.
   refuge?: boolean;
+  // Its garrison answers battles nearby (setAnswerBattles).
+  answerBattles?: boolean;
   // When it was founded (null: before this was kept); in a PvP world it is
   // safe from other players for armies.json pvp.protectionHours after.
   foundedAt?: Date | null;
@@ -56,6 +58,7 @@ interface VillageRow {
   bonuses: Record<string, number>;
   ruin: Ruin | null;
   refuge: boolean;
+  answer_battles: boolean;
   founded_at: Date | null;
 }
 
@@ -84,6 +87,7 @@ function fromRow(row: VillageRow): Village {
     r: row.r,
     ruin: row.ruin,
     refuge: row.refuge,
+    answerBattles: row.answer_battles ?? false,
     foundedAt: row.founded_at,
     state: {
       plots: row.plots ?? {},
@@ -189,6 +193,11 @@ export async function saveVillageState(client: DbClient, id: number, state: Vill
 
 export async function saveRuin(client: DbClient, id: number, ruin: Ruin | null): Promise<void> {
   await client.query('UPDATE villages SET ruin = $2 WHERE id = $1', [id, ruin === null ? null : JSON.stringify(ruin)]);
+}
+
+// Whether a village's garrison answers battles nearby.
+export async function setAnswerBattles(client: DbClient, id: number, on: boolean): Promise<void> {
+  await client.query('UPDATE villages SET answer_battles = $2 WHERE id = $1', [id, on]);
 }
 
 export async function markRefuge(client: DbClient, id: number): Promise<void> {

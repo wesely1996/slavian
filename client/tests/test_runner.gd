@@ -43,6 +43,7 @@ func _initialize() -> void:
 	_test_horde()
 	_test_group()
 	_test_horde_table()
+	_test_next_round()
 	_test_sites()
 	_test_events()
 	_test_group_research()
@@ -584,6 +585,13 @@ func _test_group() -> void:
 	_check(GroupText.quiet_labels()[0] == "Off" and GroupText.quiet_labels().size() == GroupText.QUIET_CHOICES.size() + 1, "peaceful hours: off, then the windows")
 	_check(GroupText.quiet_choice(0) == null and GroupText.quiet_choice(99) == null, "peaceful hours off by default")
 	_check(GroupText.quiet_choice(1) == {"start": 1320, "end": 360}, "peaceful hours 22–06: %s" % GroupText.quiet_choice(1))
+
+
+func _test_next_round() -> void:
+	var data := {"battle": {"roundMinutes": 15}}
+	var battle := {"startedAt": "2026-01-01T10:00:00.000Z", "round": 2}
+	_check(BattleText.next_round_at(data, battle) == TimeUtil.parse_iso("2026-01-01T10:45:00.000Z"), "round 3 comes 3 rounds after the start")
+	_check(BattleText.next_round_at(data, {"startedAt": "2026-01-01T10:00:00.000Z", "round": 0}) == TimeUtil.parse_iso("2026-01-01T10:15:00.000Z"), "the first round one round after the start")
 
 
 func _test_horde_table() -> void:

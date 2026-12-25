@@ -39,6 +39,7 @@ import { scheduleEvent, type HandlerRegistry } from './events.js';
 import { afterErrand } from './bridgeQuests.js';
 import { avatarTargets } from './horde.js';
 import { lastingHatred } from './blessings.js';
+import { callGarrisonHome } from './armies.js';
 import { readyRetaliation, sendRetaliationsWith } from './retaliation.js';
 
 const MS_PER_HOUR = 3_600_000;
@@ -261,6 +262,7 @@ async function sendBand(client: DbClient, data: GameData, world: World, band: Wa
   await planIntercepts(client, world, band.id);
   await planWaveIce(client, data, world, band.id, at);
   await planWaveWarning(client, data, world, band.id, at);
+  await callGarrisonHome(client, data, world, (await loadWave(client, band.id)).targetVillageId, at);
   await notifyWorld(client, { worldId: world.id, type: 'waves' });
 }
 
@@ -290,6 +292,7 @@ async function sendErrand(client: DbClient, data: GameData, world: World, wave: 
   await planIntercepts(client, world, wave.id);
   await planWaveIce(client, data, world, wave.id, at);
   await planWaveWarning(client, data, world, wave.id, at);
+  await callGarrisonHome(client, data, world, (await loadWave(client, wave.id)).targetVillageId, at);
   await notifyWorld(client, { worldId: world.id, type: 'waves' });
 }
 
@@ -337,6 +340,7 @@ async function sendFromHex(client: DbClient, data: GameData, world: World, wave:
   await planIntercepts(client, world, wave.id);
   await planWaveIce(client, data, world, wave.id, at);
   await planWaveWarning(client, data, world, wave.id, at);
+  await callGarrisonHome(client, data, world, (await loadWave(client, wave.id)).targetVillageId, at);
   await notifyWorld(client, { worldId: world.id, type: 'waves' });
 }
 
@@ -414,6 +418,7 @@ export const waveHandlers: HandlerRegistry = {
     await planIntercepts(client, world, wave.id);
     await planWaveIce(client, data, world, wave.id, event.dueAt);
     await planWaveWarning(client, data, world, wave.id, event.dueAt);
+    await callGarrisonHome(client, data, world, (await loadWave(client, wave.id)).targetVillageId, event.dueAt);
     // Retaliation hordes going with it set out now too (raids.json retaliation).
     await sendRetaliationsWith(client, world, wave.id, event.dueAt);
 

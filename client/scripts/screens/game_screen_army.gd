@@ -1778,6 +1778,32 @@ func _stance_picker(village: Dictionary) -> void:
 		tr("How the garrison fights, and the stance new armies take. Offensive strikes hard and charges at once, but breaks early; Defensive holds and draws the fight out; Balanced is the middle way. Each catches one other off balance: Defensive the Offensive, Offensive the Balanced, Balanced the Defensive.")))
 	_stance_grid(village.get("stance", "balanced"), func(stance: String) -> void: _set_stance(village_id, stance))
 	_panel_body.add_child(_last_stand_check(bool(village.get("lastStand", false)), func(on: bool) -> void: _set_village_last_stand(village_id, on)))
+	_panel_body.add_child(_answer_check(village))
+
+
+## Whether the garrison answers battles nearby: its fighters march out to a
+## battle that starts within respond.range hexes, and come back after it.
+func _answer_check(village: Dictionary) -> Control:
+	var village_id := int(village.id)
+	var range_ := int(Game.data.armies.respond.range)
+	var check := CheckBox.new()
+	check.text = tr("Answer battles within %d hexes") % range_
+	check.add_theme_font_size_override("font_size", UI.SMALL_SIZE)
+	check.button_pressed = bool(village.get("answerBattles", false))
+	check.toggled.connect(func(on: bool) -> void: _set_answer(village_id, on))
+	return UI.with_info(check, tr("When a battle with a horde starts within %d hexes, every fighter of the garrison marches out to it (scouts and settlers stay home). Once it is over they come back into the garrison, unless another battle is on within %d hexes of home: then they go there. They don't leave while a horde is coming at this village, and one turning on it calls them home.") % [range_, range_])
+
+
+func _set_answer(village_id: int, on: bool) -> void:
+	_status.text = ""
+	var response := await Api.request(HTTPClient.METHOD_PUT, "/v1/villages/%d/answer" % village_id, {"answer": on})
+	if not response.ok:
+		_status.text = response.error
+		return
+	var village: Dictionary = Game.villages.get(village_id, {}).duplicate()
+	if not village.is_empty():
+		village.answerBattles = bool(response.data.answerBattles)
+		Game.update_village(village)
 
 
 ## A button for each stance (the current one pressed), and what it does.
