@@ -1276,7 +1276,7 @@ const CREDITED := ["RandomMind (opengameart.org)", "spring-spring (opengameart.o
 
 ## The studio, the music and sound, and the engine: one side tab each.
 func _credits_page() -> void:
-	var tabs := [["studio", "brand/seal", "Night Forge"], ["music", "icon/music", tr("Music and sound")], ["engine", "icon/build", tr("Built with")]]
+	var tabs := [["studio", "brand/mark", "Nightlight Studio"], ["music", "icon/music", tr("Music and sound")], ["engine", "icon/build", tr("Built with")]]
 	var layout := UI.side_layout(tabs, _side.credits, func(key: String) -> void:
 		_side.credits = key
 		_render("credits"))
@@ -1286,8 +1286,8 @@ func _credits_page() -> void:
 		"studio":
 			box.add_child(UI.label("Slavian", UI.TITLE_SIZE))
 			box.add_child(UI.label(tr("Version %s") % ProjectSettings.get_setting("application/config/version", ""), UI.SMALL_SIZE, UI.MUTED))
-			# The studio: its mark pressed into red wax (tools/art/seal.py), then its name.
-			var studio := Art.texture("brand/seal")
+			# The studio: its mark, then its name.
+			var studio := Art.texture("brand/mark")
 			if studio != null:
 				var mark := TextureRect.new()
 				mark.texture = studio
@@ -1296,7 +1296,7 @@ func _credits_page() -> void:
 				mark.custom_minimum_size = Vector2(0, 220)
 				box.add_child(mark)
 			box.add_child(UI.label(tr("Made by"), UI.SMALL_SIZE, UI.MUTED))
-			box.add_child(UI.label("Night Forge"))
+			box.add_child(UI.label("Nightlight Studio"))
 		"music":
 			box.add_child(UI.label(tr("Music and sound"), UI.HEADING_SIZE))
 			for i in CREDITS.size():
