@@ -1194,15 +1194,13 @@ func _search_ends(army: Dictionary) -> float:
 
 
 ## What an army can be told: come home, march into a village, and, standing
-## still, take on grain where it stands or disband.
+## still, take on or leave grain where it stands, or disband.
 func _army_orders_row(army: Dictionary, with_supply := true) -> void:
 	var army_id := int(army.id)
 	var standing: bool = army.status == "stationed"
 	var row := UI.hbox(8)
 	if army.status != "returning":
 		row.add_child(UI.button(tr("Call home"), func() -> void: _recall_army(army_id)))
-	if standing and army.targetVillageId != null and army.get("supply") != null:
-		row.add_child(UI.button(tr("Take on grain"), func() -> void: _army_command(army_id, "resupply", {})))
 	if standing:
 		row.add_child(UI.button(tr("Disband"), func() -> void: _army_command(army_id, "disband", {})))
 	_panel_body.add_child(row)
@@ -1419,21 +1417,43 @@ func _wagon_row(army: Dictionary) -> void:
 		int(rules.menPerWagon), roundi(float(rules.maxBonus) * 100.0)]))
 
 
-## For your army standing on a fort: take on grain from
-## its store, or leave half of what it carries there.
+## How much grain to take on or leave, per army ("take:<id>", "leave:<id>").
+var _grain_counts := {}
+
+
+## For your army standing in a village or on a fort: take on grain from its
+## granary, or leave some of its own there, as much as you choose. Nothing
+## is taken when it leaves.
 func _store_row(army: Dictionary) -> void:
-	var store := Game.fort_at(ArmyText.held_hex(army))
-	if army.targetVillageId != null or army.get("supply") == null or army.status != "stationed" or store.is_empty() or store.status != "standing":
+	if army.get("supply") == null or army.status != "stationed":
 		return
 	if army.ownerAccountId == null or int(army.ownerAccountId) != Game.my_account_id():
 		return
+	var store := Game.fort_at(ArmyText.held_hex(army))
+	var at_fort: bool = army.targetVillageId == null and not store.is_empty() and store.status == "standing"
+	if army.targetVillageId == null and not at_fort:
+		return
 	var army_id := int(army.id)
-	var row := UI.hbox(8)
-	row.add_child(UI.button(tr("Take grain"), func() -> void: _army_command(army_id, "resupply", {})))
-	row.add_child(UI.button(tr("Leave half its grain"), func() -> void:
-		var half := floori(ArmyText.supply_left(Game.data, army, float(Game.world.speed), Game.server_now()) / 2.0)
-		_army_command(army_id, "store", {"grain": maxi(1, half)})))
-	_panel_body.add_child(row)
+	var full := floori(ArmyText.full_supply(Game.data, army.units))
+	var carried := floori(ArmyText.supply_left(Game.data, army, float(Game.world.speed), Game.server_now()))
+	var room := maxi(0, full - carried)
+	_panel_body.add_child(UI.with_info(UI.label(tr("Grain: %d of %d carried") % [carried, full], UI.SMALL_SIZE, UI.MUTED),
+		tr("An army takes no grain from where it stands when it leaves. Take some on here from the granary, or leave some of its own there, as much as you choose.")))
+	for part in [["take", room, room, tr("Take grain"), "resupply"], ["leave", 0, carried, tr("Leave grain"), "store"]]:
+		var key := "%s:%d" % [part[0], army_id]
+		var most: int = part[2]
+		var count := clampi(int(_grain_counts.get(key, part[1])), 0, most)
+		_grain_counts[key] = count
+		var row := UI.hbox(8)
+		row.add_child(_number_field("grain:" + key, count, 0, most, func(n: int) -> void: _grain_counts[key] = n))
+		var action: String = part[4]
+		var go := UI.button(part[3], func() -> void:
+			var n := int(_grain_counts.get(key, 0))
+			if n > 0:
+				_army_command(army_id, action, {"grain": n}))
+		go.disabled = most <= 0
+		row.add_child(go)
+		_panel_body.add_child(row)
 
 
 func _army_command(army_id: int, action: String, body: Dictionary) -> void:

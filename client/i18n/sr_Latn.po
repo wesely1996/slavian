@@ -3219,485 +3219,489 @@ msgid "Call home"
 msgstr "Pozovi kući"
 
 #: client/scripts/screens/game_screen_army.gd:1205
-msgid "Take on grain"
-msgstr "Uzmi žito"
-
-#: client/scripts/screens/game_screen_army.gd:1207
 msgid "Disband"
 msgstr "Raspusti"
 
-#: client/scripts/screens/game_screen_army.gd:1226
+#: client/scripts/screens/game_screen_army.gd:1224
 msgid "Carries %d of %d loot"
 msgstr "Nosi %d od %d plena"
 
-#: client/scripts/screens/game_screen_army.gd:1235
+#: client/scripts/screens/game_screen_army.gd:1233
 msgid "This expedition is over."
 msgstr "Ovaj pohod je završen."
 
-#: client/scripts/screens/game_screen_army.gd:1239
+#: client/scripts/screens/game_screen_army.gd:1237
 msgid "Expedition into %s"
 msgstr "Pohod na %s"
 
-#: client/scripts/screens/game_screen_army.gd:1240
+#: client/scripts/screens/game_screen_army.gd:1238
 msgid "It goes along its route by itself and fights for each place on it. While it is under way you can tap out a new way on from the place it is heading to, let it press on past the route's end (each time down the road to the place with the fewest defenders), or turn it back: it comes out the way it went, with what it carries."
 msgstr "Ide svojom rutom sam i bori se za svako mesto na njoj. Dok je na putu, možeš da mu odrediš novi put od mesta ka kome ide, da ga pustiš da nastavi posle kraja rute (svaki put putem do mesta sa najmanje branilaca) ili da ga vratiš: izlazi istim putem kojim je ušao, sa onim što nosi."
 
-#: client/scripts/screens/game_screen_army.gd:1251
+#: client/scripts/screens/game_screen_army.gd:1249
 msgid "Turned home: back at the edge in %s"
 msgstr "Vraća se kući: na ivici za %s"
 
-#: client/scripts/screens/game_screen_army.gd:1288
+#: client/scripts/screens/game_screen_army.gd:1286
 msgid "Take this way"
 msgstr "Kreni ovim putem"
 
-#: client/scripts/screens/game_screen_army.gd:1290
+#: client/scripts/screens/game_screen_army.gd:1288
 msgid "Keep the old way"
 msgstr "Zadrži stari put"
 
-#: client/scripts/screens/game_screen_army.gd:1301
+#: client/scripts/screens/game_screen_army.gd:1299
 msgid "Tap the places ahead to change its way on: the lit ones are where the roads lead next."
 msgstr "Dodirni mesta ispred da promeniš put dalje: osvetljena su ona do kojih putevi vode sledeća."
 
-#: client/scripts/screens/game_screen_army.gd:1302
+#: client/scripts/screens/game_screen_army.gd:1300
 msgid "Tap out a new route: it has not reached the edge yet."
 msgstr "Odredi novu rutu: još nije stigao do ivice."
 
-#: client/scripts/screens/game_screen_army.gd:1305
+#: client/scripts/screens/game_screen_army.gd:1303
 msgid "Turn back now"
 msgstr "Vrati se odmah"
 
-#: client/scripts/screens/game_screen_army.gd:1325
+#: client/scripts/screens/game_screen_army.gd:1323
 msgid "Press on past the route's end"
 msgstr "Nastavi posle kraja rute"
 
-#: client/scripts/screens/game_screen_army.gd:1329
+#: client/scripts/screens/game_screen_army.gd:1327
 msgid "At the end of its route it goes on by itself, each time down the road to the place with the fewest defenders, until it reaches the seat or a battle is lost. Off, it turns home there."
 msgstr "Na kraju rute nastavlja sam, svaki put putem do mesta sa najmanje branilaca, dok ne stigne do sedišta ili ne izgubi bitku. Isključeno, tamo se vraća kući."
 
-#: client/scripts/screens/game_screen_army.gd:1357
+#: client/scripts/screens/game_screen_army.gd:1355
 msgid "Expeditions from here"
 msgstr "Pohodi odavde"
 
-#: client/scripts/screens/game_screen_army.gd:1358
+#: client/scripts/screens/game_screen_army.gd:1356
 msgid "This army sets out from where it stands, to the map's edge on that side nearest to it: a raid into the enemy's lands, or a strike on a horde still gathering. It carries what it wins home to its own settlement at the end."
 msgstr "Ova vojska kreće odande gde stoji, do najbliže ivice mape na toj strani: u pohod na neprijateljske zemlje ili u napad na hordu koja se još okuplja. Ono što osvoji nosi kući, u svoje naselje, na kraju."
 
-#: client/scripts/screens/game_screen_army.gd:1363
+#: client/scripts/screens/game_screen_army.gd:1361
 msgid "Raid %s (%d)"
 msgstr "Pohod na %s (%d)"
 
-#: client/scripts/screens/game_screen_army.gd:1367
+#: client/scripts/screens/game_screen_army.gd:1365
 msgid "Strike the gathering horde of %s"
 msgstr "Napadni hordu koja se okuplja na %s"
 
-#: client/scripts/screens/game_screen_army.gd:1374
+#: client/scripts/screens/game_screen_army.gd:1372
 msgid "Expedition from here"
 msgstr "Pohod odavde"
 
-#: client/scripts/screens/game_screen_army.gd:1375
+#: client/scripts/screens/game_screen_army.gd:1373
 msgid "This army sets out from where it stands to the map's edge on that front's side nearest to it, and goes into the enemy's lands along the route you tap out. It carries what it wins home to its own settlement at the end."
 msgstr "Ova vojska kreće odakle stoji do najbliže ivice mape na strani tog fronta i ulazi u neprijateljske zemlje putem koji ucrtaš. Na kraju nosi osvojeno kući u svoje naselje."
 
-#: client/scripts/screens/game_screen_army.gd:1415
+#: client/scripts/screens/game_screen_army.gd:1413
 msgid "Circle the wagons (+%d%% defense)"
 msgstr "Zbij kola u krug (+%d%% odbrane)"
 
-#: client/scripts/screens/game_screen_army.gd:1417
+#: client/scripts/screens/game_screen_army.gd:1415
 msgid "The wagons are drawn into a ring, ready in %s: +%d%% defense for each wagon per %d soldiers, at most +%d%%. The ring breaks up when the army moves."
 msgstr "Kola se zbijaju u krug, spremna za %s: +%d%% odbrane za svaka kola na %d vojnika, najviše +%d%%. Krug se rasturi kad vojska krene."
 
-#: client/scripts/screens/game_screen_army.gd:1432
+#: client/scripts/screens/game_screen_army.gd:1440
+msgid "Grain: %d of %d carried"
+msgstr "Žito: nose %d od %d"
+
+#: client/scripts/screens/game_screen_army.gd:1441
+msgid "An army takes no grain from where it stands when it leaves. Take some on here from the granary, or leave some of its own there, as much as you choose."
+msgstr "Vojska pri polasku ne uzima žito sa mesta gde stoji. Ovde uzmi žito iz žitnice ili ostavi deo svog, koliko god želiš."
+
+#: client/scripts/screens/game_screen_army.gd:1442
 msgid "Take grain"
 msgstr "Uzmi žito"
 
-#: client/scripts/screens/game_screen_army.gd:1433
-msgid "Leave half its grain"
-msgstr "Ostavi pola žita"
+#: client/scripts/screens/game_screen_army.gd:1442
+msgid "Leave grain"
+msgstr "Ostavi žito"
 
-#: client/scripts/screens/game_screen_army.gd:1472
+#: client/scripts/screens/game_screen_army.gd:1492
 msgid "Garrison"
 msgstr "Posada"
 
-#: client/scripts/screens/game_screen_army.gd:1473
+#: client/scripts/screens/game_screen_army.gd:1493
 msgid "Train"
 msgstr "Obuka"
 
-#: client/scripts/screens/game_screen_army.gd:1476
+#: client/scripts/screens/game_screen_army.gd:1496
 msgid "Search for ruins"
 msgstr "Traži ruševine"
 
-#: client/scripts/screens/game_screen_army.gd:1507
+#: client/scripts/screens/game_screen_army.gd:1527
 msgid "%s (Lv %d) commands this garrison: %s"
 msgstr "%s (nivo %d) zapoveda ovom posadom: %s"
 
-#: client/scripts/screens/game_screen_army.gd:1513
+#: client/scripts/screens/game_screen_army.gd:1533
 msgid "Recommended garrison: %d (%d at home)"
 msgstr "Preporučena posada: %d (%d kod kuće)"
 
-#: client/scripts/screens/game_screen_army.gd:1515
+#: client/scripts/screens/game_screen_army.gd:1535
 msgid "At home"
 msgstr "Kod kuće"
 
-#: client/scripts/screens/game_screen_army.gd:1524
+#: client/scripts/screens/game_screen_army.gd:1544
 msgid "Away"
 msgstr "Odsutni"
 
-#: client/scripts/screens/game_screen_army.gd:1534
+#: client/scripts/screens/game_screen_army.gd:1554
 msgid "Build a Scout Lodge to send scouts searching for ruins."
 msgstr "Izgradi Izviđačnicu da bi slao izviđače u potragu za ruševinama."
 
-#: client/scripts/screens/game_screen_army.gd:1547
+#: client/scripts/screens/game_screen_army.gd:1567
 msgid "Scouts search outward from the village, as far as the map's edge, for the nearest ground where a forgotten ruin may lie. Each scout gives a %d%% chance of finding one (at most %d%%), which then waits to be explored. They are back after %s, and %s more for each hex to the ruin; finding nothing, they comb the land to the map's edge and are away the longest."
 msgstr "Izviđači pretražuju zemlju od sela ka spolja, sve do ruba mape, tražeći najbliže tlo gde bi mogla ležati zaboravljena ruševina. Svaki izviđač daje %d%% šanse da je pronađe (najviše %d%%), a ona onda čeka da bude istražena. Vraćaju se posle %s, i još %s za svako polje do ruševine; ako ništa ne nađu, pretraže zemlju do ruba mape i odsutni su najduže."
 
-#: client/scripts/screens/game_screen_army.gd:1549
+#: client/scripts/screens/game_screen_army.gd:1569
 msgid "Up to %d scouts go at a time, and you can send a search once every %s (over all your villages)."
 msgstr "Najviše %d izviđača ide odjednom, a potragu možeš poslati jednom u %s (za sva tvoja sela zajedno)."
 
-#: client/scripts/screens/game_screen_army.gd:1556
+#: client/scripts/screens/game_screen_army.gd:1576
 msgid "%d scouts searching · back in %s"
 msgstr "%d izviđača traga · vraćaju se za %s"
 
-#: client/scripts/screens/game_screen_army.gd:1563
+#: client/scripts/screens/game_screen_army.gd:1583
 msgid "%d scouts came back empty-handed"
 msgstr "%d izviđača se vratilo praznih ruku"
 
-#: client/scripts/screens/game_screen_army.gd:1565
+#: client/scripts/screens/game_screen_army.gd:1585
 msgid "%d scouts found a %s at (%d, %d)"
 msgstr "%d izviđača je našlo: %s na (%d, %d)"
 
-#: client/scripts/screens/game_screen_army.gd:1575
+#: client/scripts/screens/game_screen_army.gd:1595
 msgid "Send to search (%d home)"
 msgid_plural "Send to search (%d home)"
 msgstr[0] "Pošalji u potragu (%d kod kuće)"
 msgstr[1] "Pošalji u potragu (%d kod kuće)"
 msgstr[2] "Pošalji u potragu (%d kod kuće)"
 
-#: client/scripts/screens/game_screen_army.gd:1587
+#: client/scripts/screens/game_screen_army.gd:1607
 msgid "Your scouts rest after a search: they can go again in %s"
 msgstr "Tvoji izviđači se odmaraju posle potrage: mogu ponovo za %s"
 
-#: client/scripts/screens/game_screen_army.gd:1607
+#: client/scripts/screens/game_screen_army.gd:1627
 msgid "Dismiss soldiers"
 msgstr "Otpusti vojnike"
 
-#: client/scripts/screens/game_screen_army.gd:1609
+#: client/scripts/screens/game_screen_army.gd:1629
 msgid "Dismiss"
 msgstr "Otpusti"
 
-#: client/scripts/screens/game_screen_army.gd:1629
+#: client/scripts/screens/game_screen_army.gd:1649
 msgid "Training (%d/%d)"
 msgstr "Obuka (%d/%d)"
 
-#: client/scripts/screens/game_screen_army.gd:1630
+#: client/scripts/screens/game_screen_army.gd:1650
 msgid "Batches waiting to be trained. Every %s levels of the Barracks, the Shooting Range and the Stables each add one more place."
 msgstr "Grupe koje čekaju obuku. Svakih %s nivoa Kasarne, Strelišta i Konjušnice dodaje po jedno mesto."
 
-#: client/scripts/screens/game_screen_army.gd:1632
+#: client/scripts/screens/game_screen_army.gd:1652
 msgid "Nobody in training."
 msgstr "Nema nikoga na obuci."
 
-#: client/scripts/screens/game_screen_army.gd:1645
+#: client/scripts/screens/game_screen_army.gd:1665
 msgid "Cancel"
 msgstr "Otkaži"
 
-#: client/scripts/screens/game_screen_army.gd:1646
+#: client/scripts/screens/game_screen_army.gd:1666
 msgid "Call it off: those not yet trained are paid back in full."
 msgstr "Otkaži: oni koji još nisu obučeni vraćaju se u celosti."
 
-#: client/scripts/screens/game_screen_army.gd:1656
+#: client/scripts/screens/game_screen_army.gd:1676
 msgid "%s %d/%d   finishing…"
 msgstr "%s %d/%d   završava se…"
 
-#: client/scripts/screens/game_screen_army.gd:1658
+#: client/scripts/screens/game_screen_army.gd:1678
 msgid "%s %d/%d   next %s · all %s"
 msgstr "%s %d/%d   sledeće za %s · sve za %s"
 
-#: client/scripts/screens/game_screen_army.gd:1666
+#: client/scripts/screens/game_screen_army.gd:1686
 msgid "Army slots: %d / %d"
 msgstr "Mesta u vojsci: %d / %d"
 
-#: client/scripts/screens/game_screen_army.gd:1667
+#: client/scripts/screens/game_screen_army.gd:1687
 msgid "Every unit takes army slots: 1 below a building level of 4, 2 from 4 to 6, 3 from 7 (siege engines 2, scouts and settlers none). Each village gives %d, plus %d for each Elder's Hall level. Garrisons, troops in training, armies and caravan escorts all count; nothing more is trained once they are full."
 msgstr "Svaka jedinica zauzima mesta u vojsci: 1 ispod nivoa zgrade 4, 2 od 4 do 6, 3 od 7 (opsadne sprave 2, izviđači i doseljenici nijedno). Svako selo daje %d, plus %d za svaki nivo Starešinske kuće. Računaju se posade, trupe na obuci, vojske i pratnje karavana; kad se popune, više se ništa ne obučava."
 
-#: client/scripts/screens/game_screen_army.gd:1679
+#: client/scripts/screens/game_screen_army.gd:1699
 msgid "Build a Barracks, Shooting Range or Stables in the village to train troops."
 msgstr "Izgradi Kasarnu, Strelište ili Konjušnicu u selu da bi obučavao trupe."
 
-#: client/scripts/screens/game_screen_army.gd:1684
+#: client/scripts/screens/game_screen_army.gd:1704
 msgid "%s (Lv %d)"
 msgstr "%s (nivo %d)"
 
-#: client/scripts/screens/game_screen_army.gd:1711
+#: client/scripts/screens/game_screen_army.gd:1731
 msgid "%s/h"
 msgstr "%s/h"
 
-#: client/scripts/screens/game_screen_army.gd:1712
+#: client/scripts/screens/game_screen_army.gd:1732
 msgid "Attack · Defense · Health · Speed (hexes/h) · Grain eaten"
 msgstr "Napad · Odbrana · Zdravlje · Brzina (polja/h) · Žito koje jede"
 
-#: client/scripts/screens/game_screen_army.gd:1715
+#: client/scripts/screens/game_screen_army.gd:1735
 msgid "Takes %d army slots"
 msgstr "Zauzima %d mesta u vojsci"
 
-#: client/scripts/screens/game_screen_army.gd:1715
+#: client/scripts/screens/game_screen_army.gd:1735
 msgid "Takes 1 army slot"
 msgstr "Zauzima 1 mesto u vojsci"
 
-#: client/scripts/screens/game_screen_army.gd:1718
+#: client/scripts/screens/game_screen_army.gd:1738
 msgid "Needs %s level %d"
 msgstr "Potrebno: %s nivo %d"
 
-#: client/scripts/screens/game_screen_army.gd:1723
+#: client/scripts/screens/game_screen_army.gd:1743
 msgid "Needs %s (research)"
 msgstr "Potrebno: %s (istraživanje)"
 
-#: client/scripts/screens/game_screen_army.gd:1726
+#: client/scripts/screens/game_screen_army.gd:1746
 msgid "Trained once an army has sacked an enemy stronghold and made it home"
 msgstr "Obučavaju se tek kad vojska opljačka neprijateljsku tvrđavu i vrati se kući"
 
-#: client/scripts/screens/game_screen_army.gd:1743
+#: client/scripts/screens/game_screen_army.gd:1763
 msgid "Max"
 msgstr "Maks"
 
-#: client/scripts/screens/game_screen_army.gd:1756
+#: client/scripts/screens/game_screen_army.gd:1776
 msgid "Dearer for every %d recruited (%d so far)."
 msgstr "Skuplje za svakih %d regrutovanih (do sada %d)."
 
-#: client/scripts/screens/game_screen_army.gd:1757
+#: client/scripts/screens/game_screen_army.gd:1777
 msgid "Counted over all your villages, from the moment one is queued. Each one that dies or is called off brings the price back down (the dearest is paid back); founding a village with them does not."
 msgstr "Broji se u svim tvojim selima, od trenutka kad se jedan stavi u red. Svaki koji pogine ili se otkaže vraća cenu nazad (vraća se najskuplji); osnivanje sela sa njima ne vraća."
 
-#: client/scripts/screens/game_screen_army.gd:1771
+#: client/scripts/screens/game_screen_army.gd:1791
 msgid "%s · %s each"
 msgstr "%s · po %s"
 
-#: client/scripts/screens/game_screen_army.gd:1772
+#: client/scripts/screens/game_screen_army.gd:1792
 msgid "  (queue full)"
 msgstr "  (red pun)"
 
-#: client/scripts/screens/game_screen_army.gd:1777
+#: client/scripts/screens/game_screen_army.gd:1797
 msgid "Stance when attacked"
 msgstr "Stav pri napadu"
 
-#: client/scripts/screens/game_screen_army.gd:1778
+#: client/scripts/screens/game_screen_army.gd:1798
 msgid "How the garrison fights, and the stance new armies take. Offensive strikes hard and charges at once, but breaks early; Defensive holds and draws the fight out; Balanced is the middle way. Each catches one other off balance: Defensive the Offensive, Offensive the Balanced, Balanced the Defensive."
 msgstr "Kako se posada bori, i stav koji nove vojske uzimaju. Napadački udara snažno i odmah juriša, ali se rano lomi; odbrambeni drži i razvlači bitku; uravnotežen je srednji put. Svaki zatiče jedan drugi nespreman: odbrambeni napadački, napadački uravnoteženi, uravnoteženi odbrambeni."
 
-#: client/scripts/screens/game_screen_army.gd:1794
+#: client/scripts/screens/game_screen_army.gd:1814
 msgid "When a battle with a horde starts within %d hexes, every fighter of the garrison marches out to it (scouts and settlers stay home). Once it is over they come back into the garrison, unless another battle is on within %d hexes of home: then they go there. They don't leave while a horde is coming at this village, and one turning on it calls them home."
 msgstr "Kad u krugu od %d heksa počne bitka sa hordom, svi borci posade kreću u nju (izviđači i doseljenici ostaju kod kuće). Kad se završi, vraćaju se u posadu, osim ako je druga bitka u toku u krugu od %d heksa od kuće: tada idu tamo. Ne odlaze dok horda ide na ovo selo, a horda koja se okrene ka njemu vraća ih kući."
 
-#: client/scripts/screens/game_screen_army.gd:1829
+#: client/scripts/screens/game_screen_army.gd:1849
 msgid "Fight to the last man"
 msgstr "Bori se do poslednjeg čoveka"
 
-#: client/scripts/screens/game_screen_army.gd:1833
+#: client/scripts/screens/game_screen_army.gd:1853
 msgid "They never break, whatever their stance: they fight on until they win, the battle runs out of rounds, or none of them is left. Hordes from the North always fight so, and other hordes once their hatred passes 100%."
 msgstr "Nikad se ne lome, u kom god stavu bili: bore se dok ne pobede, dok bitci ne isteknu runde ili dok od njih niko ne ostane. Horde sa Severa se uvek tako bore, a ostale horde kad im mržnja pređe 100%."
 
-#: client/scripts/screens/game_screen_army.gd:1854
+#: client/scripts/screens/game_screen_army.gd:1874
 msgid "%s: attack ×%.2f, defense ×%.2f, breaks at %d%% losses."
 msgstr "%s: napad ×%.2f, odbrana ×%.2f, lomi se na %d%% gubitaka."
 
-#: client/scripts/screens/game_screen_army.gd:1856
+#: client/scripts/screens/game_screen_army.gd:1876
 msgid "It charges at once: its infantry and cavalry strike in the opening round too."
 msgstr "Juriša odmah: njegova pešadija i konjica udaraju već u prvoj rundi."
 
-#: client/scripts/screens/game_screen_army.gd:1873
+#: client/scripts/screens/game_screen_army.gd:1893
 msgid "Each army fights in its own stance and breaks on its own losses: one that breaks falls back home beaten (its hero wounded, its general killed) while the others fight on."
 msgstr "Svaka vojska se bori u svom stavu i slama se po svojim gubicima: ona koja se slomi povlači se kući poražena (njen junak ranjen, njen general ubijen) dok se ostale bore dalje."
 
-#: client/scripts/screens/game_screen_army.gd:1902
+#: client/scripts/screens/game_screen_army.gd:1922
 msgid "Our men are outside the walls, fighting in the open."
 msgstr "Naši su van zidina, bore se na otvorenom."
 
-#: client/scripts/screens/game_screen_army.gd:1906
+#: client/scripts/screens/game_screen_army.gd:1926
 msgid "Sure? Charge out"
 msgstr "Sigurno? Juriš napolje"
 
-#: client/scripts/screens/game_screen_army.gd:1906
+#: client/scripts/screens/game_screen_army.gd:1926
 msgid "Charge out of the walls"
 msgstr "Juriš van zidina"
 
-#: client/scripts/screens/game_screen_army.gd:1915
+#: client/scripts/screens/game_screen_army.gd:1935
 msgid "The garrison and the armies with it leave the walls and fight in the open from the next round: no wall defense, no shooting from the walls, and the horde's fighters are no longer held back. A horde still building its engines is fought at once. No going back in this battle."
 msgstr "Posada i vojske uz nju napuštaju zidine i od sledeće runde se bore na otvorenom: nema odbrane zidina ni gađanja sa njih, a borci horde više nisu zadržani. Horda koja još gradi sprave napada se odmah. U ovoj bici nema povratka unutra."
 
-#: client/scripts/screens/game_screen_army.gd:1949
+#: client/scripts/screens/game_screen_army.gd:1969
 msgid "Training %d × %s"
 msgstr "Obuka %d × %s"
 
-#: client/scripts/screens/game_screen_army.gd:1969
+#: client/scripts/screens/game_screen_army.gd:1989
 msgid "In battle: attack · defense · health"
 msgstr "U bici: napad · odbrana · zdravlje"
 
-#: client/scripts/screens/game_screen_army.gd:1970
+#: client/scripts/screens/game_screen_army.gd:1990
 msgid "The hero fights in the ranks as a champion, striking like a band of soldiers. It commands the troops it stands with; struck down, it is carried home wounded and a general with it takes command."
 msgstr "Junak se bori u redovima kao šampion i udara kao čitava četa. Zapoveda trupama uz koje stoji; kad padne, odnose ga ranjenog kući, a general koji je s njim preuzima zapovedništvo."
 
-#: client/scripts/screens/game_screen_army.gd:1971
+#: client/scripts/screens/game_screen_army.gd:1991
 msgid "A general fights in the ranks too, a lesser champion than the hero. It commands the troops it stands with when no hero does, and takes command when the hero falls; struck down, it dies."
 msgstr "I general se bori u redovima, kao slabiji šampion od junaka. Zapoveda trupama uz koje stoji kad junaka nema, i preuzima zapovedništvo kad junak padne; kad padne, gine."
 
-#: client/scripts/screens/game_screen_army.gd:1983
+#: client/scripts/screens/game_screen_army.gd:2003
 msgid "No rally point"
 msgstr "Nema zbornog mesta"
 
-#: client/scripts/screens/game_screen_army.gd:1985
+#: client/scripts/screens/game_screen_army.gd:2005
 msgid "Rally point: troops trained in your other settlements march here once done."
 msgstr "Zborna tačka: trupe obučene u tvojim drugim naseljima dolaze ovamo čim budu spremne."
 
-#: client/scripts/screens/game_screen_army.gd:1987
+#: client/scripts/screens/game_screen_army.gd:2007
 msgid "Rally point: %s. Troops trained here march there once done."
 msgstr "Zborna tačka: %s. Trupe obučene ovde idu tamo čim budu spremne."
 
-#: client/scripts/screens/game_screen_army.gd:1990
+#: client/scripts/screens/game_screen_army.gd:2010
 msgid "Rally point: the fort at (%d, %d). Troops trained here march there to hold it once done."
 msgstr "Zborno mesto: utvrda na (%d, %d). Vojnici obučeni ovde idu tamo da je drže čim budu spremni."
 
-#: client/scripts/screens/game_screen_army.gd:1996
+#: client/scripts/screens/game_screen_army.gd:2016
 msgid "Stop rallying"
 msgstr "Ukini zbornu tačku"
 
-#: client/scripts/screens/game_screen_army.gd:1998
+#: client/scripts/screens/game_screen_army.gd:2018
 msgid "Rally here"
 msgstr "Zborna tačka ovde"
 
-#: client/scripts/screens/game_screen_army.gd:1999
+#: client/scripts/screens/game_screen_army.gd:2019
 msgid "One of your settlements can be your rally point: every batch of troops trained in your other settlements marches there as soon as it is done, to join its garrison. Settlers stay home, and so do troops of a village under siege."
 msgstr "Jedno tvoje naselje može biti zborna tačka: svaka grupa trupa obučena u tvojim drugim naseljima kreće tamo čim bude spremna i pridružuje se tamošnjem garnizonu. Doseljenici ostaju kod kuće, kao i trupe sela pod opsadom."
 
-#: client/scripts/screens/game_screen_army.gd:2022
+#: client/scripts/screens/game_screen_army.gd:2042
 msgid "All troops"
 msgstr "Sve trupe"
 
-#: client/scripts/screens/game_screen_army.gd:2023
+#: client/scripts/screens/game_screen_army.gd:2043
 msgid "By village"
 msgstr "Po selima"
 
-#: client/scripts/screens/game_screen_army.gd:2025
+#: client/scripts/screens/game_screen_army.gd:2045
 msgid "Army groups"
 msgstr "Vojne grupe"
 
-#: client/scripts/screens/game_screen_army.gd:2028
+#: client/scripts/screens/game_screen_army.gd:2048
 msgid "Your hero"
 msgstr "Tvoj junak"
 
-#: client/scripts/screens/game_screen_army.gd:2052
+#: client/scripts/screens/game_screen_army.gd:2072
 msgid "No troops yet. Train them in a village's Troops tab."
 msgstr "Još nema trupa. Obuči ih na kartici Trupe u selu."
 
-#: client/scripts/screens/game_screen_army.gd:2064
+#: client/scripts/screens/game_screen_army.gd:2084
 msgid "%d at home · %d out · %d in training"
 msgstr "%d kod kuće · %d napolju · %d na obuci"
 
-#: client/scripts/screens/game_screen_army.gd:2069
+#: client/scripts/screens/game_screen_army.gd:2089
 msgid "%d in all"
 msgstr "ukupno %d"
 
-#: client/scripts/screens/game_screen_army.gd:2093
+#: client/scripts/screens/game_screen_army.gd:2113
 msgid "Training"
 msgstr "Obuka"
 
-#: client/scripts/screens/game_screen_army.gd:2097
+#: client/scripts/screens/game_screen_army.gd:2117
 msgid "Open"
 msgstr "Otvori"
 
-#: client/scripts/screens/game_screen_army.gd:2113
+#: client/scripts/screens/game_screen_army.gd:2133
 msgid "No armies out"
 msgstr "Nema vojski na terenu"
 
-#: client/scripts/screens/game_screen_army.gd:2113
+#: client/scripts/screens/game_screen_army.gd:2133
 msgid "No armies out. Send them from a village's Troops tab, or from a hex on the map."
 msgstr "Nijedna vojska nije napolju. Pošalji ih sa kartice Trupe u selu ili sa polja na mapi."
 
-#: client/scripts/screens/game_screen_army.gd:2121
+#: client/scripts/screens/game_screen_army.gd:2141
 msgid "%s → %s"
 msgstr "%s → %s"
 
-#: client/scripts/screens/game_screen_army.gd:2126
+#: client/scripts/screens/game_screen_army.gd:2146
 msgid "Show"
 msgstr "Prikaži"
 
-#: client/scripts/screens/game_screen_army.gd:2151
+#: client/scripts/screens/game_screen_army.gd:2171
 msgid "%s  Lv %d"
 msgstr "%s  nivo %d"
 
-#: client/scripts/screens/game_screen_army.gd:2154
+#: client/scripts/screens/game_screen_army.gd:2174
 msgid "Open the hero"
 msgstr "Otvori junaka"
 
-#: client/scripts/screens/game_screen_army.gd:2164
+#: client/scripts/screens/game_screen_army.gd:2184
 msgid "The front may strike back"
 msgstr "Strana može uzvratiti"
 
-#: client/scripts/screens/game_screen_army.gd:2194
+#: client/scripts/screens/game_screen_army.gd:2214
 msgid "An army with a set make-up. Its troops are trained by themselves in your settlement closest to it, and march to it; until it stands they gather at its home."
 msgstr "Vojska zadatog sastava. Njene trupe se same obučavaju u tvom naselju koje joj je najbliže i marširaju do nje; dok se ne formira, okupljaju se u njenom matičnom naselju."
 
-#: client/scripts/screens/game_screen_army.gd:2199
+#: client/scripts/screens/game_screen_army.gd:2219
 msgid "Create army"
 msgstr "Napravi vojsku"
 
-#: client/scripts/screens/game_screen_army.gd:2203
+#: client/scripts/screens/game_screen_army.gd:2223
 msgid "You keep at most %d army groups."
 msgstr "Možeš imati najviše %d vojnih grupa."
 
-#: client/scripts/screens/game_screen_army.gd:2205
+#: client/scripts/screens/game_screen_army.gd:2225
 msgid "No army groups yet."
 msgstr "Još nema vojnih grupa."
 
-#: client/scripts/screens/game_screen_army.gd:2221
+#: client/scripts/screens/game_screen_army.gd:2241
 msgid "View army"
 msgstr "Pogledaj vojsku"
 
-#: client/scripts/screens/game_screen_army.gd:2223
+#: client/scripts/screens/game_screen_army.gd:2243
 msgid "Disband group"
 msgstr "Raspusti grupu"
 
-#: client/scripts/screens/game_screen_army.gd:2255
+#: client/scripts/screens/game_screen_army.gd:2275
 msgid "Gathering at %s"
 msgstr "Okuplja se u naselju %s"
 
-#: client/scripts/screens/game_screen_army.gd:2256
+#: client/scripts/screens/game_screen_army.gd:2276
 msgid "Home %s · %s"
 msgstr "Matično naselje %s · %s"
 
-#: client/scripts/screens/game_screen_army.gd:2270
+#: client/scripts/screens/game_screen_army.gd:2290
 msgid "Whole: %d of %d troops"
 msgstr "Popunjena: %d od %d vojnika"
 
-#: client/scripts/screens/game_screen_army.gd:2271
+#: client/scripts/screens/game_screen_army.gd:2291
 msgid "%d of %d troops · %d on the way"
 msgstr "%d od %d vojnika · %d na putu"
 
-#: client/scripts/screens/game_screen_army.gd:2291
+#: client/scripts/screens/game_screen_army.gd:2311
 msgid "Change the army group"
 msgstr "Izmeni vojnu grupu"
 
-#: client/scripts/screens/game_screen_army.gd:2294
+#: client/scripts/screens/game_screen_army.gd:2314
 msgid "You need a settlement for its home."
 msgstr "Potrebno ti je naselje koje će joj biti matično."
 
-#: client/scripts/screens/game_screen_army.gd:2298
+#: client/scripts/screens/game_screen_army.gd:2318
 msgid "%s's Army"
 msgstr "Vojska naselja %s"
 
-#: client/scripts/screens/game_screen_army.gd:2301
+#: client/scripts/screens/game_screen_army.gd:2321
 msgid "Name"
 msgstr "Ime"
 
-#: client/scripts/screens/game_screen_army.gd:2303
+#: client/scripts/screens/game_screen_army.gd:2323
 msgid "Home settlement"
 msgstr "Matično naselje"
 
-#: client/scripts/screens/game_screen_army.gd:2303
+#: client/scripts/screens/game_screen_army.gd:2323
 msgid "Until its army stands, its troops gather here."
 msgstr "Dok se njena vojska ne formira, trupe se okupljaju ovde."
 
-#: client/scripts/screens/game_screen_army.gd:2339
+#: client/scripts/screens/game_screen_army.gd:2359
 msgid "Save"
 msgstr "Sačuvaj"
 

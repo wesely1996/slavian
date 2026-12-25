@@ -407,14 +407,16 @@ export async function disbandArmy(client: DbClient, data: GameData, world: World
   return gone;
 }
 
-// A standing army in a village, or on a fort, takes on
-// what grain it can carry from its stores, down to the place's floor.
-export async function resupplyArmy(client: DbClient, data: GameData, world: World, army: Army, at: Date): Promise<Army> {
+// A standing army in a village, or on a fort, takes on grain from its
+// stores: `grain` of it (absent: all it can carry), no more than it can
+// carry, nor below the place's floor.
+export async function resupplyArmy(client: DbClient, data: GameData, world: World, army: Army, at: Date, grain?: number): Promise<Army> {
   standing(army);
   const place = await placeOf(client, army);
   if (!place) throw new RuleError('They stand in no village or fort');
   if (!supplied(army)) throw new RuleError('Their village feeds them');
-  const filled = await fillUp(client, data, world, army, place, at);
+  const filled = await fillUp(client, data, world, army, place, at, grain);
+  if (filled === army) throw new RuleError(supplyRoom(data, supplied(army)!, at, world.speed) <= 0 ? 'They carry all they can' : 'There is no grain here to spare');
   return planHunger(client, data, world, filled, at);
 }
 
@@ -432,20 +434,31 @@ export async function circleWagons(client: DbClient, data: GameData, world: Worl
   return ringed;
 }
 
-// A standing army on a fort leaves up to `grain` of its own
-// supply in its stores (as much as it has, and as fits).
+// A standing army in a village or on a fort leaves up to `grain` of its
+// own supply in its granary (as much as it has, and as fits).
 export async function stockStore(client: DbClient, data: GameData, world: World, army: Army, grain: number, at: Date): Promise<Army> {
   standing(army);
-  const store = await storeHere(client, army);
-  if (!store) throw new RuleError('They stand on no fort');
   const fed = supplied(army);
   if (!fed) throw new RuleError('Their village feeds them');
-  const room = grainCapacity(data, store) - store.grain;
-  if (room <= 0) throw new RuleError('Its stores are full');
+  const store = await storeHere(client, army);
+  const village = store ? null : army.targetVillageId !== null ? await loadVillage(client, army.targetVillageId).catch(() => null) : null;
+  if (!store && (!village || village.ruin)) throw new RuleError('They stand in no village or fort');
+  let room: number;
+  if (store) room = grainCapacity(data, store) - store.grain;
+  else {
+    const ledger = village!.state.ledger;
+    room = ledger.capacity.grain - amountsAt(ledger, at).grain;
+  }
+  if (room <= 0) throw new RuleError(store ? 'Its stores are full' : 'Its granary is full');
   const amount = Math.min(grain, supplyLeft(data, fed, at, world.speed), room);
   if (amount <= 0) throw new RuleError('They have no grain to spare');
   const settled = settleSupply(data, fed, at, world.speed);
-  await setFortGrain(client, store.id, store.grain + amount);
+  if (store) await setFortGrain(client, store.id, store.grain + amount);
+  else {
+    const { ledger } = receive(village!.state.ledger, at, grainOnly(amount));
+    await saveVillageState(client, village!.id, { ...village!.state, ledger });
+    await notifyWorld(client, { worldId: world.id, type: 'village', villageId: village!.id });
+  }
   return planHunger(client, data, world, { ...settled, supply: settled.supply - amount }, at);
 }
 
@@ -491,12 +504,12 @@ async function takeFromPlace(client: DbClient, world: World, place: Place, grain
   await notifyWorld(client, { worldId: world.id, type: 'village', villageId: village.id });
 }
 
-// An army at a place takes on what grain it can carry from its stores,
-// down to the place's floor (not saved).
-async function fillUp(client: DbClient, data: GameData, world: World, army: Army, place: Place, at: Date): Promise<Army> {
+// An army at a place takes on grain from its stores (`limit` at most), as
+// much as it can carry, down to the place's floor (not saved).
+async function fillUp(client: DbClient, data: GameData, world: World, army: Army, place: Place, at: Date, limit = Infinity): Promise<Army> {
   const fed = supplied(army);
   if (!fed) return army;
-  const grain = Math.min(supplyRoom(data, fed, at, world.speed), placeSpare(data, place, at));
+  const grain = Math.min(limit, supplyRoom(data, fed, at, world.speed), placeSpare(data, place, at));
   if (grain <= 0) return army;
   await takeFromPlace(client, world, place, grain, at);
   return addSupply(data, fed, grain, at, world.speed);
@@ -543,17 +556,13 @@ function supplied(army: Army): (Army & Supplied) | null {
   return army.supply === null || army.supplyAt === null ? null : (army as Army & Supplied);
 }
 
-// An army setting off pays its quarters, then fills up to its full supply
-// from where it stood (down to the place's floor), or leaves behind the
-// grain it carries beyond its full supply; either way hunger comes at
-// another time, so it is planned again. One sent off from a battle fills
-// nothing (the battle keeps the stores).
+// An army setting off pays its quarters and eats its own grain from now
+// (it carries no more than its full supply); hunger comes at another time,
+// so it is planned again. It takes nothing from where it stood: its owner
+// takes grain there, or leaves it, as they choose (resupplyArmy, stockStore).
 async function setOff(client: DbClient, data: GameData, world: World, army: Army, at: Date): Promise<Army> {
   if (!supplied(army)) return army;
   let next = await unquarter(client, data, world, army, at);
-  // Where it stood, as its stores are now that its quarters are paid.
-  const place = army.status === 'stationed' ? await placeOf(client, army) : null;
-  if (place) next = await fillUp(client, data, world, next, place, at);
   next = trimSupply(data, supplied(next)!, at, world.speed);
   return planHunger(client, data, world, next, at);
 }
