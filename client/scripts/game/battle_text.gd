@@ -12,6 +12,13 @@ static func stat_range(data: Dictionary, value: float) -> String:
 	return str(low) if low == high else "%d–%d" % [low, high]
 
 
+## When a battle still being fought has its next round (unix seconds): the
+## server fights round k at startedAt + k × roundMinutes (server
+## scheduler/battles.ts).
+static func next_round_at(data: Dictionary, battle: Dictionary) -> float:
+	return TimeUtil.parse_iso(String(battle.startedAt)) + float(int(battle.get("round", 0)) + 1) * float(data.battle.roundMinutes) * 60.0
+
+
 static func total(units: Dictionary) -> int:
 	var sum := 0
 	for unit in units:

@@ -16,7 +16,7 @@ import { achieve } from './achievements.js';
 import { z } from 'zod';
 import type { GameData } from '../data/index.js';
 import { armiesInBattle, listArmies, saveArmy } from '../db/armies.js';
-import { answerBattle, rehomeArmies, respondersTo } from './armies.js';
+import { answerBattle, callGarrisonHome, rehomeArmies, respondersTo } from './armies.js';
 import { addAttackers, insertBattle, loadBattle, saveSetup, type Battle } from '../db/battles.js';
 import { listCamps } from '../db/camps.js';
 import { listSites } from '../db/sites.js';
@@ -238,6 +238,7 @@ export async function moveOn(client: DbClient, data: GameData, world: World, wav
   // once as well, when it is that close already).
   const turned = route.targetVillageId !== null && route.targetVillageId !== wave.targetVillageId && (await tellTurned(client, world, wave, route.targetVillageId, arrivesAt, at));
   await planWaveWarning(client, data, world, wave.id, at, turned);
+  await callGarrisonHome(client, data, world, route.targetVillageId, at);
   await notifyWorld(client, { worldId: world.id, type: 'waves' });
 }
 

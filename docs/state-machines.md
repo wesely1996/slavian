@@ -159,7 +159,7 @@ ends it `cleared` or `repelled` as above.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> marching: raise an army (dispatch)
+  [*] --> marching: raise an army (dispatch), or a garrison answering a battle nearby
   [*] --> stationed: an army group's troops trained where it forms or stands (they stand there at once)
   marching --> stationed: army_arrive (holds, supports, explores, raids; support told to come home when done waits so while a horde is on its way)
   marching --> returning: army_arrive with its errand done and told to come home when done (no battle there and no horde on its way)
@@ -174,7 +174,8 @@ stateDiagram-v2
   stationed --> done: disband, merge, join the garrison where it stands
   engaged --> stationed: battle won and it stays
   engaged --> returning: beaten, or done and coming home
-  engaged --> marching: goes back to where it stood (answered a battle), or routed with no village of its owner's standing (to an ally's, `support`)
+  engaged --> marching: goes back to where it stood (answered a battle; a garrison's fighters into the garrison, or on to another battle near home), or routed with no village of its owner's standing (to an ally's, `support`)
+  marching --> marching: a garrison's fighters called home (a horde turned on their village)
   returning --> marching: move (turned), shelter after its home is razed
   returning --> done: army_return (troops, grain and loot into the garrison)
   stationed --> done: army_hunger (24 game hours without food), or none left after a war band's battle

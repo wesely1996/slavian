@@ -7,7 +7,7 @@ import { authorize } from '../db/delegations.js';
 import type { GameData, Stance } from '../data/index.js';
 import { notifyWorld } from '../db/notify.js';
 import { inTransaction, type Db, type DbClient } from '../db/pool.js';
-import { loadVillage, saveVillageState } from '../db/villages.js';
+import { loadVillage, saveVillageState, setAnswerBattles } from '../db/villages.js';
 import { getWorld, type World } from '../db/worlds.js';
 import { NotFoundError, RuleError } from '../errors.js';
 import {
@@ -457,6 +457,18 @@ export async function setVillageFloorCommand(db: Db, input: { accountId: number;
     const village = await loadVillage(client, input.villageId);
     await authorize(client, { worldId, ownerAccountId: village.ownerAccountId, actorAccountId: input.accountId, at: input.now, action: 'set the grain kept from armies', villageId: village.id });
     await saveVillageState(client, village.id, { ...village.state, armyFloor: input.grain === null ? null : Math.floor(input.grain) });
+    await notifyWorld(client, { worldId, type: 'village', villageId: village.id });
+  });
+}
+
+// Whether a village's garrison answers battles nearby (its owner's, or a
+// delegate's, choice).
+export async function setAnswerBattlesCommand(db: Db, input: { accountId: number; villageId: number; answer: boolean; now: Date }): Promise<void> {
+  const worldId = await worldOfVillage(db, input.villageId);
+  await inTransaction(db, async (client) => {
+    const village = await loadVillage(client, input.villageId);
+    await authorize(client, { worldId, ownerAccountId: village.ownerAccountId, actorAccountId: input.accountId, at: input.now, action: 'set whether the garrison answers battles', villageId: village.id });
+    await setAnswerBattles(client, village.id, input.answer);
     await notifyWorld(client, { worldId, type: 'village', villageId: village.id });
   });
 }

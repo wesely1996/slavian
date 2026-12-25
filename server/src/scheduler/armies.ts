@@ -830,6 +830,7 @@ export async function respondersTo(client: DbClient, data: GameData, worldId: nu
 // village's, or on open ground), remembering where they stood: they go
 // back once it is over.
 export async function answerBattle(client: DbClient, data: GameData, world: World, cell: Hex, villageId: number | null, at: Date): Promise<void> {
+  await garrisonsAnswer(client, data, world, cell, villageId, at);
   for (const army of await respondersTo(client, data, world.id, cell)) {
     const post: ArmyPost = { q: army.targetQ, r: army.targetR, villageId: army.targetVillageId };
     await client.query('SAVEPOINT respond');
@@ -841,6 +842,83 @@ export async function answerBattle(client: DbClient, data: GameData, world: Worl
     } catch (error) {
       // No road there: it can't help.
       await client.query('ROLLBACK TO SAVEPOINT respond');
+      if (!(error instanceof RuleError)) throw error;
+    }
+  }
+}
+
+// Garrisons that answer battles nearby: every village (not the battle's
+// own) within respond.range of `cell` whose owner has it answer, with
+// fighters at home and no horde coming at it, sends all its fighters (scouts
+// and settlers stay home). They rejoin the garrison after, or go on to
+// another battle near home (afterBattle).
+async function garrisonsAnswer(client: DbClient, data: GameData, world: World, cell: Hex, villageId: number | null, at: Date): Promise<void> {
+  for (const village of await listVillages(client, world.id)) {
+    if (!village.answerBattles || village.ruin || village.ownerAccountId === null || village.id === villageId || village.state.besieged) continue;
+    if (hexDistance(hex(village.q, village.r), cell) > data.armies.respond.range) continue;
+    if (await hordeComing(client, village.id)) continue;
+    const units = fighters(data, completeTraining(village.state, at).garrison);
+    if (total(units) === 0) continue;
+    await client.query('SAVEPOINT answer');
+    try {
+      const army = await dispatchArmy(client, data, world, {
+        homeVillageId: village.id,
+        targetVillageId: villageId,
+        ...(villageId === null ? { targetHex: cell } : {}),
+        units,
+        orders: villageId === null ? 'hold' : 'reinforce',
+        at,
+      });
+      await saveArmy(client, { ...army, post: { q: village.q, r: village.r, villageId: village.id, join: true } });
+      await client.query('RELEASE SAVEPOINT answer');
+    } catch (error) {
+      // No road there (or nothing that may march): it stays home.
+      await client.query('ROLLBACK TO SAVEPOINT answer');
+      if (!(error instanceof RuleError)) throw error;
+    }
+  }
+}
+
+// Whether a horde is marching on a village, fighting on its way there, or
+// at its gates.
+async function hordeComing(client: DbClient, villageId: number): Promise<boolean> {
+  const { rows } = await client.query(
+    `SELECT 1 FROM waves WHERE target_village_id = $1 AND status IN ('marching', 'arrived', 'battling') LIMIT 1`,
+    [villageId],
+  );
+  return rows.length > 0;
+}
+
+// The nearest battle with a horde under way within respond.range of `cell`
+// (not `except`): where a garrison's fighters go on to.
+async function battleNear(client: DbClient, data: GameData, world: World, cell: Hex, except: number | null): Promise<Battle | null> {
+  const { rows } = await client.query<{ id: number; q: number; r: number }>(
+    `SELECT id, q, r FROM battles WHERE world_id = $1 AND status = 'ongoing' AND wave_id IS NOT NULL AND id <> $2`,
+    [world.id, except ?? 0],
+  );
+  const near = rows
+    .filter((b) => hexDistance(hex(b.q, b.r), cell) <= data.armies.respond.range)
+    .sort((a, b) => hexDistance(hex(a.q, a.r), cell) - hexDistance(hex(b.q, b.r), cell) || a.id - b.id)[0];
+  return near ? loadBattle(client, near.id) : null;
+}
+
+// A horde has turned on a village: its garrison's fighters out answering
+// battles march home to it (those in a battle come once it is over).
+export async function callGarrisonHome(client: DbClient, data: GameData, world: World, villageId: number | null, at: Date): Promise<void> {
+  if (villageId === null) return;
+  const { rows } = await client.query<{ id: number }>(
+    `SELECT id FROM armies WHERE world_id = $1 AND status IN ('marching', 'stationed') AND orders <> 'garrison'
+       AND (post->>'join')::boolean AND (post->>'villageId')::bigint = $2`,
+    [world.id, villageId],
+  );
+  for (const { id } of rows) {
+    const army = await loadArmy(client, id);
+    await client.query('SAVEPOINT home');
+    try {
+      await moveArmy(client, data, world, { ...army, post: null }, { villageId, join: true }, at);
+      await client.query('RELEASE SAVEPOINT home');
+    } catch (error) {
+      await client.query('ROLLBACK TO SAVEPOINT home');
       if (!(error instanceof RuleError)) throw error;
     }
   }
@@ -879,10 +957,32 @@ export async function afterBattle(client: DbClient, data: GameData, world: World
   if (!army.post || total(army.units) === 0) return sendHome(client, world, army, at, data);
   const post = army.post;
   const done: Army = { ...army, status: 'stationed', battleId: null, joinsRound: null, joinBonus: 0, post: null };
+  // A garrison's fighters: on to another battle near home, unless a horde
+  // is coming at home; else back into the garrison.
+  if (post.join && post.villageId !== null) {
+    const next = (await hordeComing(client, post.villageId)) ? null : await battleNear(client, data, world, hex(post.q, post.r), army.battleId);
+    if (next && (next.q !== done.targetQ || next.r !== done.targetR)) {
+      await client.query('SAVEPOINT onward');
+      try {
+        const to = next.villageId !== null ? { villageId: next.villageId, orders: 'reinforce' as const } : { hex: hex(next.q, next.r), orders: 'hold' as const };
+        const onward = await moveArmy(client, data, world, { ...done, post }, to, at);
+        await saveArmy(client, { ...onward, post });
+        await client.query('RELEASE SAVEPOINT onward');
+        return { ...onward, post };
+      } catch (error) {
+        await client.query('ROLLBACK TO SAVEPOINT onward');
+        if (!(error instanceof RuleError)) throw error;
+      }
+    }
+    if (done.targetQ === post.q && done.targetR === post.r) {
+      await joinVillage(client, data, world, done, post.villageId, at);
+      return loadArmy(client, army.id);
+    }
+  }
   if (done.targetQ === post.q && done.targetR === post.r) return planHunger(client, data, world, await quarter(client, data, world, done, at), at);
   await client.query('SAVEPOINT back');
   try {
-    const to = post.villageId !== null ? { villageId: post.villageId, join: false } : { hex: hex(post.q, post.r), orders: 'hold' as const };
+    const to = post.villageId !== null ? { villageId: post.villageId, join: post.join === true } : { hex: hex(post.q, post.r), orders: 'hold' as const };
     const back = await moveArmy(client, data, world, done, to, at);
     await client.query('RELEASE SAVEPOINT back');
     return back;

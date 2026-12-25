@@ -163,6 +163,16 @@ losing men, with a gauge to the moment it is lost.
   it stood once the battle is over. If it is beaten, it goes home instead
   (routed in the open, to its owner's nearest village,
   [page 6](06-battles.md#the-rout)).
+- **Garrisons answering.** A village's Troops tab has **Answer battles
+  within 3 hexes**, off by default. When a battle with a horde starts within
+  3 hexes of the village (not at the village itself), every fighter of its
+  garrison marches out to it as one army; scouts, settlers and the hero stay
+  home. Once the battle is over they come back into the garrison, unless
+  another battle with a horde is on within 3 hexes of home: then they go
+  there, and come home after that one. They don't march out while a horde
+  is coming at their own village (marching on it, fighting on the road
+  there, or at its gates), and a horde turning on it calls home those still
+  on the road (those in a battle come once it is over).
 - **Already there.** Armies standing in a village or on a fort fight its
   battles from the first round.
 - **Arriving later.** Armies arriving during a battle join at the next round.

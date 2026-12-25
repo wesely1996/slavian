@@ -93,6 +93,9 @@ export interface VillageView {
   // stands again; with what rebuilding costs.
   // A refugee camp: hordes raid it but never raze it.
   refuge: boolean;
+  // Its garrison's fighters march out to battles within armies.json
+  // respond.range, and come back after.
+  answerBattles: boolean;
   ruin: { plots: Record<string, { building: string | null; level: number }>; since: string; rebuildingUntil: string | null } | null;
   training: { unit: string; count: number; startsAt: string; perUnitMs: number; completesAt: string }[];
   resources: {
@@ -131,6 +134,7 @@ export function villageView(village: Village): VillageView {
     armyFloor: village.state.armyFloor ?? null,
     ruin: village.ruin ?? null,
     refuge: village.refuge === true,
+    answerBattles: village.answerBattles === true,
     training: training.map((batch) => ({
       unit: batch.unit,
       count: batch.count,

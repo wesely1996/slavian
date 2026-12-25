@@ -36,7 +36,7 @@ import {
   sendArmyCommand,
   raidCommand,
   strikeCommand,
-  setVillageFloorCommand,
+  setAnswerBattlesCommand, setVillageFloorCommand,
   setFortFloorCommand,
   buildInFortCommand,
   armyExpeditionCommand,
@@ -365,6 +365,7 @@ const stockBody = z.object({ grain: z.number().int().positive().max(1_000_000) }
 // A village of the owner's: `join` false stands there as an army (else it joins the garrison).
 const armyMoveBody = z.object({ target: hexBody.optional(), villageId: z.number().int().positive().optional(), join: z.boolean().optional(), crossIce: z.boolean().optional() });
 const floorBody = z.object({ grain: z.number().min(0).max(10_000_000).nullable() });
+const answerBody = z.object({ answer: z.boolean() });
 const armyHomeBody = z.object({ villageId: z.number().int().positive() });
 const respondBody = z.object({ respond: z.boolean() });
 const armyHeroBody = z.object({ join: z.boolean() });
@@ -1260,6 +1261,15 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     const { grain } = floorBody.parse(request.body);
     await setVillageFloorCommand(db, { accountId: account.id, villageId: id, grain, now: clock() });
     return { armyFloor: grain === null ? null : Math.floor(grain), serverTime: clock().toISOString() };
+  });
+
+  // Whether the village's garrison answers battles nearby.
+  app.put('/v1/villages/:id/answer', async (request) => {
+    const account = await authenticate(db, request);
+    const { id } = idParams.parse(request.params);
+    const { answer } = answerBody.parse(request.body);
+    await setAnswerBattlesCommand(db, { accountId: account.id, villageId: id, answer, now: clock() });
+    return { answerBattles: answer, serverTime: clock().toISOString() };
   });
 
   // How low a fort's grain may fall for armies (null: 0).

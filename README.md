@@ -91,7 +91,6 @@ The main routes; every route, with its body, is in `server/src/api/app.ts`.
 | `POST` | `/v1/villages/:id/forts` | Build a fort `{ q, r }` within range of the village, paid from its stores. |
 | `POST` | `/v1/armies/:id/move` · `/disband` · `/resupply` · `/store` · `/wagon-fort` | A standing army (move and recall: one on the road too, turned after the hex it is crossing): move to `{ target: { q, r } }` or `{ villageId }`, disband, take on grain in a village or fort, leave `{ grain }` of its own in a fort, or circle its wagons into a wagon fort on open ground. `POST /v1/villages/:id/dismiss` `{ units }` sends soldiers home to their farms. |
 | `POST` | `/v1/worlds/:id/army-groups` | Raise an army group `{ name?, homeVillageId, composition }`: its missing troops are trained in the owner's closest settlement and march to its army (to its home until it has one) → `{ armyGroup }`. `POST /v1/army-groups/:id` `{ name?, homeVillageId?, composition? }` changes it, `/disband` gives it up (its army stays). |
-| `PUT` | `/v1/villages/:id/reinforce` | How the village answers battles nearby: `{ share, range }` (share 0 stays out). |
 | `POST` | `/v1/villages/:id/research` | Start researching `{ tech }` in the village's Academy (one tech at a time per player; effects reach all your villages). |
 | `POST` | `/v1/villages/:id/research/queue` | Queue `{ tech }` behind the group's research under way (up to 5), paid in full from the village now; it begins on its own when the scholars are free and the pool has its research. Answers the village and `queued`. |
 | `POST` | `/v1/worlds/:id/research-queue/cancel` | Take your queued tech `{ entry }` (its id) off the queue, refunded; not one a later queued tech needs. Answers `researchQueue`. |
@@ -119,6 +118,7 @@ The main routes; every route, with its body, is in `server/src/api/app.ts`.
 | `POST` | `/v1/villages/:id/scout/ruins` | Send `{ count }` scouts (at least 2) to search around the village for a forgotten ruin; they come back with a new site or nothing. Searches are in the world's `ruinSearches`. |
 | `POST` | `/v1/villages/:id/stance` | Set the garrison's battle stance: `defensive`, `balanced` or `offensive`. |
 | `POST` | `/v1/villages/:id/last-stand` | `{ lastStand }`: whether the garrison fights to the last man (never breaks). |
+| `PUT` | `/v1/villages/:id/answer` | `{ answer }`: whether the garrison's fighters march out to battles with a horde within `armies.json` `respond.range` hexes, and back after (owner or delegate). |
 | `GET` | `/v1/live` | WebSocket. Send `{"type":"subscribe","worldId":1}`; receive `village` / `world` / `waves` (with the enemy leaders) / `scouting` / `battles` / `raids` / `caravans` (caravans and the vault) / `expeditions` (settlers) / `research` (the research and its queue) / `heroes` / `orders` / `armies` (armies and forts) updates, and your own `notifications`. |
 
 ## Client
