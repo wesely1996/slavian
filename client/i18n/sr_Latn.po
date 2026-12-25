@@ -366,12 +366,12 @@ msgid "Come home when done: they guard the shipyard against its raiders until th
 msgstr "Vrati se kad završi: čuvaju brodogradilište od pljačkaša dok čamac ne bude gotov, pa se vraćaju kući s onim što nose."
 
 #: client/scripts/game/army_text.gd:28
-msgid "Come home when done: they march to the village, fight its battle if one is on, then come home instead of standing guard."
-msgstr "Vrati se kad završi: odlaze do sela, biju njegovu bitku ako je u toku, pa se vraćaju kući umesto da ostanu na straži."
+msgid "Come home when done: they march to the village and fight its battle (if one is on, or once the horde on its way arrives), then come home instead of standing guard."
+msgstr "Vrati se kad završi: odlaze do sela i biju njegovu bitku (ako je u toku, ili kad stigne horda koja mu se približava), pa se vraćaju kući umesto da ostanu na straži."
 
 #: client/scripts/game/army_text.gd:29
-msgid "Come home when done: they march to the hex and straight back, instead of holding it."
-msgstr "Vrati se kad završi: odlaze do polja i odmah nazad, umesto da ga drže."
+msgid "Come home when done: they march to the hex and straight back instead of holding it; if a battle is on there (or, at the Holy City, a horde is on its way), they fight it first."
+msgstr "Vrati se kad završi: odlaze do polja i odmah nazad umesto da ga drže; ako je tamo bitka u toku (ili, kod Svetog grada, horda dolazi), prvo se bore."
 
 #: client/scripts/game/army_text.gd:30
 msgid "Come home when done: once the camp is cleared they bring its loot home instead of holding its hex."

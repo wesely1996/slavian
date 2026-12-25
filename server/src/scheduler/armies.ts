@@ -1,6 +1,7 @@
 import type { Bonuses } from '../sim/research.js';
 // Armies on the scheduler: army_arrive (station, join a battle, hold a hex,
-// join a garrison, or turn back), army_return (home again), army_hunger
+// join a garrison, or turn back), army_wait (support coming home when done,
+// waiting for a horde), army_return (home again), army_hunger
 // (an army out of food losing men, or lost). Battles (battles.ts, field.ts)
 // use the helpers here to fold armies into the defenders and to call in
 // reinforcements. Armies carry their own grain (sim/supply.ts); armies from
@@ -854,6 +855,24 @@ export async function fieldBattleAt(client: DbClient, worldId: number, cell: Hex
   return rows[0] ? loadBattle(client, rows[0].id) : null;
 }
 
+// Whether an army at a village (or the Holy City) should wait there for a
+// horde: one is marching on it, fighting on its way there, or at its gates.
+// If so, it looks again when the horde is due, or in a game hour (army_wait).
+async function waitForHorde(client: DbClient, world: World, army: Army, at: Date): Promise<boolean> {
+  const holy = army.targetVillageId === null;
+  if (holy && (army.targetQ !== 0 || army.targetR !== 0)) return false;
+  const { rows } = await client.query<{ due: Date | null }>(
+    `SELECT CASE status WHEN 'marching' THEN arrives_at WHEN 'arrived' THEN ends_at END AS due FROM waves
+     WHERE world_id = $1 AND ${holy ? 'target_village_id IS NULL' : 'target_village_id = $2'} AND status IN ('marching', 'arrived', 'battling')
+     ORDER BY 1 NULLS LAST LIMIT 1`,
+    holy ? [world.id] : [world.id, army.targetVillageId],
+  );
+  if (!rows[0]) return false;
+  const due = rows[0].due && rows[0].due > at ? rows[0].due : new Date(at.getTime() + 3_600_000 / world.speed);
+  await scheduleEvent(client, world.id, new Date(due.getTime() + 1000), 'army_wait', { armyId: army.id });
+  return true;
+}
+
 // An army done with a battle it went to: one that answered it goes back to
 // where it stood; any other goes home.
 export async function afterBattle(client: DbClient, data: GameData, world: World, army: Army, at: Date): Promise<Army> {
@@ -969,8 +988,11 @@ export const armyHandlers: HandlerRegistry = {
       return;
     }
     if (army.orders === 'hold') {
-      // Told to come home once there (and not guarding a shipyard), it turns back.
-      if (!(await staysOut(client, world, army))) {
+      // Told to come home once there (and not guarding a shipyard), it turns
+      // back; but a battle on the hex it joins first (the battle sends it home).
+      // At the Holy City it waits for a horde on its way, as at a village.
+      const fighting = await fieldBattleAt(client, world.id, hex(army.targetQ, army.targetR));
+      if (!fighting?.waveId && !(await staysOut(client, world, army)) && !(await waitForHorde(client, world, army, event.dueAt))) {
         await sendHome(client, world, army, event.dueAt, data);
         await notifyWorld(client, { worldId: world.id, type: 'armies' });
         return;
@@ -980,8 +1002,7 @@ export const armyHandlers: HandlerRegistry = {
       // On a fort it is quartered there.
       const stationed = await quarter(client, data, world, { ...army, status: 'stationed' }, event.dueAt);
       // A battle on the hex: it joins it from the next round.
-      const battle = await fieldBattleAt(client, world.id, hex(army.targetQ, army.targetR));
-      if (battle?.waveId) await joinBattle(client, data, world, stationed, battle, await loadWave(client, battle.waveId), event.dueAt);
+      if (fighting?.waveId) await joinBattle(client, data, world, stationed, fighting, await loadWave(client, fighting.waveId), event.dueAt);
       else await planHunger(client, data, world, stationed, event.dueAt);
       await interceptAt(client, data, world, hex(army.targetQ, army.targetR), event.dueAt);
       await notifyWorld(client, { worldId: world.id, type: 'armies' });
@@ -1003,9 +1024,25 @@ export const armyHandlers: HandlerRegistry = {
       await joinBattle(client, data, world, arrived, ongoing, await loadWave(client, ongoing.waveId), event.dueAt);
     } else if (army.orders === 'support' && !army.returnHome) {
       await planHunger(client, data, world, arrived, event.dueAt);
+    } else if (army.orders === 'support' && (await waitForHorde(client, world, arrived, event.dueAt))) {
+      // Told to come home once done, with a horde on its way: it stands
+      // with the garrison, fights the battle when it comes, then goes home.
+      await planHunger(client, data, world, arrived, event.dueAt);
     } else {
       await afterBattle(client, data, world, arrived, event.dueAt);
     }
+    await notifyWorld(client, { worldId: world.id, type: 'armies' });
+  },
+
+  // An army told to come home once done, waiting at a village or the Holy
+  // City for a horde: still one on its way, it waits on; none (it turned
+  // away, or was beaten on the road), it goes home. In a battle, the battle
+  // sends it home.
+  async army_wait({ client, data, world }, event) {
+    const army = await loadArmy(client, armyPayload.parse(event.payload).armyId).catch(() => null);
+    if (!army || army.status !== 'stationed' || (army.orders !== 'support' && army.orders !== 'hold') || !army.returnHome) return;
+    if (await waitForHorde(client, world, army, event.dueAt)) return;
+    await afterBattle(client, data, world, army, event.dueAt);
     await notifyWorld(client, { worldId: world.id, type: 'armies' });
   },
 
