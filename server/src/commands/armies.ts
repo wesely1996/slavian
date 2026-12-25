@@ -434,8 +434,8 @@ export async function disbandArmyCommand(db: Db, deps: SchedulerDeps, input: { a
   return armyCommand(db, deps, input, 'disbanded an army', ({ client, world, army }) => disbandArmy(client, deps.data, world, army, input.now));
 }
 
-export async function resupplyArmyCommand(db: Db, deps: SchedulerDeps, input: { accountId: number; armyId: number; now: Date }): Promise<Army> {
-  return armyCommand(db, deps, input, 'resupplied an army', ({ client, world, army }) => resupplyArmy(client, deps.data, world, army, input.now));
+export async function resupplyArmyCommand(db: Db, deps: SchedulerDeps, input: { accountId: number; armyId: number; grain?: number | undefined; now: Date }): Promise<Army> {
+  return armyCommand(db, deps, input, 'resupplied an army', ({ client, world, army }) => resupplyArmy(client, deps.data, world, army, input.now, input.grain));
 }
 
 // A standing army on open ground draws its wagons into a wagon fort.

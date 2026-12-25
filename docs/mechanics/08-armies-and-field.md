@@ -136,9 +136,11 @@ An army standing in a settlement or a fort is **quartered**:
 
 - **Half price.** It eats **half** its upkeep from that place's granary,
   charged every game hour, and its own grain keeps.
-- **Filling up.** Setting off from such a place, it first fills up to its full
-  supply.
-- **The floor.** Neither eating nor filling up takes the place's grain below
+- **Taking and leaving grain.** An army standing in a settlement or on a
+  fort takes grain from its granary, or leaves some of its own there, only
+  when you tell it to, as much as you choose (Supply). Setting off, it takes
+  nothing.
+- **The floor.** Neither eating nor taking grain takes the place's grain below
   its **floor**. By default that is the last grain everywhere; an owner can set
   another floor for a village or a fort.
 - **At the floor,** the army eats its own grain again.
@@ -245,9 +247,9 @@ battle report says so ([page 18](18-enemy-lands.md#enemy-forces)).
 - **Restocking.** Supply routes ([page 4](04-economy-and-logistics.md#standing-orders))
   and caravans keep forts stocked; the fort's Caravan Yard lets each caravan
   bring more.
-- **Filling armies.** An army arriving at or standing on a fort fills up
-  from its grain as it would in a village. A standing army there can also
-  leave grain from its own supply.
+- **Filling armies.** An army standing on a fort is fed from its grain while
+  it stays, and takes grain from it, or leaves some of its own, only when
+  you tell it to ([quarters](#quarters)). Leaving, it takes none.
 
 ### Wagon fort
 

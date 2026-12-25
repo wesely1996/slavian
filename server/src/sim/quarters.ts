@@ -3,8 +3,8 @@
 // its granary, and their own grain keeps. It feeds them down to its floor:
 // forts to the last grain, settlements to
 // `quarters.settlementFloor` of their grain storage, unless the owner sets
-// another floor. An army setting off from such a place fills up to its full
-// supply, down to the same floor.
+// another floor. An army setting off from a settlement fills up to its full
+// supply, down to the same floor; one leaving a fort takes none of its grain.
 import type { GameData } from '../data/index.js';
 import { armyUpkeep } from './supply.js';
 import type { Units } from './training.js';
