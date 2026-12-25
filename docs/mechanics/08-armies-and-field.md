@@ -24,7 +24,12 @@
 
 An army stays where it is sent until it is moved, marched into a settlement
 or called home. Tick **Come home when done** and it comes home by itself once
-its errand is finished.
+its errand is finished. Sent to a village in support, or to the Holy City,
+it joins the battle there if one is on; if a horde is on its way (marching,
+fighting on the road there, or at the gates), it waits, fights that battle,
+then comes home. Should the horde turn away, it comes home once the horde
+would have arrived; with no horde coming at all, it turns straight back.
+Sent to hold a hex where a battle is on, it joins it before coming home.
 
 ## Orders
 

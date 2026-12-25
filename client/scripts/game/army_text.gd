@@ -25,8 +25,8 @@ static func return_text(order: String, project: Dictionary) -> String:
 	if not project.is_empty():
 		return UI.t("Come home when done: they guard the shipyard against its raiders until the boat is finished, then march home with what they carry.")
 	return {
-		"support": UI.t("Come home when done: they march to the village, fight its battle if one is on, then come home instead of standing guard."),
-		"hold": UI.t("Come home when done: they march to the hex and straight back, instead of holding it."),
+		"support": UI.t("Come home when done: they march to the village and fight its battle (if one is on, or once the horde on its way arrives), then come home instead of standing guard."),
+		"hold": UI.t("Come home when done: they march to the hex and straight back instead of holding it; if a battle is on there (or, at the Holy City, a horde is on its way), they fight it first."),
 		"clear": UI.t("Come home when done: once the camp is cleared they bring its loot home instead of holding its hex."),
 		"explore": UI.t("Come home when done: once the guardians are beaten and the site searched, they bring what they found home."),
 	}.get(order, UI.t("Come home when done: once their errand is done they march home by themselves."))

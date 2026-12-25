@@ -161,14 +161,15 @@ ends it `cleared` or `repelled` as above.
 stateDiagram-v2
   [*] --> marching: raise an army (dispatch)
   [*] --> stationed: an army group's troops trained where it forms or stands (they stand there at once)
-  marching --> stationed: army_arrive (holds, supports, explores, raids)
+  marching --> stationed: army_arrive (holds, supports, explores, raids; support told to come home when done waits so while a horde is on its way)
+  marching --> returning: army_arrive with its errand done and told to come home when done (no battle there and no horde on its way)
   marching --> engaged: army_arrive into a battle under way
   marching --> marching: move (turned on the road), shelter after its home is razed
   marching --> done: army_arrive into its own settlement (joins the garrison)
   marching --> returning: army_arrive attacking a rival's village (PvP: fought at once, then home)
   stationed --> engaged: a battle starts there, or it answers one within 3 hexes
   stationed --> marching: move, reinforce, an expedition (raid or strike from the field or a fort)
-  stationed --> returning: recall, come home when done, routed by a war band (to its owner's nearest village)
+  stationed --> returning: recall, come home when done (army_wait: the horde it waited for turned away), routed by a war band (to its owner's nearest village)
   stationed --> marching: routed by a war band with no village of its owner's standing (to an ally's, `support`)
   stationed --> done: disband, merge, join the garrison where it stands
   engaged --> stationed: battle won and it stays
