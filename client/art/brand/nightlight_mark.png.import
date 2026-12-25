@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dc1p3tvemkkf5"
-path="res://.godot/imported/night_forge.png-810fd2bc50b3bf43d21e9fb208cad788.ctex"
+uid="uid://dii3qwiylja7p"
+path="res://.godot/imported/nightlight_mark.png-06a940ef9f6b17ae9cbcd14eaabc21f1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/brand/night_forge.png"
-dest_files=["res://.godot/imported/night_forge.png-810fd2bc50b3bf43d21e9fb208cad788.ctex"]
+source_file="res://art/brand/nightlight_mark.png"
+dest_files=["res://.godot/imported/nightlight_mark.png-06a940ef9f6b17ae9cbcd14eaabc21f1.ctex"]
 
 [params]
 

@@ -1,6 +1,6 @@
 extends Control
 ## The splash: the studio's logo (art id brand/studio, client/art/brand/
-## night_forge.png, when it is there), then the game's logo settling in with
+## nightlight.png, when it is there), then the game's logo settling in with
 ## one pass of light across its gold, then the start screen. A tap, click or
 ## key skips it. The background matches the boot splash (project settings),
 ## so the engine's start and this screen run on without a flash.

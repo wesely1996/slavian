@@ -7,8 +7,8 @@ extends RefCounted
 
 const MANIFEST := "res://art/art.json"
 ## Ids whose file you add yourself and that may be missing until then: the
-## studio's logo on the splash (client/art/brand/night_forge.png).
-const OPTIONAL := ["brand/studio", "brand/seal"]
+## studio's logo on the splash (client/art/brand/nightlight.png).
+const OPTIONAL := ["brand/studio", "brand/mark"]
 
 static var _paths: Dictionary = {}
 static var _cache: Dictionary = {}
