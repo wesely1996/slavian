@@ -186,6 +186,7 @@ async function setOut(client: DbClient, data: GameData, world: World, orderId: n
       returnHome: a.returnHome,
       crossIce: a.crossIce,
       grain: a.grain,
+      grainUpTo: true,
       at,
     });
     await tell(client, world, village.ownerAccountId, { kind: 'army', tier: 'digest', title: 'An army set out from {village}', body: 'It marches as you ordered.', vars: { village: village.name } }, at);

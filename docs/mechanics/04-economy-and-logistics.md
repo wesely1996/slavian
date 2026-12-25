@@ -244,6 +244,6 @@ besides its standing orders:
 | Order | What it does |
 |---|---|
 | Build when affordable | Queues a building on an empty slot (or a plot's next level) as soon as the village can pay for it and its build queue has room; checked with the standing orders. Offered on a build that can't be paid for yet. One per plot. |
-| Set out later | An army sets out at a time you pick (your clock), at most 168 hours ahead, as if you sent it then: from the troops at home then ([page 8](08-armies-and-field.md#orders)). If it can't (too few troops, a target gone), a push says why. |
+| Set out later | An army sets out at a time you pick (your clock), at most 168 hours ahead, as if you sent it then: from the troops at home then, with the grain in the granary then (all it can carry down to the village's floor for armies, or up to the amount you typed; [page 8](08-armies-and-field.md#grain-and-supply)). If it can't (too few troops, a target gone), a push says why. |
 
 Both show in the orders list until carried out, and can be stopped there.

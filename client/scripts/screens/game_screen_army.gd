@@ -128,7 +128,11 @@ func _send_troops(village: Dictionary) -> void:
 	var go := UI.primary(tr("Send"), func() -> void:
 		var order := body.duplicate()
 		order.units = _picked_units(home_units)
-		order.grain = _grain_to_take(order.units, village)
+		# An amount typed goes with it; none typed, the server takes all it
+		# can carry down to the village's floor, as it stands when it sets
+		# out (for one sent later, at that time).
+		if _army_grain >= 0:
+			order.grain = _grain_to_take(order.units, village)
 		if stays:
 			order.returnHome = _army_return
 		order.crossIce = _army_ice

@@ -1150,18 +1150,25 @@ func _build_crossing(village_id: int, a: Vector2i, b: Vector2i) -> void:
 
 
 ## The most grain the troops `units` can take from `village` now: what they
-## carry, as far as the granary holds it.
-func _grain_most(units: Dictionary, village: Dictionary) -> int:
+## carry, as far as the granary holds it; with `keep_floor`, never below
+## the village's floor for armies (its own, or quarters.settlementFloor of
+## its grain storage), as the server takes it when no amount is given.
+func _grain_most(units: Dictionary, village: Dictionary, keep_floor := true) -> int:
 	var home: Dictionary = Game.villages.get(int(village.id), village)
 	var held := floori(float(Ledger.amounts_at(home.resources, Game.server_now()).get("grain", 0.0)))
+	if keep_floor:
+		var set_floor: Variant = home.get("armyFloor")
+		held -= int(set_floor) if set_floor != null else floori(float(home.resources.get("capacity", {}).get("grain", 0.0)) * float(Game.data.armies.quarters.settlementFloor))
 	return maxi(0, mini(floori(SupplyRules.full_supply(Game.data, units)), held))
 
 
 ## The grain an army of `units` leaving `village` takes: the amount typed,
-## as far as it can (all it can carry while none was typed).
+## as far as the granary holds it; while none was typed, all it can carry
+## down to the village's floor for armies.
 func _grain_to_take(units: Dictionary, village: Dictionary) -> int:
-	var most := _grain_most(units, village)
-	return most if _army_grain < 0 else mini(_army_grain, most)
+	if _army_grain < 0:
+		return _grain_most(units, village)
+	return mini(_army_grain, _grain_most(units, village, false))
 
 
 ## How much grain the army takes along: typed in, with how long it lasts
