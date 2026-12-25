@@ -123,7 +123,7 @@ towel (*rushnyk*) that hangs in every Slavic house.
   - The sheet sits beside it in landscape and under it on a phone, framed in plated wood with the gold rail where the two meet.
   - The language and the text size share one row.
 - **The splash** (`scenes/splash.tscn`, the main scene):
-  - It shows the studio's logo, then the game's logo settling in with one pass of light across its gold (`shaders/shine.gdshader`), then the start screen.
+  - It shows the studio's logo (about two seconds), then the start screen, whose top band carries the game's logo.
   - A tap, click or key skips it.
   - Its background matches the engine's boot screen, so the two run on without a flash.
   - The studio's logo is `brand/studio`: Nightlight Studio's logo, the crescent and star with the studio's name (transparent PNG), at `client/art/brand/nightlight.png`; the splash opens on it. Its round emblem alone is `brand/mark` (`client/art/brand/nightlight_mark.png`), shown in Credits.
