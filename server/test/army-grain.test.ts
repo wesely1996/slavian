@@ -78,6 +78,46 @@ describe.skipIf(!TEST_DATABASE_URL)('an army\'s grain where it stands (postgres)
     expect(filled.body.army.supply).toBeCloseTo(8, 0);
   });
 
+  it('an army sent later takes what is there when it sets out, down to the village floor', async () => {
+    now = new Date('2026-05-01T10:00:00Z');
+    const { token } = (await call('POST', '/v1/auth/guest', undefined, { displayName: 'Rada' })).body;
+    const created = (await call('POST', '/v1/worlds', token, { name: 'Later grain', maxPlayers: 1, speed: 10 })).body;
+    await db.query('UPDATE worlds SET seed = 7 WHERE id = $1', [created.id]);
+    const village = (await call('POST', `/v1/worlds/${created.id}/start`, token)).body.villages[0];
+    await db.query(`UPDATE villages SET garrison = '{"spearman": 30}' WHERE id = $1`, [village.id]);
+    const land = await inTransaction(db, (c) => loadLand(c, created.id));
+    const spot = [...land.entries()]
+      .map(([key, t]) => ({ q: Number(key.split(',')[0]), r: Number(key.split(',')[1]), t }))
+      .filter((c) => data.terrain.terrain[c.t]?.moveCost !== null && (c.q !== 0 || c.r !== 0))
+      .find((c) => hexDistance(hex(c.q, c.r), hex(village.q, village.r)) === 2)!;
+    const setGrain = (n: number) => db.query(`UPDATE villages SET amounts = jsonb_set(amounts, '{grain}', $2::text::jsonb), settled_at = $3 WHERE id = $1`, [village.id, String(n), now]);
+    const later = async (army: Record<string, unknown>) => {
+      const at = new Date(now.getTime() + 10 * 60_000);
+      const placed = await call('POST', `/v1/villages/${village.id}/orders`, token, { kind: 'march', at: at.toISOString(), army: { target: { q: spot.q, r: spot.r }, units: { spearman: 10 }, orders: 'hold', ...army } });
+      expect(placed.status).toBe(200);
+      now = at;
+      await tick(db, now, scheduler);
+      const armies = (await db.query<{ supply: number }>('SELECT supply FROM armies WHERE home_village_id = $1 ORDER BY id DESC LIMIT 1', [village.id])).rows;
+      return armies[0]?.supply ?? null;
+    };
+    const grainNow = async () => amountsAt((await inTransaction(db, (c) => loadVillage(c, village.id))).state.ledger, now).grain;
+    // No amount given: all it can carry, but the village keeps its floor
+    // (the grain is counted as it sets out, not when it was ordered).
+    await call('PUT', `/v1/villages/${village.id}/army-floor`, token, { grain: 600 });
+    await setGrain(700);
+    const first = await later({});
+    expect(first).toBeGreaterThan(100);
+    expect(first).toBeLessThan(240);
+    expect(await grainNow()).toBeCloseTo(600, 0);
+    // An amount more than the granary holds by then: it goes with what there
+    // is (it used to refuse to set out).
+    await setGrain(50);
+    const second = await later({ grain: 200 });
+    expect(second).toBeGreaterThanOrEqual(50);
+    expect(second).toBeLessThan(200);
+    expect(await grainNow()).toBeCloseTo(0, 0);
+  });
+
   it('takes none of a village\'s grain when it leaves; takes and leaves as told', async () => {
     const guest = async (displayName: string) => (await call('POST', '/v1/auth/guest', undefined, { displayName })).body as { token: string; account: { id: number } };
     const vid = await guest('Vid');

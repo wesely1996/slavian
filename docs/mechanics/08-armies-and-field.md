@@ -123,7 +123,10 @@ An army carries its own grain.
   add 200 or 300 grain on top.
 - **Choosing how much.** When sending an army you choose how much grain it
   takes from the granary: at most what its troops can carry and what the
-  granary holds. "Max" takes all it can carry.
+  granary holds. "Max" (or no amount typed) takes all it can carry, down to
+  the village's floor for armies ([below](#quarters)), counted as it sets out.
+  An army sent later with an amount takes up to that much, or what the
+  granary holds by then, rather than staying home.
 - **Eating on the march.** Marching, or standing on open ground, it eats its
   full upkeep from what it carries.
 - **Fallen soldiers' grain.** Men who fall leave their grain with the

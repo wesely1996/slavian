@@ -114,6 +114,9 @@ export interface ArmyOrder {
   // carry and what the granary holds (absent: all they can carry, down to
   // the village's floor for armies).
   grain?: number | undefined;
+  // Sent by an order placed earlier: it takes up to `grain`, as much as
+  // the granary holds then, instead of refusing to set out.
+  grainUpTo?: boolean | undefined;
   at: Date;
 }
 
@@ -170,9 +173,12 @@ export async function dispatchArmy(client: DbClient, data: GameData, world: Worl
   if (input.grain !== undefined) {
     const carried = Math.floor(fullSupply(data, units));
     const held = Math.floor(amountsAt(state.ledger, input.at).grain);
-    if (input.grain > carried) throw new RuleError(`They carry at most ${carried} grain`);
-    if (input.grain > held) throw new RuleError(`The granary holds only ${held} grain`);
-    grain = input.grain;
+    if (input.grainUpTo) grain = Math.max(0, Math.min(input.grain, carried, held));
+    else {
+      if (input.grain > carried) throw new RuleError(`They carry at most ${carried} grain`);
+      if (input.grain > held) throw new RuleError(`The granary holds only ${held} grain`);
+      grain = input.grain;
+    }
   }
   if (grain > 0) state = { ...state, ledger: spend(state.ledger, input.at, grainOnly(grain)) };
   const supplied: Supplied = { units, supply: grain, supplyAt: input.at, hungrySince: null };
