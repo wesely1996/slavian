@@ -3909,51 +3909,51 @@ msgstr "Prikaži list"
 msgid "Fold the sheet away"
 msgstr "Skloni list"
 
-#: client/scripts/screens/game_screen_base.gd:1394
+#: client/scripts/screens/game_screen_base.gd:1402
 msgid "Come home when done"
 msgstr "Vrati se kad završi"
 
-#: client/scripts/screens/game_screen_base.gd:1405
+#: client/scripts/screens/game_screen_base.gd:1413
 msgid "Cross frozen lakes (winter)"
 msgstr "Preko zaleđenih jezera (zimi)"
 
-#: client/scripts/screens/game_screen_base.gd:1410
+#: client/scripts/screens/game_screen_base.gd:1418
 msgid "In winter the lakes freeze, and the march may go over them. Every lake hex it enters is a risk: %d%% for each soldier in the army that the ice gives way and all of them drown. Off: it goes round the lakes."
 msgstr "Zimi se jezera zalede i vojska može da pređe preko njih. Svako polje jezera na koje stupi je rizik: %d%% za svakog vojnika u vojsci da led popusti i da se svi udave. Isključeno: obilazi jezera."
 
-#: client/scripts/screens/game_screen_base.gd:1423
+#: client/scripts/screens/game_screen_base.gd:1431
 msgid "Set out later"
 msgstr "Kreni kasnije"
 
-#: client/scripts/screens/game_screen_base.gd:1426
+#: client/scripts/screens/game_screen_base.gd:1434
 msgid "The army sets out at the time you pick (your clock), as if you sent it then: from the troops at home then. If it can't, you are told why."
 msgstr "Vojska kreće u vreme koje izabereš (po tvom satu), kao da si je tada poslao: od trupa koje su tada kod kuće. Ako ne može, saznaćeš zašto."
 
-#: client/scripts/screens/game_screen_base.gd:1439
+#: client/scripts/screens/game_screen_base.gd:1447
 msgid "At"
 msgstr "U"
 
-#: client/scripts/screens/game_screen_base.gd:1444
+#: client/scripts/screens/game_screen_base.gd:1452
 msgid "in %s"
 msgstr "za %s"
 
-#: client/scripts/screens/game_screen_base.gd:1622
+#: client/scripts/screens/game_screen_base.gd:1630
 msgid "Given by the players"
 msgstr "Dali igrači"
 
-#: client/scripts/screens/game_screen_base.gd:1623
+#: client/scripts/screens/game_screen_base.gd:1631
 msgid "What each player has given so far, and what their caravans are still carrying here, so the others can plan what is left to send."
 msgstr "Šta je svaki igrač dosad dao i šta njegovi karavani još nose ovamo, da bi ostali mogli da planiraju šta još treba poslati."
 
-#: client/scripts/screens/game_screen_base.gd:1634
+#: client/scripts/screens/game_screen_base.gd:1642
 msgid "on the way: %s"
 msgstr "na putu: %s"
 
-#: client/scripts/screens/game_screen_base.gd:1721
+#: client/scripts/screens/game_screen_base.gd:1729
 msgid "No troops"
 msgstr "Nema trupa"
 
-#: client/scripts/screens/game_screen_base.gd:1750
+#: client/scripts/screens/game_screen_base.gd:1758
 msgid "No troops yet."
 msgstr "Još nema trupa."
 
