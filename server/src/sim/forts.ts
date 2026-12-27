@@ -8,6 +8,7 @@
 import { FORT_INNER, type GameData } from '../data/index.js';
 import { hexDistance, type Hex } from './hex.js';
 import { mapResources, type Resources } from './resources.js';
+import { wallIntegrity } from './walls.js';
 
 // What a level of a fort building costs and takes.
 export interface FortBuildingDef {
@@ -191,12 +192,33 @@ export function fortUpkeep(data: GameData, plots: FortPlots, defenders: Readonly
   return data.forts.upkeep.grainPerHour + data.forts.upkeep.perKeepLevel * levelOf(plots, 'keep') + data.forts.upkeep.perDefender * men;
 }
 
-// The defenders the Militia Garrison keeps at its level.
+// The defenders the Militia Garrison keeps at its level: perLevel x level
+// x growth^(level - 1) of each kind, rounded.
 export function defendersWanted(data: GameData, plots: FortPlots): Record<string, number> {
   const level = levelOf(plots, 'garrison');
   const out: Record<string, number> = {};
-  for (const [unit, n] of Object.entries(data.forts.garrison.perLevel)) if (n * level > 0) out[unit] = n * level;
+  if (level <= 0) return out;
+  const scale = level * data.forts.garrison.growth ** (level - 1);
+  for (const [unit, n] of Object.entries(data.forts.garrison.perLevel)) {
+    const count = Math.round(n * scale);
+    if (count > 0) out[unit] = count;
+  }
   return out;
+}
+
+// How many fallen defenders come back every musterHours: musterShare of
+// the full garrison, at least one.
+export function musterSize(data: GameData, plots: FortPlots): number {
+  const total = Object.values(defendersWanted(data, plots)).reduce((a, b) => a + b, 0);
+  return Math.max(1, Math.round(total * data.forts.garrison.musterShare));
+}
+
+// A ring's walls to batter down: a village wall's of its level (with its
+// gate towers) times wallIntegrityGrowth^(level - 1).
+export function ringIntegrity(data: GameData, plots: FortPlots, ring: number): number {
+  const level = levelOf(plots, `w${ring}`);
+  if (level <= 0) return 0;
+  return Math.round(wallIntegrity(data, ringPlots(plots, ring)) * data.forts.wallIntegrityGrowth ** (level - 1));
 }
 
 // `count` fallen defenders come back, one at a time, each the kind most

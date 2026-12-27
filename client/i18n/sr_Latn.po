@@ -1255,27 +1255,39 @@ msgstr "Još nije izgrađeno"
 msgid "%s. Level %d: %s."
 msgstr "%s. Nivo %d: %s."
 
+#: client/scripts/game/fort_text.gd:48
+msgid "%s: %d to batter down; the defenders fight %d%% better while it stands, and %d archers shoot from it %d%% harder. Its towers help only while it stands."
+msgstr "%s: %d za probijanje; branioci se bore %d%% bolje dok stoji, a %d strelaca puca s nje %d%% jače. Njene kule pomažu samo dok stoji."
+
+#: client/scripts/game/fort_text.gd:52
+msgid "No wall yet: a horde comes straight on to the next ring."
+msgstr "Još nema zida: horda ide pravo na sledeći prsten."
+
 #: client/scripts/game/fort_text.gd:54
+msgid " Level %d: %d to batter down."
+msgstr " Nivo %d: %d za probijanje."
+
+#: client/scripts/game/fort_text.gd:70
 msgid "a %s: its buildings rise to level %d, %d wall rings, a zone of %d hexes"
 msgstr "%s: zgrade rastu do nivoa %d, prstenova zidina: %d, zona od %d heksa"
 
-#: client/scripts/game/fort_text.gd:56
+#: client/scripts/game/fort_text.gd:72
 msgid "%d defenders (%s)"
 msgstr "branilaca: %d (%s)"
 
-#: client/scripts/game/fort_text.gd:58
+#: client/scripts/game/fort_text.gd:74
 msgid "archers fighting at the fort strike %d%% harder"
 msgstr "strelci koji se bore kod tvrđave udaraju %d%% jače"
 
-#: client/scripts/game/fort_text.gd:60
+#: client/scripts/game/fort_text.gd:76
 msgid "keeps %d grain"
 msgstr "čuva %d žita"
 
-#: client/scripts/game/fort_text.gd:62
+#: client/scripts/game/fort_text.gd:78
 msgid "troops fighting at the fort strike %d%% harder and hold %d%% better"
 msgstr "trupe koje se bore kod tvrđave udaraju %d%% jače i drže se %d%% bolje"
 
-#: client/scripts/game/fort_text.gd:64
+#: client/scripts/game/fort_text.gd:80
 msgid "caravans bringing it grain carry %d%% more"
 msgstr "karavani koji joj donose žito nose %d%% više"
 

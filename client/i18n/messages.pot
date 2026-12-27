@@ -1251,27 +1251,39 @@ msgstr ""
 msgid "%s. Level %d: %s."
 msgstr ""
 
+#: client/scripts/game/fort_text.gd:48
+msgid "%s: %d to batter down; the defenders fight %d%% better while it stands, and %d archers shoot from it %d%% harder. Its towers help only while it stands."
+msgstr ""
+
+#: client/scripts/game/fort_text.gd:52
+msgid "No wall yet: a horde comes straight on to the next ring."
+msgstr ""
+
 #: client/scripts/game/fort_text.gd:54
+msgid " Level %d: %d to batter down."
+msgstr ""
+
+#: client/scripts/game/fort_text.gd:70
 msgid "a %s: its buildings rise to level %d, %d wall rings, a zone of %d hexes"
 msgstr ""
 
-#: client/scripts/game/fort_text.gd:56
+#: client/scripts/game/fort_text.gd:72
 msgid "%d defenders (%s)"
 msgstr ""
 
-#: client/scripts/game/fort_text.gd:58
+#: client/scripts/game/fort_text.gd:74
 msgid "archers fighting at the fort strike %d%% harder"
 msgstr ""
 
-#: client/scripts/game/fort_text.gd:60
+#: client/scripts/game/fort_text.gd:76
 msgid "keeps %d grain"
 msgstr ""
 
-#: client/scripts/game/fort_text.gd:62
+#: client/scripts/game/fort_text.gd:78
 msgid "troops fighting at the fort strike %d%% harder and hold %d%% better"
 msgstr ""
 
-#: client/scripts/game/fort_text.gd:64
+#: client/scripts/game/fort_text.gd:80
 msgid "caravans bringing it grain carry %d%% more"
 msgstr ""
 

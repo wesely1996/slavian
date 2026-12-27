@@ -21,7 +21,7 @@ import { leshenEnds } from './leshen.js';
 import { loadCaravan, recordAmbush, type Caravan } from '../db/caravans.js';
 import { deleteFort, listForts, loadFort, manned, markFortManned, setFortDefenders, setFortGrain } from '../db/forts.js';
 import { interceptAt } from './field.js';
-import { fortUpkeep, musterDefenders } from '../sim/forts.js';
+import { fortUpkeep, musterDefenders, musterSize } from '../sim/forts.js';
 import { heroWithArmy } from '../db/heroes.js';
 import { generalWithArmy } from '../db/generals.js';
 import { generalBonuses } from '../sim/generals.js';
@@ -524,9 +524,9 @@ export const campHandlers: HandlerRegistry = {
     const eaten = rate * hours;
     const grain = Math.max(0, fort.grain - eaten);
     if (grain !== fort.grain) await setFortGrain(client, fort.id, grain);
-    // Fed, the Garrison musters its fallen one at a time; unfed, its
-    // defenders desert.
-    const defenders = grain > 0 ? musterDefenders(data, fort.plots, fort.defenders, Math.floor(hours / data.forts.garrison.musterHours)) : {};
+    // Fed, the Garrison musters its fallen (musterShare of it every
+    // musterHours); unfed, its defenders desert.
+    const defenders = grain > 0 ? musterDefenders(data, fort.plots, fort.defenders, Math.floor(hours / data.forts.garrison.musterHours) * musterSize(data, fort.plots)) : {};
     if (JSON.stringify(defenders) !== JSON.stringify(fort.defenders)) {
       await setFortDefenders(client, fort.id, defenders);
       // Newly manned, the fort stands in the way of hordes on the march.

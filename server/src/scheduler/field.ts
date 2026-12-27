@@ -24,7 +24,7 @@ import { GATE_RING, gateRingPlots } from '../sim/edgeWalls.js';
 import { createRng } from '../sim/rng.js';
 import { forceSeed, hordeScouts, scoutsIn, spotChance } from '../sim/enemyForces.js';
 import { breachEdgeWall, fortGatehouse, gateRing, wallRingsInto, type WallRing } from './edgeWalls.js';
-import { fortBonuses, inFortZone, levelOf, ringPlots, standingRings, startingPlots } from '../sim/forts.js';
+import { fortBonuses, inFortZone, levelOf, ringIntegrity, ringPlots, standingRings, startingPlots, type FortPlots } from '../sim/forts.js';
 import { fortAt, insertFort, listForts, loadFort, manned, setFortDefenders, saveFortBuildings, markFortStanding, type Fort, type FortKind } from '../db/forts.js';
 import { campAt } from '../db/camps.js';
 import { siteAt } from '../db/sites.js';
@@ -80,6 +80,16 @@ async function defended(client: DbClient, data: GameData, villageId: number): Pr
 }
 
 export type FortPayload = z.infer<typeof fortPayload>;
+
+// The ring a horde batters now, outer first: the first still standing; its
+// wall and towers alone shelter the defenders (a fallen ring's towers no
+// longer count). -1 and null when none stands.
+export function ringUnderSiege(data: GameData, rings: readonly WallRing[], fort: { plots: FortPlots } | null): { index: number; plots: Record<string, { building: string; level: number }> | null } {
+  const index = rings.findIndex((r) => r.integrity > 0 && (r.ring === GATE_RING || fort !== null));
+  const at = index >= 0 ? rings[index]! : undefined;
+  const plots = at ? (at.ring === GATE_RING ? gateRingPlots(data, at.tier ?? 1) : ringPlots(fort!.plots, at.ring)) : null;
+  return { index, plots };
+}
 
 // Walls battered down in a siege lose a tier (the last: gone).
 export async function breachWallRings(client: DbClient, worldId: number, rings: readonly WallRing[]): Promise<void> {
@@ -203,7 +213,7 @@ async function startFieldBattle(client: DbClient, data: GameData, world: World, 
     const met = (g: EdgeWall) => rings.some((r) => r.edge && edgeKey(hex(r.edge.aq, r.edge.ar), hex(r.edge.bq, r.edge.br)) === edgeKey(g.a, g.b) && (r.edge.side ?? 0) === g.side);
     if (gate && !met(gate)) rings.push(gateRing(data, gate));
     for (const r of standingRings(fort.plots)) {
-      const integrity = wallIntegrity(data, ringPlots(fort.plots, r));
+      const integrity = ringIntegrity(data, fort.plots, r);
       rings.push({ ring: r, integrity, max: integrity });
     }
     setup = { ...setup, fortId: fort.id, ...(guard ? { guard } : {}) };
@@ -334,9 +344,8 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
   // horde's fighters come to grips only where climbers carry them over.
   // (A siege at a wall needs no fort: its rings are the walls themselves.)
   const rings = battle.setup.rings ?? [];
-  const ringIndex = rings.findIndex((r) => r.integrity > 0 && (r.ring === GATE_RING || fort !== null));
+  const { index: ringIndex, plots: wallPlots } = ringUnderSiege(data, rings, fort);
   const ringAt = ringIndex >= 0 ? rings[ringIndex] : undefined;
-  const wallPlots = ringAt ? (ringAt.ring === GATE_RING ? gateRingPlots(data, ringAt.tier ?? 1) : ringPlots(fort!.plots, ringAt.ring)) : null;
   const smashed = wallPlots ? ballistaKills(data, wave.front, wave.composition, wallPlots, rng) : {};
   const assault = subtractUnits(wave.composition, smashed);
   const shooters = [...(guard ? [guard] : []), ...engaged.map((a) => a.units)].reduce(

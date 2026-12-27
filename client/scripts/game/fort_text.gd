@@ -27,7 +27,7 @@ static func defenders_line(data: Dictionary, level: int) -> String:
 ## its next level adds; `plots` are the fort's (for the Keep's next tier).
 static func effect(data: Dictionary, plot: String, kind: String, level: int, speed := 1.0) -> String:
 	if plot.begins_with("w"):
-		return WallText.wall_effect(data, level)
+		return wall_effect(data, level)
 	if FortRules.ring_of(plot) >= 0:
 		return WallText.tower_effect(data, kind, level, speed)
 	var def: Dictionary = data.forts.buildings.get(plot, {})
@@ -37,6 +37,22 @@ static func effect(data: Dictionary, plot: String, kind: String, level: int, spe
 	if level >= top:
 		return now + "."
 	return UI.t("%s. Level %d: %s.") % [now, level + 1, _at(data, plot, level + 1)]
+
+
+## What a fort's wall does at `level`, and what the next adds: as a
+## village's, but harder to batter down (FortRules.wall_integrity).
+static func wall_effect(data: Dictionary, level: int) -> String:
+	var w: Dictionary = data.get("walls", {})
+	var text := ""
+	if level > 0:
+		text = UI.t("%s: %d to batter down; the defenders fight %d%% better while it stands, and %d archers shoot from it %d%% harder. Its towers help only while it stands.") % [
+			WallText.tier(data, level), FortRules.wall_integrity(data, level), roundi(level * float(w.defensePerLevel) * 100.0),
+			WallText.capacity(data, level), roundi(level * float(w.manning.archerAttackPerLevel) * 100.0)]
+	else:
+		text = UI.t("No wall yet: a horde comes straight on to the next ring.")
+	if level < int(data.forts.get("wallMaxLevel", 10)):
+		text += UI.t(" Level %d: %d to batter down.") % [level + 1, FortRules.wall_integrity(data, level + 1)]
+	return text
 
 
 ## What an inner building or the Keep does at `level`, in a few words.

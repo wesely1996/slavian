@@ -1593,13 +1593,23 @@ const fortsFileSchema = z.object({
     .length(3),
   wallMaxLevel: z.number().int().positive(),
   towerMaxLevel: z.number().int().positive(),
+  // A fort wall's integrity is a village wall's times this ^(level - 1).
+  wallIntegrityGrowth: z.number().positive(),
   // How many levels may be queued in a fort at once.
   queueSlots: z.number().int().positive(),
   zone: z.object({ base: z.number().int().nonnegative(), every: z.number().int().positive() }),
   granary: z.object({ grainBase: z.number().nonnegative(), grainPerLevel: z.number().nonnegative() }),
   upkeep: z.object({ everyHours: z.number().positive(), grainPerHour: z.number().nonnegative(), perKeepLevel: z.number().nonnegative(), perDefender: z.number().nonnegative() }),
   // The Militia Garrison's defenders (by unit, per level), their muster and stance.
-  garrison: z.object({ perLevel: z.record(z.string(), z.number().int().nonnegative()), musterHours: z.number().positive(), stance: z.enum(STANCES) }),
+  garrison: z.object({
+    perLevel: z.record(z.string(), z.number().int().nonnegative()),
+    // Each level keeps this many times more for each kind (on top of the level).
+    growth: z.number().positive(),
+    musterHours: z.number().positive(),
+    // Of the full garrison, coming back every musterHours (at least one).
+    musterShare: z.number().positive(),
+    stance: z.enum(STANCES),
+  }),
   takeoverHours: z.number().positive(),
   banditUnits: z.number().int().positive(),
 });

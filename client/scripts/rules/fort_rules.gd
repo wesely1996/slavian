@@ -153,12 +153,24 @@ static func upkeep(data: Dictionary, plots: Dictionary, defenders := {}) -> floa
 	return float(data.forts.upkeep.grainPerHour) + float(data.forts.upkeep.perKeepLevel) * level_of(plots, "keep") + float(data.forts.upkeep.perDefender) * men
 
 
-## The defenders the Militia Garrison keeps at its level.
+## The defenders the Militia Garrison keeps at its level: perLevel x level
+## x growth^(level - 1) of each kind, rounded (defendersWanted).
 static func defenders_wanted(data: Dictionary, plots: Dictionary) -> Dictionary:
 	var level := level_of(plots, "garrison")
 	var out := {}
+	if level <= 0:
+		return out
+	var scale := float(level) * pow(float(data.forts.garrison.get("growth", 1.0)), level - 1)
 	for unit in data.forts.garrison.perLevel:
-		var n := int(data.forts.garrison.perLevel[unit]) * level
+		var n := WaveRules.js_round(float(data.forts.garrison.perLevel[unit]) * scale)
 		if n > 0:
 			out[unit] = n
 	return out
+
+
+## A fort wall of `level`'s integrity: a village wall's times
+## wallIntegrityGrowth^(level - 1) (ringIntegrity; gate towers aside).
+static func wall_integrity(data: Dictionary, level: int) -> int:
+	if level <= 0:
+		return 0
+	return WaveRules.js_round(float(WallText.integrity(data, level)) * pow(float(data.forts.get("wallIntegrityGrowth", 1.0)), level - 1))
