@@ -298,6 +298,11 @@ func _test_wave_math() -> void:
 	var ambush := [{"waveId": 99, "villageId": null, "q": 0, "r": -7, "status": "ongoing"}]
 	_check(WaveMath.progress(fighting, t0 + 10.0, ambush).to == Vector2i(0, -7), "a horde fighting in the field stands where it was stopped, not at its target")
 	_check(WaveMath.current_hex(fighting, t0 + 10.0, [{"waveId": 99, "villageId": null, "q": 0, "r": -7, "status": "won"}]) != Vector2i(0, -7), "a finished field battle no longer holds it")
+	# A horde that joined another's battle in the field (a retaliation keeping
+	# to its own road) stands there too, not at the village it marches on.
+	var beside := [{"waveId": 7, "villageId": null, "q": 0, "r": -7, "status": "ongoing", "setup": {"joined": [{"waveId": 99, "units": {"wolf": 5}}]}}]
+	_check(WaveMath.progress(fighting, t0 + 10.0, beside).to == Vector2i(0, -7), "a horde that joined a battle stands at it, not at its target")
+	_check(WaveMath.fights_in(beside[0], 99) and WaveMath.joined_in(beside[0], 99) and WaveMath.fights_in(beside[0], 7) and not WaveMath.joined_in(beside[0], 7), "the battle's own horde and the one that joined it")
 	var done := WaveMath.progress(wave, t0 + 10.0)
 	_check(done.to == Vector2i(1, -7) and is_equal_approx(done.t, 1.0), "stops at the target")
 	_check(WaveMath.progress({"status": "scheduled", "spawnAt": wave.spawnAt, "path": null}, t0).is_empty(), "no position before spawning")

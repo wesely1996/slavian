@@ -562,7 +562,7 @@ func leader(leader_id: Variant) -> Dictionary:
 func battle_for(wave_id: int) -> Dictionary:
 	var found := {}
 	for battle in battles:
-		if battle.waveId != null and int(battle.waveId) == wave_id:
+		if WaveMath.fights_in(battle, wave_id):
 			if battle.status == "ongoing":
 				return battle
 			if found.is_empty() or int(battle.id) > int(found.id):

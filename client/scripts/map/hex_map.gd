@@ -1372,6 +1372,11 @@ func _draw_forecast(wave: Dictionary) -> void:
 
 
 func _draw_horde(wave: Dictionary, now: float) -> void:
+	# One that joined another horde's battle fights under its banner, drawn
+	# there already.
+	var field := WaveMath.field_battle(wave, Game.battles)
+	if not field.is_empty() and WaveMath.joined_in(field, int(wave.id)):
+		return
 	var p := WaveMath.progress(wave, now, Game.battles)
 	if p.is_empty():
 		return
