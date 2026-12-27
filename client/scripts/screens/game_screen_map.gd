@@ -572,7 +572,7 @@ func _hold_panel(terrain_id: String) -> void:
 		row.add_child(info)
 		var view_id := int(army.id)
 		row.add_child(UI.button(tr("View"), func() -> void: _open_army(view_id)))
-		if army.ownerAccountId != null and int(army.ownerAccountId) == Game.my_account_id() and army.status in ["stationed", "marching"]:
+		if Game.commands_owner(army.ownerAccountId) and army.status in ["stationed", "marching"]:
 			var army_id := int(army.id)
 			# Standing on a site nobody has searched: search it now.
 			if exploring and army.status == "stationed" and army.orders != "explore":
@@ -657,9 +657,9 @@ func _fort_panel(terrain_id: String) -> void:
 var _tearing := 0
 
 
-## Whether a fort is yours.
+## Whether you command a fort (yours, or a teammate's handed to you).
 func _fort_mine(fort: Dictionary) -> bool:
-	return fort.get("ownerAccountId") != null and int(fort.ownerAccountId) == Game.my_account_id()
+	return Game.commands_owner(fort.get("ownerAccountId"))
 
 
 ## "Fort at (3, -2)" for yours, "Ola's Fort" for a teammate's.
@@ -1335,7 +1335,7 @@ func _danger_line(cell: Vector2i, units_now: Callable, village: Dictionary, stan
 ## hold this hex.
 func _move_here_rows(cell: Vector2i) -> void:
 	var standing := Game.armies.filter(func(a: Dictionary) -> bool:
-		return a.status == "stationed" and a.get("supply") != null and a.ownerAccountId != null and int(a.ownerAccountId) == Game.my_account_id() and ArmyText.held_hex(a) != cell)
+		return a.status == "stationed" and a.get("supply") != null and Game.commands_owner(a.ownerAccountId) and ArmyText.held_hex(a) != cell)
 	if standing.is_empty():
 		return
 	_panel_body.add_child(UI.label(tr("Your armies standing elsewhere"), UI.SMALL_SIZE, UI.MUTED))

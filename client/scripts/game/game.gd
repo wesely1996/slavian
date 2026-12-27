@@ -429,7 +429,17 @@ func set_generals(world_id_: int, new_generals: Array) -> void:
 
 
 func my_generals() -> Array:
-	return generals.filter(func(g: Dictionary) -> bool: return int(g.accountId) == my_account_id())
+	return generals_of(my_account_id())
+
+
+## A player's generals (a teammate's, for the village or army they handed you).
+func generals_of(account_id: int) -> Array:
+	return generals.filter(func(g: Dictionary) -> bool: return int(g.accountId) == account_id)
+
+
+## The hero and generals that go with what `owner` owns: theirs.
+func owner_id(place: Dictionary) -> int:
+	return -1 if place.get("ownerAccountId") == null else int(place.ownerAccountId)
 
 
 ## The general commanding a village's garrison: the best at home there.
@@ -615,9 +625,15 @@ func is_mine(village: Dictionary) -> bool:
 
 ## Yours, or handed to you by a teammate for now.
 func commands(village: Dictionary) -> bool:
-	if village.get("ownerAccountId") == null:
+	return commands_owner(village.get("ownerAccountId"))
+
+
+## Whether you command what `owner` owns (an army, a fort, a village): your
+## own, or a teammate's who handed theirs to you for now.
+func commands_owner(owner: Variant) -> bool:
+	if owner == null:
 		return false
-	return DelegationText.commands(delegations, int(village.ownerAccountId), my_account_id(), server_now())
+	return DelegationText.commands(delegations, int(owner), my_account_id(), server_now())
 
 
 ## The player's research: what their Academies have brought in by now, and

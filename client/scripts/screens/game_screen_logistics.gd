@@ -387,7 +387,7 @@ func _caravan_own_place(target: Dictionary) -> Dictionary:
 			return Ledger.amounts_at(v.resources, Game.server_now())
 		"fort":
 			var fort := Game.fort_at_id(int(target.id))
-			if fort.is_empty() or fort.get("status") != "standing" or fort.get("ownerAccountId") == null or int(fort.ownerAccountId) != Game.my_account_id():
+			if fort.is_empty() or fort.get("status") != "standing" or not Game.commands_owner(fort.get("ownerAccountId")):
 				return {}
 			return {"grain": float(fort.get("grain", 0))}
 	return {}
@@ -702,8 +702,10 @@ func _surplus_order_form(village_id: int) -> void:
 ## grain from this village, by caravan.
 func _supply_order_form(village_id: int) -> void:
 	_panel_body.add_child(UI.with_info(UI.label(tr("Keeps a fort fed"), UI.SMALL_SIZE, UI.MUTED), tr("Caravans from this village keep a fort of yours filled with grain up to the amount you set, whenever at least %d is missing.") % int(Game.data.orders.supplyMinLoad)))
+	# The village owner's forts (a teammate's village handed to you: theirs).
+	var owner: Variant = Game.villages.get(village_id, {}).get("ownerAccountId")
 	var stores: Array = Game.forts.filter(func(f: Dictionary) -> bool:
-		return f.ownerAccountId != null and int(f.ownerAccountId) == Game.my_account_id())
+		return owner != null and f.ownerAccountId != null and int(f.ownerAccountId) == int(owner))
 	if stores.is_empty():
 		_panel_body.add_child(UI.label(tr("Build a fort on the map first."), UI.SMALL_SIZE, UI.MUTED))
 		return

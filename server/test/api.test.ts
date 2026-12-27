@@ -2240,6 +2240,13 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     expect(w.delegationLog).toEqual([
       { ownerAccountId: mila.accountId, delegateAccountId: goran.accountId, villageId: milas.id, action: 'queued a build', at: now.toISOString() },
     ]);
+    // Her armies are his to command too: sent out, its stance set, called home.
+    await db.query(`UPDATE villages SET garrison = '{"spearman": 20}' WHERE id = $1`, [milas.id]);
+    const sent = await call('POST', `/v1/villages/${milas.id}/armies`, goran.token, { target: { q: milas.q + 1, r: milas.r }, units: { spearman: 10 }, orders: 'hold' });
+    expect(sent.status).toBe(200);
+    expect(sent.body.army.ownerAccountId).toBe(mila.accountId);
+    expect((await call('POST', `/v1/armies/${sent.body.army.id}/stance`, goran.token, { stance: 'defensive' })).body.army.stance).toBe('defensive');
+    expect((await call('POST', `/v1/armies/${sent.body.army.id}/recall`, goran.token)).status).toBe(200);
     // Goran hands them back early; then he can't command them any more.
     w = (await call('DELETE', `/v1/worlds/${worldId}/delegation`, goran.token, { owner: mila.accountId })).body;
     expect(w.delegations).toEqual([]);

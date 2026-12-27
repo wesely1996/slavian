@@ -1817,10 +1817,11 @@ func _tick(label: Control, text: Callable) -> void:
 	_ticking.append([label, text])
 
 
-## Your armies out of their villages (not done).
+## The armies you command out of their villages (not done): yours, and a
+## teammate's handed to you.
 func _my_armies() -> Array:
 	return Game.armies.filter(func(army: Dictionary) -> bool:
-		return army.status != "done" and army.get("ownerAccountId") != null and int(army.ownerAccountId) == Game.my_account_id())
+		return army.status != "done" and Game.commands_owner(army.get("ownerAccountId")))
 
 
 ## What a notice is about, for the inbox's filter.
