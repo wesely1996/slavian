@@ -284,9 +284,12 @@ attacks or sends armies out; it keeps things growing and defended:
 In a co-op world, a player going away can hand their settlements to one
 teammate for **1 to 7 days**, from the Hand-overs section.
 
-- **What the teammate commands.** Everything the player could: their
-  villages, armies, forts and caravans. Armies sent from the player's
-  villages stay the player's, and take the player's hero and generals.
+- **What the teammate commands.** What the player could: their villages
+  (building, cancelling builds and training, outposts, the shrine's god),
+  armies, forts and caravans. Armies sent from the player's villages stay
+  the player's, and take the player's hero and generals. Renaming or
+  abandoning a town, the rally point and recruiting generals stay the
+  player's own.
 - **Logged.** Each thing the teammate does is logged for the player to see.
 - **Ending it.** The teammate can hand everything back early, and the
   hand-over ends by itself when its days are up. A teammate looking after

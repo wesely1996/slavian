@@ -101,7 +101,7 @@ func _send_troops(village: Dictionary) -> void:
 	elif not target.is_empty():
 		where = tr("%s (%s)") % [target.name, Game.member_name(int(target.ownerAccountId))] if target.get("ownerAccountId") != null else String(target.name)
 		var orders := "support"
-		if Game.is_mine(target):
+		if Game.owner_id(target) == Game.owner_id(village):
 			orders = "garrison" if _army_join else "support"
 		elif _rival(target):
 			orders = "raze" if _army_raze else "attack"
@@ -149,7 +149,7 @@ func _send_troops(village: Dictionary) -> void:
 	top_row.add_child(go)
 	_panel_body.add_child(top_row)
 	_picked_hint(go, home_units)
-	if not target.is_empty() and Game.is_mine(target):
+	if not target.is_empty() and Game.owner_id(target) == Game.owner_id(village):
 		_panel_body.add_child(_join_check())
 	elif not target.is_empty() and _rival(target):
 		var raze := CheckBox.new()
@@ -1100,7 +1100,7 @@ func _army_settings(army: Dictionary) -> void:
 	_panel_body.add_child(UI.with_info(answers, tr("Standing still, it marches to any battle that starts within %d hexes, and comes back here once it is over.") % int(Game.data.armies.respond.range)))
 	# Its home: where it goes when called home.
 	if army.status != "returning":
-		var homes: Array = Game.villages.values().filter(func(v: Dictionary) -> bool: return Game.is_mine(v) and v.get("ruin") == null)
+		var homes: Array = Game.villages.values().filter(func(v: Dictionary) -> bool: return Game.owner_id(v) == Game.owner_id(army) and v.get("ruin") == null)
 		homes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.id) < int(b.id))
 		if homes.size() > 1:
 			var labels := []
@@ -1664,7 +1664,7 @@ func _train_tab(village: Dictionary) -> void:
 		_panel_body.add_child(row)
 		# Called off by its place among those not finished yet (as the server
 		# counts them): those not yet trained are paid back.
-		if Rules.finished_by(batch, Game.server_now()) < int(batch.count) and Game.is_mine(village):
+		if Rules.finished_by(batch, Game.server_now()) < int(batch.count) and Game.commands(village):
 			var index := waiting
 			waiting += 1
 			var cancel := UI.button(tr("Cancel"), func() -> void: _cancel_training(village_id, index))

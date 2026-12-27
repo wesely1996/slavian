@@ -1063,7 +1063,7 @@ func _fit_sheet() -> void:
 		# (Room for the join checkbox under the prompt while an army moves.)
 		_scroll.custom_minimum_size.y = PICKING_HEIGHT + (60.0 if _army_moving != 0 else 0.0)
 		return
-	var tall := _panel_mode != "hex" or (_view == "village" and _tab != "village")
+	var tall := _panel_mode != "hex" or (_view == "village" and _village_tab() != "village")
 	# Bare ground has little to say: a peek, and the map keeps the room.
 	var peek := not tall and _view == "map" and Game.village_at(_selected).is_empty() and _road_from == Vector2i.MAX
 	_scroll.custom_minimum_size.y = area.y * (0.5 if tall else (0.22 if peek else 0.31))
@@ -1081,7 +1081,15 @@ var _sheet_was_full := false
 ## Whether the sheet covers the village view: on the village's Troops,
 ## Caravans and Research tabs.
 func _sheet_full() -> bool:
-	return _view == "village" and _panel_mode == "hex" and _tab != "village" and not _picking()
+	return _view == "village" and _panel_mode == "hex" and _village_tab() != "village" and not _picking()
+
+
+## The village sheet's open tab: your village's, or (looking around another
+## player's) the visit's own, its Buildings beside the village's picture.
+func _village_tab() -> String:
+	if _visiting != 0:
+		return "troops" if _visit_tab == "troops" else "village"
+	return _tab
 
 ## The sheet's height while a hex is being picked on the map.
 const PICKING_HEIGHT := 96.0
