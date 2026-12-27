@@ -322,6 +322,9 @@ func _rename(village_id: int, name: String) -> void:
 
 
 func _village_panel() -> void:
+	if _visiting != 0:
+		_visit_panel(Game.villages.get(_visiting, {}))
+		return
 	var village := _my_village()
 	if village.is_empty():
 		return
@@ -345,6 +348,81 @@ func _village_panel() -> void:
 		_side_tabs("buildings", [["plot", "icon/build", tr("The picked plot"), _plot_section.bind(village)],
 			["queue", "icon/clock", tr("Build queue"), _queue_section.bind(village)],
 			["outposts", "map/outpost", tr("Outposts"), _outposts_section.bind(village)]], VILLAGE_TOP)
+
+
+## Another player's village, to look around in: its picture, what stands on
+## the picked plot and what is being built, its troops and walls. Nothing
+## here can be changed.
+func _visit_panel(village: Dictionary) -> void:
+	var top := UI.hbox(8)
+	top.add_child(UI.button(tr("Map"), func() -> void:
+		_plot = Rules.HALL_PLOT
+		_set_view("map"), "icon/map"))
+	var title := UI.label(String(village.get("name", tr("A village"))), UI.HEADING_SIZE)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	top.add_child(title)
+	_panel_body.add_child(top)
+	if village.is_empty():
+		_panel_body.add_child(UI.label(tr("This village is gone."), UI.SMALL_SIZE, UI.MUTED))
+		return
+	_village_view.show_village(Game.data, village, _plot)
+	if village.get("ownerAccountId") != null:
+		_panel_body.add_child(UI.label(tr("%s's village · Hall %d · looking around") % [Game.member_name(int(village.ownerAccountId)), Rules.hall_level(village)], UI.SMALL_SIZE, UI.MUTED))
+	if village.get("ruin") is Dictionary:
+		_panel_body.add_child(UI.label(tr("%s lies in ruins") % village.name, UI.SMALL_SIZE, UI.ERROR))
+		return
+	if village.get("besieged", false):
+		_panel_body.add_child(UI.label(tr("Under siege: a battle is being fought here."), UI.SMALL_SIZE, UI.ERROR))
+	_panel_body.add_child(UI.tabs([["plot", tr("Buildings")], ["troops", tr("Troops")]], _visit_tab, func(key: String) -> void:
+		_visit_tab = key
+		_scroll.scroll_vertical = 0
+		_rebuild_panel()))
+	if _visit_tab == "troops":
+		_visit_troops(village)
+		return
+	# The picked plot (tap one on the picture), then what is being built.
+	if not village.get("plots", {}).has(_plot):
+		_plot = Rules.HALL_PLOT
+	var holds: Dictionary = village.plots.get(_plot, {})
+	var building: Variant = holds.get("building")
+	if building == null:
+		_panel_body.add_child(UI.label(tr("Empty wall slot") if Rules.is_tower_slot(_plot) else tr("Empty slot"), UI.HEADING_SIZE))
+	else:
+		var level := int(holds.get("level", 0))
+		var def := _building_def(String(building))
+		_panel_body.add_child(UI.with_info(UI.label(tr("%s, level %d") % [tr(def.name), level]), tr(String(def.get("description", "")))))
+		var gives := BuildingInfo.gives(Game.data, String(building), level, float(Game.world.speed))
+		if gives != "":
+			var gives_label := UI.label(gives, UI.SMALL_SIZE, UI.MUTED)
+			gives_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_panel_body.add_child(gives_label)
+	_queue_section(village)
+
+
+## A visited village's garrison, its hero, how it fights, and the armies
+## standing there.
+func _visit_troops(village: Dictionary) -> void:
+	var village_id := int(village.id)
+	_panel_body.add_child(UI.label(tr("At home"), UI.SMALL_SIZE, UI.MUTED))
+	_panel_body.add_child(_live_unit_chips(func() -> Dictionary: return Rules.garrison_at(Game.villages.get(village_id, village), Game.server_now())))
+	var their_hero := Game.hero_at(village_id)
+	if not their_hero.is_empty():
+		_panel_body.add_child(UI.label(tr("Hero %s (Lv %d) leads the garrison") % [their_hero.name, int(their_hero.level)], UI.SMALL_SIZE, UI.MUTED))
+	var stance: Dictionary = Game.data.battle.stances.get(String(village.get("stance", "balanced")), {})
+	_panel_body.add_child(UI.label(tr("Stance when attacked: %s") % tr(String(stance.get("name", village.get("stance", "")))) + (tr(" · to the last man") if village.get("lastStand", false) else ""), UI.SMALL_SIZE, UI.MUTED))
+	var walls := int(village.get("levels", {}).get("wall", 0))
+	_panel_body.add_child(UI.label(WallText.wall_effect(Game.data, walls) if walls > 0 else tr("No walls yet: a horde walks straight in."), UI.SMALL_SIZE, UI.MUTED))
+	var guards := Game.armies.filter(func(a: Dictionary) -> bool:
+		return a.get("targetVillageId") != null and int(a.targetVillageId) == village_id and a.status in ["stationed", "engaged"])
+	if not guards.is_empty():
+		_panel_body.add_child(UI.label(tr("Armies standing here"), UI.SMALL_SIZE, UI.MUTED))
+	for army in guards:
+		var from := Game.village_name(army.homeVillageId)
+		var men := 0
+		for unit in army.units:
+			men += int(army.units[unit])
+		_panel_body.add_child(UI.label(tr("From %s: %d troops") % [from, men], UI.SMALL_SIZE))
 
 
 ## A razed village: what rebuilding it costs, or how long until it stands.

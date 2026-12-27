@@ -120,6 +120,16 @@ var _top_rows: VBoxContainer
 var _grade: MapGrade
 
 var _village_view: VillageView
+## A fort full screen (the "fort" view): its picture, which fort, its
+## picked plot and which tab of its sheet is open.
+var _fort_view: FortView
+var _fort_id := 0
+var _fort_plot := "keep"
+var _fort_tab := "plot"
+## Another player's village being looked around in (0: your own).
+var _visiting := 0
+var _visit_next := 0
+var _visit_tab := "plot"
 
 var _battle_view: BattleMap
 
@@ -688,6 +698,14 @@ func _build_ui() -> void:
 	_village_view.visible = false
 	_village_view.plot_tapped.connect(_on_plot_tapped)
 	main.add_child(_village_view)
+	_fort_view = FortView.new()
+	_fort_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_fort_view.visible = false
+	_fort_view.plot_tapped.connect(func(plot: String) -> void:
+		_fort_plot = plot
+		_fort_tab = "plot"
+		_rebuild_panel())
+	main.add_child(_fort_view)
 	_battle_view = BattleMap.new()
 	_battle_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_battle_view.visible = false
@@ -1138,6 +1156,10 @@ func _set_view(view: String) -> void:
 	_spacer.visible = on_map
 	_grade.visible = on_map
 	_village_view.visible = view == "village"
+	_fort_view.visible = view == "fort"
+	# Into the village view: yours, unless a visit was asked for.
+	_visiting = _visit_next if view == "village" else 0
+	_visit_next = 0
 	_battle_view.visible = view == "battle"
 	_compass.visible = on_map
 	_battle_playing = _battle_playing and view == "battle"
@@ -1246,6 +1268,9 @@ func _rebuild_panel() -> void:
 		return
 	if _view == "village":
 		_village_panel()
+		return
+	if _view == "fort":
+		_fort_screen_panel()
 		return
 	if _view == "battle":
 		_battle_panel()
@@ -1792,10 +1817,11 @@ func _tick(label: Control, text: Callable) -> void:
 	_ticking.append([label, text])
 
 
-## Your armies out of their villages (not done).
+## The armies you command out of their villages (not done): yours, and a
+## teammate's handed to you.
 func _my_armies() -> Array:
 	return Game.armies.filter(func(army: Dictionary) -> bool:
-		return army.status != "done" and army.get("ownerAccountId") != null and int(army.ownerAccountId) == Game.my_account_id())
+		return army.status != "done" and Game.commands_owner(army.get("ownerAccountId")))
 
 
 ## What a notice is about, for the inbox's filter.
@@ -1826,6 +1852,9 @@ func _building_def(building: String) -> Dictionary:
 
 
 # game_screen_map.gd
+
+func _fort_screen_panel() -> void:
+	pass
 
 func _picking_panel() -> void:
 	pass

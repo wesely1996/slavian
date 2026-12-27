@@ -25,6 +25,7 @@ import { grainCapacity } from '../sim/forts.js';
 import { tell } from './notices.js';
 import { planAmbushes } from './camps.js';
 import { returnHome } from '../sim/village.js';
+import { tradeOf } from '../sim/events.js';
 import { scheduleEvent, type HandlerRegistry } from './events.js';
 
 export const caravanPayload = z.object({ caravanId: z.number().int() });
@@ -128,10 +129,12 @@ export const caravanHandlers: HandlerRegistry = {
       // A shipyard takes what its boat still needs; the rest (everything,
       // if it is paid for or gone) comes back.
       const shipyard = await loadShipyard(client, caravan.destinationShipyardId);
-      if (shipyard?.kind === 'mountain_city' && shipyard.status === 'done') {
-        // A built mountain city trades: stone for the grain brought (the
-        // rest, sent while it was being paid for, comes back).
-        carriedBack = { ...caravan.cargo, grain: 0, stone: caravan.cargo.stone + Math.floor(caravan.cargo.grain * data.events.kinds.mountain_city.stonePerGrain) };
+      const trade = shipyard ? tradeOf(data, shipyard.kind) : null;
+      if (shipyard && trade && shipyard.status === 'done') {
+        // A built trading place trades: its goods (a mountain city's stone,
+        // a forest fortress's wood, a mine's iron) for the grain brought
+        // (the rest, sent while it was being paid for, comes back).
+        carriedBack = { ...caravan.cargo, grain: 0, [trade.resource]: caravan.cargo[trade.resource] + Math.floor(caravan.cargo.grain * trade.perGrain) };
       } else if (shipyard && shipyard.status === 'open') {
         const sent = mapResources((k) => Math.max(0, Math.min(caravan.cargo[k], shipyard.cost[k] - shipyard.paid[k])));
         if (total(sent) > 0) await payIntoShipyard(client, data, world, shipyard, sent, event.dueAt, (await loadVillage(client, caravan.villageId)).ownerAccountId);

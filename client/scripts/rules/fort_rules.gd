@@ -5,7 +5,7 @@ extends RefCounted
 
 
 ## The fort's inner buildings, inside its walls (server FORT_INNER).
-const INNER := ["garrison", "range", "storage", "smithy", "yard"]
+const INNER := ["garrison", "range", "granary", "smithy", "yard"]
 
 
 static func level_of(plots: Dictionary, plot: String) -> int:
@@ -56,10 +56,22 @@ static func build_ms(def: Dictionary, level: int, world_speed: float) -> int:
 	return WaveRules.js_round((float(def.buildSeconds) * pow(float(def.timeGrowth), level - 1) * 1000.0) / world_speed)
 
 
-## Why `kind` can't rise a level on `plot` ("" when it can).
-static func build_problem(data: Dictionary, plots: Dictionary, work: Variant, plot: String, kind: String) -> String:
-	if work != null:
-		return "Something is already being built in this fort"
+## The fort's plots as they will stand once its queue is done
+## (plannedPlots).
+static func planned_plots(plots: Dictionary, queue: Array) -> Dictionary:
+	var out := plots.duplicate()
+	for w in queue:
+		out[String(w.plot)] = {"kind": w.kind, "level": int(w.level)}
+	return out
+
+
+## Why `kind` can't rise a level on `plot` ("" when it can), after what is
+## queued (forts.json queueSlots).
+static func build_problem(data: Dictionary, standing: Dictionary, queue: Array, plot: String, kind: String) -> String:
+	var slots := int(data.forts.get("queueSlots", 1))
+	if queue.size() >= slots:
+		return "The fort's builders have %d levels queued already" % slots
+	var plots := planned_plots(standing, queue)
 	var def := building_def(data, plot, kind)
 	if def.is_empty():
 		return "That cannot be built there"
@@ -130,7 +142,7 @@ static func in_zone(data: Dictionary, forts: Array, village_id: int, cell: Vecto
 
 ## The grain a fort keeps at most, by its Granary.
 static func grain_capacity(data: Dictionary, fort: Dictionary) -> float:
-	return float(data.forts.storage.grainBase) + float(data.forts.storage.grainPerLevel) * level_of(fort.get("plots", {}), "storage")
+	return float(data.forts.granary.grainBase) + float(data.forts.granary.grainPerLevel) * level_of(fort.get("plots", {}), "granary")
 
 
 ## The grain a standing fort eats a game hour (its defenders' too).
@@ -141,12 +153,24 @@ static func upkeep(data: Dictionary, plots: Dictionary, defenders := {}) -> floa
 	return float(data.forts.upkeep.grainPerHour) + float(data.forts.upkeep.perKeepLevel) * level_of(plots, "keep") + float(data.forts.upkeep.perDefender) * men
 
 
-## The defenders the Militia Garrison keeps at its level.
+## The defenders the Militia Garrison keeps at its level: perLevel x level
+## x growth^(level - 1) of each kind, rounded (defendersWanted).
 static func defenders_wanted(data: Dictionary, plots: Dictionary) -> Dictionary:
 	var level := level_of(plots, "garrison")
 	var out := {}
+	if level <= 0:
+		return out
+	var scale := float(level) * pow(float(data.forts.garrison.get("growth", 1.0)), level - 1)
 	for unit in data.forts.garrison.perLevel:
-		var n := int(data.forts.garrison.perLevel[unit]) * level
+		var n := WaveRules.js_round(float(data.forts.garrison.perLevel[unit]) * scale)
 		if n > 0:
 			out[unit] = n
 	return out
+
+
+## A fort wall of `level`'s integrity: a village wall's times
+## wallIntegrityGrowth^(level - 1) (ringIntegrity; gate towers aside).
+static func wall_integrity(data: Dictionary, level: int) -> int:
+	if level <= 0:
+		return 0
+	return WaveRules.js_round(float(WallText.integrity(data, level)) * pow(float(data.forts.get("wallIntegrityGrowth", 1.0)), level - 1))

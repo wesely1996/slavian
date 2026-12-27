@@ -298,6 +298,11 @@ func _test_wave_math() -> void:
 	var ambush := [{"waveId": 99, "villageId": null, "q": 0, "r": -7, "status": "ongoing"}]
 	_check(WaveMath.progress(fighting, t0 + 10.0, ambush).to == Vector2i(0, -7), "a horde fighting in the field stands where it was stopped, not at its target")
 	_check(WaveMath.current_hex(fighting, t0 + 10.0, [{"waveId": 99, "villageId": null, "q": 0, "r": -7, "status": "won"}]) != Vector2i(0, -7), "a finished field battle no longer holds it")
+	# A horde that joined another's battle in the field (a retaliation keeping
+	# to its own road) stands there too, not at the village it marches on.
+	var beside := [{"waveId": 7, "villageId": null, "q": 0, "r": -7, "status": "ongoing", "setup": {"joined": [{"waveId": 99, "units": {"wolf": 5}}]}}]
+	_check(WaveMath.progress(fighting, t0 + 10.0, beside).to == Vector2i(0, -7), "a horde that joined a battle stands at it, not at its target")
+	_check(WaveMath.fights_in(beside[0], 99) and WaveMath.joined_in(beside[0], 99) and WaveMath.fights_in(beside[0], 7) and not WaveMath.joined_in(beside[0], 7), "the battle's own horde and the one that joined it")
 	var done := WaveMath.progress(wave, t0 + 10.0)
 	_check(done.to == Vector2i(1, -7) and is_equal_approx(done.t, 1.0), "stops at the target")
 	_check(WaveMath.progress({"status": "scheduled", "spawnAt": wave.spawnAt, "path": null}, t0).is_empty(), "no position before spawning")
@@ -493,7 +498,7 @@ func _test_field() -> void:
 			"choke": {"minBlockedNeighbors": 3, "attackerFactor": 0.7, "defensiveDefense": 0.3},
 			"fort": {"range": 4, "defenseBonus": 0.3},
 		},
-		"forts": {"storage": {"grainBase": 2000, "grainPerLevel": 1000}},
+		"forts": {"granary": {"grainBase": 2000, "grainPerLevel": 1000}},
 	}
 	var terrain := {Vector2i.ZERO: "forest"}
 	for i in 6:
@@ -503,7 +508,7 @@ func _test_field() -> void:
 	for cell in HexMath.spiral(Vector2i.ZERO, 1):
 		open[cell] = "plains"
 	_check(not FieldRules.is_choke_point(data, open, Vector2i.ZERO), "open plains are no choke point")
-	var lines := FieldRules.ground(data, terrain, Vector2i.ZERO, {"status": "standing", "grain": 120.6, "plots": {"storage": {"kind": "storage", "level": 1}}}, 10.0)
+	var lines := FieldRules.ground(data, terrain, Vector2i.ZERO, {"status": "standing", "grain": 120.6, "plots": {"granary": {"kind": "granary", "level": 1}}}, 10.0)
 	_check(lines.size() == 4 and lines[0].begins_with("Ambush ground: +30%") and lines[2] == "Fort: +30% defense." and lines[3] == "Grain kept here: 120 of 3000.", "ground: %s" % lines)
 	_check(FieldRules.ground(data, open, Vector2i.ZERO, {"status": "building", "grain": 0}, 10.0) == PackedStringArray(["Fort being built (+30% defense when done)."]), "a fort being built keeps no grain yet")
 	var village := {"q": 0, "r": 3, "name": "Vesna"}
@@ -520,9 +525,23 @@ func _test_field() -> void:
 		"buildings": {"buildings": {}}, "walls": {"towers": {}}}
 	var camp := {"keep": {"kind": "keep", "level": 1}, "smithy": {"kind": "smithy", "level": 3}, "range": {"kind": "range", "level": 2}}
 	_check(FortRules.tier_of(forts, camp).name == "Camp" and FortRules.tier_of(forts, {"keep": {"kind": "keep", "level": 4}}).name == "Castle", "fort tiers by the Keep")
-	_check(FortRules.build_problem(forts, camp, null, "smithy", "smithy") == "A Camp lets its buildings rise to level 3: raise the Keep", "a Camp caps its buildings: %s" % FortRules.build_problem(forts, camp, null, "smithy", "smithy"))
-	_check(FortRules.build_problem(forts, camp, null, "range", "range") == "", "a Camp raises its Shooting Range to 3")
-	_check(FortRules.build_problem(forts, {"keep": {"kind": "keep", "level": 4}}, null, "keep", "keep") == "It is at its highest level", "a Castle is the last tier")
+	_check(FortRules.build_problem(forts, camp, [], "smithy", "smithy") == "A Camp lets its buildings rise to level 3: raise the Keep", "a Camp caps its buildings: %s" % FortRules.build_problem(forts, camp, [], "smithy", "smithy"))
+	_check(FortRules.build_problem(forts, camp, [], "range", "range") == "", "a Camp raises its Shooting Range to 3")
+	_check(FortRules.build_problem(forts, {"keep": {"kind": "keep", "level": 4}}, [], "keep", "keep") == "It is at its highest level", "a Castle is the last tier")
+	var fort_q := {"keep": {"kind": "keep", "level": 1}}
+	var three := [{"plot": "range", "kind": "range", "level": 1}, {"plot": "range", "kind": "range", "level": 2}, {"plot": "smithy", "kind": "smithy", "level": 1}]
+	_check(FortRules.build_problem(forts, fort_q, three, "yard", "yard") == "The fort's builders have 3 levels queued already", "three queued: no more")
+	_check(FortRules.build_problem(forts, fort_q, three.slice(0, 2), "range", "range") == "", "a third level queued on top of two")
+	_check(FortRules.build_problem(forts, fort_q, three, "range", "range").begins_with("The fort's builders"), "queue checked first")
+	_check(FortRules.level_of(FortRules.planned_plots(fort_q, three), "range") == 2, "levels as they will stand")
+	var fort_data := {"forts": forts.forts, "units": {"units": {"spearman": {"name": "Spearman"}, "archer": {"name": "Archer"}, "horseman": {"name": "Horseman"}}}}
+	var keep_text := FortText.effect(fort_data, "keep", "keep", 1)
+	_check(keep_text.begins_with("A Camp: its buildings rise to level 3, 0 wall rings, a zone of 1 hexes. Level 2: a Fort: its buildings rise to level 5, 1 wall rings"), "the Keep, now and next: %s" % keep_text)
+	_check(FortText.effect(fort_data, "granary", "granary", 2) == "Keeps 4000 grain. Level 3: keeps 5000 grain.", "the Granary: %s" % FortText.effect(fort_data, "granary", "granary", 2))
+	_check(FortText.effect(fort_data, "smithy", "smithy", 0).begins_with("Not built yet. Level 1: troops fighting at the fort strike 2% harder"), "a Blacksmith not built yet")
+	_check(FortText.defenders_at(fort_data, 1) == 5 and FortText.defenders_at(fort_data, 10) == 373, "the Garrison keeps up with the hordes: %d at 10" % FortText.defenders_at(fort_data, 10))
+	var bundled := BundledData.load_data()
+	_check(FortRules.wall_integrity(bundled, 5) == 1680 and FortRules.wall_integrity(bundled, 0) == 0, "a fort wall holds the longer at each level: %d" % FortRules.wall_integrity(bundled, 5))
 	var gives := FortRules.bonuses(forts, camp)
 	_check(is_equal_approx(float(gives["attack.all"]), 0.06) and is_equal_approx(float(gives["attack.archers"]), 0.08), "the fort's Blacksmith and Range: %s" % gives)
 	_check(FortRules.zone_radius(forts, camp) == 1 and FortRules.zone_radius(forts, {"keep": {"kind": "keep", "level": 3}}) == 3, "a tier widens the zone")
@@ -654,6 +673,19 @@ func _test_events() -> void:
 	_check(is_equal_approx(EventText.raid_share(data, yard, now, 1.0), 0.75), "raiders three quarters of the way")
 	_check(is_equal_approx(EventText.paid_share({"cost": {"wood": 900, "stone": 300}, "paid": {"wood": 300, "stone": 0}}), 0.25), "a quarter paid")
 	_check(EventText.raid_share(data, {"status": "open"}, now, 1.0) < 0.0, "no raiders while it is paid for")
+	# The trading places: each its own rules, name, art and trade.
+	var game := BundledData.load_data()
+	var fortress := {"kind": "forest_fortress", "q": 1, "r": 2}
+	_check(EventText.is_city(fortress) and EventText.is_city({"kind": "mountain_mine"}) and not EventText.is_city({"kind": "boat"}), "the trading places are projects of their own")
+	_check(EventText.project_rules(game, fortress) == game.events.kinds.forest_fortress, "a forest fortress by its own rules")
+	_check(String(EventText.trade(game, fortress).resource) == "wood" and int(EventText.trade(game, fortress).perGrain) == 1, "a forest fortress trades wood for grain, one for one")
+	_check(String(EventText.trade(game, {"kind": "mountain_mine"}).resource) == "iron", "a mine trades iron for grain")
+	_check(String(EventText.trade(game, {"kind": "mountain_city"}).resource) == "stone", "a mountain city trades stone for grain")
+	_check(EventText.place_name(fortress) == "Forest fortress" and EventText.place_name({"kind": "mountain_mine"}) == "Great mountain mine", "trading places by name")
+	_check(EventText.strike_line(fortress, 8, "2h") == "8 beasts strike in 2h" and EventText.strike_line({"kind": "mountain_mine"}, 8, "2h", true) == "8 monsters strike here in 2h", "beasts strike a fortress, monsters a mine")
+	_check(EventText.place_about(game, {"kind": "mountain_mine"}).contains("1 iron for each"), "a mine's about says what it trades")
+	_check(EventText.trade_load_text(game, fortress, 300) == "The forest fortress trades 1 wood for each grain: this load brings back 300 wood.", "a load of grain to a fortress, in wood")
+	_check(EventText.place_to({"kind": "mountain_mine", "q": 3, "r": -2}) == "the great mountain mine at (3, -2)", "a caravan to a mine")
 	var events := EventText.active([{"kind": "captives", "q": -2, "r": 1, "endsAt": "2026-06-01T13:00:00.000Z"}, {"kind": "bandit", "q": 0, "r": 3}],
 		[{"q": 4, "r": 0, "status": "unexplored", "hard": true, "endsAt": "2026-06-02T13:00:00.000Z"}, {"q": 5, "r": 0, "status": "unexplored"}], [yard])
 	_check(events.size() == 3, "captives, a hard ruin and a shipyard are events")
@@ -718,6 +750,9 @@ func _test_run() -> void:
 	_check(walls.cost == {"wood": 200, "stone": 400, "grain": 0, "iron": 20} and is_equal_approx(walls.seconds, 8.0 * 1.5 * 3600.0 / 2.0), "a work's second level")
 	_check(WorksText.cost_line(walls.cost) == "Wood 200, Stone 400, Iron 20", "a work's cost: %s" % WorksText.cost_line(walls.cost))
 	_check(WorksText.level({"levels": {"walls": 2}}, "walls") == 2 and WorksText.level({}, "fire") == 0, "work levels")
+	var queued := {"levels": {"walls": 1}, "queue": [{"work": "walls", "level": 2, "until": "x"}, {"work": "fire", "level": 1, "until": "y"}]}
+	_check(WorksText.queue(queued).size() == 2 and WorksText.planned_level(queued, "walls") == 2 and WorksText.planned_level(queued, "hall") == 0, "the works' queue")
+	_check(WorksText.queue({"building": {"work": "fire", "level": 1, "until": "x"}}).size() == 1, "an older world's one work being raised")
 	_check(not WorksText.open(works_data, {"stage": 0}) and WorksText.open(works_data, {"stage": 1}), "the works open with the first stage")
 	_check(WorksText.affordable({"wood": 200, "stone": 400, "grain": 0, "iron": 20}, walls.cost) and not WorksText.affordable({"wood": 199}, walls.cost), "the vault holds it, or not")
 	data.bridge.blackMoon = {"omens": [{"daysLeft": 42, "title": "A moon foretold"}, {"daysLeft": 7, "title": "Seven nights"}, {"daysLeft": 1, "title": "The last night"}]}

@@ -1,7 +1,8 @@
 // The Holy City's works (horde.json holyCity.works, sim/cityWorks.ts): once
 // enough of the bridge stands, any member raises a work's next level from
-// the vault; one at a time, each taking its hours. The sacred fire restores
-// Sanctity when a level of it is done.
+// the vault, up to queueSlots queued, each paid when queued and started
+// when the one before it is done. The sacred fire restores Sanctity when a
+// level of it is done.
 import { z } from 'zod';
 import type { GameData } from '../data/index.js';
 import type { Account } from '../db/accounts.js';
@@ -11,7 +12,7 @@ import type { Db } from '../db/pool.js';
 import { loadVault, saveVault } from '../db/vaults.js';
 import { getWorld, listMembers, restoreSanctity, saveCityWorks, type World } from '../db/worlds.js';
 import { ForbiddenError, RuleError } from '../errors.js';
-import { isCityWork, workCost, workLevel } from '../sim/cityWorks.js';
+import { isCityWork, plannedWorkLevel, workCost, worksQueue } from '../sim/cityWorks.js';
 import { RESOURCE_KINDS } from '../sim/resources.js';
 import { scheduleEvent, type HandlerRegistry, type SchedulerDeps } from './events.js';
 import { tell } from './notices.js';
@@ -28,8 +29,9 @@ export async function buildWorkCommand(db: Db, deps: SchedulerDeps, input: { acc
     if (!isCityWork(work)) throw new RuleError(`Unknown work "${work}"`);
     const rules = data.horde.holyCity.works;
     if ((await worldStagesStanding(client, world.id)) < rules.minStages) throw new RuleError('The works begin once the bridge\'s first stage stands');
-    if (world.cityWorks.building) throw new RuleError('The city\'s builders are busy with another work');
-    const level = workLevel(world.cityWorks, work) + 1;
+    const queue = worksQueue(world.cityWorks);
+    if (queue.length >= rules.queueSlots) throw new RuleError(`The city's builders have ${rules.queueSlots} works queued already`);
+    const level = plannedWorkLevel(world.cityWorks, work) + 1;
     const def = rules[work];
     if (level > def.maxLevel) throw new RuleError(`${def.name} is finished`);
     const { cost, ms } = workCost(data, work, level, world.speed);
@@ -39,8 +41,10 @@ export async function buildWorkCommand(db: Db, deps: SchedulerDeps, input: { acc
     const amounts = { ...vault.amounts };
     for (const k of RESOURCE_KINDS) amounts[k] -= cost[k];
     await saveVault(client, { ...vault, amounts });
-    const until = new Date(input.now.getTime() + ms);
-    await saveCityWorks(client, world.id, { ...world.cityWorks, building: { work, level, until: until.toISOString() } });
+    const last = queue.at(-1);
+    const startsAt = last && new Date(last.until) > input.now ? new Date(last.until) : input.now;
+    const until = new Date(startsAt.getTime() + ms);
+    await saveCityWorks(client, world.id, { levels: world.cityWorks.levels ?? {}, queue: [...queue, { work, level, until: until.toISOString() }] });
     await scheduleEvent(client, world.id, until, 'city_work_done', { work, level });
     await notifyWorld(client, { worldId: world.id, type: 'world' });
     await notifyWorld(client, { worldId: world.id, type: 'caravans' });
@@ -52,10 +56,11 @@ export const cityWorkHandlers: HandlerRegistry = {
   async city_work_done({ client, data }, event) {
     const world = await getWorld(client, event.worldId);
     const { work, level } = donePayload.parse(event.payload);
-    const building = world.cityWorks.building;
-    if (!building || building.work !== work || building.level !== level || !isCityWork(work)) return;
+    const queue = worksQueue(world.cityWorks);
+    const done = queue.find((q) => q.work === work && q.level === level);
+    if (!done || !isCityWork(work)) return;
     const levels = { ...(world.cityWorks.levels ?? {}), [work]: level };
-    await saveCityWorks(client, world.id, { levels, building: null });
+    await saveCityWorks(client, world.id, { levels, queue: queue.filter((q) => q !== done) });
     const def = data.horde.holyCity.works[work];
     let body = 'The work is done.';
     const vars: Record<string, string | number> = { work: def.name, level };

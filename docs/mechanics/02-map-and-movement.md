@@ -17,7 +17,8 @@ Impassable terrain has none.
 | Mountain | impassable | No | Rich stone and iron outposts; a road makes a **pass** (move cost 8 before the road's factor) |
 | Lake | impassable | No | Grain outposts (fishing boats); sailed once a river boat is built; frozen in winter ([below](#frozen-lakes)); armies and hordes can swim it, slowly ([below](#getting-across)) |
 | Holy City | 1 | No | The centre |
-| Mountain City | 2 | No | A mountain hex while a mountain city stands there ([page 13](13-events-and-raids.md#the-mountain-city)); hordes never enter it |
+| Mountain City | 2 | No | A mountain hex while a mountain city stands there ([page 13](13-events-and-raids.md#trading-places)); hordes never enter it |
+| Great Mountain Mine | 2 | No | A mountain hex while a great mountain mine stands there ([page 13](13-events-and-raids.md#trading-places)); hordes never enter it |
 | Ocean | impassable | No | Edge belt of an inactive side |
 | Dark forest | 3 | No | Edge belt, North spawn |
 | Ice | 3 | No | Edge belt, North spawn |

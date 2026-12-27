@@ -586,3 +586,14 @@ export async function hordeFloor(client: DbClient, worldId: number): Promise<num
 export async function raiseHordeFloor(client: DbClient, worldId: number, power: number): Promise<void> {
   await client.query('UPDATE worlds SET horde_floor = GREATEST(horde_floor, $2) WHERE id = $1', [worldId, power]);
 }
+
+// The events of events.json oncePerRun that have risen this run.
+export async function risenEvents(client: DbClient, worldId: number): Promise<string[]> {
+  const { rows } = await client.query<{ risen: string[] }>('SELECT risen_events AS risen FROM worlds WHERE id = $1', [worldId]);
+  return rows[0]?.risen ?? [];
+}
+
+// An event that rises once a run has risen.
+export async function markEventRisen(client: DbClient, worldId: number, kind: string): Promise<void> {
+  await client.query('UPDATE worlds SET risen_events = array_append(risen_events, $2) WHERE id = $1 AND NOT ($2 = ANY(risen_events))', [worldId, kind]);
+}

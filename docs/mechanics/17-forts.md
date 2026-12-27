@@ -7,6 +7,14 @@ first built, the defense it gives the armies holding it, and its zone of
 control over hordes are on [page 8](08-armies-and-field.md#forts). The
 numbers here come from [`data/forts.json`](../../data/forts.json).
 
+Tap a fort on the map and **Enter the fort** to open it full screen, as a
+village opens: its Keep, inner buildings and wall rings drawn above, and
+below, for the building you tap, what it does now and at its next level,
+what raising it costs, and what is queued. Its second tab holds its grain,
+defenders, zone, rally point and tearing it down. A teammate's fort, and a
+teammate's village (**Look around** on its sheet), open the same way, to
+look at only.
+
 ## Tiers
 
 The **Keep** is the fort's main building. It has only **four levels**, the
@@ -54,9 +62,11 @@ Each ring has its **wall** at the bottom and its **tower slots** along it:
 
 - **A new fort** starts as a Camp with the Granary at level 1 and nothing
   else.
-- **One at a time.** A fort raises one building at a time. The village
-  that built the fort pays, and the work takes real time, divided by world
-  speed.
+- **A queue of 3.** Up to **3 levels** can be queued in a fort at once.
+  Each is paid when you queue it, by the village that built the fort, and
+  starts when the one before it is done; each takes real time, divided by
+  world speed. A queued level counts for what comes after it: you can queue
+  a wall and a tower on it, or two levels of one building.
 - **Each level costs more:** the base cost × growth^(level − 1). Build
   times grow the same way.
 
@@ -87,12 +97,23 @@ Each ring has its **wall** at the bottom and its **tower slots** along it:
 The **Militia Garrison** keeps the fort's own defenders. They never leave
 the fort.
 
-- **How many.** Each Garrison level keeps **2 spearmen, 2 archers and 1
-  horseman**. At level 3 that is 6, 6 and 3.
-- **Mustering.** While the fort has grain, **one fallen defender comes back
-  every game hour**, free. The kind most short comes first. They come in at
-  the fort's 4-hourly check, so a new Garrison fills up over a few checks.
-- **Food.** Each defender eats **0.5 grain a game hour** from the fort.
+- **How many.** Hordes grow with every wave, so the Garrison grows faster
+  than its levels: of each kind it keeps **2 spearmen, 2 archers and 1
+  horseman × level × 1.25^(level − 1)**, rounded.
+
+  | Garrison level | Spearmen | Archers | Horsemen | In all |
+  |---|---|---|---|---|
+  | 1 | 2 | 2 | 1 | 5 |
+  | 3 | 9 | 9 | 5 | 23 |
+  | 5 | 24 | 24 | 12 | 60 |
+  | 8 | 76 | 76 | 38 | 190 |
+  | 10 | 149 | 149 | 75 | 373 |
+
+- **Mustering.** While the fort has grain, **5% of the full garrison**
+  (at least one) comes back every game hour, free. The kind most short comes
+  first. They come in at the fort's 4-hourly check, so a level-10 Garrison
+  musters 19 an hour and fills up in about a day.
+- **Food.** Each defender eats **0.3 grain a game hour** from the fort.
   When the grain runs out, they **desert**.
 - **Holding the fort.** A fort with defenders counts as held, even with no
   army there. Hordes keep out of its zone of control
@@ -109,8 +130,10 @@ A horde that fights at a fort meets its wall rings **from the outside in**,
 one at a time.
 
 - **Each ring** stands like a village's walls of its level
-  ([page 7](07-walls-and-sieges.md)):
-  - Integrity of 120 a level, times its tier's toughness.
+  ([page 7](07-walls-and-sieges.md)), but holds out longer:
+  - Integrity of 120 a level, times its tier's toughness, **times
+    1.2^(level − 1)**: 120 at level 1, 1,680 at level 5, 9,907 at level 10
+    (a village wall: 120, 810 and 1,920).
   - The defense its level gives.
   - Room for archers on it.
   - The effects of the towers in its slots.
@@ -120,7 +143,8 @@ one at a time.
     over.
   - Nobody maneuvers ([page 16](16-battle-lines.md)).
 - **Breaching.** The horde batters the ring with its siege power each round.
-  Once a ring is down, the next one in takes its place.
+  Once a ring is down, the next one in takes its place: each wall is a siege
+  of its own, and the fallen ring's towers no longer help.
 - **Afterwards.** When the battle ends, each ring that was breached loses
   **1 level**. The defenders left go back into the fort.
 
@@ -165,7 +189,7 @@ more for each tier after it, **4 hexes** from a Castle
   armies holding the fort ([page 8](08-armies-and-field.md#grain-in-forts)),
   and supply routes and caravans fill it.
 - **Upkeep.** A standing fort eats **5 grain a game hour, +5 for each tier
-  (Keep level), +0.5 for each defender**. It is counted every 4 game hours.
+  (Keep level), +0.3 for each defender**. It is counted every 4 game hours.
 - **Taken by bandits.** A fort with **no grain and no army** holding it for
   **12 game hours** is taken by bandits. It becomes a bandit camp of 8 units
   ([page 9](09-hordes-and-threats.md#camps-and-lairs)). An army arriving, or

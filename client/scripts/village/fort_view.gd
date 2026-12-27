@@ -11,12 +11,12 @@ signal plot_tapped(plot: String)
 
 ## Each ring's radius, of the view's half size, inner to outer.
 const RINGS := [0.42, 0.64, 0.86]
-const SLOT := 0.11
-const CENTER := 0.15
+const SLOT := 0.13
+const CENTER := 0.19
 ## How far from the middle the inner buildings stand, of the half size.
-const INNER_RADIUS := 0.27
+const INNER_RADIUS := 0.29
 ## The village building each inner building is drawn as.
-const INNER_ART := {"garrison": "barracks", "range": "shooting_range", "storage": "storehouse", "smithy": "blacksmith", "yard": "caravan_yard"}
+const INNER_ART := {"garrison": "barracks", "range": "shooting_range", "granary": "grain_silo", "smithy": "blacksmith", "yard": "caravan_yard"}
 const EARTH := Color("#8c7a58")
 const LOCKED := Color(0.16, 0.14, 0.11, 0.55)
 const EMPTY := Color("#4a3f30")
@@ -67,7 +67,7 @@ func _places() -> Dictionary:
 	var inner: Array = FortRules.INNER
 	for i in inner.size():
 		var angle := -PI / 2.0 + TAU * float(i) / float(inner.size())
-		out[inner[i]] = [mid + Vector2(cos(angle), sin(angle)) * INNER_RADIUS * half, CENTER * 0.65 * half]
+		out[inner[i]] = [mid + Vector2(cos(angle), sin(angle)) * INNER_RADIUS * half, CENTER * 0.75 * half]
 	var rings: Array = data.forts.rings
 	for i in rings.size():
 		var r: float = RINGS[i] * half

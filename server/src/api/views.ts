@@ -1,3 +1,4 @@
+import { worksQueue } from '../sim/cityWorks.js';
 import { frontStateOf } from '../sim/frontMap.js';
 import { settlementChampion } from '../sim/enemyChampions.js';
 import { sightOf } from '../sim/enemyLands.js';
@@ -669,7 +670,9 @@ export function fortView(fort: Fort) {
     // A fort's buildings (forts.json; plot -> {kind, level}) and the one
     // rising ({plot, kind, level, completesAt}, or null).
     plots: fort.plots,
-    work: fort.work,
+    // The levels queued, the first rising (forts.json queueSlots).
+    queue: fort.queue,
+    work: fort.queue[0] ?? null,
     // Its Militia Garrison's defenders (unit -> count), who never leave it.
     defenders: fort.defenders,
     // When an army last held it, or it last had grain (bandits take it
@@ -740,7 +743,8 @@ export function worldSummary(world: World) {
     patron: world.patron,
     // The Holy City's works (horde.json holyCity.works): each one's level,
     // and the one being built ({work, level, until}).
-    cityWorks: { levels: world.cityWorks.levels ?? {}, building: world.cityWorks.building ?? null },
+    // The works' levels, and those queued (the first being raised).
+    cityWorks: { levels: world.cityWorks.levels ?? {}, queue: worksQueue(world.cityWorks), building: worksQueue(world.cityWorks)[0] ?? null },
     victory: world.victory,
   };
 }

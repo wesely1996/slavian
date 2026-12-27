@@ -8,6 +8,7 @@
 import { FORT_INNER, type GameData } from '../data/index.js';
 import { hexDistance, type Hex } from './hex.js';
 import { mapResources, type Resources } from './resources.js';
+import { wallIntegrity } from './walls.js';
 
 // What a level of a fort building costs and takes.
 export interface FortBuildingDef {
@@ -27,7 +28,7 @@ export interface FortPlot {
 }
 export type FortPlots = Readonly<Record<string, FortPlot>>;
 
-// The one building rising in a fort.
+// A level queued in a fort (the first is rising).
 export interface FortWork {
   readonly plot: string;
   readonly kind: string;
@@ -38,7 +39,7 @@ export interface FortWork {
 // What a fort starts with once built: a Camp (the Keep at level 1) and the
 // Granary at level 1.
 export function startingPlots(): FortPlots {
-  return { keep: { kind: 'keep', level: 1 }, storage: { kind: 'storage', level: 1 } };
+  return { keep: { kind: 'keep', level: 1 }, granary: { kind: 'granary', level: 1 } };
 }
 
 export function levelOf(plots: FortPlots, plot: string): number {
@@ -101,9 +102,18 @@ export function fortBuildMs(def: FortBuildingDef, level: number, worldSpeed: num
   return Math.round((def.buildSeconds * def.timeGrowth ** (level - 1) * 1000) / worldSpeed);
 }
 
-// Why `kind` can't rise a level on `plot` (null: it can).
-export function fortBuildProblem(data: GameData, plots: FortPlots, work: FortWork | null, plot: string, kind: string): string | null {
-  if (work) return 'Something is already being built in this fort';
+// The fort's plots as they will stand once its queue is done.
+export function plannedPlots(plots: FortPlots, queue: readonly FortWork[]): FortPlots {
+  const out: Record<string, FortPlot> = { ...plots };
+  for (const w of queue) out[w.plot] = { kind: w.kind, level: w.level };
+  return out;
+}
+
+// Why `kind` can't rise a level on `plot` (null: it can), after what is
+// queued (forts.json queueSlots).
+export function fortBuildProblem(data: GameData, standing: FortPlots, queue: readonly FortWork[], plot: string, kind: string): string | null {
+  if (queue.length >= data.forts.queueSlots) return `The fort's builders have ${data.forts.queueSlots} levels queued already`;
+  const plots = plannedPlots(standing, queue);
   const def = fortBuildingDef(data, plot, kind);
   if (!def) return 'That cannot be built there';
   const now = plots[plot];
@@ -173,7 +183,7 @@ export function inFortZone(data: GameData, forts: readonly ZoneFort[], villageId
 
 // The grain a fort keeps at most, by its Granary.
 export function grainCapacity(data: GameData, fort: { readonly plots?: FortPlots | undefined }): number {
-  return data.forts.storage.grainBase + data.forts.storage.grainPerLevel * levelOf(fort.plots ?? {}, 'storage');
+  return data.forts.granary.grainBase + data.forts.granary.grainPerLevel * levelOf(fort.plots ?? {}, 'granary');
 }
 
 // The grain a standing fort eats a game hour (its defenders' too).
@@ -182,12 +192,33 @@ export function fortUpkeep(data: GameData, plots: FortPlots, defenders: Readonly
   return data.forts.upkeep.grainPerHour + data.forts.upkeep.perKeepLevel * levelOf(plots, 'keep') + data.forts.upkeep.perDefender * men;
 }
 
-// The defenders the Militia Garrison keeps at its level.
+// The defenders the Militia Garrison keeps at its level: perLevel x level
+// x growth^(level - 1) of each kind, rounded.
 export function defendersWanted(data: GameData, plots: FortPlots): Record<string, number> {
   const level = levelOf(plots, 'garrison');
   const out: Record<string, number> = {};
-  for (const [unit, n] of Object.entries(data.forts.garrison.perLevel)) if (n * level > 0) out[unit] = n * level;
+  if (level <= 0) return out;
+  const scale = level * data.forts.garrison.growth ** (level - 1);
+  for (const [unit, n] of Object.entries(data.forts.garrison.perLevel)) {
+    const count = Math.round(n * scale);
+    if (count > 0) out[unit] = count;
+  }
   return out;
+}
+
+// How many fallen defenders come back every musterHours: musterShare of
+// the full garrison, at least one.
+export function musterSize(data: GameData, plots: FortPlots): number {
+  const total = Object.values(defendersWanted(data, plots)).reduce((a, b) => a + b, 0);
+  return Math.max(1, Math.round(total * data.forts.garrison.musterShare));
+}
+
+// A ring's walls to batter down: a village wall's of its level (with its
+// gate towers) times wallIntegrityGrowth^(level - 1).
+export function ringIntegrity(data: GameData, plots: FortPlots, ring: number): number {
+  const level = levelOf(plots, `w${ring}`);
+  if (level <= 0) return 0;
+  return Math.round(wallIntegrity(data, ringPlots(plots, ring)) * data.forts.wallIntegrityGrowth ** (level - 1));
 }
 
 // `count` fallen defenders come back, one at a time, each the kind most

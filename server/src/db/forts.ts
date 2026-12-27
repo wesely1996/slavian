@@ -20,9 +20,9 @@ export interface Fort {
   grain: number;
   // How low that grain may fall for armies (null: to the last).
   armyFloor: number | null;
-  // Its buildings (forts.json) and the one rising.
+  // Its buildings (forts.json) and the levels queued (the first rising).
   plots: FortPlots;
-  work: FortWork | null;
+  queue: FortWork[];
   // The Militia Garrison's defenders (unit -> count), who never leave it.
   defenders: Record<string, number>;
 }
@@ -41,7 +41,7 @@ interface FortRow {
   grain: number;
   army_floor: number | null;
   plots: FortPlots | null;
-  work: FortWork | null;
+  queue: FortWork[] | null;
   defenders: Record<string, number> | null;
 }
 
@@ -60,7 +60,7 @@ function fromRow(row: FortRow): Fort {
     grain: row.grain,
     armyFloor: row.army_floor === null || row.army_floor === undefined ? null : Number(row.army_floor),
     plots: row.plots ?? {},
-    work: row.work ?? null,
+    queue: row.queue ?? [],
     defenders: row.defenders ?? {},
   };
 }
@@ -109,8 +109,8 @@ export async function setFortFloor(client: DbClient, id: number, floor: number |
   await client.query('UPDATE forts SET army_floor = $2 WHERE id = $1', [id, floor]);
 }
 
-export async function saveFortBuildings(client: DbClient, id: number, plots: FortPlots, work: FortWork | null): Promise<void> {
-  await client.query('UPDATE forts SET plots = $2, work = $3 WHERE id = $1', [id, JSON.stringify(plots), work === null ? null : JSON.stringify(work)]);
+export async function saveFortBuildings(client: DbClient, id: number, plots: FortPlots, queue: readonly FortWork[]): Promise<void> {
+  await client.query('UPDATE forts SET plots = $2, queue = $3 WHERE id = $1', [id, JSON.stringify(plots), JSON.stringify(queue)]);
 }
 
 export async function setFortDefenders(client: DbClient, id: number, defenders: Record<string, number>): Promise<void> {

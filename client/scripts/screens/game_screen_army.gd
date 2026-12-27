@@ -395,7 +395,7 @@ func _raid_tab(village: Dictionary) -> void:
 	_panel_body.add_child(_retaliation_warning(data, _raid_front))
 	var home_units := Rules.garrison_at(village, Game.server_now())
 	_unit_pickers(home_units, true, "raid")
-	var hero := Game.my_hero()
+	var hero := Game.hero_of(Game.owner_id(Game.villages.get(village_id, {})))
 	var hero_ready: bool = not hero.is_empty() and hero.status == "home" and hero.villageId != null and int(hero.villageId) == village_id
 	if hero_ready:
 		_panel_body.add_child(UI.button(tr("%s leads it: %s") % [hero.name, tr("yes") if _army_hero else tr("no")], func() -> void:
@@ -466,7 +466,7 @@ func _expedition_tab(village: Dictionary) -> void:
 		return
 	var speed := float(Game.world.speed)
 	_unit_pickers(home_units, true, "raid")
-	var hero := Game.my_hero()
+	var hero := Game.hero_of(Game.owner_id(Game.villages.get(village_id, {})))
 	var hero_ready: bool = not hero.is_empty() and hero.status == "home" and hero.villageId != null and int(hero.villageId) == village_id
 	if hero_ready:
 		_panel_body.add_child(UI.button(tr("%s leads it: %s") % [hero.name, tr("yes") if _army_hero else tr("no")], func() -> void:
@@ -578,7 +578,7 @@ func _fetch_front_plan(key: String, front: String, scouts: int) -> void:
 func _campaign_reports() -> void:
 	var done: Array = Game.armies.filter(func(a: Dictionary) -> bool:
 		return a.status == "done" and a.get("raid") is Dictionary and a.raid.get("waveId") == null \
-			and a.get("ownerAccountId") != null and int(a.ownerAccountId) == Game.my_account_id())
+			and Game.commands_owner(a.get("ownerAccountId")))
 	if done.is_empty():
 		return
 	_panel_body.add_child(UI.label(tr("Campaigns that came home"), UI.HEADING_SIZE))
@@ -656,7 +656,7 @@ func _strike_tab(village: Dictionary) -> void:
 	_choice_rows(choices)
 	var home_units := Rules.garrison_at(village, now)
 	_unit_pickers(home_units, true, "raid")
-	var hero := Game.my_hero()
+	var hero := Game.hero_of(Game.owner_id(Game.villages.get(village_id, {})))
 	var hero_ready: bool = not hero.is_empty() and hero.status == "home" and hero.villageId != null and int(hero.villageId) == village_id
 	if hero_ready:
 		_panel_body.add_child(UI.button(tr("%s leads it: %s") % [hero.name, tr("yes") if _army_hero else tr("no")], func() -> void:
@@ -728,7 +728,7 @@ func _send_army(village_id: int, body: Dictionary) -> void:
 ## Your generals ready in a village, and a choice of which leads the next
 ## army (or none).
 func _general_picker(village_id: int) -> void:
-	var ready := Game.my_generals().filter(func(g: Dictionary) -> bool: return g.status == "home" and g.villageId != null and int(g.villageId) == village_id)
+	var ready := Game.generals_of(Game.owner_id(Game.villages.get(village_id, {}))).filter(func(g: Dictionary) -> bool: return g.status == "home" and g.villageId != null and int(g.villageId) == village_id)
 	if ready.is_empty():
 		return
 	var labels := [tr("No general")]
@@ -744,7 +744,7 @@ func _general_picker(village_id: int) -> void:
 
 ## The picked general, if still ready in the village (0: none).
 func _ready_general(village_id: int) -> int:
-	for g in Game.my_generals():
+	for g in Game.generals_of(Game.owner_id(Game.villages.get(village_id, {}))):
 		if int(g.id) == _army_general and g.status == "home" and g.villageId != null and int(g.villageId) == village_id:
 			return _army_general
 	return 0
@@ -888,7 +888,7 @@ func _army_panel() -> void:
 		if army.get("raid") is Dictionary and army.status == "stationed" and army.orders == "raid":
 			return RaidText.progress(army)
 		return ArmyText.status(army, target, Game.server_now(), search_done))
-	var mine: bool = army.get("ownerAccountId") != null and int(army.ownerAccountId) == Game.my_account_id()
+	var mine: bool = Game.commands_owner(army.get("ownerAccountId"))
 	var tabs := [["orders", "icon/map", tr("Orders"), _army_tab_orders.bind(army)],
 		["troops", "unit/" + ArmyText.main_unit(army) if Art.has("unit/" + ArmyText.main_unit(army)) else "icon/troops", tr("Troops & leaders"), _army_tab_troops.bind(army)],
 		["supply", "resource/grain", tr("Supply"), _army_tab_supply.bind(army)]]
@@ -913,7 +913,7 @@ func _army_tab_orders(army: Dictionary) -> void:
 		if not raid.get("expedition") is Dictionary:
 			_raid_record(army)
 	# Its stance: yours can be changed while it is out, not in a battle.
-	var own: bool = army.get("ownerAccountId") != null and int(army.ownerAccountId) == Game.my_account_id()
+	var own: bool = Game.commands_owner(army.get("ownerAccountId"))
 	var stance: String = army.get("stance", "balanced")
 	if own and army.status in ["stationed", "marching"]:
 		_panel_body.add_child(UI.label(tr("Stance"), UI.HEADING_SIZE))
@@ -930,7 +930,7 @@ func _army_tab_orders(army: Dictionary) -> void:
 	elif bool(army.get("lastStand", false)):
 		_panel_body.add_child(UI.label(tr("It fights to the last man."), UI.SMALL_SIZE, UI.MUTED))
 
-	var mine: bool = army.get("ownerAccountId") != null and int(army.ownerAccountId) == Game.my_account_id()
+	var mine: bool = Game.commands_owner(army.get("ownerAccountId"))
 	if not mine or not army.status in ["stationed", "marching", "returning"]:
 		return
 	var army_id := int(army.id)
@@ -986,7 +986,7 @@ func _army_tab_troops(army: Dictionary) -> void:
 		row.add_child(words)
 		_panel_body.add_child(row)
 
-	var mine: bool = army.get("ownerAccountId") != null and int(army.ownerAccountId) == Game.my_account_id()
+	var mine: bool = Game.commands_owner(army.get("ownerAccountId"))
 	if mine and army.status in ["stationed", "marching", "returning"]:
 		_army_leaders(army)
 
@@ -1051,7 +1051,7 @@ func _army_tab_supply(army: Dictionary) -> void:
 				return tr("Wagon fort: ready in %s (+%d%% defense)") % [TimeUtil.format_duration(left), bonus]
 			return tr("Wagon fort: +%d%% defense") % bonus)
 
-	var mine: bool = army.get("ownerAccountId") != null and int(army.ownerAccountId) == Game.my_account_id()
+	var mine: bool = Game.commands_owner(army.get("ownerAccountId"))
 	if mine and army.status == "stationed":
 		_store_row(army)
 		_wagon_row(army)
@@ -1075,7 +1075,7 @@ func _army_tab_settings(army: Dictionary) -> void:
 func _store_floor_rows(store: Dictionary) -> void:
 	var floor_value: Variant = store.get("armyFloor")
 	_panel_body.add_child(UI.label(tr("Armies may draw it down to %d grain") % int(floor_value if floor_value != null else 0), UI.SMALL_SIZE, UI.MUTED))
-	if store.get("ownerAccountId") == null or int(store.ownerAccountId) != Game.my_account_id():
+	if not Game.commands_owner(store.get("ownerAccountId")):
 		return
 	var fort_id := int(store.id)
 	var row := UI.hbox(8)
@@ -1132,7 +1132,8 @@ func _army_leaders(army: Dictionary) -> void:
 	# (in one of your settlements), or set out from elsewhere to one standing
 	# on friendly ground, and leave it anywhere, not in a battle.
 	var leaders := UI.hbox(8)
-	var hero := Game.my_hero()
+	var owner := Game.owner_id(army)
+	var hero := Game.hero_of(owner)
 	var cell := _army_cell(army)
 	var friendly := standing and cell != Vector2i.MAX and Game.friendly_ground(cell)
 	var here := func(leader: Dictionary) -> bool:
@@ -1141,7 +1142,7 @@ func _army_leaders(army: Dictionary) -> void:
 		return leader.status == "home" or (leader.status == "with_army" and leader.get("armyId") != null and int(leader.armyId) != army_id)
 	if army.get("heroAccountId") != null:
 		# The hero leading it: its sheet (its quests with the army among them).
-		if not hero.is_empty() and int(army.heroAccountId) == int(hero.accountId):
+		if not hero.is_empty() and int(army.heroAccountId) == int(hero.accountId) and owner == Game.my_account_id():
 			leaders.add_child(UI.button(tr("Hero"), func() -> void:
 				_panel_mode = "hero"
 				_side["hero"] = "quests"
@@ -1156,7 +1157,7 @@ func _army_leaders(army: Dictionary) -> void:
 	if army.get("generalId") != null:
 		leaders.add_child(UI.button(tr("General leaves"), func() -> void: _army_command(army_id, "general", {"generalId": null})))
 	if standing:
-		var ready := Game.my_generals().filter(func(g: Dictionary) -> bool: return here.call(g) or (friendly and free.call(g)))
+		var ready := Game.generals_of(owner).filter(func(g: Dictionary) -> bool: return here.call(g) or (friendly and free.call(g)))
 		if not ready.is_empty():
 			var labels := [tr("General…")]
 			for g in ready:
@@ -1166,7 +1167,7 @@ func _army_leaders(army: Dictionary) -> void:
 				if i > 0:
 					_army_command(army_id, "general", {"generalId": int(ready[i - 1].id)}))
 			leaders.add_child(picker)
-	for g in Game.my_generals():
+	for g in Game.generals_of(owner):
 		if g.status == "traveling" and g.get("armyId") != null and int(g.armyId) == army_id:
 			leaders.add_child(UI.label(tr("%s is on the way to lead them") % g.name, UI.SMALL_SIZE, UI.MUTED))
 	if standing and not friendly and army.targetVillageId == null:
@@ -1177,7 +1178,7 @@ func _army_leaders(army: Dictionary) -> void:
 		return
 	# Merging: another of your armies standing on the same hex joins this one.
 	var beside := Game.armies.filter(func(a: Dictionary) -> bool:
-		return int(a.id) != army_id and a.status == "stationed" and a.ownerAccountId != null and int(a.ownerAccountId) == Game.my_account_id() and ArmyText.held_hex(a) == ArmyText.held_hex(army))
+		return int(a.id) != army_id and a.status == "stationed" and a.get("ownerAccountId") == army.get("ownerAccountId") and Game.commands_owner(a.get("ownerAccountId")) and ArmyText.held_hex(a) == ArmyText.held_hex(army))
 	for other in beside:
 		var other_id := int(other.id)
 		_panel_body.add_child(UI.button(tr("Merge in: %s") % ArmyText.units_text(other.units, Game.data.units.units), func() -> void: _army_command(army_id, "merge", {"armyId": other_id})))
@@ -1266,7 +1267,7 @@ func _expedition_panel(army: Dictionary) -> void:
 			else:
 				_expedition_maps.erase(key)
 		return
-	var mine: bool = army.get("ownerAccountId") != null and int(army.ownerAccountId) == Game.my_account_id()
+	var mine: bool = Game.commands_owner(army.get("ownerAccountId"))
 	var under_way: bool = mine and army.status in ["marching", "stationed"] and e.get("outAt") == null and army.orders == "raid"
 	# Where it has been and where it is heading stay; past the edge, that is.
 	var fixed: int = mini(int(e.at) + 2, e.route.size()) if e.get("edgeAt") != null else 0
@@ -1431,7 +1432,7 @@ var _grain_counts := {}
 func _store_row(army: Dictionary) -> void:
 	if army.get("supply") == null or army.status != "stationed":
 		return
-	if army.ownerAccountId == null or int(army.ownerAccountId) != Game.my_account_id():
+	if not Game.commands_owner(army.ownerAccountId):
 		return
 	var store := Game.fort_at(ArmyText.held_hex(army))
 	var at_fort: bool = army.targetVillageId == null and not store.is_empty() and store.status == "standing"
@@ -1507,7 +1508,7 @@ func _expedition_tabs(village: Dictionary) -> Array:
 	var tabs: Array = []
 	for army in Game.armies:
 		if int(army.homeVillageId) != int(village.id) or army.status == "done" or not (army.get("raid") is Dictionary) \
-				or not (army.raid.get("expedition") is Dictionary) or army.get("ownerAccountId") == null or int(army.ownerAccountId) != Game.my_account_id():
+				or not (army.raid.get("expedition") is Dictionary) or not Game.commands_owner(army.get("ownerAccountId")):
 			continue
 		var front := String(army.raid.front)
 		var army_id := int(army.id)

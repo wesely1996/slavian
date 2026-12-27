@@ -82,8 +82,9 @@ The blessings add to every member's bonuses like research.
 ## The Holy City's works
 
 Once the bridge's **first stage** stands, the group can raise works in the
-Holy City itself, paid **in full from the vault** when begun. One work is
-built at a time; any member can begin one, from the Holy City's panel.
+Holy City itself, paid **in full from the vault** when queued. Up to
+**3 levels** can be queued at once, each starting when the one before it is
+done; any member can queue one, from the Holy City's panel.
 
 | Work | Levels | Each level | Level 1 cost (w / s / g / i) | Cost growth | Time |
 |---|---|---|---|---|---|

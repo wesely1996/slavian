@@ -9,6 +9,7 @@ import type { Db, DbClient } from '../db/pool.js';
 import { loadFort } from '../db/forts.js';
 import { fortBonuses } from '../sim/forts.js';
 import { loadShipyard } from '../db/shipyards.js';
+import { PROJECT_NAMES, tradeOf } from '../sim/events.js';
 import { loadVault, saveVault, type Vault } from '../db/vaults.js';
 import { loadVillage, type Village } from '../db/villages.js';
 import { listMembers, loadHexes, setMerchantReadyAt, type World } from '../db/worlds.js';
@@ -112,10 +113,11 @@ export async function dispatchCaravan(
     const shipyard = await loadShipyard(client, order.destinationShipyardId);
     if (!shipyard || shipyard.worldId !== world.id) throw new NotFoundError('No such shipyard in this world');
     if (retrieve) throw new RuleError('Caravans bring back only from your own settlements and forts');
-    const project = shipyard.kind === 'mountain_city' ? 'The city' : 'The boat';
-    if (shipyard.kind === 'mountain_city' && shipyard.status === 'done') {
-      // A built city trades its stone for grain.
-      if (order.load.wood > 0 || order.load.stone > 0 || order.load.iron > 0) throw new RuleError('The mountain city trades its stone only for grain');
+    const project = PROJECT_NAMES[shipyard.kind];
+    const trade = tradeOf(data, shipyard.kind);
+    if (trade && shipyard.status === 'done') {
+      // A built trading place trades its goods for grain alone.
+      if (order.load.wood > 0 || order.load.stone > 0 || order.load.iron > 0) throw new RuleError(`${project} trades its ${trade.resource} only for grain`);
     } else {
       if (shipyard.status !== 'open') throw new RuleError(`${project} is already paid for`);
       const need = mapResources((k) => Math.max(0, shipyard.cost[k] - shipyard.paid[k]));

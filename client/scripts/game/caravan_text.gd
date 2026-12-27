@@ -83,7 +83,7 @@ static func target_name(target: Dictionary) -> String:
 			for yard in Game.shipyards:
 				if int(yard.id) == int(target.id):
 					if EventText.is_city(yard):
-						return UI.t("the mountain city at (%d, %d)") % [int(yard.q), int(yard.r)]
+						return EventText.place_to(yard)
 					return UI.t("the shipyard at (%d, %d)") % [int(yard.q), int(yard.r)]
 			return UI.t("a shipyard that is gone")
 	return UI.t("the Holy City vault")

@@ -97,14 +97,36 @@ static func current_hex(wave: Dictionary, at_unix: float, battles: Array = []) -
 	return p.to if p.t >= 0.5 else p.from
 
 
-## The battle in the open that `wave` is fighting ({} if none).
+## The battle in the open that `wave` is fighting ({} if none): its own,
+## or another horde's it joined (a retaliation keeps to its own road, so the
+## battle lists it in setup.joined).
 static func field_battle(wave: Dictionary, battles: Array) -> Dictionary:
 	if wave.get("status") != "battling":
 		return {}
 	for battle in battles:
-		if battle.get("waveId") != null and int(battle.waveId) == int(wave.id) and battle.get("villageId") == null and battle.get("status") == "ongoing":
+		if fights_in(battle, int(wave.id)) and battle.get("villageId") == null and battle.get("status") == "ongoing":
 			return battle
 	return {}
+
+
+## Whether horde `wave_id` fights in `battle`: the battle's own horde, or
+## one that joined it.
+static func fights_in(battle: Dictionary, wave_id: int) -> bool:
+	if battle.get("waveId") != null and int(battle.waveId) == wave_id:
+		return true
+	return joined_in(battle, wave_id)
+
+
+## Whether horde `wave_id` joined another horde's `battle` (it fights under
+## that horde's banner, its troops counted with them).
+static func joined_in(battle: Dictionary, wave_id: int) -> bool:
+	var setup: Variant = battle.get("setup")
+	if not setup is Dictionary:
+		return false
+	for j in setup.get("joined", []):
+		if j is Dictionary and j.get("waveId") != null and int(j.waveId) == wave_id:
+			return true
+	return false
 
 
 ## Hordes on the map: marching, or at their target (camped or fighting).

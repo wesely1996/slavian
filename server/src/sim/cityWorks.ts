@@ -1,17 +1,36 @@
 // The Holy City's works (horde.json holyCity.works): city walls, temple
-// towers, the sacred fire and the guard hall, raised one level at a time
-// from the vault once enough of the bridge stands.
+// towers, the sacred fire and the guard hall, raised a level at a time from
+// the vault once enough of the bridge stands, up to queueSlots queued.
 import { CITY_WORKS, type CityWork, type GameData } from '../data/index.js';
 import { mapResources, type Resources } from './resources.js';
 
+export interface CityWorkLevel {
+  readonly work: CityWork;
+  readonly level: number;
+  // When it is done (ISO).
+  readonly until: string;
+}
+
 export interface CityWorks {
   readonly levels?: Partial<Record<CityWork, number>>;
-  // The level being raised, until when (ISO).
-  readonly building?: { work: CityWork; level: number; until: string } | null;
+  // The levels queued, the first being raised.
+  readonly queue?: readonly CityWorkLevel[];
+  // The one level being raised (before the queue).
+  readonly building?: CityWorkLevel | null;
 }
 
 export function workLevel(works: CityWorks, work: CityWork): number {
   return works.levels?.[work] ?? 0;
+}
+
+// The levels queued, the first being raised.
+export function worksQueue(works: CityWorks): readonly CityWorkLevel[] {
+  return works.queue ?? (works.building ? [works.building] : []);
+}
+
+// A work's level once what is queued is done.
+export function plannedWorkLevel(works: CityWorks, work: CityWork): number {
+  return worksQueue(works).reduce((top, q) => (q.work === work ? Math.max(top, q.level) : top), workLevel(works, work));
 }
 
 export function isCityWork(work: string): work is CityWork {

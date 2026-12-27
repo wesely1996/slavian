@@ -61,19 +61,21 @@ scenario('fort-scenario', START, async ({ started, play }) => {
   // Camp allows.
   const build = (plot: string, kind: string) => play({ method: 'POST', path: '/v1/forts/1/build', body: { plot, kind } });
   const levels = async () => ((await play({ method: 'GET', path: world })).body.forts as { id: number; plots: Record<string, { level: number }> }[]).find((f) => f.id === 1)!.plots;
-  expect(await levels()).toEqual({ keep: { kind: 'keep', level: 1 }, storage: { kind: 'storage', level: 1 } });
+  expect(await levels()).toEqual({ keep: { kind: 'keep', level: 1 }, granary: { kind: 'granary', level: 1 } });
   expect((await build('w0', 'wall')).body.message).toMatch(/needs a Fort/);
-  for (const plot of ['range', 'smithy', 'yard', 'garrison']) {
-    expect((await build(plot, plot)).status).toBe(200);
-    expect((await build(plot, plot)).body.message).toMatch(/already being built/);
-    await play({ advance: 3 * MINUTE });
-  }
+  // Three levels queue at once, each after the one before; a fourth waits.
+  await play({ set: { amounts: { wood: 5000, stone: 5000, grain: 5000, iron: 5000 } } });
+  for (const plot of ['range', 'smithy', 'yard']) expect((await build(plot, plot)).status).toBe(200);
+  expect((await build('garrison', 'garrison')).body.message).toMatch(/3 levels queued/);
+  await play({ advance: 10 * MINUTE });
+  expect((await build('garrison', 'garrison')).status).toBe(200);
+  await play({ advance: 3 * MINUTE });
   const cap = scheduler.data.forts.tiers[0]!.buildingCap;
   for (let level = 2; level <= cap; level++) {
-    expect((await build('storage', 'storage')).status).toBe(200);
+    expect((await build('granary', 'granary')).status).toBe(200);
     await play({ advance: 5 * MINUTE });
   }
-  expect((await build('storage', 'storage')).body.message).toMatch(/Camp lets its buildings rise to level 3/);
+  expect((await build('granary', 'granary')).body.message).toMatch(/Camp lets its buildings rise to level 3/);
   // The Keep rises to a Fort: the inner wall goes up and an archer tower on
   // it, while the middle wall waits for a Fortress and a tower may not rise
   // above its wall.
@@ -91,8 +93,8 @@ scenario('fort-scenario', START, async ({ started, play }) => {
   // Now the Granary may rise past the Camp's cap.
   await play({ advance: 3 * MINUTE });
   await play({ set: { amounts: { wood: 5000, stone: 5000, grain: 5000, iron: 5000 } } });
-  const raised = await build('storage', 'storage');
-  expect(raised.body.fort?.work).toMatchObject({ plot: 'storage', level: cap + 1 });
+  const raised = await build('granary', 'granary');
+  expect(raised.body.fort?.queue).toMatchObject([{ plot: 'granary', level: cap + 1 }]);
   await play({ advance: 5 * MINUTE });
   await play({ method: 'GET', path: world });
 

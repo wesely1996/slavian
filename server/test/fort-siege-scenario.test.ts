@@ -46,7 +46,7 @@ scenario('fort-siege-scenario', START, async ({ started, now, play }) => {
         defenders: { spearman: 4, archer: 4, horseman: 2 },
         plots: {
           keep: { kind: 'keep', level: 4 },
-          storage: { kind: 'storage', level: 1 },
+          granary: { kind: 'granary', level: 1 },
           garrison: { kind: 'garrison', level: 2 },
           w0: { kind: 'wall', level: 3 },
           't0-0': { kind: 'archer_tower', level: 2 },

@@ -11,6 +11,23 @@ static func level(works: Dictionary, work: String) -> int:
 	return int(works.get("levels", {}).get(work, 0))
 
 
+## The levels queued, the first being raised (an older world: its one level
+## being raised).
+static func queue(works: Dictionary) -> Array:
+	if works.get("queue") is Array:
+		return works.queue
+	return [works.building] if works.get("building") is Dictionary else []
+
+
+## A work's level once what is queued is done.
+static func planned_level(works: Dictionary, work: String) -> int:
+	var top := level(works, work)
+	for q in queue(works):
+		if q.work == work:
+			top = maxi(top, int(q.level))
+	return top
+
+
 ## Whether enough of the bridge stands for the works to begin.
 static func open(data: Dictionary, bridge: Dictionary) -> bool:
 	return int(bridge.get("stage", 0)) >= int(data.horde.holyCity.works.minStages)

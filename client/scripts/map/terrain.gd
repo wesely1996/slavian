@@ -20,6 +20,7 @@ const COLORS := {
 	"hallowed": Color("#8d8174"),
 	# A mountain city's hex: dressed stone in the mountain.
 	"mountain_city": Color("#8f8778"),
+	"mountain_mine": Color("#857d70"),
 	# The enemy lands beyond the edge (enemy-lands.json).
 	"frozen_bog": Color("#6f7f80"),
 	"barrow_field": Color("#6d6a58"),
@@ -48,6 +49,7 @@ const HEIGHTS := {
 	"wooded_hills": 0.62,
 	"mountain": 1.0,
 	"mountain_city": 0.85,
+	"mountain_mine": 0.85,
 	"frozen_bog": 0.2,
 	"barrow_field": 0.45,
 	"salt_flat": 0.26,

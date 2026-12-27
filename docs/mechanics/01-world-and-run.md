@@ -279,6 +279,19 @@ attacks or sends armies out; it keeps things growing and defended:
   trained, villages rebuilt).
 - **Numbers** are in `data/orders.json` (`caretaker`).
 
+### Handing over to a teammate
+
+In a co-op world, a player going away can hand their settlements to one
+teammate for **1 to 7 days**, from the Hand-overs section.
+
+- **What the teammate commands.** Everything the player could: their
+  villages, armies, forts and caravans. Armies sent from the player's
+  villages stay the player's, and take the player's hero and generals.
+- **Logged.** Each thing the teammate does is logged for the player to see.
+- **Ending it.** The teammate can hand everything back early, and the
+  hand-over ends by itself when its days are up. A teammate looking after
+  someone's settlements can't hand over their own in the meantime.
+
 ## Getting started
 
 Each player has a chain of six getting-started quests for the first days:

@@ -1,12 +1,13 @@
 // Shipyards: the group's river-boat projects (data/events.json `shipyard`),
-// and mountain cities (`mountain_city`), built and defended the same way.
+// and the trading places (mountain cities, forest fortresses and great
+// mountain mines), built and defended the same way.
 import { hex, type Hex } from '../sim/hex.js';
 import type { Donors, Resources } from '../sim/resources.js';
 import type { DbClient } from './pool.js';
 
 export type ShipyardStatus = 'open' | 'building' | 'done';
-// A boat on a river, or a city in a mountain.
-export type ShipyardKind = 'boat' | 'mountain_city';
+// A boat on a river, or a trading place (sim/events.ts TRADING_PLACES).
+export type ShipyardKind = 'boat' | 'mountain_city' | 'forest_fortress' | 'mountain_mine';
 
 export interface Shipyard {
   id: number;

@@ -1,7 +1,8 @@
 // Daily map events (data/events.json): each game day after the first, one
 // rises near one of the players' villages: captives held in a camp, a hard
 // ruin, a shipyard on a river bank for the group to build a boat at, a
-// cultists' ritual, or (rarely) a mountain city to raise in a mountain.
+// cultists' ritual, or (rarely, each once a run) a trading place to raise:
+// a mountain city, a forest fortress or a great mountain mine.
 import type { GameData, TerrainId } from '../data/index.js';
 import type { CampReward } from '../db/camps.js';
 import { hexDistance, hexKey, neighbors, ring, type Hex } from './hex.js';
@@ -17,7 +18,37 @@ export type MapEventPlan =
   | { kind: 'ruin'; cell: Hex; site: PlacedSite }
   | { kind: 'shipyard'; cell: Hex; edge: { a: Hex; b: Hex }; front: Front; raiders: Composition }
   | { kind: 'ritual'; cell: Hex; front: Front; guards: Composition }
-  | { kind: 'mountain_city'; cell: Hex; front: Front; raiders: Composition };
+  | { kind: TradingPlace; cell: Hex; front: Front; raiders: Composition };
+
+// The trading places (events.json): paid for and defended like a
+// shipyard; built, each trades its goods for grain brought by caravan.
+export const TRADING_PLACES = ['mountain_city', 'forest_fortress', 'mountain_mine'] as const;
+export type TradingPlace = (typeof TRADING_PLACES)[number];
+
+export function isTradingPlace(kind: string): kind is TradingPlace {
+  return (TRADING_PLACES as readonly string[]).includes(kind);
+}
+
+// The land a trading place's hex becomes while it stands (null: it stays
+// as it was), and what it turns back into when lost.
+export const PLACE_LAND: Record<TradingPlace, { land: TerrainId | null; lost: TerrainId | null }> = {
+  mountain_city: { land: 'mountain_city', lost: 'mountain' },
+  forest_fortress: { land: null, lost: null },
+  mountain_mine: { land: 'mountain_mine', lost: 'mountain' },
+};
+
+// What each project is called in a sentence ("The boat is already paid for").
+export const PROJECT_NAMES: Record<'boat' | TradingPlace, string> = {
+  boat: 'The boat',
+  mountain_city: 'The mountain city',
+  forest_fortress: 'The forest fortress',
+  mountain_mine: 'The great mountain mine',
+};
+
+// What a built trading place gives for each grain a caravan brings.
+export function tradeOf(data: GameData, kind: string): { resource: 'wood' | 'stone' | 'grain' | 'iron'; perGrain: number } | null {
+  return isTradingPlace(kind) ? data.events.kinds[kind].trade : null;
+}
 
 // The front an event at `cell` belongs to: the land it rose in, or the first
 // active one.
@@ -69,19 +100,27 @@ export function planMapEvent(
     seed: number;
     day: number;
     players: number;
+    // Events of events.json oncePerRun that have already risen this run.
+    risen?: readonly string[];
   },
 ): MapEventPlan | null {
   const rules = data.events;
   const rng = createRng((input.seed ^ Math.imul(input.day + 1, 0x632be5ab)) >>> 0);
   if (input.villages.length === 0) return null;
-  const { captives, ruin, shipyard, ritual, mountain_city: city } = rules.kinds;
-  const pick = rng() * (captives.weight + ruin.weight + shipyard.weight + ritual.weight + city.weight);
-  const kind: MapEventPlan['kind'] =
-    pick < captives.weight ? 'captives'
-    : pick < captives.weight + ruin.weight ? 'ruin'
-    : pick < captives.weight + ruin.weight + shipyard.weight ? 'shipyard'
-    : pick < captives.weight + ruin.weight + shipyard.weight + ritual.weight ? 'ritual'
-    : 'mountain_city';
+  const { captives, ritual, shipyard, ruin } = rules.kinds;
+  // By weight, but not one that rises once a run and has risen.
+  const gone = new Set((input.risen ?? []).filter((k) => rules.oncePerRun.includes(k)));
+  const kinds = (['captives', 'ruin', 'shipyard', 'ritual', ...TRADING_PLACES] as const).filter((k) => !gone.has(k));
+  const weights = kinds.map((k) => rules.kinds[k].weight);
+  let pick = rng() * weights.reduce((a, b) => a + b, 0);
+  let kind: MapEventPlan['kind'] = kinds[kinds.length - 1]!;
+  for (const [i, k] of kinds.entries()) {
+    if (pick < weights[i]!) {
+      kind = k;
+      break;
+    }
+    pick -= weights[i]!;
+  }
   // Each bank hex's river edges, in edge-key order.
   const banks = new Map<string, { a: Hex; b: Hex }[]>();
   for (const e of [...input.rivers].sort((x, y) => (edgeKey(x.a, x.b) < edgeKey(y.a, y.b) ? -1 : 1))) {
@@ -98,9 +137,11 @@ export function planMapEvent(
     for (const cell of ring(center, d)) {
       const type = input.terrain.get(hexKey(cell));
       if (!type || input.taken.has(hexKey(cell))) continue;
-      // A mountain city rises in a mountain beside open land, apart from other projects.
-      if (kind === 'mountain_city') {
-        if (!mountainCitySpot(data, input.terrain, cell) || input.shipyards.some((s) => hexDistance(s.cell, cell) < 2)) continue;
+      // A mountain city or mine rises in a mountain beside open land, a
+      // forest fortress in a forest; apart from other projects.
+      if (kind === 'mountain_city' || kind === 'mountain_mine' || kind === 'forest_fortress') {
+        const fits = kind === 'forest_fortress' ? rules.kinds.forest_fortress.terrain.includes(type) : mountainCitySpot(data, input.terrain, cell);
+        if (!fits || input.shipyards.some((s) => hexDistance(s.cell, cell) < 2)) continue;
         usable.push({ cell, type });
         continue;
       }
@@ -119,9 +160,10 @@ export function planMapEvent(
     const raiders = composeWave(data, front, input.day, Math.round(shipyard.raiders * grown), (input.seed ^ input.day ^ 0x5a17) >>> 0, input.players);
     return { kind, cell, edge: banks.get(hexKey(cell))![0]!, front, raiders };
   }
-  if (kind === 'mountain_city') {
-    const raiderFront = (input.activeFronts as readonly string[]).includes(city.raiderFront) ? (city.raiderFront as Front) : front;
-    const raiders = composeWave(data, raiderFront, input.day, Math.round(city.raiders * grown), (input.seed ^ input.day ^ 0x3c17) >>> 0, input.players);
+  if (kind === 'mountain_city' || kind === 'forest_fortress' || kind === 'mountain_mine') {
+    const place = rules.kinds[kind];
+    const raiderFront = (input.activeFronts as readonly string[]).includes(place.raiderFront) ? (place.raiderFront as Front) : front;
+    const raiders = composeWave(data, raiderFront, input.day, Math.round(place.raiders * grown), (input.seed ^ input.day ^ 0x3c17) >>> 0, input.players);
     return { kind, cell, front: raiderFront, raiders };
   }
   if (kind === 'ritual') {

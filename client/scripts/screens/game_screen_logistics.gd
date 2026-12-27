@@ -198,11 +198,14 @@ func _caravan_what(village: Dictionary, limits: Dictionary, own_place: Dictionar
 		row.add_child(all)
 		_panel_body.add_child(row)
 	if _caravan_target.get("kind") == "shipyard" and limits.has("grain") and limits.size() == 1:
-		# A built mountain city: its stone for the grain.
-		var rate := float(Game.data.events.kinds.mountain_city.stonePerGrain)
+		# A built trading place: its goods for the grain.
+		var place: Dictionary = {}
+		for yard in Game.shipyards:
+			if int(yard.id) == int(_caravan_target.get("id", 0)):
+				place = yard
 		var trade := UI.label("", UI.SMALL_SIZE, UI.MUTED)
 		_panel_body.add_child(trade)
-		_tick(trade, func() -> String: return tr("The mountain city trades %s stone for each grain: this load brings back %d stone.") % [String.num(rate, 2), floori(float(_caravan_load.get("grain", 0)) * rate)])
+		_tick(trade, func() -> String: return EventText.trade_load_text(Game.data, place, int(_caravan_load.get("grain", 0))))
 	elif limits.has("grain") and limits.size() == 1:
 		_panel_body.add_child(UI.label(tr("A store takes only grain."), UI.SMALL_SIZE, UI.MUTED))
 	_caravan_gear_pickers()
@@ -384,7 +387,7 @@ func _caravan_own_place(target: Dictionary) -> Dictionary:
 			return Ledger.amounts_at(v.resources, Game.server_now())
 		"fort":
 			var fort := Game.fort_at_id(int(target.id))
-			if fort.is_empty() or fort.get("status") != "standing" or fort.get("ownerAccountId") == null or int(fort.ownerAccountId) != Game.my_account_id():
+			if fort.is_empty() or fort.get("status") != "standing" or not Game.commands_owner(fort.get("ownerAccountId")):
 				return {}
 			return {"grain": float(fort.get("grain", 0))}
 	return {}
@@ -699,8 +702,10 @@ func _surplus_order_form(village_id: int) -> void:
 ## grain from this village, by caravan.
 func _supply_order_form(village_id: int) -> void:
 	_panel_body.add_child(UI.with_info(UI.label(tr("Keeps a fort fed"), UI.SMALL_SIZE, UI.MUTED), tr("Caravans from this village keep a fort of yours filled with grain up to the amount you set, whenever at least %d is missing.") % int(Game.data.orders.supplyMinLoad)))
+	# The village owner's forts (a teammate's village handed to you: theirs).
+	var owner: Variant = Game.villages.get(village_id, {}).get("ownerAccountId")
 	var stores: Array = Game.forts.filter(func(f: Dictionary) -> bool:
-		return f.ownerAccountId != null and int(f.ownerAccountId) == Game.my_account_id())
+		return owner != null and f.ownerAccountId != null and int(f.ownerAccountId) == int(owner))
 	if stores.is_empty():
 		_panel_body.add_child(UI.label(tr("Build a fort on the map first."), UI.SMALL_SIZE, UI.MUTED))
 		return
@@ -714,7 +719,7 @@ func _supply_order_form(village_id: int) -> void:
 		_supply_fort = ids[i]
 		_rebuild_panel())
 	_panel_body.add_child(picker)
-	var most := int(FortRules.grain_capacity(Game.data, {"kind": "fort", "plots": {"storage": {"kind": "storage", "level": int(Game.data.forts.buildings.storage.maxLevel)}}}))
+	var most := int(FortRules.grain_capacity(Game.data, {"kind": "fort", "plots": {"granary": {"kind": "granary", "level": int(Game.data.forts.buildings.granary.maxLevel)}}}))
 	var row := UI.hbox(8)
 	row.add_child(UI.label(tr("Keep"), UI.SMALL_SIZE))
 	row.add_child(_number_field("supply", _supply_target, int(Game.data.orders.supplyMinLoad), most, func(n: int) -> void: _supply_target = n))
