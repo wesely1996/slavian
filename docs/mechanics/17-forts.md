@@ -7,6 +7,14 @@ first built, the defense it gives the armies holding it, and its zone of
 control over hordes are on [page 8](08-armies-and-field.md#forts). The
 numbers here come from [`data/forts.json`](../../data/forts.json).
 
+Tap a fort on the map and **Enter the fort** to open it full screen, as a
+village opens: its Keep, inner buildings and wall rings drawn above, and
+below, for the building you tap, what it does now and at its next level,
+what raising it costs, and what is queued. Its second tab holds its grain,
+defenders, zone, rally point and tearing it down. A teammate's fort, and a
+teammate's village (**Look around** on its sheet), open the same way, to
+look at only.
+
 ## Tiers
 
 The **Keep** is the fort's main building. It has only **four levels**, the

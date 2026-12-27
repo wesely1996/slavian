@@ -529,6 +529,12 @@ func _test_field() -> void:
 	_check(FortRules.build_problem(forts, fort_q, three.slice(0, 2), "range", "range") == "", "a third level queued on top of two")
 	_check(FortRules.build_problem(forts, fort_q, three, "range", "range").begins_with("The fort's builders"), "queue checked first")
 	_check(FortRules.level_of(FortRules.planned_plots(fort_q, three), "range") == 2, "levels as they will stand")
+	var fort_data := {"forts": forts.forts, "units": {"units": {"spearman": {"name": "Spearman"}, "archer": {"name": "Archer"}, "horseman": {"name": "Horseman"}}}}
+	var keep_text := FortText.effect(fort_data, "keep", "keep", 1)
+	_check(keep_text.begins_with("A Camp: its buildings rise to level 3, 0 wall rings, a zone of 1 hexes. Level 2: a Fort: its buildings rise to level 5, 1 wall rings"), "the Keep, now and next: %s" % keep_text)
+	_check(FortText.effect(fort_data, "granary", "granary", 2) == "Keeps 4000 grain. Level 3: keeps 5000 grain.", "the Granary: %s" % FortText.effect(fort_data, "granary", "granary", 2))
+	_check(FortText.effect(fort_data, "smithy", "smithy", 0).begins_with("Not built yet. Level 1: troops fighting at the fort strike 2% harder"), "a Blacksmith not built yet")
+	_check(FortText.defenders_at(fort_data, 2) == FortText.defenders_at(fort_data, 1) * 2 or FortText.defenders_at(fort_data, 2) > FortText.defenders_at(fort_data, 1), "more defenders a level")
 	var gives := FortRules.bonuses(forts, camp)
 	_check(is_equal_approx(float(gives["attack.all"]), 0.06) and is_equal_approx(float(gives["attack.archers"]), 0.08), "the fort's Blacksmith and Range: %s" % gives)
 	_check(FortRules.zone_radius(forts, camp) == 1 and FortRules.zone_radius(forts, {"keep": {"kind": "keep", "level": 3}}) == 3, "a tier widens the zone")

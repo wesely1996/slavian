@@ -163,6 +163,10 @@ towel (*rushnyk*) that hangs in every Slavic house.
   (`tools/art/parchment.py`, `ui/parchment`) inside a torn outline, the edge
   darkened and singed, a soft shadow under it. The tears depend only on the
   sheet's size, so they hold still while it redraws.
+- **Full-screen places.** A village (`VillageView`) and a fort (`FortView`)
+  each take the screen above the sheet, with a Map button at the top of the
+  sheet to go back; tapping a plot on the picture picks it below. A
+  teammate's village or fort opens the same way, with nothing to build.
 - **Front maps** (`FrontMapView`, [mechanics page 19](mechanics/19-front-maps.md))
   are the one place drawn in pen rather than paint: an old campaign map on
   the paper tile, its places, marks and land inked in dark brown with red

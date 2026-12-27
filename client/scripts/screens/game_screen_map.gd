@@ -195,9 +195,9 @@ func _terrain_panel() -> Array:
 	elif not site.is_empty() and Art.has("site/%s" % site.kind):
 		hold_art = "site/%s" % site.kind
 	parts.append(["hold", hold_art, tr("Send an army"), _hold_panel.bind(id)])
-	# Your fort here: its buildings, rally point, tearing down.
+	# A fort here (yours, or a teammate's to look inside).
 	for fort in Game.forts:
-		if Vector2i(int(fort.q), int(fort.r)) == _selected and fort.get("ownerAccountId") != null and int(fort.ownerAccountId) == Game.my_account_id():
+		if Vector2i(int(fort.q), int(fort.r)) == _selected and fort.get("ownerAccountId") != null:
 			parts.append(["stronghold", "map/fort", tr(String(FortRules.tier_of(Game.data, fort.get("plots", {})).name)), _stronghold_panel.bind(int(fort.id))])
 	if Game.fort_at(_selected).is_empty():
 		parts.append(["fort", "map/fort", tr("Build a fort"), _fort_panel.bind(id)])
@@ -657,60 +657,138 @@ func _fort_panel(terrain_id: String) -> void:
 		return tr("%s · %s") % [UI.costs(cost, 30, have), TimeUtil.format_duration(seconds)])
 
 
-## The fort's picked plot in its view.
-var _fort_plot := "keep"
 ## A tear-down asked for once: the next tap does it.
 var _tearing := 0
 
 
-## One of your forts: its tier and buildings round its Keep
-## (data/forts.json), its grain and what it eats, the rally point, and
-## tearing it down.
+## Whether a fort is yours.
+func _fort_mine(fort: Dictionary) -> bool:
+	return fort.get("ownerAccountId") != null and int(fort.ownerAccountId) == Game.my_account_id()
+
+
+## "Fort at (3, -2)" for yours, "Ola's Fort" for a teammate's.
+func _fort_title(fort: Dictionary) -> String:
+	var tier := tr(String(FortRules.tier_of(Game.data, fort.get("plots", {})).name))
+	if _fort_mine(fort) or fort.get("ownerAccountId") == null:
+		return tr("%s at (%d, %d)") % [tier, int(fort.q), int(fort.r)]
+	return tr("%s's %s") % [Game.member_name(int(fort.ownerAccountId)), tier]
+
+
+## A fort on the picked hex, in the hex sheet: a few words and the way in
+## (yours to build in, a teammate's to look at).
 func _stronghold_panel(fort_id: int) -> void:
 	var fort := Game.fort_at_id(fort_id)
 	if fort.is_empty():
 		return
-	var speed := float(Game.world.speed)
-	var tier := FortRules.tier_of(Game.data, fort.get("plots", {}))
-	_panel_body.add_child(UI.label(tr("%s at (%d, %d)") % [tr(String(tier.name)), int(fort.q), int(fort.r)], UI.HEADING_SIZE))
+	_panel_body.add_child(UI.label(_fort_title(fort), UI.HEADING_SIZE))
 	if fort.status != "standing":
 		var built := UI.label("", UI.SMALL_SIZE, UI.MUTED)
 		_panel_body.add_child(built)
 		var done_at := TimeUtil.parse_iso(String(fort.completesAt))
 		_tick(built, func() -> String: return tr("Being built: ready in %s") % TimeUtil.format_duration(maxf(0.0, done_at - Game.server_now())))
 	else:
-		var grain := floori(float(fort.get("grain", 0)))
-		var line := tr("Grain: %d of %d") % [grain, int(FortRules.grain_capacity(Game.data, fort))]
-		var eats := FortRules.upkeep(Game.data, fort.get("plots", {}))
-		_panel_body.add_child(UI.with_info(UI.label(tr("%s · eats %s a game hour") % [line, String.num(eats, 1)], UI.SMALL_SIZE),
-			tr("A fort eats grain every hour, more at each tier. Armies and caravans fill its Granary. With no grain and no army holding it for %d game hours, bandits take it.") % int(Game.data.forts.takeoverHours)))
-		var held := Game.armies.any(func(a: Dictionary) -> bool: return ArmyText.held_hex(a) == Vector2i(int(fort.q), int(fort.r)) and a.status in ["stationed", "engaged"])
-		if grain <= 0 and not held and fort.get("mannedAt") != null:
-			var falls := TimeUtil.parse_iso(String(fort.mannedAt)) + float(Game.data.forts.takeoverHours) * 3600.0 / speed
-			var warn := UI.label("", UI.SMALL_SIZE, UI.ERROR)
-			_panel_body.add_child(warn)
-			_tick(warn, func() -> String: return tr("No grain and nobody holds it: bandits take it in %s") % TimeUtil.format_duration(maxf(0.0, falls - Game.server_now())))
-		var wanted := FortRules.defenders_wanted(Game.data, fort.get("plots", {}))
-		if not wanted.is_empty():
-			var have: Dictionary = fort.get("defenders", {})
-			var parts := PackedStringArray()
-			for unit in wanted:
-				parts.append("%s %d/%d" % [tr(String(Game.data.units.units.get(unit, {}).get("name", unit))), int(have.get(unit, 0)), int(wanted[unit])])
-			_panel_body.add_child(UI.with_info(UI.label(tr("Defenders: %s") % " · ".join(parts), UI.SMALL_SIZE),
-				tr("The Militia Garrison's own defenders never leave the fort and fight in its battles, even with no army there. While the fort has grain, one fallen defender comes back every %s game hours; with no grain they desert.") % String.num(float(Game.data.forts.garrison.musterHours), 1)))
-		var zone := FortRules.zone_radius(Game.data, fort.get("plots", {}))
-		_panel_body.add_child(UI.with_info(UI.label(tr("Zone of influence: %d hexes") % zone, UI.SMALL_SIZE, UI.MUTED),
-			tr("Its village can reshape the land and build roads anywhere within this many hexes of the fort, as near its own walls. Each tier widens it.")))
-	if fort.status == "standing":
-		_fort_buildings(fort)
-		var rallied := Game.rally_fort() == fort_id
-		var row := UI.hbox(8)
-		var label := UI.label(tr("Rally point: troops trained in your settlements march here to hold it once done.") if rallied else tr("Not your rally point"), UI.SMALL_SIZE, UI.ACCENT if rallied else UI.MUTED)
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		row.add_child(label)
-		row.add_child(UI.button(tr("Stop rallying") if rallied else tr("Rally here"), func() -> void: _rally_fort(0 if rallied else fort_id)))
-		_panel_body.add_child(row)
+		var queue: Array = fort.get("queue", []) if fort.get("queue") is Array else []
+		_panel_body.add_child(UI.label(tr("Grain: %d of %d · %d defenders · %d of %d levels queued") % [floori(float(fort.get("grain", 0))), int(FortRules.grain_capacity(Game.data, fort)),
+			_count(fort.get("defenders", {})), queue.size(), int(Game.data.forts.queueSlots)], UI.SMALL_SIZE, UI.MUTED))
+	_panel_body.add_child(UI.wide_button(tr("Enter the fort") if _fort_mine(fort) else tr("Look inside"), func() -> void: _enter_fort(fort_id), "map/fort"))
+
+
+func _count(units: Dictionary) -> int:
+	var n := 0
+	for unit in units:
+		n += int(units[unit])
+	return n
+
+
+## Opens a fort full screen, its Keep picked.
+func _enter_fort(fort_id: int) -> void:
+	_fort_id = fort_id
+	_fort_plot = "keep"
+	_tearing = 0
+	_set_view("fort")
+
+
+## A fort full screen (its picture above, data/forts.json): the picked
+## building, what it does and raising it, and what is queued; or the fort's
+## grain, defenders, zone, rally point and tearing it down. A teammate's is
+## only looked at.
+func _fort_screen_panel() -> void:
+	var fort := Game.fort_at_id(_fort_id)
+	var top := UI.hbox(8)
+	var back := UI.button(tr("Map"), func() -> void: _set_view("map"), "icon/map")
+	top.add_child(back)
+	var title := UI.label(_fort_title(fort) if not fort.is_empty() else tr("The fort"), UI.HEADING_SIZE)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	top.add_child(title)
+	_panel_body.add_child(top)
+	if fort.is_empty():
+		_panel_body.add_child(UI.label(tr("This fort is gone."), UI.SMALL_SIZE, UI.MUTED))
+		return
+	_fort_view.selected = _fort_plot
+	_fort_view.show_fort(Game.data, fort)
+	if fort.status != "standing":
+		var built := UI.label("", UI.SMALL_SIZE, UI.MUTED)
+		_panel_body.add_child(built)
+		var done_at := TimeUtil.parse_iso(String(fort.completesAt))
+		_tick(built, func() -> String: return tr("Being built: ready in %s") % TimeUtil.format_duration(maxf(0.0, done_at - Game.server_now())))
+		return
+	var mine := _fort_mine(fort)
+	if not mine and fort.get("ownerAccountId") != null:
+		_panel_body.add_child(UI.label(tr("Looking around: only %s builds here.") % Game.member_name(int(fort.ownerAccountId)), UI.SMALL_SIZE, UI.MUTED))
+	_panel_body.add_child(UI.tabs([["plot", tr("Buildings")], ["fort", tr("The fort")]], _fort_tab, func(key: String) -> void:
+		_fort_tab = key
+		_scroll.scroll_vertical = 0
+		_rebuild_panel()))
+	if _fort_tab == "fort":
+		_fort_state(fort, mine)
+	else:
+		_fort_plot_section(fort, mine)
+
+
+## The fort's grain and what it eats, its defenders, its zone; yours, its
+## rally point and tearing it down.
+func _fort_state(fort: Dictionary, mine: bool) -> void:
+	var speed := float(Game.world.speed)
+	var fort_id := int(fort.id)
+	var grain := floori(float(fort.get("grain", 0)))
+	var line := tr("Grain: %d of %d") % [grain, int(FortRules.grain_capacity(Game.data, fort))]
+	var eats := FortRules.upkeep(Game.data, fort.get("plots", {}), fort.get("defenders", {}))
+	_panel_body.add_child(UI.with_info(UI.label(tr("%s · eats %s a game hour") % [line, String.num(eats, 1)], UI.SMALL_SIZE),
+		tr("A fort eats grain every hour, more at each tier and for each defender. Armies and caravans fill its Granary. With no grain and no army holding it for %d game hours, bandits take it.") % int(Game.data.forts.takeoverHours)))
+	var held := Game.armies.any(func(a: Dictionary) -> bool: return ArmyText.held_hex(a) == Vector2i(int(fort.q), int(fort.r)) and a.status in ["stationed", "engaged"])
+	if grain <= 0 and not held and fort.get("mannedAt") != null:
+		var falls := TimeUtil.parse_iso(String(fort.mannedAt)) + float(Game.data.forts.takeoverHours) * 3600.0 / speed
+		var warn := UI.label("", UI.SMALL_SIZE, UI.ERROR)
+		_panel_body.add_child(warn)
+		_tick(warn, func() -> String: return tr("No grain and nobody holds it: bandits take it in %s") % TimeUtil.format_duration(maxf(0.0, falls - Game.server_now())))
+	var wanted := FortRules.defenders_wanted(Game.data, fort.get("plots", {}))
+	if not wanted.is_empty():
+		var have: Dictionary = fort.get("defenders", {})
+		var parts := PackedStringArray()
+		for unit in wanted:
+			parts.append("%s %d/%d" % [tr(String(Game.data.units.units.get(unit, {}).get("name", unit))), int(have.get(unit, 0)), int(wanted[unit])])
+		_panel_body.add_child(UI.with_info(UI.label(tr("Defenders: %s") % " · ".join(parts), UI.SMALL_SIZE),
+			tr("The Militia Garrison's own defenders never leave the fort and fight in its battles, even with no army there. While the fort has grain, one fallen defender comes back every %s game hours; with no grain they desert.") % String.num(float(Game.data.forts.garrison.musterHours), 1)))
+	var zone := FortRules.zone_radius(Game.data, fort.get("plots", {}))
+	_panel_body.add_child(UI.with_info(UI.label(tr("Zone of influence: %d hexes") % zone, UI.SMALL_SIZE, UI.MUTED),
+		tr("Its village can reshape the land and build roads anywhere within this many hexes of the fort, as near its own walls. Each tier widens it.")))
+	# Merged with a gatehouse on its hex's edge: the outermost ring.
+	var gate := EdgeWallText.fort_gatehouse(Game.walls, fort)
+	if not gate.is_empty():
+		var level := EdgeWallRules.gate_ring_level(Game.data, int(gate.tier))
+		_panel_body.add_child(UI.with_info(UI.label(tr("Gatehouse: the outermost ring, a level %d wall (%s)") % [level, EdgeWallText.tier_name(Game.data, int(gate.tier)).to_lower()], UI.SMALL_SIZE, UI.GOOD),
+			tr("A horde attacking the fort batters the gatehouse first, as a wall of level %d, %d to batter down. Battered down, it loses a tier, and the last tier is gone. Raise it at the edge's Walls tab.") % [level, WallText.integrity(Game.data, level)]))
+	if not mine:
+		return
+	var rallied := Game.rally_fort() == fort_id
+	var row := UI.hbox(8)
+	var label := UI.label(tr("Rally point: troops trained in your settlements march here to hold it once done.") if rallied else tr("Not your rally point"), UI.SMALL_SIZE, UI.ACCENT if rallied else UI.MUTED)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row.add_child(label)
+	row.add_child(UI.button(tr("Stop rallying") if rallied else tr("Rally here"), func() -> void: _rally_fort(0 if rallied else fort_id)))
+	_panel_body.add_child(row)
 	var tear := UI.button(tr("Tap again to tear it down: its grain is lost") if _tearing == fort_id else tr("Tear down the fort"), func() -> void:
 		if _tearing != fort_id:
 			_tearing = fort_id
@@ -721,38 +799,13 @@ func _stronghold_panel(fort_id: int) -> void:
 	_panel_body.add_child(tear)
 
 
-## The fort's view and the picked plot: what stands there, and what it
-## takes to raise it (or, on an empty tower slot, each tower).
-func _fort_buildings(fort: Dictionary) -> void:
-	var view := FortView.new()
-	view.selected = _fort_plot
-	view.show_fort(Game.data, fort)
+## The picked plot: what stands there, what it does and what its next level
+## adds; yours, what raising it costs (or, on an empty tower slot, each
+## tower). Then what is queued.
+func _fort_plot_section(fort: Dictionary, mine: bool) -> void:
 	var fort_id := int(fort.id)
-	view.plot_tapped.connect(func(plot: String) -> void:
-		_fort_plot = plot
-		_rebuild_panel())
-	_panel_body.add_child(view)
-	# Merged with a gatehouse on its hex's edge: the outermost ring.
-	var gate := EdgeWallText.fort_gatehouse(Game.walls, fort)
-	if not gate.is_empty():
-		var level := EdgeWallRules.gate_ring_level(Game.data, int(gate.tier))
-		_panel_body.add_child(UI.with_info(UI.label(tr("Gatehouse: the outermost ring, a level %d wall (%s)") % [level, EdgeWallText.tier_name(Game.data, int(gate.tier)).to_lower()], UI.SMALL_SIZE, UI.GOOD),
-			tr("A horde attacking the fort batters the gatehouse first, as a wall of level %d, %d to batter down. Battered down, it loses a tier, and the last tier is gone. Raise it at the edge's Walls tab.") % [level, WallText.integrity(Game.data, level)]))
 	var standing: Dictionary = fort.get("plots", {})
 	var queue: Array = fort.get("queue", []) if fort.get("queue") is Array else []
-	# What is queued, the first rising: each done when the one before is.
-	_panel_body.add_child(UI.with_info(UI.label(tr("Builders: %d of %d queued") % [queue.size(), int(Game.data.forts.queueSlots)], UI.SMALL_SIZE, UI.MUTED),
-		tr("Up to %d levels can be queued in a fort, each paid when you queue it and started when the one before it is done.") % int(Game.data.forts.queueSlots)))
-	for i in queue.size():
-		var work: Dictionary = queue[i]
-		var rising := UI.label("", UI.SMALL_SIZE, UI.ACCENT if i == 0 else UI.MUTED)
-		_panel_body.add_child(rising)
-		var def := FortRules.building_def(Game.data, String(work.plot), String(work.kind))
-		var done_at := TimeUtil.parse_iso(String(work.completesAt))
-		var first := i == 0
-		_tick(rising, func() -> String:
-			var left := TimeUtil.format_duration(maxf(0.0, done_at - Game.server_now()))
-			return (tr("Rising: %s %d, done in %s") if first else tr("Queued: %s %d, done in %s")) % [tr(String(def.get("name", work.kind))), int(work.level), left])
 	# The levels as they will stand once the queue is done.
 	var plots := FortRules.planned_plots(standing, queue)
 	var plot := _fort_plot
@@ -773,26 +826,32 @@ func _fort_buildings(fort: Dictionary) -> void:
 		var def := FortRules.building_def(Game.data, plot, kind)
 		if def.is_empty():
 			continue
+		var now := FortRules.level_of(standing, plot)
 		var level := FortRules.level_of(plots, plot)
-		var row := UI.hbox()
-		var info := UI.vbox(2)
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var title := tr(String(def.name)) if level == 0 else tr("%s, level %d") % [tr(String(def.name)), level]
+		var title := tr(String(def.name)) if now == 0 else tr("%s, level %d") % [tr(String(def.name)), now]
+		if level > now:
+			title += " " + tr("(level %d queued)") % level
 		var about: String = Game.data.forts.buildings[kind].description if Game.data.forts.buildings.has(kind) else String(Game.data.buildings.buildings.get(kind, {}).get("description", ""))
-		info.add_child(UI.with_info(UI.label(title), tr(about)))
+		_panel_body.add_child(UI.with_info(UI.label(title), tr(about)))
+		var effect := FortText.effect(Game.data, plot, kind, now, float(Game.world.speed))
+		if effect != "":
+			var effect_label := UI.label(effect, UI.SMALL_SIZE, UI.MUTED)
+			effect_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_panel_body.add_child(effect_label)
+		if not mine:
+			continue
 		var problem := FortRules.build_problem(Game.data, standing, queue, plot, kind)
 		if problem != "":
-			info.add_child(UI.label(tr(problem), UI.SMALL_SIZE, UI.MUTED))
-			row.add_child(info)
-			_panel_body.add_child(row)
+			_panel_body.add_child(UI.label(tr(problem), UI.SMALL_SIZE, UI.MUTED))
 			continue
+		var row := UI.hbox()
 		var cost := FortRules.level_cost(def, level + 1)
 		var cost_line := UI.rich()
-		info.add_child(cost_line)
-		row.add_child(info)
+		cost_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(cost_line)
 		var picked: String = kind
-		var button := UI.button(tr("Build") if level == 0 else tr("Raise"), func() -> void: _build_in_fort(fort_id, plot, picked))
-		button.custom_minimum_size.x = 120
+		var button := UI.button(tr("Build") if level == 0 else tr("Raise to %d") % (level + 1), func() -> void: _build_in_fort(fort_id, plot, picked))
+		button.custom_minimum_size.x = 140
 		row.add_child(button)
 		_panel_body.add_child(row)
 		var seconds := float(FortRules.build_ms(def, level + 1, float(Game.world.speed))) / 1000.0
@@ -800,6 +859,19 @@ func _fort_buildings(fort: Dictionary) -> void:
 			var have: Dictionary = Ledger.amounts_at(Game.villages.get(int(village.get("id", 0)), village).get("resources", {}), Game.server_now()) if not village.is_empty() else {}
 			button.disabled = village.is_empty() or not Ledger.can_afford(have, cost)
 			return tr("%s · %s") % [UI.costs(cost, 30, have), TimeUtil.format_duration(seconds)])
+	# What is queued, the first rising: each done when the one before is.
+	_panel_body.add_child(UI.with_info(UI.label(tr("Builders: %d of %d queued") % [queue.size(), int(Game.data.forts.queueSlots)], UI.SMALL_SIZE, UI.MUTED),
+		tr("Up to %d levels can be queued in a fort, each paid when you queue it and started when the one before it is done.") % int(Game.data.forts.queueSlots)))
+	for i in queue.size():
+		var work: Dictionary = queue[i]
+		var rising := UI.label("", UI.SMALL_SIZE, UI.ACCENT if i == 0 else UI.MUTED)
+		_panel_body.add_child(rising)
+		var work_def := FortRules.building_def(Game.data, String(work.plot), String(work.kind))
+		var done_at := TimeUtil.parse_iso(String(work.completesAt))
+		var first := i == 0
+		_tick(rising, func() -> String:
+			var left := TimeUtil.format_duration(maxf(0.0, done_at - Game.server_now()))
+			return (tr("Rising: %s %d, done in %s") if first else tr("Queued: %s %d, done in %s")) % [tr(String(work_def.get("name", work.kind))), int(work.level), left])
 
 
 func _build_in_fort(fort_id: int, plot: String, kind: String) -> void:
@@ -1589,9 +1661,20 @@ func _ally_village_panel(village: Dictionary) -> void:
 	var their_hero := Game.hero_at(int(village.id))
 	if not their_hero.is_empty():
 		_panel_body.add_child(UI.label(tr("Hero %s (Lv %d) leads the garrison") % [their_hero.name, int(their_hero.level)], UI.SMALL_SIZE, UI.MUTED))
+	var ally_id := int(village.id)
+	var row := UI.hbox(8)
+	row.add_child(UI.button(tr("Look around"), func() -> void: _visit_village(ally_id), "icon/village"))
 	if not _my_village().is_empty():
-		var ally_id := int(village.id)
-		_panel_body.add_child(UI.button(tr("Send resources"), func() -> void: _open_caravans({"kind": "village", "id": ally_id})))
+		row.add_child(UI.button(tr("Send resources"), func() -> void: _open_caravans({"kind": "village", "id": ally_id})))
+	_panel_body.add_child(row)
+
+
+## Opens another player's village full screen, to look around in.
+func _visit_village(village_id: int) -> void:
+	_visit_next = village_id
+	_visit_tab = "plot"
+	_plot = Rules.HALL_PLOT
+	_set_view("village")
 
 
 ## Your village as seen on the map: a summary and the way in.
