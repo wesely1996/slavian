@@ -489,7 +489,7 @@ func _queue_section(village: Dictionary) -> void:
 		_tick(line, func() -> String:
 			var left := done_at - Game.server_now()
 			return tr("%s   %s") % [text, TimeUtil.format_duration(left) if left > 0 else tr("finishing…")])
-		if Game.is_mine(village):
+		if Game.commands(village):
 			var plot := String(item.plot)
 			var level := int(item.targetLevel)
 			var cancel := UI.button(tr("Cancel"), func() -> void: _cancel_build(village_id, plot, level))
@@ -762,7 +762,7 @@ func _shrine_section(village: Dictionary, holds: Dictionary, def: Dictionary, le
 		var now_text := _god_effects(god.effects, level)
 		var next_text := _god_effects(god.effects, level + 1) if level < int(def.maxLevel) else ""
 		_panel_body.add_child(UI.label(tr("All your villages: %s") % now_text + (tr(" · at level %d: %s") % [level + 1, next_text] if next_text != "" else ""), UI.SMALL_SIZE, UI.ACCENT))
-	if not Game.is_mine(village):
+	if not Game.commands(village):
 		return
 	var cost := int(def.get("switchEmbers", 0)) if blessed else 0
 	var heading := tr("Turn to another god") if blessed else tr("Choose its god")

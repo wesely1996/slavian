@@ -1618,7 +1618,7 @@ msgstr[0] "i %d deonica u maglu"
 msgstr[1] "i %d deonice u maglu"
 msgstr[2] "i %d deonica u maglu"
 
-#: client/scripts/game/game.gd:580
+#: client/scripts/game/game.gd:588
 msgid "a village"
 msgstr "selo"
 

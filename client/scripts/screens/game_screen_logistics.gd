@@ -382,7 +382,7 @@ func _caravan_own_place(target: Dictionary) -> Dictionary:
 	match String(target.get("kind", "")):
 		"village":
 			var v: Dictionary = Game.villages.get(int(target.id), {})
-			if v.is_empty() or not Game.is_mine(v):
+			if v.is_empty() or not Game.commands(v):
 				return {}
 			return Ledger.amounts_at(v.resources, Game.server_now())
 		"fort":

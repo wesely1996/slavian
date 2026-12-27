@@ -432,6 +432,14 @@ func my_generals() -> Array:
 	return generals_of(my_account_id())
 
 
+## An army by its id ({} if gone).
+func army_by_id(army_id: int) -> Dictionary:
+	for army in armies:
+		if int(army.id) == army_id:
+			return army
+	return {}
+
+
 ## A player's generals (a teammate's, for the village or army they handed you).
 func generals_of(account_id: int) -> Array:
 	return generals.filter(func(g: Dictionary) -> bool: return int(g.accountId) == account_id)

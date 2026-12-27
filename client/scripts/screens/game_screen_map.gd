@@ -319,8 +319,8 @@ func _pay_shipyard(village_id: int, yard_id: int) -> void:
 func _outpost_panel(holder: Dictionary, plot: String) -> void:
 	var holds: Dictionary = holder.plots[plot]
 	var level := int(holds.level)
-	var mine := Game.is_mine(holder)
-	var who := tr("Yours") if mine else Game.member_name(int(holder.ownerAccountId))
+	var mine := Game.commands(holder)
+	var who := tr("Yours") if Game.is_mine(holder) else Game.member_name(int(holder.ownerAccountId))
 	var planned := Rules.planned_plot(holder, plot)
 	var state := tr("Lv %d") % level
 	if level == 0:
@@ -1737,7 +1737,7 @@ func _on_map_tapped(world_position: Vector2) -> void:
 			var village := Game.village_at(cell)
 			if village.is_empty():
 				_army_command(army_id, "move", _with_ice(army_id, {"target": {"q": cell.x, "r": cell.y}}))
-			elif Game.is_mine(village):
+			elif Game.owner_id(village) == Game.owner_id(Game.army_by_id(army_id)):
 				_army_command(army_id, "move", _with_ice(army_id, {"villageId": int(village.id), "join": _army_join}))
 			else:
 				_army_command(army_id, "move", _with_ice(army_id, {"villageId": int(village.id)}))
@@ -1796,7 +1796,7 @@ func _front_edge_tapped(cell: Vector2i) -> void:
 	if beyond < 1 or beyond > 3 or not front in map.activeFronts:
 		return
 	var village: Dictionary = Game.villages.get(Game.current_village_id, {})
-	if village.is_empty() or not Game.is_mine(village):
+	if village.is_empty() or not Game.commands(village):
 		var mine := Game.my_villages()
 		if mine.is_empty():
 			return

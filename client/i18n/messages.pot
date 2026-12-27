@@ -1609,7 +1609,7 @@ msgid_plural "and %d legs into fog"
 msgstr[0] ""
 msgstr[1] ""
 
-#: client/scripts/game/game.gd:580
+#: client/scripts/game/game.gd:588
 msgid "a village"
 msgstr ""
 

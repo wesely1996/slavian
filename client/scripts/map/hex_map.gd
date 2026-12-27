@@ -1108,7 +1108,7 @@ func _draw_fort(fort: Dictionary) -> void:
 ## hexes where it builds roads and walls (and its forts' zones), and a
 ## dashed one round those where it reshapes the land.
 func _draw_influence(village: Dictionary) -> void:
-	if village.is_empty() or not Game.is_mine(village):
+	if village.is_empty() or not Game.commands(village):
 		return
 	var home := Vector2i(int(village.q), int(village.r))
 	var id := int(village.id)
