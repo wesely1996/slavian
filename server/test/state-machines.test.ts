@@ -28,7 +28,7 @@ const MACHINES: [string, string, RegExp][] = [
   ['Fort', 'server/src/db/forts.ts', /status: ('[^;]+);/],
   ['Camp', 'server/src/db/camps.ts', /status: ('[^;]+);/],
   ['Ancient site', 'server/src/db/sites.ts', /status: ('[^;]+);/],
-  ['Shipyard and mountain city', 'server/src/db/shipyards.ts', /export type ShipyardStatus = ([^;]+);/],
+  ['Shipyard and trading places', 'server/src/db/shipyards.ts', /export type ShipyardStatus = ([^;]+);/],
   ['Research', 'server/src/db/research.ts', /status: ('[^;]+);/],
   ['Kalinov Bridge', 'server/src/sim/bridge.ts', /readonly status: ([^;]+);/],
   ['Enemy leader', 'server/src/db/leaders.ts', /status: ('[^;]+);/],
