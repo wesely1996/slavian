@@ -668,6 +668,19 @@ func _test_events() -> void:
 	_check(is_equal_approx(EventText.raid_share(data, yard, now, 1.0), 0.75), "raiders three quarters of the way")
 	_check(is_equal_approx(EventText.paid_share({"cost": {"wood": 900, "stone": 300}, "paid": {"wood": 300, "stone": 0}}), 0.25), "a quarter paid")
 	_check(EventText.raid_share(data, {"status": "open"}, now, 1.0) < 0.0, "no raiders while it is paid for")
+	# The trading places: each its own rules, name, art and trade.
+	var game := BundledData.load_data()
+	var fortress := {"kind": "forest_fortress", "q": 1, "r": 2}
+	_check(EventText.is_city(fortress) and EventText.is_city({"kind": "mountain_mine"}) and not EventText.is_city({"kind": "boat"}), "the trading places are projects of their own")
+	_check(EventText.project_rules(game, fortress) == game.events.kinds.forest_fortress, "a forest fortress by its own rules")
+	_check(String(EventText.trade(game, fortress).resource) == "wood" and int(EventText.trade(game, fortress).perGrain) == 1, "a forest fortress trades wood for grain, one for one")
+	_check(String(EventText.trade(game, {"kind": "mountain_mine"}).resource) == "iron", "a mine trades iron for grain")
+	_check(String(EventText.trade(game, {"kind": "mountain_city"}).resource) == "stone", "a mountain city trades stone for grain")
+	_check(EventText.place_name(fortress) == "Forest fortress" and EventText.place_name({"kind": "mountain_mine"}) == "Great mountain mine", "trading places by name")
+	_check(EventText.strike_line(fortress, 8, "2h") == "8 beasts strike in 2h" and EventText.strike_line({"kind": "mountain_mine"}, 8, "2h", true) == "8 monsters strike here in 2h", "beasts strike a fortress, monsters a mine")
+	_check(EventText.place_about(game, {"kind": "mountain_mine"}).contains("1 iron for each"), "a mine's about says what it trades")
+	_check(EventText.trade_load_text(game, fortress, 300) == "The forest fortress trades 1 wood for each grain: this load brings back 300 wood.", "a load of grain to a fortress, in wood")
+	_check(EventText.place_to({"kind": "mountain_mine", "q": 3, "r": -2}) == "the great mountain mine at (3, -2)", "a caravan to a mine")
 	var events := EventText.active([{"kind": "captives", "q": -2, "r": 1, "endsAt": "2026-06-01T13:00:00.000Z"}, {"kind": "bandit", "q": 0, "r": 3}],
 		[{"q": 4, "r": 0, "status": "unexplored", "hard": true, "endsAt": "2026-06-02T13:00:00.000Z"}, {"q": 5, "r": 0, "status": "unexplored"}], [yard])
 	_check(events.size() == 3, "captives, a hard ruin and a shipyard are events")

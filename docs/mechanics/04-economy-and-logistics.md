@@ -47,7 +47,7 @@ Where production bonuses come from:
 - **Buildings:** Forester, Stonemason, Mill, Smelter, Workers' Huts, Water
   Wheel, Windmill, Mountain Lodge.
 - **The bridge:** the first stage's blessing, +10% of everything.
-- **Mountain cities:** +10% each, for every member ([page 13](13-events-and-raids.md#the-mountain-city)).
+- **Mountain cities:** +10% each, for every member ([page 13](13-events-and-raids.md#trading-places)).
 
 ## Outposts
 

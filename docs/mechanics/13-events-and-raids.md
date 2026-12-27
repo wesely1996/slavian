@@ -10,8 +10,10 @@
   villages.
 - **How long.** It lasts **48 game hours**, unless an army is already on its
   way to it.
-- **Which kind.** Kinds are picked by weight. The rare ones (the ritual, the
-  mountain city) come about 1 time in 35.
+- **Which kind.** Kinds are picked by weight. The rare ones (the ritual and
+  the three [trading places](#trading-places)) each come about 1 time in 37.
+- **Once a run.** Each trading place rises at most once in a run. Once one
+  has risen, later days pick among the other kinds.
 
 | Kind | Weight |
 |---|---|
@@ -20,13 +22,15 @@
 | Shipyard | 1 |
 | Cultist ritual | 0.09 |
 | Mountain city | 0.09 |
+| Forest fortress | 0.09 |
+| Great mountain mine | 0.09 |
 
 ### Bounty and failure
 
 - **The bounty.** Every event done pays 400 wood, 400 stone, 400 grain and
   200 iron, +25% for every day of the run after the first. It goes to the
-  first village of the player who did it. A finished boat or a built mountain
-  city pays every member.
+  first village of the player who did it. A finished boat or a built trading
+  place pays every member.
 - **Failure.** An event left undone when its time is up adds **+0.2 hatred**
   to the front of the land it rose in ([page 9](09-hordes-and-threats.md#hatred)).
 
@@ -101,27 +105,30 @@ Rare.
 - **Achievements.** Breaking the circle, seeing the Avatar rise and slaying it
   each have a hidden achievement.
 
-### The mountain city
+### Trading places
 
-Rare. A **neutral city** rises inside a mountain (a mountain hex beside
-passable land).
+Rare, and each **once a run**: a neutral place the group raises together.
 
-- **The hex** becomes Mountain City land that armies can enter and hold.
-- **Paying.** It is paid for like a shipyard: **900 wood, 1,500 stone,
-  600 grain and 600 iron**, from villages within 8 hexes or by caravan.
+| | Mountain city | Forest fortress | Great mountain mine |
+|---|---|---|---|
+| Rises on | A mountain beside passable land | A forest or dark forest | A mountain beside passable land |
+| Its hex | Becomes Mountain City land | Stays forest | Becomes Great Mountain Mine land |
+| Cost (wood / stone / grain / iron) | 900 / 1,500 / 600 / 600 | 1,500 / 900 / 600 / 600 | 1,200 / 1,200 / 600 / 300 |
+| Strikes it | Monsters from under the mountain | Beasts of the forest | Monsters from under the mountain |
+| Built, it gives | **+10% of every resource** to every member's villages, and trade | Trade | Trade |
+| Trade: for each grain | **1 stone** | **1 wood** | **1 iron** |
+
+- **Paying.** Like a shipyard: from villages within 8 hexes, or by caravan.
 - **Building.** It takes **36 game hours**.
-- **Raids.** Every **3 game hours**, 8 monsters from under the mountain (the
-  North's, more each day) strike it. Armies standing there defend it. Struck
-  down 3 times, the city is lost and the hex is mountain again. The same
-  happens if nobody pays before the event ends.
-
-Once built, it stands for good:
-- **Production.** Every member's villages produce **+10% of every resource**.
-  Each mountain city adds its own +10%.
-- **Trade.** A caravan that brings it grain brings back **1 stone for each
-  grain**.
-- **Safe.** Hordes never come into the mountains, so none burns it, and no
-  bandits take it.
+- **Raids.** Every **3 game hours** while it builds, 8 of the North's beasts
+  (more each day) strike it. Armies standing there defend it. Struck down 3
+  times, it is lost. The same happens if nobody pays before the event ends.
+  A lost city or mine turns back into mountain.
+- **Built, it stands for good.** Each mountain city adds its own +10%.
+- **Trade.** A caravan that brings it grain brings back its goods for each
+  grain, and nothing else is taken.
+- **Safe.** Hordes never come into the mountains, so none burns a city or a
+  mine, and no bandits take one.
 
 ## The Leshen, the wrath of nature
 

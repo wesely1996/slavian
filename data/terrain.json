@@ -16,6 +16,7 @@
     "steppe":      { "name": "Steppe",         "moveCost": 1,    "settleable": false, "edge": true, "ground": ["flat"] },
     "hallowed":    { "name": "Hallowed Lands", "moveCost": 2,    "settleable": false, "edge": true, "ground": ["flat"] },
     "mountain_city": { "name": "Mountain City", "moveCost": 2,  "settleable": false, "edge": false, "ground": ["hills"], "hordesPass": false },
+    "mountain_mine": { "name": "Great Mountain Mine", "moveCost": 2,  "settleable": false, "edge": false, "ground": ["hills"], "hordesPass": false },
     "frozen_bog":  { "name": "Frozen Bog",     "moveCost": 3,    "settleable": false, "edge": true, "enemy": true, "ground": ["wetland"] },
     "barrow_field": { "name": "Barrow Field",  "moveCost": 2,    "settleable": false, "edge": true, "enemy": true, "ground": ["hills"] },
     "salt_flat":   { "name": "Salt Flats",     "moveCost": 1,    "settleable": false, "edge": true, "enemy": true, "ground": ["flat"] },

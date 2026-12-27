@@ -198,11 +198,14 @@ func _caravan_what(village: Dictionary, limits: Dictionary, own_place: Dictionar
 		row.add_child(all)
 		_panel_body.add_child(row)
 	if _caravan_target.get("kind") == "shipyard" and limits.has("grain") and limits.size() == 1:
-		# A built mountain city: its stone for the grain.
-		var rate := float(Game.data.events.kinds.mountain_city.stonePerGrain)
+		# A built trading place: its goods for the grain.
+		var place: Dictionary = {}
+		for yard in Game.shipyards:
+			if int(yard.id) == int(_caravan_target.get("id", 0)):
+				place = yard
 		var trade := UI.label("", UI.SMALL_SIZE, UI.MUTED)
 		_panel_body.add_child(trade)
-		_tick(trade, func() -> String: return tr("The mountain city trades %s stone for each grain: this load brings back %d stone.") % [String.num(rate, 2), floori(float(_caravan_load.get("grain", 0)) * rate)])
+		_tick(trade, func() -> String: return EventText.trade_load_text(Game.data, place, int(_caravan_load.get("grain", 0))))
 	elif limits.has("grain") and limits.size() == 1:
 		_panel_body.add_child(UI.label(tr("A store takes only grain."), UI.SMALL_SIZE, UI.MUTED))
 	_caravan_gear_pickers()

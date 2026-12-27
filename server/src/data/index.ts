@@ -23,6 +23,8 @@ export const TERRAIN_IDS = [
   'hallowed',
   // A mountain city's hex (events.json mountain_city): open land in the mountain.
   'mountain_city',
+  // A great mountain mine's hex (events.json mountain_mine), the same.
+  'mountain_mine',
   // The enemy lands beyond the edge (enemy-lands.json).
   'frozen_bog',
   'barrow_field',
@@ -1428,6 +1430,22 @@ export type TerrainDef = z.infer<typeof terrainSchema>;
 export type TerrainData = z.infer<typeof terrainFileSchema>;
 
 // Daily map events (data/events.json).
+// A trading place (events.json mountain_city, forest_fortress, mountain_mine):
+// paid for and defended like a shipyard; built, a caravan that brings it
+// grain brings back `trade.perGrain` of `trade.resource` for each.
+const tradingPlaceSchema = z.object({
+  weight: z.number().nonnegative(),
+  cost: resourcesSchema,
+  range: z.number().int().positive(),
+  buildHours: z.number().positive(),
+  raidEveryHours: z.number().positive(),
+  maxBurns: z.number().int().positive(),
+  setbackHours: z.number().nonnegative(),
+  raiders: z.number().int().positive(),
+  raiderStance: z.enum(STANCES),
+  raiderFront: z.string(),
+  trade: z.object({ resource: z.enum(['wood', 'stone', 'grain', 'iron']), perGrain: z.number().nonnegative() }),
+});
 const eventsFileSchema = z.object({
   version: z.number().int(),
   everyHours: z.number().positive(),
@@ -1507,23 +1525,15 @@ const eventsFileSchema = z.object({
       lakeMoveCost: z.number().positive(),
     }),
     // A neutral city in a mountain, paid for and defended like a shipyard;
-    // built, it raises every member's production for good.
-    mountain_city: z.object({
-      weight: z.number().nonnegative(),
-      cost: resourcesSchema,
-      range: z.number().int().positive(),
-      buildHours: z.number().positive(),
-      raidEveryHours: z.number().positive(),
-      maxBurns: z.number().int().positive(),
-      setbackHours: z.number().nonnegative(),
-      raiders: z.number().int().positive(),
-      raiderStance: z.enum(STANCES),
-      raiderFront: z.string(),
-      productionBonus: z.number().nonnegative(),
-      // A built city's trade: stone a caravan brings back for each grain.
-      stonePerGrain: z.number().nonnegative(),
-    }),
+    // built, it raises every member's production for good, and trades.
+    mountain_city: tradingPlaceSchema.extend({ productionBonus: z.number().nonnegative() }),
+    // A fortress in a forest (on one of `terrain`) and a great mine in a
+    // mountain, paid for and defended the same way; built, they trade.
+    forest_fortress: tradingPlaceSchema.extend({ terrain: z.array(z.enum(TERRAIN_IDS)).min(1) }),
+    mountain_mine: tradingPlaceSchema,
   }),
+  // The events that rise at most once in a run.
+  oncePerRun: z.array(z.string()).default([]),
 });
 export type EventsData = z.infer<typeof eventsFileSchema>;
 

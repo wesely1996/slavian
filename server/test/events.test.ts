@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadGameData, type TerrainId } from '../src/data/index.js';
-import { planMapEvent } from '../src/sim/events.js';
+import { mountainCitySpot, planMapEvent, tradeOf, TRADING_PLACES } from '../src/sim/events.js';
 import { hex, hexKey, type Hex } from '../src/sim/hex.js';
 import { riverWater } from '../src/sim/land.js';
 import { FRONTS } from '../src/sim/mapgen.js';
@@ -45,5 +45,40 @@ describe('map events', () => {
     }
     // The other river still gets them.
     expect(raised).toBeGreaterThan(0);
+  });
+
+  it('raise each trading place where it belongs, and each at most once a run', () => {
+    // A land of forest and mountains around plains.
+    const terrain = new Map<string, TerrainId>();
+    for (let q = -12; q <= 12; q++) {
+      for (let r = -12; r <= 12; r++) terrain.set(`${q},${r}`, (q + 3 * r) % 5 === 0 ? 'mountain' : (q - r) % 3 === 0 ? 'forest' : 'plains');
+    }
+    const plan = (day: number, seed: number, risen: string[] = []) =>
+      planMapEvent(data, { terrain, radius: 12, villages: [hex(0, 0)], taken: new Set([hexKey(hex(0, 0))]), sites: [], rivers: [], shipyards: [], activeFronts: [FRONTS[0]], seed, day, players: 1, risen });
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 40; seed++) {
+      for (let day = 1; day <= 30; day++) {
+        const p = plan(day, seed);
+        if (!p || !(TRADING_PLACES as readonly string[]).includes(p.kind)) continue;
+        seen.add(p.kind);
+        const type = terrain.get(hexKey(p.cell))!;
+        if (p.kind === 'forest_fortress') expect(data.events.kinds.forest_fortress.terrain).toContain(type);
+        else expect(mountainCitySpot(data, terrain, p.cell)).toBe(true);
+        // Once risen, never again that run.
+        for (let later = day + 1; later <= day + 10; later++) expect(plan(later, seed, [p.kind])?.kind).not.toBe(p.kind);
+      }
+    }
+    expect([...seen].sort()).toEqual([...TRADING_PLACES].sort());
+    expect(data.events.oncePerRun).toEqual(['mountain_city', 'forest_fortress', 'mountain_mine']);
+    // As rare as one another.
+    expect(data.events.kinds.forest_fortress.weight).toBe(data.events.kinds.mountain_city.weight);
+    expect(data.events.kinds.mountain_mine.weight).toBe(data.events.kinds.mountain_city.weight);
+  });
+
+  it('trade wood, stone and iron for grain, one for one', () => {
+    expect(tradeOf(data, 'mountain_city')).toEqual({ resource: 'stone', perGrain: 1 });
+    expect(tradeOf(data, 'forest_fortress')).toEqual({ resource: 'wood', perGrain: 1 });
+    expect(tradeOf(data, 'mountain_mine')).toEqual({ resource: 'iron', perGrain: 1 });
+    expect(tradeOf(data, 'boat')).toBeNull();
   });
 });

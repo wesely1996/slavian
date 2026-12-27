@@ -173,7 +173,7 @@ func _terrain_panel() -> Array:
 	var yard := Game.shipyard_at(_selected)
 	if not yard.is_empty():
 		if EventText.is_city(yard):
-			parts.append(["shipyard", "map/mountain_city", tr("Mountain city"), _shipyard_panel.bind(yard)])
+			parts.append(["shipyard", EventText.place_art(yard), EventText.place_name(yard), _shipyard_panel.bind(yard)])
 		else:
 			parts.append(["shipyard", "icon/coin", tr("Shipyard"), _shipyard_panel.bind(yard)])
 	# A mountain city's hex: armies stand there; nothing else is built.
@@ -211,11 +211,9 @@ func _shipyard_panel(yard: Dictionary) -> void:
 	var rules := EventText.project_rules(Game.data, yard)
 	var city := EventText.is_city(yard)
 	if city:
-		var bonus := roundi(float(rules.productionBonus) * 100.0)
-		_panel_body.add_child(UI.with_info(UI.label(tr("Mountain city"), UI.HEADING_SIZE),
-			tr("A group project: masons raise a city in the mountain. Once it stands, every village of every player produces %d%% more of every resource, for good. Monsters from under the mountain strike while it is built.") % bonus))
+		_panel_body.add_child(UI.with_info(UI.label(EventText.place_name(yard), UI.HEADING_SIZE), EventText.place_about(Game.data, yard)))
 		if yard.status == "done":
-			_panel_body.add_child(UI.label(tr("The city stands: every village produces %d%% more of every resource.") % bonus, UI.SMALL_SIZE, UI.GOOD))
+			_panel_body.add_child(UI.label(EventText.stands_text(Game.data, yard), UI.SMALL_SIZE, UI.GOOD))
 			_city_trade(yard)
 			return
 	else:
@@ -236,7 +234,7 @@ func _shipyard_panel(yard: Dictionary) -> void:
 			var now := Game.server_now()
 			if is_instance_valid(built):
 				built.value = EventText.build_share(Game.data, yard, now, speed_f)
-			return (tr("The city is %d%% built · ready in %s") if city else tr("The boat is %d%% built · ready in %s")) % [roundi(EventText.build_share(Game.data, yard, now, speed_f) * 100.0), TimeUtil.format_duration(done_at - now)])
+			return (tr("%d%% built · ready in %s") if city else tr("The boat is %d%% built · ready in %s")) % [roundi(EventText.build_share(Game.data, yard, now, speed_f) * 100.0), TimeUtil.format_duration(done_at - now)])
 		if yard.get("nextRaidAt") != null:
 			# The raiders coming: drawn in black on the map, closing in on the yard.
 			var raid_at := TimeUtil.parse_iso(String(yard.nextRaidAt))
@@ -249,9 +247,9 @@ func _shipyard_panel(yard: Dictionary) -> void:
 				var now := Game.server_now()
 				if is_instance_valid(closing):
 					closing.value = maxf(0.0, EventText.raid_share(Game.data, yard, now, speed_f))
-				return (tr("%d monsters strike here in %s") if city else tr("%d raiders strike here in %s")) % [raiders, TimeUtil.format_duration(raid_at - now)])
+				return EventText.strike_line(yard, raiders, TimeUtil.format_duration(raid_at - now), true) if city else tr("%d raiders strike here in %s") % [raiders, TimeUtil.format_duration(raid_at - now)])
 		if city:
-			_panel_body.add_child(UI.with_info(UI.label(tr("Monsters wreck work unless an army stands here"), UI.SMALL_SIZE, UI.MUTED), tr("Armies standing here fight the monsters from under the mountain; if none drives them off, %d hours of work are lost, and struck down %d times the city is lost.") % [int(rules.setbackHours), int(rules.maxBurns)]))
+			_panel_body.add_child(UI.with_info(UI.label(tr("They wreck work unless an army stands here"), UI.SMALL_SIZE, UI.MUTED), tr("Armies standing here fight them; if none drives them off, %d hours of work are lost, and struck down %d times it is lost.") % [int(rules.setbackHours), int(rules.maxBurns)]))
 		else:
 			_panel_body.add_child(UI.with_info(UI.label(tr("Raiders burn work unless an army stands here"), UI.SMALL_SIZE, UI.MUTED), tr("Armies standing here fight the raiders; if none drives them off, %d hours of work are lost.") % int(rules.setbackHours)))
 		return
@@ -266,7 +264,7 @@ func _shipyard_panel(yard: Dictionary) -> void:
 	paid_bar.value = EventText.paid_share(yard)
 	_panel_body.add_child(paid_bar)
 	if city:
-		_panel_body.add_child(UI.with_info(UI.label(tr("Build time and monsters"), UI.SMALL_SIZE, UI.MUTED), tr("When it is paid for, the city takes %d hours to build, and monsters come every %d hours.") % [int(rules.buildHours), int(rules.raidEveryHours)]))
+		_panel_body.add_child(UI.with_info(UI.label(tr("Build time and raids"), UI.SMALL_SIZE, UI.MUTED), EventText.build_time_text(yard, rules)))
 	else:
 		_panel_body.add_child(UI.with_info(UI.label(tr("Build time and raids"), UI.SMALL_SIZE, UI.MUTED), tr("When it is paid for, the boat takes %d hours to build, and raiders come every %d hours.") % [int(rules.buildHours), int(rules.raidEveryHours)]))
 	if not any_paid:
@@ -292,18 +290,16 @@ func _shipyard_panel(yard: Dictionary) -> void:
 		_panel_body.add_child(UI.with_info(UI.label(tr("Needs a Caravan Yard"), UI.SMALL_SIZE, UI.MUTED), tr("Build a Caravan Yard to send it resources by caravan (villages within %d hexes can send at once).") % int(rules.range)))
 
 
-## A built mountain city: its trade (stone for grain, by caravan).
+## A built trading place: its trade (its goods for grain, by caravan).
 func _city_trade(yard: Dictionary) -> void:
-	var rate := float(Game.data.events.kinds.mountain_city.stonePerGrain)
-	_panel_body.add_child(UI.with_info(UI.label(tr("Trade"), UI.HEADING_SIZE),
-		tr("A caravan that brings the city grain brings back %s stone for each.") % String.num(rate, 2)))
+	_panel_body.add_child(UI.with_info(UI.label(tr("Trade"), UI.HEADING_SIZE), EventText.trade_text(Game.data, yard)))
 	var any := false
 	for village in Game.my_villages():
 		if village.get("ruin") != null or int(village.get("levels", {}).get("caravan_yard", 0)) < 1:
 			continue
 		var village_id := int(village.id)
 		var yard_id := int(yard.id)
-		_panel_body.add_child(UI.button(tr("Trade grain for stone from %s") % village.name, func() -> void: _open_caravans({"kind": "shipyard", "id": yard_id}, village_id), "icon/caravan"))
+		_panel_body.add_child(UI.button(EventText.trade_button(Game.data, yard, village.name), func() -> void: _open_caravans({"kind": "shipyard", "id": yard_id}, village_id), "icon/caravan"))
 		any = true
 	if not any:
 		_panel_body.add_child(UI.label(tr("Needs a Caravan Yard"), UI.SMALL_SIZE, UI.MUTED))

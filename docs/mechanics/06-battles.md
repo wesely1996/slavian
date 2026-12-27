@@ -89,9 +89,9 @@ battle's hex decides it: a village's own hex, the field hex, the camp, the
 site. Raids beyond the map's edge have no terrain.
 
 **What the hex counts as.** Plains, steppe, ice, Hallowed Lands and the Holy
-City are *open ground*. Forest and Dark Forest are *woods*. Hills and a
-mountain city are *hills*. Wooded hills are both woods and hills. Swamp is
-*wetland*.
+City are *open ground*. Forest and Dark Forest are *woods*. Hills, a
+mountain city and a great mountain mine are *hills*. Wooded hills are both
+woods and hills. Swamp is *wetland*.
 
 **What lies beside it.** Each mountain next to the hex counts, and each river
 along one of its six edges or lake next to it counts as *water*. Mountains

@@ -21,7 +21,7 @@ static func order_text(order: String) -> String:
 ## city: `project`, else {}).
 static func return_text(order: String, project: Dictionary) -> String:
 	if EventText.is_city(project):
-		return UI.t("Come home when done: they guard the mountain city against the monsters until it stands, then march home with what they carry.")
+		return EventText.guard_text(project)
 	if not project.is_empty():
 		return UI.t("Come home when done: they guard the shipyard against its raiders until the boat is finished, then march home with what they carry.")
 	return {

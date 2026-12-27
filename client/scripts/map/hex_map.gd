@@ -587,7 +587,7 @@ func _draw_shipyard(yard: Dictionary) -> void:
 	# A mountain city: its walls and gate cut into the mountain (half
 	# see-through until it is paid for and built).
 	if EventText.is_city(yard):
-		if not _draw_art("map/mountain_city", c, hex_size * 1.25, Color(1, 1, 1, 0.55) if yard.status == "open" else tint):
+		if not _draw_art(EventText.place_art(yard), c, hex_size * 1.25, Color(1, 1, 1, 0.55) if yard.status == "open" else tint):
 			draw_circle(c, hex_size * 0.35, Color("#8a8070") * tint)
 	else:
 		var r := hex_size * 0.32
