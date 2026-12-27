@@ -1,6 +1,6 @@
 # State machines
 
-Documented for version: 0.33.0
+Documented for version: 0.34.0
 
 Most things in a world move through a lifecycle kept in a `status` column
 (server `src/db/*.ts`). No single module owns these machines: each
@@ -27,7 +27,7 @@ Contents: [World](#world) · [Wave (horde)](#wave-horde) ·
 [Road](#road) · [River crossing](#river-crossing) ·
 [Fort](#fort) · [Camp](#camp) ·
 [Ancient site](#ancient-site) ·
-[Shipyard and mountain city](#shipyard-and-mountain-city) ·
+[Shipyard and trading places](#shipyard-and-trading-places) ·
 [Research](#research) · [Kalinov Bridge](#kalinov-bridge) ·
 [Enemy leader](#enemy-leader) · [Bounty](#bounty) · [Village](#village)
 
@@ -402,9 +402,10 @@ stateDiagram-v2
   building --> [*]: fire, torn down
 ```
 
-A standing fort also raises its buildings one at a time (`work`, done at
-`fort_work_done`); its Keep's level is its tier (Camp, Fort, Fortress,
-Castle). Neither is a status. Supply points are no more.
+A standing fort also raises its buildings from a queue of 3 (`forts.queue`,
+each level paid when queued and done at `fort_work_done`, the next starting
+when the one before it ends); its Keep's level is its tier (Camp, Fort,
+Fortress, Castle). Neither is a status. Supply points are no more.
 
 ## Camp
 
@@ -425,18 +426,22 @@ stateDiagram-v2
   unexplored --> explored: site_explored (after any guardians)
 ```
 
-## Shipyard and mountain city
+## Shipyard and trading places
 
 ```mermaid
 stateDiagram-v2
-  [*] --> open: map_event (shipyard or mountain city)
+  [*] --> open: map_event (shipyard, or a trading place: mountain city, forest fortress, great mountain mine)
   open --> building: fully paid
   open --> [*]: map_event_end with nothing paid
   building --> building: shipyard_raid (defended, or work lost)
-  building --> done: shipyard_done (boat lanes, or the city stands)
+  building --> done: shipyard_done (boat lanes, or the place stands and trades)
   building --> [*]: burned 3 times
   done --> [*]
 ```
+
+A trading place (`kind`) rises at most once a run: `worlds.risen_events`
+records each as `map_event` raises it. A lost mountain city's or mine's hex
+turns back into mountain.
 
 ## Research
 
@@ -454,7 +459,8 @@ likewise holds paid improvements until `smith_done` starts the next.
 
 A branch's capstone can be picked only once four bridge stages stand, and
 costs a Svarog's Ember besides. The Holy City's works (`worlds.city_works`)
-are paid from the vault and raised a level at a time, with no status.
+are paid from the vault and raised from a queue of 3 (`city_works.queue`,
+each level paid when queued), with no status.
 
 ## Kalinov Bridge
 
