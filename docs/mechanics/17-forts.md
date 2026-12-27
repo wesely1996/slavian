@@ -54,9 +54,11 @@ Each ring has its **wall** at the bottom and its **tower slots** along it:
 
 - **A new fort** starts as a Camp with the Granary at level 1 and nothing
   else.
-- **One at a time.** A fort raises one building at a time. The village
-  that built the fort pays, and the work takes real time, divided by world
-  speed.
+- **A queue of 3.** Up to **3 levels** can be queued in a fort at once.
+  Each is paid when you queue it, by the village that built the fort, and
+  starts when the one before it is done; each takes real time, divided by
+  world speed. A queued level counts for what comes after it: you can queue
+  a wall and a tower on it, or two levels of one building.
 - **Each level costs more:** the base cost × growth^(level − 1). Build
   times grow the same way.
 

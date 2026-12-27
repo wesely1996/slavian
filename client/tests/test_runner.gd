@@ -493,7 +493,7 @@ func _test_field() -> void:
 			"choke": {"minBlockedNeighbors": 3, "attackerFactor": 0.7, "defensiveDefense": 0.3},
 			"fort": {"range": 4, "defenseBonus": 0.3},
 		},
-		"forts": {"storage": {"grainBase": 2000, "grainPerLevel": 1000}},
+		"forts": {"granary": {"grainBase": 2000, "grainPerLevel": 1000}},
 	}
 	var terrain := {Vector2i.ZERO: "forest"}
 	for i in 6:
@@ -503,7 +503,7 @@ func _test_field() -> void:
 	for cell in HexMath.spiral(Vector2i.ZERO, 1):
 		open[cell] = "plains"
 	_check(not FieldRules.is_choke_point(data, open, Vector2i.ZERO), "open plains are no choke point")
-	var lines := FieldRules.ground(data, terrain, Vector2i.ZERO, {"status": "standing", "grain": 120.6, "plots": {"storage": {"kind": "storage", "level": 1}}}, 10.0)
+	var lines := FieldRules.ground(data, terrain, Vector2i.ZERO, {"status": "standing", "grain": 120.6, "plots": {"granary": {"kind": "granary", "level": 1}}}, 10.0)
 	_check(lines.size() == 4 and lines[0].begins_with("Ambush ground: +30%") and lines[2] == "Fort: +30% defense." and lines[3] == "Grain kept here: 120 of 3000.", "ground: %s" % lines)
 	_check(FieldRules.ground(data, open, Vector2i.ZERO, {"status": "building", "grain": 0}, 10.0) == PackedStringArray(["Fort being built (+30% defense when done)."]), "a fort being built keeps no grain yet")
 	var village := {"q": 0, "r": 3, "name": "Vesna"}
@@ -520,9 +520,15 @@ func _test_field() -> void:
 		"buildings": {"buildings": {}}, "walls": {"towers": {}}}
 	var camp := {"keep": {"kind": "keep", "level": 1}, "smithy": {"kind": "smithy", "level": 3}, "range": {"kind": "range", "level": 2}}
 	_check(FortRules.tier_of(forts, camp).name == "Camp" and FortRules.tier_of(forts, {"keep": {"kind": "keep", "level": 4}}).name == "Castle", "fort tiers by the Keep")
-	_check(FortRules.build_problem(forts, camp, null, "smithy", "smithy") == "A Camp lets its buildings rise to level 3: raise the Keep", "a Camp caps its buildings: %s" % FortRules.build_problem(forts, camp, null, "smithy", "smithy"))
-	_check(FortRules.build_problem(forts, camp, null, "range", "range") == "", "a Camp raises its Shooting Range to 3")
-	_check(FortRules.build_problem(forts, {"keep": {"kind": "keep", "level": 4}}, null, "keep", "keep") == "It is at its highest level", "a Castle is the last tier")
+	_check(FortRules.build_problem(forts, camp, [], "smithy", "smithy") == "A Camp lets its buildings rise to level 3: raise the Keep", "a Camp caps its buildings: %s" % FortRules.build_problem(forts, camp, [], "smithy", "smithy"))
+	_check(FortRules.build_problem(forts, camp, [], "range", "range") == "", "a Camp raises its Shooting Range to 3")
+	_check(FortRules.build_problem(forts, {"keep": {"kind": "keep", "level": 4}}, [], "keep", "keep") == "It is at its highest level", "a Castle is the last tier")
+	var fort_q := {"keep": {"kind": "keep", "level": 1}}
+	var three := [{"plot": "range", "kind": "range", "level": 1}, {"plot": "range", "kind": "range", "level": 2}, {"plot": "smithy", "kind": "smithy", "level": 1}]
+	_check(FortRules.build_problem(forts, fort_q, three, "yard", "yard") == "The fort's builders have 3 levels queued already", "three queued: no more")
+	_check(FortRules.build_problem(forts, fort_q, three.slice(0, 2), "range", "range") == "", "a third level queued on top of two")
+	_check(FortRules.build_problem(forts, fort_q, three, "range", "range").begins_with("The fort's builders"), "queue checked first")
+	_check(FortRules.level_of(FortRules.planned_plots(fort_q, three), "range") == 2, "levels as they will stand")
 	var gives := FortRules.bonuses(forts, camp)
 	_check(is_equal_approx(float(gives["attack.all"]), 0.06) and is_equal_approx(float(gives["attack.archers"]), 0.08), "the fort's Blacksmith and Range: %s" % gives)
 	_check(FortRules.zone_radius(forts, camp) == 1 and FortRules.zone_radius(forts, {"keep": {"kind": "keep", "level": 3}}) == 3, "a tier widens the zone")
@@ -718,6 +724,9 @@ func _test_run() -> void:
 	_check(walls.cost == {"wood": 200, "stone": 400, "grain": 0, "iron": 20} and is_equal_approx(walls.seconds, 8.0 * 1.5 * 3600.0 / 2.0), "a work's second level")
 	_check(WorksText.cost_line(walls.cost) == "Wood 200, Stone 400, Iron 20", "a work's cost: %s" % WorksText.cost_line(walls.cost))
 	_check(WorksText.level({"levels": {"walls": 2}}, "walls") == 2 and WorksText.level({}, "fire") == 0, "work levels")
+	var queued := {"levels": {"walls": 1}, "queue": [{"work": "walls", "level": 2, "until": "x"}, {"work": "fire", "level": 1, "until": "y"}]}
+	_check(WorksText.queue(queued).size() == 2 and WorksText.planned_level(queued, "walls") == 2 and WorksText.planned_level(queued, "hall") == 0, "the works' queue")
+	_check(WorksText.queue({"building": {"work": "fire", "level": 1, "until": "x"}}).size() == 1, "an older world's one work being raised")
 	_check(not WorksText.open(works_data, {"stage": 0}) and WorksText.open(works_data, {"stage": 1}), "the works open with the first stage")
 	_check(WorksText.affordable({"wood": 200, "stone": 400, "grain": 0, "iron": 20}, walls.cost) and not WorksText.affordable({"wood": 199}, walls.cost), "the vault holds it, or not")
 	data.bridge.blackMoon = {"omens": [{"daysLeft": 42, "title": "A moon foretold"}, {"daysLeft": 7, "title": "Seven nights"}, {"daysLeft": 1, "title": "The last night"}]}

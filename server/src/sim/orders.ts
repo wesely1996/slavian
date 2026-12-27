@@ -66,7 +66,7 @@ export function validateOrder(data: GameData, order: StandingOrder): StandingOrd
     validateArmy(data, order.army.units, order.army.orders);
   }
   if (order.kind === 'supply') {
-    const most = grainCapacity(data, { plots: { storage: { kind: 'storage', level: data.forts.buildings.storage.maxLevel } } });
+    const most = grainCapacity(data, { plots: { granary: { kind: 'granary', level: data.forts.buildings.granary.maxLevel } } });
     if (!Number.isInteger(order.target) || order.target < data.orders.supplyMinLoad || order.target > most) {
       throw new RuleError(`Keep between ${data.orders.supplyMinLoad} and ${most} grain there`);
     }

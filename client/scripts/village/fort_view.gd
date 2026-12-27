@@ -16,7 +16,7 @@ const CENTER := 0.15
 ## How far from the middle the inner buildings stand, of the half size.
 const INNER_RADIUS := 0.27
 ## The village building each inner building is drawn as.
-const INNER_ART := {"garrison": "barracks", "range": "shooting_range", "storage": "storehouse", "smithy": "blacksmith", "yard": "caravan_yard"}
+const INNER_ART := {"garrison": "barracks", "range": "shooting_range", "granary": "grain_silo", "smithy": "blacksmith", "yard": "caravan_yard"}
 const EARTH := Color("#8c7a58")
 const LOCKED := Color(0.16, 0.14, 0.11, 0.55)
 const EMPTY := Color("#4a3f30")

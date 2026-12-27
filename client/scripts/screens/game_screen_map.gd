@@ -438,14 +438,16 @@ func _forge_torc() -> void:
 ## level, what its next costs from the vault, and raising it.
 func _works_panel() -> void:
 	var rules: Dictionary = Game.data.horde.holyCity.works
-	_panel_body.add_child(UI.with_info(UI.label(tr("The city's works"), UI.HEADING_SIZE), tr("Paid from the vault, one at a time, once the bridge's first stage stands. They fight for the Holy City on Ritual Night and every night before it.")))
+	var slots := int(rules.get("queueSlots", 1))
+	_panel_body.add_child(UI.with_info(UI.label(tr("The city's works"), UI.HEADING_SIZE), tr("Paid from the vault once the bridge's first stage stands, up to %d queued: each is paid when queued and starts when the one before it is done. They fight for the Holy City on Ritual Night and every night before it.") % slots))
 	var works: Dictionary = Game.world.get("cityWorks", {})
-	var building: Variant = works.get("building")
+	var queue: Array = WorksText.queue(works)
 	var open := WorksText.open(Game.data, Game.bridge)
 	if not open:
 		_panel_body.add_child(UI.label(tr("They begin once the bridge's first stage stands."), UI.SMALL_SIZE, UI.MUTED))
-	if building is Dictionary:
-		var line := UI.label("", UI.SMALL_SIZE, UI.ACCENT)
+	for i in queue.size():
+		var building: Dictionary = queue[i]
+		var line := UI.label("", UI.SMALL_SIZE, UI.ACCENT if i == 0 else UI.MUTED)
 		_panel_body.add_child(line)
 		var done_at := TimeUtil.parse_iso(building.until)
 		var name := tr(rules[building.work].name)
@@ -453,8 +455,8 @@ func _works_panel() -> void:
 		_tick(line, func() -> String: return tr("%s level %d · done in %s") % [name, level, TimeUtil.format_duration(done_at - Game.server_now())])
 	for work in WorksText.WORKS:
 		var def: Dictionary = rules[work]
-		var level := WorksText.level(works, work)
-		var head := UI.label(tr("%s  Lv %d/%d") % [tr(def.name), level, int(def.maxLevel)])
+		var level := WorksText.planned_level(works, work)
+		var head := UI.label(tr("%s  Lv %d/%d") % [tr(def.name), WorksText.level(works, work), int(def.maxLevel)])
 		_panel_body.add_child(UI.with_info(head, tr(def.description)))
 		if level >= int(def.maxLevel):
 			continue
@@ -465,7 +467,7 @@ func _works_panel() -> void:
 		cost_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.add_child(cost_label)
 		var raise := UI.button(tr("Build") if level == 0 else tr("Upgrade"), func() -> void: _build_work(work))
-		raise.disabled = not open or building is Dictionary or not WorksText.affordable(Game.vault.get("amounts", {}), next.cost)
+		raise.disabled = not open or queue.size() >= slots or not WorksText.affordable(Game.vault.get("amounts", {}), next.cost)
 		row.add_child(raise)
 		_panel_body.add_child(row)
 
@@ -736,14 +738,23 @@ func _fort_buildings(fort: Dictionary) -> void:
 		var level := EdgeWallRules.gate_ring_level(Game.data, int(gate.tier))
 		_panel_body.add_child(UI.with_info(UI.label(tr("Gatehouse: the outermost ring, a level %d wall (%s)") % [level, EdgeWallText.tier_name(Game.data, int(gate.tier)).to_lower()], UI.SMALL_SIZE, UI.GOOD),
 			tr("A horde attacking the fort batters the gatehouse first, as a wall of level %d, %d to batter down. Battered down, it loses a tier, and the last tier is gone. Raise it at the edge's Walls tab.") % [level, WallText.integrity(Game.data, level)]))
-	var plots: Dictionary = fort.get("plots", {})
-	var work: Variant = fort.get("work")
-	if work != null:
-		var rising := UI.label("", UI.SMALL_SIZE, UI.ACCENT)
+	var standing: Dictionary = fort.get("plots", {})
+	var queue: Array = fort.get("queue", []) if fort.get("queue") is Array else []
+	# What is queued, the first rising: each done when the one before is.
+	_panel_body.add_child(UI.with_info(UI.label(tr("Builders: %d of %d queued") % [queue.size(), int(Game.data.forts.queueSlots)], UI.SMALL_SIZE, UI.MUTED),
+		tr("Up to %d levels can be queued in a fort, each paid when you queue it and started when the one before it is done.") % int(Game.data.forts.queueSlots)))
+	for i in queue.size():
+		var work: Dictionary = queue[i]
+		var rising := UI.label("", UI.SMALL_SIZE, UI.ACCENT if i == 0 else UI.MUTED)
 		_panel_body.add_child(rising)
 		var def := FortRules.building_def(Game.data, String(work.plot), String(work.kind))
 		var done_at := TimeUtil.parse_iso(String(work.completesAt))
-		_tick(rising, func() -> String: return tr("Rising: %s %d, done in %s") % [tr(String(def.get("name", work.kind))), int(work.level), TimeUtil.format_duration(maxf(0.0, done_at - Game.server_now()))])
+		var first := i == 0
+		_tick(rising, func() -> String:
+			var left := TimeUtil.format_duration(maxf(0.0, done_at - Game.server_now()))
+			return (tr("Rising: %s %d, done in %s") if first else tr("Queued: %s %d, done in %s")) % [tr(String(def.get("name", work.kind))), int(work.level), left])
+	# The levels as they will stand once the queue is done.
+	var plots := FortRules.planned_plots(standing, queue)
 	var plot := _fort_plot
 	var ring := FortRules.ring_of(plot)
 	var kinds: Array = []
@@ -769,7 +780,7 @@ func _fort_buildings(fort: Dictionary) -> void:
 		var title := tr(String(def.name)) if level == 0 else tr("%s, level %d") % [tr(String(def.name)), level]
 		var about: String = Game.data.forts.buildings[kind].description if Game.data.forts.buildings.has(kind) else String(Game.data.buildings.buildings.get(kind, {}).get("description", ""))
 		info.add_child(UI.with_info(UI.label(title), tr(about)))
-		var problem := FortRules.build_problem(Game.data, plots, null, plot, kind)
+		var problem := FortRules.build_problem(Game.data, standing, queue, plot, kind)
 		if problem != "":
 			info.add_child(UI.label(tr(problem), UI.SMALL_SIZE, UI.MUTED))
 			row.add_child(info)
@@ -787,7 +798,7 @@ func _fort_buildings(fort: Dictionary) -> void:
 		var seconds := float(FortRules.build_ms(def, level + 1, float(Game.world.speed))) / 1000.0
 		_tick(cost_line, func() -> String:
 			var have: Dictionary = Ledger.amounts_at(Game.villages.get(int(village.get("id", 0)), village).get("resources", {}), Game.server_now()) if not village.is_empty() else {}
-			button.disabled = work != null or village.is_empty() or not Ledger.can_afford(have, cost)
+			button.disabled = village.is_empty() or not Ledger.can_afford(have, cost)
 			return tr("%s · %s") % [UI.costs(cost, 30, have), TimeUtil.format_duration(seconds)])
 
 

@@ -57,7 +57,7 @@ describe.skipIf(!TEST_DATABASE_URL)("the Holy City's works (postgres)", () => {
     return { status: res.statusCode, body: res.json() };
   }
 
-  it('builds from the vault once a stage stands, one at a time', async () => {
+  it('builds from the vault once a stage stands, up to three queued', async () => {
     const { token } = (await call('POST', '/v1/auth/guest', undefined, { displayName: 'Ljubica' })).body;
     const clan = Object.keys(data.clans.clans)[0];
     const id = (await call('POST', '/v1/worlds', token, { name: 'Works', solo: true, speed: 10, clan, hero: 'vasilisa' })).body.id as number;
@@ -74,13 +74,25 @@ describe.skipIf(!TEST_DATABASE_URL)("the Holy City's works (postgres)", () => {
     expect(view.cityWorks.building).toMatchObject({ work: 'fire', level: 1 });
     const vault = (await db.query('SELECT amounts FROM vaults WHERE world_id = $1', [id])).rows[0].amounts;
     expect(vault.grain).toBe(50000 - data.horde.holyCity.works.fire.cost.grain);
-    expect((await build('walls')).body.message).toMatch(/busy/);
-    now = new Date(view.cityWorks.building.until);
+    // Two more queue behind it, each starting when the one before is done;
+    // a fourth waits.
+    const fireDone = new Date(view.cityWorks.building.until).getTime();
+    const walls = (await build('walls')).body;
+    expect(walls.cityWorks.queue).toHaveLength(2);
+    const wallsMs = workCost(data, 'walls', 1, 10).ms;
+    expect(new Date(walls.cityWorks.queue[1].until).getTime()).toBe(fireDone + wallsMs);
+    expect((await build('walls')).body.cityWorks.queue[2]).toMatchObject({ work: 'walls', level: 2 });
+    expect((await build('hall')).body.message).toMatch(/3 works queued/);
+    now = new Date(fireDone);
     await tick(db, now, scheduler);
     const after = await inTransaction(db, (c) => getWorld(c, id));
     expect(after.cityWorks.levels).toEqual({ fire: 1 });
     expect(after.sanctity).toBe(85);
-    expect((await build('walls')).status).toBe(200);
+    // The fire done, a place in the queue opens; the walls rise in turn.
+    expect((await build('hall')).status).toBe(200);
+    now = new Date(fireDone + wallsMs);
+    await tick(db, now, scheduler);
+    expect((await inTransaction(db, (c) => getWorld(c, id))).cityWorks.levels).toEqual({ fire: 1, walls: 1 });
   });
 
   it('fights for the city: more guards, towers before, walls during', async () => {

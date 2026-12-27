@@ -27,7 +27,7 @@ export interface FortPlot {
 }
 export type FortPlots = Readonly<Record<string, FortPlot>>;
 
-// The one building rising in a fort.
+// A level queued in a fort (the first is rising).
 export interface FortWork {
   readonly plot: string;
   readonly kind: string;
@@ -38,7 +38,7 @@ export interface FortWork {
 // What a fort starts with once built: a Camp (the Keep at level 1) and the
 // Granary at level 1.
 export function startingPlots(): FortPlots {
-  return { keep: { kind: 'keep', level: 1 }, storage: { kind: 'storage', level: 1 } };
+  return { keep: { kind: 'keep', level: 1 }, granary: { kind: 'granary', level: 1 } };
 }
 
 export function levelOf(plots: FortPlots, plot: string): number {
@@ -101,9 +101,18 @@ export function fortBuildMs(def: FortBuildingDef, level: number, worldSpeed: num
   return Math.round((def.buildSeconds * def.timeGrowth ** (level - 1) * 1000) / worldSpeed);
 }
 
-// Why `kind` can't rise a level on `plot` (null: it can).
-export function fortBuildProblem(data: GameData, plots: FortPlots, work: FortWork | null, plot: string, kind: string): string | null {
-  if (work) return 'Something is already being built in this fort';
+// The fort's plots as they will stand once its queue is done.
+export function plannedPlots(plots: FortPlots, queue: readonly FortWork[]): FortPlots {
+  const out: Record<string, FortPlot> = { ...plots };
+  for (const w of queue) out[w.plot] = { kind: w.kind, level: w.level };
+  return out;
+}
+
+// Why `kind` can't rise a level on `plot` (null: it can), after what is
+// queued (forts.json queueSlots).
+export function fortBuildProblem(data: GameData, standing: FortPlots, queue: readonly FortWork[], plot: string, kind: string): string | null {
+  if (queue.length >= data.forts.queueSlots) return `The fort's builders have ${data.forts.queueSlots} levels queued already`;
+  const plots = plannedPlots(standing, queue);
   const def = fortBuildingDef(data, plot, kind);
   if (!def) return 'That cannot be built there';
   const now = plots[plot];
@@ -173,7 +182,7 @@ export function inFortZone(data: GameData, forts: readonly ZoneFort[], villageId
 
 // The grain a fort keeps at most, by its Granary.
 export function grainCapacity(data: GameData, fort: { readonly plots?: FortPlots | undefined }): number {
-  return data.forts.storage.grainBase + data.forts.storage.grainPerLevel * levelOf(fort.plots ?? {}, 'storage');
+  return data.forts.granary.grainBase + data.forts.granary.grainPerLevel * levelOf(fort.plots ?? {}, 'granary');
 }
 
 // The grain a standing fort eats a game hour (its defenders' too).

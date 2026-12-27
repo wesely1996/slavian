@@ -564,7 +564,7 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
         if (level > 0) plots[`w${r.ring}`] = { kind: 'wall', level };
         else delete plots[`w${r.ring}`];
       }
-      if (JSON.stringify(plots) !== JSON.stringify(fort.plots)) await saveFortBuildings(client, fort.id, plots, fort.work);
+      if (JSON.stringify(plots) !== JSON.stringify(fort.plots)) await saveFortBuildings(client, fort.id, plots, fort.queue);
       if (!engaged.some((a) => a.ownerAccountId === fort.ownerAccountId)) {
         await tell(client, world, fort.ownerAccountId, {
           kind: 'battle_result',
