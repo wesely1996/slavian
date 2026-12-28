@@ -131,3 +131,11 @@ export async function loadLand(client: DbClient, worldId: number): Promise<Land>
   const { rows } = await client.query<{ water: string | null }>("SELECT blessings->>'water' AS water FROM worlds WHERE id = $1", [worldId]);
   return rows[0]?.water ? blessLand(land, riverBanks(rivers)) : land;
 }
+
+// A hex under water (a lake made): the rivers along its edges run into the
+// lake now, and their bridges (standing or being built) go with them.
+// Returns how many river edges were drowned.
+export async function drownRiversAt(client: DbClient, worldId: number, cell: Hex): Promise<number> {
+  const { rowCount } = await client.query('DELETE FROM river_edges WHERE world_id = $1 AND ((aq = $2 AND ar = $3) OR (bq = $2 AND br = $3))', [worldId, cell.q, cell.r]);
+  return rowCount ?? 0;
+}

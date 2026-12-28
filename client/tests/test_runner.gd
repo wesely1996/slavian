@@ -686,6 +686,15 @@ func _test_events() -> void:
 	_check(EventText.place_about(game, {"kind": "mountain_mine"}).contains("1 iron for each"), "a mine's about says what it trades")
 	_check(EventText.trade_load_text(game, fortress, 300) == "The forest fortress trades 1 wood for each grain: this load brings back 300 wood.", "a load of grain to a fortress, in wood")
 	_check(EventText.place_to({"kind": "mountain_mine", "q": 3, "r": -2}) == "the great mountain mine at (3, -2)", "a caravan to a mine")
+	# A lake only where a river runs: along the hex or at a corner of its edge.
+	var rivers := [[0, 0, 1, 0, "none", 1]]
+	_check(TerraformRules.touches_river(rivers, Vector2i(0, 0)) and TerraformRules.touches_river(rivers, Vector2i(1, 0)), "a river along a hex touches it")
+	_check(TerraformRules.touches_river(rivers, Vector2i(1, -1)) and TerraformRules.touches_river(rivers, Vector2i(0, 1)), "and at its ends")
+	_check(not TerraformRules.touches_river(rivers, Vector2i(3, 0)), "but not a hex further off")
+	_check(TerraformRules.lake_fits([], {Vector2i(4, 0): "lake"}, Vector2i(3, 0)) and not TerraformRules.lake_fits([], {Vector2i(5, 0): "lake"}, Vector2i(3, 0)), "a lake grows from a lake beside it")
+	_check(TerraformRules.problem(game, "flood", "plains", 2, false, false, false, false, false) != "", "no lake away from a river")
+	_check(TerraformRules.problem(game, "flood", "plains", 2, false, false, false, false, true) == "", "a lake on a river")
+	_check(TerraformRules.problem(game, "flood", "hills", 2, false, false, false, false, true) != "" and TerraformRules.problem(game, "flood", "mountain", 2, false, false, false, false, true) != "", "never on hills or mountains")
 	var events := EventText.active([{"kind": "captives", "q": -2, "r": 1, "endsAt": "2026-06-01T13:00:00.000Z"}, {"kind": "bandit", "q": 0, "r": 3}],
 		[{"q": 4, "r": 0, "status": "unexplored", "hard": true, "endsAt": "2026-06-02T13:00:00.000Z"}, {"q": 5, "r": 0, "status": "unexplored"}], [yard])
 	_check(events.size() == 3, "captives, a hard ruin and a shipyard are events")

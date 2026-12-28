@@ -983,6 +983,8 @@ const fieldFileSchema = z.object({
         river: z.boolean().optional(),
         // A river may run beside these too (one bank only: the other in `from`).
         alongside: z.array(z.enum(TERRAIN_IDS)).optional(),
+        // A lake: made only where a river runs (along the hex or at its end).
+        onRiver: z.boolean().optional(),
       }),
     ),
   }),

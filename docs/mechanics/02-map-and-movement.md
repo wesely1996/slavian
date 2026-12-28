@@ -37,6 +37,19 @@ strength there ([page 6](06-battles.md#terrain)).
 **Choke point:** any passable hex with at least 3 impassable neighbours
 (mountain, lake, ocean). It matters in field battles ([page 8](08-armies-and-field.md#field-setups)).
 
+### Where lakes lie
+
+Lakes are rare on a new map, and lie where real lakes gather, never on the
+starting ring or in the edge belt, and never touching one another:
+- **Basin lakes.** A closed hollow in wet lowland (plains, forest or swamp
+  lower than every hex around it) fills with water up to where it would
+  spill over: 1 to 3 hexes. The deepest and wettest hollows fill first: one
+  on a map for one or two players, two on the bigger maps for four.
+- **Mountain tarns.** On about half of maps, a hill ringed by at least three
+  mountains, a bowl the ice carved, holds a small lake of one hex.
+
+Rivers end where they reach a lake, and never run along its shore.
+
 ## How travel time is worked out
 
 Everything that moves takes the cheapest road by total move cost: armies,
@@ -247,9 +260,16 @@ wetland, or extend a river.
   stone, 900 grain and 150 iron in all. When the river is done, the bridge
   stands over it and the road carries on. No new road can be started along
   an edge while a river is being dug there without one.
+- **Lakes grow from water.** A lake is made only where a river runs (along
+  one of the hex's edges, or at a river's end, a corner of one of its
+  edges) or beside a lake.
 - **A lake drowns roads.** When a lake is made, every road into its hex is
   gone, built or still being built. No road can be started into a hex
   while it is being flooded.
+- **And takes in the rivers.** The rivers along the new lake's edges run
+  into it, and any bridge over them (standing or being built) goes with
+  them. A river boat whose river edge was drowned sails on from its banks,
+  the lake with them.
 - **No village is cut off.** Neither a lake nor a river may be made where
   it would cut any village off from the Holy City.
 - **Those already on the road** plan their way again when the work is

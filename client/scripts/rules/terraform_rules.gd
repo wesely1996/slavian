@@ -5,7 +5,7 @@ extends RefCounted
 
 
 ## terraformProblem: why `action` can't be done ("" when it can).
-static func problem(data: Dictionary, action: String, terrain: Variant, distance: int, taken: bool, busy: bool, held := false, in_zone := false) -> String:
+static func problem(data: Dictionary, action: String, terrain: Variant, distance: int, taken: bool, busy: bool, held := false, in_zone := false, on_river := true) -> String:
 	var rules: Dictionary = data.field.terraform
 	var def: Dictionary = rules.actions.get(action, {})
 	if def.is_empty():
@@ -23,7 +23,32 @@ static func problem(data: Dictionary, action: String, terrain: Variant, distance
 	# A river may be dug from a mountain's edge too (the other bank open land).
 	if terrain == null or (not def.from.has(terrain) and not terrain in def.get("alongside", [])):
 		return "That work cannot be done on this land"
+	# A lake: only where a river runs, or beside a lake (terraform.ts).
+	if def.get("onRiver", false) and not on_river:
+		return "A lake is made where a river runs (along the hex or at its end) or beside a lake"
 	return ""
+
+
+## Whether a lake may be made at `cell`: a river touches it, or a lake lies
+## beside it. `terrain`: hex -> terrain id.
+static func lake_fits(rivers: Array, terrain: Dictionary, cell: Vector2i) -> bool:
+	if touches_river(rivers, cell):
+		return true
+	for n in HexMath.neighbors(cell):
+		if terrain.get(n, "") == "lake":
+			return true
+	return false
+
+
+## Whether a river touches `cell`: along one of its edges, or at a corner of
+## a river's edge (where one ends). `rivers`: [aq, ar, bq, br, ...] each.
+static func touches_river(rivers: Array, cell: Vector2i) -> bool:
+	for e in rivers:
+		var a := Vector2i(int(e[0]), int(e[1]))
+		var b := Vector2i(int(e[2]), int(e[3]))
+		if a == cell or b == cell or (HexMath.distance(cell, a) == 1 and HexMath.distance(cell, b) == 1):
+			return true
+	return false
 
 
 ## terraformCost: a river dug across a road (`bridged`) adds the bridge
