@@ -11,6 +11,7 @@
     "pathWeight": 0.5
   },
   "holyCityExtraCost": 4,
+  "unitCap": { "perArmySlot": 1.2 },
   "rampageHours": 18,
   "raid": {
     "recruitShare": 0.1

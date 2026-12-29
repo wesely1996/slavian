@@ -86,6 +86,14 @@ describe.skipIf(!TEST_DATABASE_URL)('research goals (postgres)', () => {
     expect((await call('PUT', `/v1/worlds/${worldId}/research/share`, token, { share: 7 })).body.message).toMatch(/steps of 5/);
     expect((await call('PUT', `/v1/worlds/${worldId}/research/goal`, token, { tech: 'nope' })).body.message).toMatch(/Unknown tech/);
 
+    // A share given with no goal and nothing under way: nothing is taken.
+    await call('PUT', `/v1/worlds/${worldId}/research/share`, token, { share: 50 });
+    now = new Date(now.getTime() + 2 * 60 * 60_000 / 10);
+    await tick(db, now, scheduler);
+    const idle = (await call('GET', `/v1/worlds/${worldId}`, token)).body;
+    expect(idle.research.filter((r: { status: string }) => r.status !== 'done')).toEqual([]);
+    expect(idle.villages[0].resources.amounts.wood).toBeGreaterThanOrEqual(50000);
+    await call('PUT', `/v1/worlds/${worldId}/research/share`, token, { share: 0 });
     // A goal: the scholars take up its first step at once, gathering for it.
     const goal = await call('PUT', `/v1/worlds/${worldId}/research/goal`, token, { tech: 'stone_splitting' });
     expect(goal.status).toBe(200);

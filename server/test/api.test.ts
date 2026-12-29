@@ -1116,11 +1116,11 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     await tick(db, now, scheduler);
 
     expect((await research('shield_wall')).body.message).toMatch(/Academy of level 2/);
-    // Research comes in from the Academy, 30 an hour at level 1 (×10 world speed).
-    expect((await research('felling_axes')).body.message).toBe("Felling Axes takes 600 research; the group's Academies have brought in 0");
+    // Research comes in from the Academy, 6 an hour at level 1 (×10 world speed).
+    expect((await research('felling_axes')).body.message).toBe("Felling Axes takes 120 research; the group's Academies have brought in 0");
     now = new Date(now.getTime() + 120 * 60_000);
     const before = (await call('GET', `/v1/worlds/${worldId}`, jarik.token)).body.members[0].research;
-    expect(before).toMatchObject({ points: 0, perHour: 300 });
+    expect(before).toMatchObject({ points: 0, perHour: 60 });
     const started1 = await research('felling_axes');
     expect(started1.status).toBe(200);
     // Begun: its resources are gathered first.
@@ -1968,8 +1968,9 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     const worldId: number = created.body.id;
     const started = await call('POST', `/v1/worlds/${worldId}/start`, tamara.token);
     const home = started.body.villages[0];
-    // A strong garrison: the next horde planned must match it (alone: one player's worth).
-    await db.query('UPDATE villages SET garrison = garrison || $2::jsonb WHERE id = $1', [home.id, JSON.stringify({ spearman: 400 })]);
+    // A strong garrison, within its army slots (a horde has at most 1.2 x
+    // them of troops): the next horde planned must match it (alone: one player's worth).
+    await db.query('UPDATE villages SET garrison = garrison || $2::jsonb WHERE id = $1', [home.id, JSON.stringify({ spearman: 45 })]);
     now = new Date(started.body.waves[0].spawnAt);
     await tick(db, now, scheduler);
     const { rows } = await db.query<{ index: number; front: string; composition: Record<string, number> }>(

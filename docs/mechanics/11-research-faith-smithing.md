@@ -9,8 +9,8 @@ tech helps every member's villages.
 
 ### Research points
 
-- **Academies.** Each member's Academies bring in research points: 30 per
-  hour at level 1, ×1.35 a level, up to level 5 (about 100 an hour).
+- **Academies.** Each member's Academies bring in research points: 6 per
+  hour at level 1, ×1.35 a level, up to level 5 (about 20 an hour).
 - **The pool.** The members' points make up the group's pool.
 
 ### Goals: the tech tree
@@ -28,7 +28,7 @@ top-down by Academy level, each tech under the ones it needs.
   bridge stages standing. A tie goes to the goal set first, then the lower
   Academy level. Requirements two goals share therefore come first, so
   goals that share a road are reached sooner together.
-- **Research cost.** It first takes **0.5 research point for every game
+- **Research cost.** It first takes **0.1 research point for every game
   second the tech lasts**, and that again for every member after the first
   (×2 for two members, ×4 for four), from the pool. If the pool is short,
   it waits until the Academies have brought in enough. Two Academies of

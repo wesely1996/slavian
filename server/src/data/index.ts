@@ -1050,6 +1050,8 @@ const hordeFileSchema = z.object({
     pathWeight: z.number().nonnegative(),
   }),
   holyCityExtraCost: z.number().nonnegative(),
+  // A horde has at most perArmySlot times the players' army slots of troops.
+  unitCap: z.object({ perArmySlot: z.number().positive() }).default({ perArmySlot: 1.2 }),
   rampageHours: z.number().positive(),
   raid: z.object({ recruitShare: z.number().nonnegative() }),
   // Outposts: a horde burns one only by marching onto it, and takes its

@@ -116,7 +116,7 @@ Costs are wood / stone / grain / iron at level 1, then ×growth each level.
 |---|---|---|---|---|
 | Caravan Yard | 10 | 144/120/72/48 | ×1.44 | One caravan per level; merchants ([page 4](04-economy-and-logistics.md#caravans)) |
 | Market | 10 | 192/144/120/48 | ×1.48 | Trades resources; bounty board; buys spare gear |
-| Academy | 5 | 250/300/150/150 | ×1.56 | Research 30/h at level 1, ×1.35 a level ([page 11](11-research-faith-smithing.md)) |
+| Academy | 5 | 250/300/150/150 | ×1.56 | Research 6/h at level 1, ×1.35 a level ([page 11](11-research-faith-smithing.md)) |
 | Settlers' Lodge | 5 | 300/250/200/100 | ×1.48 | Trains settlers |
 | Shrine | 5 | 60/100/500/20 + 1 Ember a level | ×1.36 | A god's blessing for all your villages; needs Elder's Hall 3 |
 | Masons' Guild | 10 | 240/288/96/72 | ×1.48 | Every building 4% faster a level |

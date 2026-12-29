@@ -25,7 +25,8 @@ import { decayFear, loadFear } from '../db/fear.js';
 import { findBridge } from '../db/bridges.js';
 import { stagesStanding } from '../sim/bridge.js';
 import { fighters } from '../sim/armies.js';
-import { afterQuiet, drawBlessings, hordeFloorPower, hordePower, liftHorde, presetOf, unitPower, waveFactor, type GroupPower } from '../sim/difficulty.js';
+import { afterQuiet, capHorde, drawBlessings, hordeFloorPower, hordePower, liftHorde, presetOf, unitPower, waveFactor, type GroupPower } from '../sim/difficulty.js';
+import { slotCap } from '../sim/slots.js';
 import { unitsFed } from '../sim/village.js';
 import { fieldArmies } from '../db/armies.js';
 import { hex } from '../sim/hex.js';
@@ -75,6 +76,13 @@ export async function groupPower(client: DbClient, data: GameData, world: World,
   return { players: (await listMembers(client, world.id)).length, villages: villages.length, armyPower, waveIndex, bridgeStages };
 }
 
+// The most troops a horde sets out with (horde.json unitCap): that many
+// times the army slots all the players' standing villages give.
+export async function hordeUnitCap(client: DbClient, data: GameData, worldId: number): Promise<number> {
+  const villages = (await listVillages(client, worldId)).filter((v) => v.ownerAccountId !== null && !v.ruin);
+  return Math.round(data.horde.unitCap.perArmySlot * slotCap(data, villages));
+}
+
 async function announceWave(
   client: DbClient,
   data: GameData,
@@ -94,8 +102,11 @@ async function announceWave(
   // Never weaker than the floor (difficulty.json hordeFloor): its share of
   // the group's military power, or the strongest horde lifted to it so far.
   const needed = Math.max(hordeFloorPower(data, power), await hordeFloor(client, world.id));
-  const composition = liftHorde(data, planned.front, planned.composition, needed);
-  const lifted = hordePower(data, planned.front, composition) > hordePower(data, planned.front, planned.composition);
+  const raised = liftHorde(data, planned.front, planned.composition, needed);
+  // No more troops than the players' army slots allow (horde.json unitCap):
+  // its power beyond that comes in better troops.
+  const composition = capHorde(data, planned.front, raised, await hordeUnitCap(client, data, world.id));
+  const lifted = hordePower(data, planned.front, raised) > hordePower(data, planned.front, planned.composition);
   if (lifted) await raiseHordeFloor(client, world.id, hordePower(data, planned.front, composition));
   // A higher title's dark blessings.
   const blessings = drawBlessings(data, world.difficulty, planned.front, rngFor(world.seed, index, 0xb1e5));
