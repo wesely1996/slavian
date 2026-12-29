@@ -1052,6 +1052,8 @@ const hordeFileSchema = z.object({
   holyCityExtraCost: z.number().nonnegative(),
   // A horde has at most perArmySlot times the players' army slots of troops.
   unitCap: z.object({ perArmySlot: z.number().positive() }).default({ perArmySlot: 1.2 }),
+  // A village's zone of control: one within `reach` hexes of a horde's road is struck on the way.
+  passBy: z.object({ reach: z.number().int().nonnegative() }).default({ reach: 1 }),
   // Each player's aggro with a front: its hordes go first for who angered it most.
   aggro: z.object({ lurePerHatred: z.number().nonnegative(), maxLure: z.number().nonnegative(), decayPerWave: z.number().min(0).max(1), lossShare: z.number().min(0).max(1) })
     .default({ lurePerHatred: 10, maxLure: 15, decayPerWave: 0.85, lossShare: 0.5 }),

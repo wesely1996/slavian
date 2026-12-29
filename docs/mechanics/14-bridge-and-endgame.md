@@ -75,9 +75,23 @@ The blessings add to every member's bonuses like research.
     turn on the nearest village it hasn't struck yet.
   - With no village left, a single horde goes for the Holy City.
   - They can be intercepted on the way, like any horde
-    ([page 9](09-hordes-and-threats.md#bridge-construction-raids)).
+    ([below](#bridge-construction-raids)).
 - **Bigger waves.** Every finished stage makes waves **10% bigger**
   ([page 9](09-hordes-and-threats.md#wave-size)).
+
+### Bridge construction raids
+
+While a bridge stage is being raised, one small horde of 5 + 2 × the
+stage's number units sets out against **each of the group's villages**,
+1 game hour after the raising starts ([page 14](14-bridge-and-endgame.md#while-a-stage-is-raised)).
+
+- **Fronts.** The active fronts take the villages in turn: with two fronts
+  and three villages, the first front sends two hordes.
+- **Locked on.** Each horde marches on its own village and no other. Only
+  once it has struck it, and if its rampage allows, does it go on, to the
+  nearest village it hasn't struck yet (the Holy City once none is left).
+- **No village left.** A single horde goes for the Holy City.
+- **Intercepts.** Armies and forts can still catch them on the way.
 
 ## The Holy City's works
 

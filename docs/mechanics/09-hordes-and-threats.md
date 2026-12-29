@@ -194,8 +194,11 @@ A horde goes for the **nearest settlement** by road, with costs that steer it:
 - **Forts an army holds** have a zone of control
   ([page 8](08-armies-and-field.md#forts)). A horde never steps onto a hex
   next to one, so it keeps two hexes away. If going round costs more than
-  50% more than the straight road, it marches on the fort first, fights its
+  30% more than the straight road, it marches on the fort first, fights its
   holders, and goes on to its target after.
+- **Villages have a zone of control too:** a horde whose road steps onto a
+  hex next to another village it may strike goes for that village first
+  (the first it comes near), then moves on as after any target.
 - **Frozen lakes** in winter: a horde may cross them in parties of 10, one
   after another, weighing the risk of drowning against the way round
   ([page 2](02-map-and-movement.md#frozen-lakes)).
@@ -383,17 +386,3 @@ Front-map expeditions count as raids; strikes on a gathering horde don't.
 
 The bandit camps and monster lairs that rise after hordes, and what
 clearing them brings, are on [their own page](20-camps-and-lairs.md#camps-and-lairs).
-
-## Bridge construction raids
-
-While a bridge stage is being raised, one small horde of 5 + 2 × the
-stage's number units sets out against **each of the group's villages**,
-1 game hour after the raising starts ([page 14](14-bridge-and-endgame.md#while-a-stage-is-raised)).
-
-- **Fronts.** The active fronts take the villages in turn: with two fronts
-  and three villages, the first front sends two hordes.
-- **Locked on.** Each horde marches on its own village and no other. Only
-  once it has struck it, and if its rampage allows, does it go on, to the
-  nearest village it hasn't struck yet (the Holy City once none is left).
-- **No village left.** A single horde goes for the Holy City.
-- **Intercepts.** Armies and forts can still catch them on the way.

@@ -21,13 +21,15 @@ describe('notoriety', () => {
   });
 
   it('draws hordes to a notorious player\'s village over a nearer one', () => {
-    // A strip of plains: village 1 two hexes off, village 2 four.
+    // A strip of plains: village 1 two hexes off one way, village 2 four the
+    // other (so the road to either never comes beside the other: villages
+    // have a zone of control, horde.json passBy).
     const terrain = new Map<string, TerrainId>();
-    for (let q = -1; q <= 6; q++) for (let r = -1; r <= 1; r++) terrain.set(`${q},${r}`, 'plains');
+    for (let q = -5; q <= 4; q++) for (let r = -1; r <= 1; r++) terrain.set(`${q},${r}`, 'plains');
     const input = {
       terrain: Object.assign(terrain, {}) as never,
       from: hex(0, 0),
-      targets: [{ id: 1, cell: hex(2, 0) }, { id: 2, cell: hex(4, 0) }],
+      targets: [{ id: 1, cell: hex(2, 0) }, { id: 2, cell: hex(-4, 0) }],
       front: 'north' as const,
       composition: { grey_wolf: 5 },
       rng: createRng(1),

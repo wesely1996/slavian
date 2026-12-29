@@ -26,10 +26,19 @@ describe('aggro', () => {
     const from = hex(0, -8);
     const composition = Object.fromEntries(waveUnits(data, 'north', 1));
     const route = (lure?: Map<number, number>) =>
-      routeFrom(data, { terrain: landOf(terrain, []), from, targets: targetsOf([{ id: 1, q: 2, r: -7 }, { id: 2, q: 6, r: -7 }]), front: 'north', composition, rng: () => 0, startMs: 0, worldSpeed: 1, ...(lure ? { lure } : {}) });
+      routeFrom(data, { terrain: landOf(terrain, []), from, targets: targetsOf([{ id: 1, q: 2, r: -7 }, { id: 2, q: -4, r: -6 }]), front: 'north', composition, rng: () => 0, startMs: 0, worldSpeed: 1, ...(lure ? { lure } : {}) });
     expect(route()!.targetVillageId).toBe(1);
     // Village 2's player angered the North: 0.6 of aggro is 6 hexes nearer.
     expect(route(new Map([[2, 0.6 * data.horde.aggro.lurePerHatred]]))!.targetVillageId).toBe(2);
+  });
+
+  it('strikes a village whose zone of control its road steps into, on the way', () => {
+    const terrain = new Map(spiral(hex(0, 0), 10).map((c) => [hexKey(c), (c.q === 0 && c.r === 0 ? 'holy_city' : 'plains') as TerrainId]));
+    const composition = Object.fromEntries(waveUnits(data, 'north', 1));
+    // Village 2 is the goal (lured); village 1 sits beside its road: struck first.
+    const pick = routeFrom(data, { terrain: landOf(terrain, []), from: hex(0, -8), targets: targetsOf([{ id: 1, q: 0, r: -5 }, { id: 2, q: 0, r: -2 }]),
+      front: 'north', composition, rng: () => 0, startMs: 0, worldSpeed: 1, lure: new Map([[2, 10]]) });
+    expect(pick!.targetVillageId).toBe(1);
   });
 });
 
