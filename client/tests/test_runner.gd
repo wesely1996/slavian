@@ -601,9 +601,12 @@ func _test_group() -> void:
 	_check(about.find("Baron:") < about.find("Duke:") and about.find("Baron:") >= 0, "the info lists every title, easiest first: %s" % about.left(200))
 	_check(about.contains("Grace: 5 hordes only plunder before any may burn a village.") and about.contains("Even the first horde may burn a village."), "the info spells out the grace")
 	# A new world's peaceful hours: off first (the default), then each window.
-	_check(GroupText.quiet_labels()[0] == "Off" and GroupText.quiet_labels().size() == GroupText.QUIET_CHOICES.size() + 1, "peaceful hours: off, then the windows")
-	_check(GroupText.quiet_choice(0) == null and GroupText.quiet_choice(99) == null, "peaceful hours off by default")
-	_check(GroupText.quiet_choice(1) == {"start": 1320, "end": 360}, "peaceful hours 22–06: %s" % GroupText.quiet_choice(1))
+	_check(GroupText.hour_labels().size() == 24 and GroupText.hour_labels()[22] == "22:00", "peaceful hours by the hour")
+	_check(GroupText.quiet_window(false, 22, 6) == null, "peaceful hours off by default")
+	_check(GroupText.quiet_window(true, 22, 6) == {"start": 1320, "end": 360}, "peaceful hours 22–06: %s" % GroupText.quiet_window(true, 22, 6))
+	_check(GroupText.quiet_span(22, 10) == 12 and GroupText.quiet_problem(22, 10) == "", "twelve hours over midnight")
+	_check(GroupText.quiet_problem(22, 11) != "" and GroupText.quiet_window(true, 22, 11) == null, "but no more")
+	_check(GroupText.quiet_problem(5, 5) != "", "an end apart from the start")
 
 
 func _test_next_round() -> void:

@@ -226,9 +226,10 @@ turn of the season is pushed to every player.
 ## Quiet hours
 
 - **The window.** The group sets one daily window, in local time (in the
-  app, "peaceful hours"): 22–06, 23–07 or 00–08, or none. The host picks it
-  when creating the world (off by default) and can change it any time in
-  the world's settings.
+  app, "peaceful hours"): the hour it starts and the hour it ends, over
+  midnight if need be, **at most 12 hours** long (22–06 is offered first),
+  or none. The host turns it on when creating the world (off by default)
+  and can change it any time in the world's settings.
 - **Hordes wait.** A horde whose march would arrive inside it stops outside
   and arrives when the window ends. No horde arrives and no battle starts
   during quiet hours.

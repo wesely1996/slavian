@@ -1935,18 +1935,20 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     expect(sizes[0]!.blessings).toHaveLength(2);
     expect(started.body.waves[0].blessings).toEqual(sizes[0]!.blessings);
 
-    // Quiet hours: nearly the whole day from the moment the first horde sets out.
+    // Quiet hours: the longest window (12 hours) from the moment the first
+    // horde sets out; one longer is refused.
     const first = started.body.waves[0];
     const spawnAt = new Date(first.spawnAt);
     const minute = spawnAt.getUTCHours() * 60 + spawnAt.getUTCMinutes();
-    const quiet = { start: minute, end: (minute + 1439) % 1440, utcOffsetMinutes: 0 };
+    const quiet = { start: minute, end: (minute + 720) % 1440, utcOffsetMinutes: 0 };
     expect((await call('PUT', `/v1/worlds/${worldId}/quiet`, stranger.token, quiet)).status).toBe(403);
+    expect((await call('PUT', `/v1/worlds/${worldId}/quiet`, yara.token, { ...quiet, end: (minute + 780) % 1440 })).body.message).toMatch(/at most 12 hours/);
     const set = await call('PUT', `/v1/worlds/${worldId}/quiet`, yara.token, quiet);
     expect(set.body.quietHours).toEqual(quiet);
     now = spawnAt;
     await tick(db, now, scheduler);
     const marching = (await call('GET', `/v1/worlds/${worldId}`, yara.token)).body.waves[0];
-    const end = new Date(Math.floor(spawnAt.getTime() / 60_000) * 60_000 + 1439 * 60_000);
+    const end = new Date(Math.floor(spawnAt.getTime() / 60_000) * 60_000 + 720 * 60_000);
     expect(marching.arrivesAt).toBe(end.toISOString());
     expect(marching.path.at(-1)[2]).toBe(end.getTime() - spawnAt.getTime());
     // It waits outside until the window ends, then attacks.

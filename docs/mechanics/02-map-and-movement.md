@@ -115,6 +115,10 @@ Build times are game time and shrink with world speed.
 
 ## Rivers and bridges
 
+- **On a new map** rivers rise in the hills and mountains and run downhill to
+  a lake, off the map or into a bigger river. The land the players build on
+  (inside the edge belt) always has at least **19 river edges**: where it
+  has fewer, more rivers rise there.
 - **Rivers run along hex *edges*.** Caravans, scouts on errands, settlers,
   heroes and generals cross one only where a bridge stands. Armies, hordes
   and the enemy's war bands without a bridge throw a temporary one across,

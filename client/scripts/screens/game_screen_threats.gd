@@ -639,21 +639,39 @@ func _quiet_section() -> void:
 	if not host:
 		_panel_body.add_child(UI.label(tr("The host sets them."), UI.SMALL_SIZE, UI.MUTED))
 		return
-	var quiet_row := UI.hbox(8)
-	var off := UI.button(tr("Off"), func() -> void: _set_quiet(null, null))
-	off.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	off.custom_minimum_size.x = 0
-	off.disabled = not window is Dictionary
-	quiet_row.add_child(off)
-	for choice in GroupText.QUIET_CHOICES:
-		var start: int = choice[0] * 60
-		var end: int = choice[1] * 60
-		var b := UI.button("%02d–%02d" % [choice[0], choice[1]], func() -> void: _set_quiet(start, end))
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size.x = 0
-		b.disabled = window is Dictionary and int(window.start) == start and int(window.end) == end
-		quiet_row.add_child(b)
-	_panel_body.add_child(quiet_row)
+	# On or off; when on, the hour they start and end (at most 12 hours).
+	var on: bool = window is Dictionary
+	var box := CheckBox.new()
+	box.text = tr("Hordes hold off at night")
+	box.button_pressed = on
+	box.toggled.connect(func(next: bool) -> void:
+		if next:
+			_set_quiet(GroupText.QUIET_DEFAULT[0] * 60, GroupText.QUIET_DEFAULT[1] * 60)
+		else:
+			_set_quiet(null, null))
+	_panel_body.add_child(box)
+	if not on:
+		return
+	var from_h: int = int(window.start) / 60
+	var to_h: int = int(window.end) / 60
+	var row := UI.hbox(8)
+	row.add_child(UI.label(tr("From"), UI.SMALL_SIZE))
+	var from_pick := UI.options(GroupText.hour_labels(), from_h)
+	row.add_child(from_pick)
+	row.add_child(UI.label(tr("to"), UI.SMALL_SIZE))
+	var to_pick := UI.options(GroupText.hour_labels(), to_h)
+	row.add_child(to_pick)
+	_panel_body.add_child(row)
+	var note := UI.label(tr("At most %d hours.") % GroupText.QUIET_MAX_HOURS, UI.SMALL_SIZE, UI.MUTED)
+	_panel_body.add_child(note)
+	var changed := func(_i: int) -> void:
+		var problem := GroupText.quiet_problem(from_pick.selected, to_pick.selected)
+		note.text = problem if problem != "" else tr("At most %d hours.") % GroupText.QUIET_MAX_HOURS
+		note.add_theme_color_override("font_color", UI.ERROR if problem != "" else UI.MUTED)
+		if problem == "":
+			_set_quiet(from_pick.selected * 60, to_pick.selected * 60)
+	from_pick.item_selected.connect(changed)
+	to_pick.item_selected.connect(changed)
 
 
 ## The world's settings: its peaceful hours; report a bug, or leave it.

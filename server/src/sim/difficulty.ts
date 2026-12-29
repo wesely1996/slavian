@@ -139,3 +139,15 @@ export function hordeBoons(data: GameData, difficulty: Difficulty, blessings: re
   }
   return out;
 }
+
+// Quiet hours last at most this long (minutes): the host picks the window.
+export const QUIET_MAX_MINUTES = 12 * 60;
+
+// Why a quiet window can't be set ('' when it can): it wraps midnight as
+// needed, and lasts at most QUIET_MAX_MINUTES.
+export function quietProblem(start: number, end: number): string {
+  const span = (((end - start) % 1440) + 1440) % 1440;
+  if (span === 0) return 'Quiet hours need a start and an end apart';
+  if (span > QUIET_MAX_MINUTES) return `Quiet hours last at most ${QUIET_MAX_MINUTES / 60} hours`;
+  return '';
+}

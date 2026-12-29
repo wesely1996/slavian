@@ -11,6 +11,8 @@ export type Front = (typeof FRONTS)[number];
 
 export const START_RING = 2;
 const EDGE_BELT_WIDTH = 2;
+// The land the players build on gets at least this many river edges (layRivers).
+const MIN_RIVER_EDGES = 19;
 const MAX_ATTEMPTS = 20;
 // How much lower a river reckons a step towards an older river (it joins it).
 const JOIN_PULL = 0.25;
@@ -150,9 +152,11 @@ function layRivers(map: WorldMap, elevation: ReadonlyMap<string, number>, rng: (
   }
   const order: string[] = [];
   const wanted = 2 + Math.floor(map.radius / 6);
-  for (let tries = 0; tries < 60 && order.length < wanted * 8 && sources.length; tries++) {
-    const [a0, b0] = sources.splice(Math.floor(rng() * sources.length), 1)[0]!;
-    if (laid.has(edgeKey(a0, b0))) continue;
+  // One river from the edge a0|b0 downhill to water, off the map or into an
+  // older river (dropped if it gets stuck or is shorter than 3 edges).
+  const layFrom = (a0: Hex, b0: Hex): void => {
+    if (laid.has(edgeKey(a0, b0))) return;
+
     // Walk from the lower of the edge's two ends.
     const ends0 = commonNeighbors(a0, b0);
     let [a, b] = [a0, b0];
@@ -197,7 +201,7 @@ function layRivers(map: WorldMap, elevation: ReadonlyMap<string, number>, rng: (
       }
       if (!moved) break;
     }
-    if (!mouth || river.length < 3) continue;
+    if (!mouth || river.length < 3) return;
     for (const [i, e] of river.entries()) {
       const key = edgeKey(e.a, e.b);
       const below = river[i + 1];
@@ -206,6 +210,28 @@ function layRivers(map: WorldMap, elevation: ReadonlyMap<string, number>, rng: (
     }
     // Everything below the meeting point carries this river's water too.
     for (let k = joins; k; k = laid.get(k)!.down) laid.get(k)!.size += 1;
+  };
+  for (let tries = 0; tries < 60 && order.length < wanted * 8 && sources.length; tries++) {
+    const [a0, b0] = sources.splice(Math.floor(rng() * sources.length), 1)[0]!;
+    layFrom(a0, b0);
+  }
+  // The land the players build on (inside the edge belt) gets at least
+  // MIN_RIVER_EDGES river edges: more rivers rise there while it is short of
+  // them, from its high ground (hills and mountains, else its highest land).
+  const inland = () => [...laid.values()].filter((e) => interior(e.a) || interior(e.b)).length;
+  const tried = new Set<string>();
+  for (let tries = 0; tries < 400 && inland() < MIN_RIVER_EDGES; tries++) {
+    const edges = spiral(hex(0, 0), map.radius - EDGE_BELT_WIDTH)
+      .filter(bank)
+      .flatMap((c) => neighbors(c).filter((n) => hexKey(c) < hexKey(n) && interior(n) && bank(n)).map((n) => [c, n] as [Hex, Hex]))
+      .filter(([a, b]) => !laid.has(edgeKey(a, b)) && !tried.has(edgeKey(a, b)));
+    if (!edges.length) break;
+    const highGround = (h: Hex) => ['hills', 'wooded_hills', 'mountain'].includes(type(h) ?? '');
+    const high = edges.filter(([a, b]) => highGround(a) || highGround(b));
+    const pool = high.length ? high : edges.sort((x, y) => height(y[0], y[1]) - height(x[0], x[1])).slice(0, Math.max(1, Math.ceil(edges.length / 4)));
+    const [a0, b0] = pool[Math.floor(rng() * pool.length)]!;
+    tried.add(edgeKey(a0, b0));
+    layFrom(a0, b0);
   }
   return order.map((key, i) => {
     const e = laid.get(key)!;
