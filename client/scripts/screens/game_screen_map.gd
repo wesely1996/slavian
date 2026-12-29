@@ -1440,7 +1440,7 @@ func _terraform_panel(terrain: String) -> void:
 		var def: Dictionary = rules.actions[action]
 		var burns_camp: bool = def.has("fire") and burnable_camp
 		var problem := TerraformRules.problem(Game.data, action, terrain, HexMath.distance(cell, Vector2i(int(home.q), int(home.r))), taken and not burns_camp, false, held,
-			FortRules.in_zone(Game.data, Game.forts, village_id, cell))
+			FortRules.in_zone(Game.data, Game.forts, village_id, cell), TerraformRules.lake_fits(Game.rivers, Game.terrain, cell))
 		var into := Terrain.display_name(String(def.from.get(terrain, terrain)), Game.data)
 		var row := UI.hbox()
 		var info := UI.vbox(2)

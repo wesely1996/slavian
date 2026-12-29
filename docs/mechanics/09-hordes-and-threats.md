@@ -145,6 +145,20 @@ floor   = average × max(1, 0.5 × players)
 - **When.** It is measured when the horde is planned, four hordes ahead
   (or when a band breaks away).
 
+### The unit cap
+
+A horde sets out with at most **1.2 × the army slots** all the players'
+standing villages give ([page 5](05-units-and-training.md#army-slots)),
+their cap whether used or not. Player A at 100 of 200 slots and player B at
+200 of 200: at most 480 troops a horde.
+
+- **Better, not more.** A horde planned bigger keeps its power in better
+  troops: cut to the cap, its weakest troops give way, one at a time, to
+  the next stronger troops of its front (of any tier), until it is as strong
+  as before. Past the cap, a horde's power grows only in better troops.
+- **Its limit.** When every one of its troops is its front's strongest and
+  it is still weaker than planned, it stays so.
+
 ### Dark blessings
 
 At the Count's title and above, each horde carries dark blessings (one, or
@@ -166,8 +180,12 @@ draws its own front's, whatever the horde it sets out with.
 A horde goes for the **nearest settlement** by road, with costs that steer it:
 
 - **Fear:** places where hordes were beaten ([below](#fear)).
-- **The Holy City** is always a target, counted like the nearest settlement:
-  it is struck when no village is closer, and a tie goes to the village.
+- **The Holy City** is always a target, but the last a horde picks: its road
+  counts at the land's full cost (roads to it save nothing) and 4 more on
+  top, as if it were 4 hexes of open ground further off. A village as far
+  away comes first, roads or not, and so does one a little harder to
+  reach: two hexes from a village and two from the Holy City, a horde
+  always takes the village. A tie goes to the village too.
 - **Erratic fronts** jitter their costs: monsters choose wildly.
 - **Notoriety** (PvP worlds): a notorious player's villages count 1 hex
   nearer for every point ([page 15](15-player-vs-player.md#notoriety)).
@@ -345,44 +363,8 @@ Front-map expeditions count as raids; strikes on a gathering horde don't.
 
 ## Camps and lairs
 
-Bandit camps (human fronts) and monster lairs (the North) rise on the map.
-
-- **When.** When a wave ends, 1 camp of its front rises near its road
-  (×the title's camp rate), within 1 hex of the road and at least 3 hexes from
-  any village. There are at most 4 per front, more through hatred.
-- **Size.** It starts with 6 × 1.057^level units of its front (the level of
-  the horde whose end raised it, [wave size](#wave-size)), times
-  the group's strength: 1 + power weight × (extra villages + extra army), as
-  in [wave size](#wave-size). That factor is never below 1 and at most the
-  title's max factor. It then grows 10% every 24 game hours, up to 150.
-  Starter camps don't grow with the group.
-- **Feeding hordes.** When a horde of its front sets out, every camp sends half
-  its units with it.
-- **Ambushes.** Caravans passing within 1 hex are ambushed
-  ([page 4](04-economy-and-logistics.md#caravans)).
-- **Abandoned forts** become camps of 8: with no grain and no army for 12
-  game hours ([page 17](17-forts.md#grain-and-upkeep)).
-- **Starter camps.** Every village gets a small one of 3 at the start of the
-  run, 2–3 hexes away. It is its player's own, like the places of
-  [army quests](10-heroes-generals-clans.md#army-quests): nobody else sees it
-  or may take it, and it is no part of the map's life (it doesn't grow, feed
-  hordes, ambush caravans, count toward its front's camps or keep others
-  from building on its hex).
-
-**Clearing a camp:**
-- **The fight.** An army with orders *clear* storms it on arrival. The fight is
-  resolved round by round at once, with the camp fighting from behind its
-  palisade (home bonus, defensive stance).
-- **Loot.** 15 wood, 15 stone, 15 grain and 8 iron per camp unit, sent to
-  the army's home settlement at once.
-- **For the hero** leading it, a 35% chance of gear.
-- **Lairs** also give a 75% chance of a **Svarog's Ember**.
-- **Burning it.** Fire can be set on a camp in forest or wooded hills, or
-  spread onto one ([page 2](02-map-and-movement.md#fire)). The camp is gone,
-  but 50–100% of its troops flee at once as a small horde on the nearest
-  player village, and its front's hatred rises by +0.2. The fleeing horde
-  waits out quiet hours like any other, leaves no new camps behind when it
-  is over, and settles into a camp again if its rampage runs out.
+The bandit camps and monster lairs that rise after hordes, and what
+clearing them brings, are on [their own page](20-camps-and-lairs.md#camps-and-lairs).
 
 ## Bridge construction raids
 

@@ -54,7 +54,7 @@ import { ruinSearchReadyAt } from '../commands/village.js';
 import { listActiveWaves, type Wave } from '../db/waves.js';
 import { armySlotsOf } from '../scheduler/slots.js';
 import { protectedUntil } from '../sim/pvp.js';
-import { getWorld, listMembers, loadHexes, quietWindow, type World } from '../db/worlds.js';
+import { getWorld, listMembers, loadHexes, quietWindow, researchEmbers, type World } from '../db/worlds.js';
 import { armyQuestOf, heroQuestOffers, type ArmyQuest } from '../scheduler/quests.js';
 import { forecastMarches } from '../scheduler/waves.js';
 import type { March } from '../sim/waves.js';
@@ -919,6 +919,9 @@ export async function worldView(base: DbClient, data: GameData, world: World, at
       ruinSearchReadyAt: lastSearches.has(m.accountId) ? ruinSearchReadyAt(data, lastSearches.get(m.accountId)!, world.speed).toISOString() : null,
       // Research their Academies brought in by settledAt (null: none yet),
       // and what comes in per hour since.
+      // Their research goal and share of production (research.json goals).
+      researchGoal: m.researchGoal,
+      researchShare: m.researchShare,
       research: {
         points: m.researchPoints,
         perHour: villages.filter((v) => v.ownerAccountId === m.accountId).reduce((sum, v) => sum + researchPerHour(data, v.state.plots, world.speed), 0),
@@ -938,6 +941,8 @@ export async function worldView(base: DbClient, data: GameData, world: World, at
     expeditions,
     research,
     researchQueue,
+    // Svarog's Embers given to techs ahead of their turn (tech -> how many).
+    researchEmbers: await researchEmbers(client, world.id),
     heroes,
     generals,
     leaders,

@@ -228,9 +228,11 @@ export function riverWater(rivers: readonly { a: Hex; b: Hex }[], edge: { a: Hex
     for (const end of [e.a, e.b]) byHex.set(hexKey(end), [...(byHex.get(hexKey(end)) ?? []), i]);
   });
   const start = rivers.findIndex((e) => edgeKey(e.a, e.b) === edgeKey(edge.a, edge.b));
-  if (start < 0) return new Map();
-  const seen = new Set([start]);
-  const queue = [start];
+  // A boat's edge drowned under a lake since (a lake made beside it): it
+  // sails on from its banks, the lake with them.
+  if (start < 0 && !(terrain && [edge.a, edge.b].some((end) => terrain.get(hexKey(end)) === 'lake'))) return new Map();
+  const seen = new Set(start < 0 ? [] : [start]);
+  const queue = start < 0 ? [] : [start];
   // Bank and shore hexes, and lake hexes: all on the water.
   const water = new Map<string, Hex>();
   const lakes = new Set<string>();
@@ -252,6 +254,7 @@ export function riverWater(rivers: readonly { a: Hex; b: Hex }[], edge: { a: Hex
       if (isLake(cell) ? terrain!.has(hexKey(n)) : isLake(n)) reach(n);
     }
   };
+  if (start < 0) for (const end of [edge.a, edge.b]) reach(end);
   while (queue.length) {
     const e = rivers[queue.shift()!]!;
     for (const end of [e.a, e.b]) reach(end);

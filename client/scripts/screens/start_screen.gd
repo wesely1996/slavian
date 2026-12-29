@@ -568,7 +568,7 @@ func _solo_form() -> void:
 			"solo": true, "speed": SPEEDS[int(_form.get("speed", 0))], "utcOffsetMinutes": int(TimeUtil.local_offset_seconds() / 60.0),
 			"difficulty": GroupText.DIFFICULTIES[int(_form.get("difficulty", 0))], "hero": _choice.hero, "clan": _choice.clan,
 			"oaths": _form.get("oaths", []), "frontMaps": _form.get("frontMaps", false),
-			"quiet": GroupText.quiet_choice(int(_form.get("quiet", 0)))}), "icon/play")
+			"quiet": _quiet_form()}), "icon/play")
 	_needs_choices(start)
 	_content.add_child(start)
 
@@ -595,7 +595,32 @@ func _form_options(key: String, items: Array, default: int) -> OptionButton:
 func _quiet_picker() -> void:
 	_content.add_child(UI.with_info(UI.label(tr("Peaceful hours"), UI.SMALL_SIZE, UI.MUTED),
 		tr("No horde arrives in these hours: one that would waits outside until they end. Set them to when you sleep. The host can change them later in the world's settings.")))
-	_content.add_child(_form_options("quiet", GroupText.quiet_labels(), 0))
+	var box := CheckBox.new()
+	box.text = tr("Hordes hold off at night")
+	box.button_pressed = bool(_form.get("quietOn", false))
+	box.toggled.connect(func(on: bool) -> void:
+		_form["quietOn"] = on
+		_render(_page))
+	_content.add_child(box)
+	if not bool(_form.get("quietOn", false)):
+		return
+	var row := UI.hbox(8)
+	row.add_child(UI.label(tr("From"), UI.SMALL_SIZE))
+	for key in ["quietFrom", "quietTo"]:
+		if key == "quietTo":
+			row.add_child(UI.label(tr("to"), UI.SMALL_SIZE))
+		var pick := _form_options(key, GroupText.hour_labels(), GroupText.QUIET_DEFAULT[0 if key == "quietFrom" else 1])
+		# The note under them follows the hours picked.
+		pick.item_selected.connect(func(_i: int) -> void: _render(_page))
+		row.add_child(pick)
+	_content.add_child(row)
+	var problem := GroupText.quiet_problem(int(_form.get("quietFrom", GroupText.QUIET_DEFAULT[0])), int(_form.get("quietTo", GroupText.QUIET_DEFAULT[1])))
+	_content.add_child(UI.label(problem if problem != "" else tr("At most %d hours.") % GroupText.QUIET_MAX_HOURS, UI.SMALL_SIZE, UI.ERROR if problem != "" else UI.MUTED))
+
+
+## The peaceful hours picked on the form (null: off, or too long).
+func _quiet_form() -> Variant:
+	return GroupText.quiet_window(bool(_form.get("quietOn", false)), int(_form.get("quietFrom", GroupText.QUIET_DEFAULT[0])), int(_form.get("quietTo", GroupText.QUIET_DEFAULT[1])))
 
 
 ## The enemy lands as front maps (an experiment, off unless ticked): no
@@ -817,7 +842,7 @@ func _login_with_code(code: String) -> void:
 
 
 func _create_world(world_name: String, max_players: int, speed: int, difficulty := "baron", pvp := false) -> void:
-	var response := await Api.post_json("/v1/worlds", {"name": world_name, "maxPlayers": max_players, "speed": speed, "difficulty": difficulty, "pvp": pvp, "oaths": _form.get("oaths", []), "frontMaps": _form.get("frontMaps", false), "quiet": GroupText.quiet_choice(int(_form.get("quiet", 0))), "utcOffsetMinutes": int(TimeUtil.local_offset_seconds() / 60.0)})
+	var response := await Api.post_json("/v1/worlds", {"name": world_name, "maxPlayers": max_players, "speed": speed, "difficulty": difficulty, "pvp": pvp, "oaths": _form.get("oaths", []), "frontMaps": _form.get("frontMaps", false), "quiet": _quiet_form(), "utcOffsetMinutes": int(TimeUtil.local_offset_seconds() / 60.0)})
 	_handle_world_response(await _with_choices(response))
 
 

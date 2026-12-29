@@ -1,3 +1,4 @@
+import { quietProblem } from '../sim/difficulty.js';
 import { ensureBlackMoon } from '../scheduler/blackMoon.js';
 import { ensurePatron } from '../scheduler/patrons.js';
 import { grantMercy } from '../scheduler/mercy.js';
@@ -113,6 +114,8 @@ export async function createWorldCommand(
         await addMember(client, world.id, input.account.id);
         if (input.oaths?.length) await setOaths(client, world.id, input.oaths);
         if (input.quiet && input.quiet.start !== input.quiet.end) {
+          const problem = quietProblem(input.quiet.start, input.quiet.end);
+          if (problem) throw new RuleError(problem);
           await setQuietHours(client, world.id, { ...input.quiet, utcOffsetMinutes: input.clockUtcOffset ?? 0 });
         }
         if (input.clan) await setClan(client, world.id, input.account.id, input.clan);
@@ -376,6 +379,8 @@ export async function setQuietHoursCommand(
     const world = await getWorld(client, input.worldId);
     if (world.hostAccountId !== input.account.id) throw new ForbiddenError('Only the host sets the quiet hours');
     const none = input.start === null || input.end === null || input.start === input.end;
+    const problem = none ? '' : quietProblem(input.start!, input.end!);
+    if (problem) throw new RuleError(problem);
     await setQuietHours(client, world.id, none ? null : { start: input.start!, end: input.end!, utcOffsetMinutes: input.utcOffsetMinutes });
     await notifyWorld(client, { worldId: world.id, type: 'world' });
   });

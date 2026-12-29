@@ -1116,11 +1116,11 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     await tick(db, now, scheduler);
 
     expect((await research('shield_wall')).body.message).toMatch(/Academy of level 2/);
-    // Research comes in from the Academy, 30 an hour at level 1 (×10 world speed).
+    // Research comes in from the Academy, 6 an hour at level 1 (×10 world speed).
     expect((await research('felling_axes')).body.message).toBe("Felling Axes takes 120 research; the group's Academies have brought in 0");
-    now = new Date(now.getTime() + 24 * 60_000);
+    now = new Date(now.getTime() + 120 * 60_000);
     const before = (await call('GET', `/v1/worlds/${worldId}`, jarik.token)).body.members[0].research;
-    expect(before).toMatchObject({ points: 0, perHour: 300 });
+    expect(before).toMatchObject({ points: 0, perHour: 60 });
     const started1 = await research('felling_axes');
     expect(started1.status).toBe(200);
     // Begun: its resources are gathered first.
@@ -1935,18 +1935,20 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     expect(sizes[0]!.blessings).toHaveLength(2);
     expect(started.body.waves[0].blessings).toEqual(sizes[0]!.blessings);
 
-    // Quiet hours: nearly the whole day from the moment the first horde sets out.
+    // Quiet hours: the longest window (12 hours) from the moment the first
+    // horde sets out; one longer is refused.
     const first = started.body.waves[0];
     const spawnAt = new Date(first.spawnAt);
     const minute = spawnAt.getUTCHours() * 60 + spawnAt.getUTCMinutes();
-    const quiet = { start: minute, end: (minute + 1439) % 1440, utcOffsetMinutes: 0 };
+    const quiet = { start: minute, end: (minute + 720) % 1440, utcOffsetMinutes: 0 };
     expect((await call('PUT', `/v1/worlds/${worldId}/quiet`, stranger.token, quiet)).status).toBe(403);
+    expect((await call('PUT', `/v1/worlds/${worldId}/quiet`, yara.token, { ...quiet, end: (minute + 780) % 1440 })).body.message).toMatch(/at most 12 hours/);
     const set = await call('PUT', `/v1/worlds/${worldId}/quiet`, yara.token, quiet);
     expect(set.body.quietHours).toEqual(quiet);
     now = spawnAt;
     await tick(db, now, scheduler);
     const marching = (await call('GET', `/v1/worlds/${worldId}`, yara.token)).body.waves[0];
-    const end = new Date(Math.floor(spawnAt.getTime() / 60_000) * 60_000 + 1439 * 60_000);
+    const end = new Date(Math.floor(spawnAt.getTime() / 60_000) * 60_000 + 720 * 60_000);
     expect(marching.arrivesAt).toBe(end.toISOString());
     expect(marching.path.at(-1)[2]).toBe(end.getTime() - spawnAt.getTime());
     // It waits outside until the window ends, then attacks.
@@ -1966,8 +1968,9 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
     const worldId: number = created.body.id;
     const started = await call('POST', `/v1/worlds/${worldId}/start`, tamara.token);
     const home = started.body.villages[0];
-    // A strong garrison: the next horde planned must match it (alone: one player's worth).
-    await db.query('UPDATE villages SET garrison = garrison || $2::jsonb WHERE id = $1', [home.id, JSON.stringify({ spearman: 400 })]);
+    // A strong garrison, within its army slots (a horde has at most 1.2 x
+    // them of troops): the next horde planned must match it (alone: one player's worth).
+    await db.query('UPDATE villages SET garrison = garrison || $2::jsonb WHERE id = $1', [home.id, JSON.stringify({ spearman: 45 })]);
     now = new Date(started.body.waves[0].spawnAt);
     await tick(db, now, scheduler);
     const { rows } = await db.query<{ index: number; front: string; composition: Record<string, number> }>(

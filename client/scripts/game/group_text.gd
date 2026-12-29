@@ -5,25 +5,42 @@ extends RefCounted
 ## Hereditary titles, easiest first (data/difficulty.json).
 const DIFFICULTIES := ["baron", "viscount", "count", "marquess", "duke"]
 const DIFFICULTY_LABELS := ["Baron", "Viscount", "Count", "Marquess", "Duke"]  # tr
-## Quiet windows the host can pick from, in local hours: [start, end].
-const QUIET_CHOICES := [[22, 6], [23, 7], [0, 8]]
+## Quiet hours: the host picks the hour they start and end, local time;
+## they last at most QUIET_MAX_HOURS (difficulty.ts QUIET_MAX_MINUTES).
+const QUIET_MAX_HOURS := 12
+## The window offered when they are first turned on.
+const QUIET_DEFAULT := [22, 6]
 
 
-## The choices for a new world's peaceful hours: off first, then each window.
-static func quiet_labels() -> Array:
-	var labels := [UI.t("Off")]
-	for choice in QUIET_CHOICES:
-		labels.append("%02d–%02d" % [choice[0], choice[1]])
+## The hours of the day to pick from: "00:00" to "23:00".
+static func hour_labels() -> Array:
+	var labels := []
+	for h in 24:
+		labels.append("%02d:00" % h)
 	return labels
 
 
-## The window for pick `index` of quiet_labels(): {start, end} in minutes
-## after local midnight, or null for none.
-static func quiet_choice(index: int) -> Variant:
-	if index <= 0 or index > QUIET_CHOICES.size():
+## How many hours a window from `start` to `end` (hours) lasts, over midnight.
+static func quiet_span(start: int, end: int) -> int:
+	return posmod(end - start, 24)
+
+
+## Why a window can't be set ("" when it can).
+static func quiet_problem(start: int, end: int) -> String:
+	var span := quiet_span(start, end)
+	if span == 0:
+		return UI.t("Pick an end apart from the start")
+	if span > QUIET_MAX_HOURS:
+		return UI.t("Peaceful hours last at most %d hours") % QUIET_MAX_HOURS
+	return ""
+
+
+## The window from `start` to `end` (hours) for the server: {start, end} in
+## minutes after local midnight, or null when off or not allowed.
+static func quiet_window(on: bool, start: int, end: int) -> Variant:
+	if not on or quiet_problem(start, end) != "":
 		return null
-	var choice: Array = QUIET_CHOICES[index - 1]
-	return {"start": int(choice[0]) * 60, "end": int(choice[1]) * 60}
+	return {"start": start * 60, "end": end * 60}
 
 
 static func hhmm(minutes: int) -> String:

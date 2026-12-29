@@ -39,7 +39,7 @@ Sent to hold a hex where a battle is on, it joins it before coming home.
 | Reinforce | Joins a battle under way there, then goes back |
 | Harass | Strikes a horde for one round with a bonus, takes only 30% of its losses, and rides back (needs at least 60% cavalry) |
 | Hold | Holds a hex and fights any horde whose road crosses it ([field battles](#field-battles)) |
-| Clear | Storms a bandit camp or lair ([page 9](09-hordes-and-threats.md#camps-and-lairs)) |
+| Clear | Storms a bandit camp or lair ([page 9](20-camps-and-lairs.md#camps-and-lairs)) |
 | Explore | Searches an ancient site, fighting its guardians first ([page 12](12-scouting-and-expansion.md#ancient-sites)) |
 | Raid / Strike | Marches beyond the map's edge ([page 13](13-events-and-raids.md#raids-beyond-the-edge)) |
 | Attack / Raze | PvP worlds: storms another player's village to plunder or burn it ([page 15](15-player-vs-player.md)) |

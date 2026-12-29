@@ -192,7 +192,7 @@ more for each tier after it, **4 hexes** from a Castle
   (Keep level), +0.3 for each defender**. It is counted every 4 game hours.
 - **Taken by bandits.** A fort with **no grain and no army** holding it for
   **12 game hours** is taken by bandits. It becomes a bandit camp of 8 units
-  ([page 9](09-hordes-and-threats.md#camps-and-lairs)). An army arriving, or
+  ([page 9](20-camps-and-lairs.md#camps-and-lairs)). An army arriving, or
   grain brought in, stops the count.
 
 ## Sharing a hex

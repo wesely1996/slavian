@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../src/data/index.js';
 import { seasonAt } from '../src/sim/seasons.js';
-import { hex, hexDistance, hexKey } from '../src/sim/hex.js';
+import { hex, hexDistance, hexKey, spiral } from '../src/sim/hex.js';
+import { edgeKey, landOf } from '../src/sim/land.js';
+import type { TerrainId } from '../src/data/index.js';
 import { frontOf, generateMap } from '../src/sim/mapgen.js';
 import {
   composeWave,
@@ -16,6 +18,9 @@ import {
   pressureDays,
   spawnTime,
   waveLevel,
+  routeFrom,
+  waveUnits,
+  targetsOf,
   splitBand,
   threatOf,
   waveFronts,
@@ -311,3 +316,43 @@ describe('bands of a hating horde', () => {
     expect(waveHexAt({ spawnAt, path: null }, spawnAt)).toBeNull();
   });
 });
+
+describe('the Holy City comes last', () => {
+  // Open plains round the Holy City; a horde of the South (it takes the
+  // roads) four hexes north of it.
+  const terrain = new Map(spiral(hex(0, 0), 8).map((c) => [hexKey(c), (c.q === 0 && c.r === 0 ? 'holy_city' : 'plains') as TerrainId]));
+  const from = hex(0, -4);
+  const composition = Object.fromEntries(waveUnits(data, 'south', 1));
+  // The best road all the way to the city; none to the village.
+  const best = data.field.road.levels.length;
+  const toCity: [string, number][] = [];
+  for (let r = -4; r < 0; r++) toCity.push([edgeKey(hex(0, r), hex(0, r + 1)), best]);
+  const route = (village: { q: number; r: number }, roads: [string, number][]) =>
+    routeFrom(data, { terrain: landOf(terrain, [], roads), from, targets: [...targetsOf([{ id: 7, ...village }]), { id: null, cell: hex(0, 0) }], front: 'south', composition, rng: () => 0, startMs: 0, worldSpeed: 1 });
+
+  it('takes a village as far away, even with a good road to the city and none to the village', () => {
+    expect(hexDistance(from, hex(4, -4))).toBe(4);
+    expect(route(hex(4, -4), toCity)!.targetVillageId).toBe(7);
+  });
+
+  it('two hexes from a village and two from the city: the village, always', () => {
+    const near = hex(0, -2);
+    const roads: [string, number][] = [[edgeKey(near, hex(0, -1)), best], [edgeKey(hex(0, -1), hex(0, 0)), best]];
+    for (const ground of ['plains', 'forest', 'hills', 'swamp'] as TerrainId[]) {
+      const land = new Map(terrain);
+      for (const c of [hex(1, -2), hex(2, -2)]) land.set(hexKey(c), ground);
+      const pick = routeFrom(data, { terrain: landOf(land, [], roads), from: near, targets: [...targetsOf([{ id: 7, q: 2, r: -2 }])], front: 'south', composition, rng: () => 0, startMs: 0, worldSpeed: 1 });
+      expect(pick!.targetVillageId, ground).toBe(7);
+    }
+  });
+
+  it('and a village a little harder to reach', () => {
+    expect(route(hex(5, -4), toCity)!.targetVillageId).toBe(7);
+  });
+
+  it('but not one much further off', () => {
+    expect(hexDistance(from, hex(-8, 8))).toBe(12);
+    expect(route(hex(-8, 8), toCity)!.targetVillageId).toBeNull();
+  });
+});
+

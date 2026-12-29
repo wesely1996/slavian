@@ -114,6 +114,47 @@ export function liftHorde(data: GameData, front: string, composition: Readonly<R
   return Object.fromEntries(Object.entries(composition).map(([unit, n]) => [unit, Math.ceil(n * factor)]));
 }
 
+// A horde of more than `cap` troops (horde.json unitCap) keeps its power in
+// better troops instead: scaled down to `cap`, its weakest troops give way,
+// one at a time, to the next stronger troops of its front (any tier), until
+// it is as strong as it was or none stronger is left.
+export function capHorde(data: GameData, front: string, composition: Readonly<Record<string, number>>, cap: number): Record<string, number> {
+  const total = Object.values(composition).reduce((sum, n) => sum + n, 0);
+  if (cap <= 0 || total <= cap) return { ...composition };
+  const target = hordePower(data, front, composition);
+  const units = data.enemies.fronts[front as keyof typeof data.enemies.fronts]?.units ?? {};
+  const powerOf = (unit: string) => hordePower(data, front, { [unit]: 1 });
+  // Fewer of each, as they were mixed; what rounding leaves goes to the strongest there.
+  const out: Record<string, number> = {};
+  let kept = 0;
+  for (const [unit, n] of Object.entries(composition)) {
+    const k = Math.floor((n * cap) / total);
+    if (k > 0) out[unit] = k;
+    kept += k;
+  }
+  const present = Object.keys(composition).sort((a, b) => powerOf(b) - powerOf(a) || a.localeCompare(b));
+  if (present.length) out[present[0]!] = (out[present[0]!] ?? 0) + (cap - kept);
+  // The front's fighting troops, weakest first (those built on site never march).
+  const ladder = Object.entries(units)
+    .filter(([, def]) => def.weight > 0 || !!def.tier)
+    .map(([unit]) => unit)
+    .sort((a, b) => powerOf(a) - powerOf(b) || a.localeCompare(b));
+  let power = hordePower(data, front, out);
+  while (power < target) {
+    const weakest = Object.keys(out).filter((u) => out[u]! > 0).sort((a, b) => powerOf(a) - powerOf(b) || a.localeCompare(b))[0];
+    const better = weakest === undefined ? undefined : ladder.find((u) => powerOf(u) > powerOf(weakest));
+    if (!weakest || !better) break;
+    // As many at once as it takes, or all of the weakest.
+    const gain = powerOf(better) - powerOf(weakest);
+    const moved = Math.min(out[weakest]!, Math.max(1, Math.ceil((target - power) / gain)));
+    out[weakest]! -= moved;
+    if (out[weakest] === 0) delete out[weakest];
+    out[better] = (out[better] ?? 0) + moved;
+    power += moved * gain;
+  }
+  return out;
+}
+
 // The dark blessings a horde carries (difficulty.json hordeBlessings): as
 // many as the title's `blessings`, drawn without repeats by `rng` from those
 // of its own front's powers.
@@ -138,4 +179,16 @@ export function hordeBoons(data: GameData, difficulty: Difficulty, blessings: re
     out.loot += b.loot ?? 0;
   }
   return out;
+}
+
+// Quiet hours last at most this long (minutes): the host picks the window.
+export const QUIET_MAX_MINUTES = 12 * 60;
+
+// Why a quiet window can't be set ('' when it can): it wraps midnight as
+// needed, and lasts at most QUIET_MAX_MINUTES.
+export function quietProblem(start: number, end: number): string {
+  const span = (((end - start) % 1440) + 1440) % 1440;
+  if (span === 0) return 'Quiet hours need a start and an end apart';
+  if (span > QUIET_MAX_MINUTES) return `Quiet hours last at most ${QUIET_MAX_MINUTES / 60} hours`;
+  return '';
 }

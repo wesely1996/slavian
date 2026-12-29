@@ -589,7 +589,11 @@ export const RESEARCH_BRANCHES = ['economy', 'military', 'fortification', 'scout
 const researchFileSchema = z.object({
   version: z.number().int(),
   researchPerSecond: z.number().nonnegative(),
-  // Techs that may wait behind the one under way.
+  // That much more research for every member after the first.
+  perPlayer: z.number().nonnegative().default(0),
+  // The share of production a member gives to the research (percent).
+  share: z.object({ max: z.number().int().min(0).max(100), step: z.number().int().positive(), everyHours: z.number().positive() }).default({ max: 50, step: 5, everyHours: 1 }),
+  // Techs that may wait behind the one under way (the old queue).
   queueMax: z.number().int().nonnegative(),
   branches: z.record(z.enum(RESEARCH_BRANCHES), z.string()),
   techs: z.record(
@@ -983,6 +987,8 @@ const fieldFileSchema = z.object({
         river: z.boolean().optional(),
         // A river may run beside these too (one bank only: the other in `from`).
         alongside: z.array(z.enum(TERRAIN_IDS)).optional(),
+        // A lake: made only where a river runs (along the hex or at its end).
+        onRiver: z.boolean().optional(),
       }),
     ),
   }),
@@ -1044,6 +1050,8 @@ const hordeFileSchema = z.object({
     pathWeight: z.number().nonnegative(),
   }),
   holyCityExtraCost: z.number().nonnegative(),
+  // A horde has at most perArmySlot times the players' army slots of troops.
+  unitCap: z.object({ perArmySlot: z.number().positive() }).default({ perArmySlot: 1.2 }),
   rampageHours: z.number().positive(),
   raid: z.object({ recruitShare: z.number().nonnegative() }),
   // Outposts: a horde burns one only by marching onto it, and takes its

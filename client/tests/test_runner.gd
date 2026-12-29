@@ -387,6 +387,31 @@ func _test_expansion() -> void:
 
 
 func _test_research() -> void:
+	# Goals: the path down the tree, the tree's layout, the cost with more members.
+	var tree_game := BundledData.load_data()
+	var goal_path := ResearchRules.path(tree_game, "three_field_rotation", {})
+	_check(goal_path.back() == "three_field_rotation" and goal_path.find("granary_lofts") < goal_path.find("master_builders") and goal_path.has("two_field_rotation"), "a goal's path, requirements first: %s" % [goal_path])
+	_check(ResearchRules.path(tree_game, "felling_axes", {"felling_axes": true}).is_empty(), "no path to what is known")
+	var tree_layout := ResearchRules.tree_layout(tree_game, "economy", 3)
+	var tree_at: Dictionary = tree_layout.at
+	var economy_count := 0
+	for tech in tree_game.research.techs:
+		if tree_game.research.techs[tech].branch == "economy":
+			economy_count += 1
+			for required in tree_game.research.techs[tech].requires:
+				if tree_at.has(required):
+					_check(tree_at[required].y < tree_at[tech].y, "%s sits below %s" % [tech, required])
+	_check(tree_at.size() == economy_count and int(tree_layout.rows) >= 5, "every economy tech has a place, a row per Academy level at least")
+	var tree_cells := {}
+	for tech in tree_at:
+		_check(not tree_cells.has(tree_at[tech]), "one tech to a place: %s" % tech)
+		tree_cells[tree_at[tech]] = true
+	var tree_one := ResearchRules.research_cost(tree_game, "felling_axes", 1)
+	_check(ResearchRules.research_cost(tree_game, "felling_axes", 3) == roundi(tree_one * (1.0 + 2.0 * float(tree_game.research.perPlayer))), "research costs more with every member")
+	var tree_view := ResearchText.tree_state(tree_game, [], [{"accountId": 1, "tech": "master_builders", "name": "Me"}, {"accountId": 2, "tech": "master_builders", "name": "Ola"}], 1, {"sun_forged_steel": 1}, 1, {}, 0)
+	_check(tree_view.goal == "master_builders" and tree_view.path == ["granary_lofts", "master_builders"] and tree_view.team == {"master_builders": ["Ola"]}, "the tree shows my path and the teammates' goals")
+	_check(tree_view.locked.has("granary_lofts") and not tree_view.locked.has("felling_axes"), "an Academy too low locks a tech")
+	_check(ResearchText.icon(tree_game.research.techs.felling_axes, "economy") == "resource/wood", "a tech's picture follows its effect")
 	var path := ProjectSettings.globalize_path("res://").path_join("../data/research.json")
 	var data := {"research": JSON.parse_string(FileAccess.get_file_as_string(path))}
 	var research := [
@@ -601,9 +626,12 @@ func _test_group() -> void:
 	_check(about.find("Baron:") < about.find("Duke:") and about.find("Baron:") >= 0, "the info lists every title, easiest first: %s" % about.left(200))
 	_check(about.contains("Grace: 5 hordes only plunder before any may burn a village.") and about.contains("Even the first horde may burn a village."), "the info spells out the grace")
 	# A new world's peaceful hours: off first (the default), then each window.
-	_check(GroupText.quiet_labels()[0] == "Off" and GroupText.quiet_labels().size() == GroupText.QUIET_CHOICES.size() + 1, "peaceful hours: off, then the windows")
-	_check(GroupText.quiet_choice(0) == null and GroupText.quiet_choice(99) == null, "peaceful hours off by default")
-	_check(GroupText.quiet_choice(1) == {"start": 1320, "end": 360}, "peaceful hours 22–06: %s" % GroupText.quiet_choice(1))
+	_check(GroupText.hour_labels().size() == 24 and GroupText.hour_labels()[22] == "22:00", "peaceful hours by the hour")
+	_check(GroupText.quiet_window(false, 22, 6) == null, "peaceful hours off by default")
+	_check(GroupText.quiet_window(true, 22, 6) == {"start": 1320, "end": 360}, "peaceful hours 22–06: %s" % GroupText.quiet_window(true, 22, 6))
+	_check(GroupText.quiet_span(22, 10) == 12 and GroupText.quiet_problem(22, 10) == "", "twelve hours over midnight")
+	_check(GroupText.quiet_problem(22, 11) != "" and GroupText.quiet_window(true, 22, 11) == null, "but no more")
+	_check(GroupText.quiet_problem(5, 5) != "", "an end apart from the start")
 
 
 func _test_next_round() -> void:
@@ -686,6 +714,15 @@ func _test_events() -> void:
 	_check(EventText.place_about(game, {"kind": "mountain_mine"}).contains("1 iron for each"), "a mine's about says what it trades")
 	_check(EventText.trade_load_text(game, fortress, 300) == "The forest fortress trades 1 wood for each grain: this load brings back 300 wood.", "a load of grain to a fortress, in wood")
 	_check(EventText.place_to({"kind": "mountain_mine", "q": 3, "r": -2}) == "the great mountain mine at (3, -2)", "a caravan to a mine")
+	# A lake only where a river runs: along the hex or at a corner of its edge.
+	var rivers := [[0, 0, 1, 0, "none", 1]]
+	_check(TerraformRules.touches_river(rivers, Vector2i(0, 0)) and TerraformRules.touches_river(rivers, Vector2i(1, 0)), "a river along a hex touches it")
+	_check(TerraformRules.touches_river(rivers, Vector2i(1, -1)) and TerraformRules.touches_river(rivers, Vector2i(0, 1)), "and at its ends")
+	_check(not TerraformRules.touches_river(rivers, Vector2i(3, 0)), "but not a hex further off")
+	_check(TerraformRules.lake_fits([], {Vector2i(4, 0): "lake"}, Vector2i(3, 0)) and not TerraformRules.lake_fits([], {Vector2i(5, 0): "lake"}, Vector2i(3, 0)), "a lake grows from a lake beside it")
+	_check(TerraformRules.problem(game, "flood", "plains", 2, false, false, false, false, false) != "", "no lake away from a river")
+	_check(TerraformRules.problem(game, "flood", "plains", 2, false, false, false, false, true) == "", "a lake on a river")
+	_check(TerraformRules.problem(game, "flood", "hills", 2, false, false, false, false, true) != "" and TerraformRules.problem(game, "flood", "mountain", 2, false, false, false, false, true) != "", "never on hills or mountains")
 	var events := EventText.active([{"kind": "captives", "q": -2, "r": 1, "endsAt": "2026-06-01T13:00:00.000Z"}, {"kind": "bandit", "q": 0, "r": 3}],
 		[{"q": 4, "r": 0, "status": "unexplored", "hard": true, "endsAt": "2026-06-02T13:00:00.000Z"}, {"q": 5, "r": 0, "status": "unexplored"}], [yard])
 	_check(events.size() == 3, "captives, a hard ruin and a shipyard are events")

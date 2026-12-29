@@ -29,14 +29,14 @@ import { armiesHolding } from '../db/armies.js';
 import { insertWave, lastWave } from '../db/waves.js';
 import { listMembers } from '../db/worlds.js';
 import { fleeing } from '../sim/camps.js';
-import type { Front } from '../sim/mapgen.js';
+import { WATER, type Front } from '../sim/mapgen.js';
 import { threatOf } from '../sim/waves.js';
 import { angerFront, setOutNow } from './waves.js';
 import { deleteRoadsAt, listRoadEdges, markRoadDamaged, markRoadStanding } from '../db/roads.js';
 import { relinkOutposts } from './outposts.js';
 import { maybeLeshen } from './leshen.js';
 import { riverDug } from './blessings.js';
-import { insertRivers, listRiverEdges, loadLand } from '../db/rivers.js';
+import { drownRiversAt, insertRivers, listRiverEdges, loadLand } from '../db/rivers.js';
 import { edgeKey, edgesMeet, landOf, reachable, type Land } from '../sim/land.js';
 
 const workPayload = z.object({ q: z.number().int(), r: z.number().int() });
@@ -209,6 +209,13 @@ export function becomes(data: GameData, action: string, terrain: TerrainId | und
   return (def && !def.river && terrain ? def.from[terrain] : undefined) ?? null;
 }
 
+// Whether a river touches `cell`: along one of its edges, or at a corner of
+// a river's edge (where a river ends, or bends past it).
+export function touchesRiver(rivers: readonly { a: Hex; b: Hex }[], cell: Hex): boolean {
+  const k = hexKey(cell);
+  return rivers.some((e) => hexKey(e.a) === k || hexKey(e.b) === k || (hexDistance(cell, e.a) === 1 && hexDistance(cell, e.b) === 1));
+}
+
 // Why a river can't be dug along cell|toward, or a lake made at `cell`
 // ('' when it can): rivers on from rivers or from a lake (one at a corner
 // of the edge), between land, never cutting a village off from the Holy
@@ -243,6 +250,9 @@ export function reshapeProblem(
     if (!fromLake && !input.rivers.some((e) => edgesMeet(e.a, e.b, cell, toward))) return 'A river is dug on from a river or a lake';
     if (!input.bridged) after = landOf(land, [...(land.blocked ?? []), edgeKey(cell, toward)], land.roads ?? [], land.lanes ?? [], land.burning ?? [], land.damaged ?? [], land.forts ?? []);
   } else {
+    if (def.onRiver && !touchesRiver(input.rivers, cell) && !neighbors(cell).some((n) => land.get(hexKey(n)) === 'lake')) {
+      return 'A lake is made where a river runs (along the hex or at its end) or beside a lake';
+    }
     const terrain = land.get(hexKey(cell));
     const into = terrain ? def.from[terrain] : undefined;
     if (into && data.terrain.terrain[into].moveCost === null) {
@@ -342,8 +352,10 @@ export const terraformHandlers: HandlerRegistry = {
     const into = def && terrain ? def.from[terrain] : undefined;
     if (into && into !== terrain) {
       await setHexTerrain(client, world.id, cell.q, cell.r, into);
-      // Under water (a lake): the roads into it are gone.
+      // Under water (a lake): the roads into it are gone, and the rivers
+      // along its edges run into the lake, their bridges with them.
       if (!roadsCross(data, into) && (await deleteRoadsAt(client, world.id, cell)) > 0) await relinkOutposts(client, data, world, event.dueAt);
+      if (WATER.includes(into)) await drownRiversAt(client, world.id, cell);
       // Nothing walks into it now: whatever is on a road through it goes round.
       if (data.terrain.terrain[into].moveCost === null) await avoidFire(client, data, world, cell, new Date(event.dueAt.getTime() + FOR_GOOD_MS), event.dueAt);
     }

@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../src/data/index.js';
 import type { World } from '../src/db/worlds.js';
 import { holdForQuiet } from '../src/scheduler/waves.js';
-import { afterQuiet, campFactor, campsPerWave, drawBlessings, hordeBoons, hordeFloorPower, hordePower, liftHorde, unitPower, waveFactor } from '../src/sim/difficulty.js';
+import { afterQuiet, campFactor, campsPerWave, capHorde, drawBlessings, hordeBoons, hordeFloorPower, hordePower, liftHorde, unitPower, waveFactor } from '../src/sim/difficulty.js';
+import { slotCap } from '../src/sim/slots.js';
+import { composeWave } from '../src/sim/waves.js';
 import { createRng } from '../src/sim/rng.js';
 import { decideRaze } from '../src/sim/horde.js';
 
@@ -133,3 +135,35 @@ describe('quiet hours', () => {
     expect(holdForQuiet(free, spawnAt, march)).toBe(march);
   });
 });
+
+describe('the horde unit cap', () => {
+  const total = (c: Record<string, number>) => Object.values(c).reduce((a, b) => a + b, 0);
+
+  it('is 20% above the army slots all the players could field', () => {
+    // A at 100 of 200 slots and B at 200 of 200: the cap counts what they could field, 400.
+    const village = (hall: number) => ({ state: { levels: { elder_hall: hall } } });
+    const slots = slotCap(data, [village(9), village(9)]);
+    expect(slots).toBe(2 * (data.units.armySlots.base + 9 * data.units.armySlots.perHallLevel));
+    expect(Math.round(data.horde.unitCap.perArmySlot * 400)).toBe(480);
+  });
+
+  it("keeps a bigger horde's power in better troops", () => {
+    const big = composeWave(data, 'south', 20, 600, 7, 2);
+    const power = hordePower(data, 'south', big);
+    const capped = capHorde(data, 'south', big, 480);
+    expect(total(capped)).toBe(480);
+    expect(hordePower(data, 'south', capped)).toBeGreaterThanOrEqual(power);
+    // Its troops are stronger, one for one.
+    expect(hordePower(data, 'south', capped) / 480).toBeGreaterThan(power / total(big));
+    // A horde within the cap is left as it is.
+    expect(capHorde(data, 'south', { ...big }, 5000)).toEqual(big);
+  });
+
+  it("stops at the front's strongest troops", () => {
+    const big = composeWave(data, 'north', 30, 100_000, 7, 4);
+    const capped = capHorde(data, 'north', big, 100);
+    expect(total(capped)).toBe(100);
+    expect(hordePower(data, 'north', capped)).toBeLessThan(hordePower(data, 'north', big));
+  });
+});
+

@@ -25,7 +25,7 @@ import type { Account } from '../db/accounts.js';
 import { worldEventsChannel, type WorldEvent } from '../db/notify.js';
 import { inTransaction, type Db, type DbClient } from '../db/pool.js';
 import { loadVillage } from '../db/villages.js';
-import { getWorld, isMember } from '../db/worlds.js';
+import { getWorld, isMember, researchEmbers } from '../db/worlds.js';
 import type { GameData } from '../data/index.js';
 import { armiesView, armyGroupsView, fortsView, battlesView, expeditionsView, generalsView, heroesView, inboxView, ordersView, logisticsView, researchListView, researchQueueView, raidsView, scoutingView, villageView, leadersView, wavesView, worldView } from './views.js';
 
@@ -160,7 +160,7 @@ export class LiveHub {
           return { type: 'heroes', worldId: event.worldId, heroes: await heroesView(client, this.data, event.worldId, this.clock()), serverTime };
         }
         if (event.type === 'research') {
-          return { type: 'research', worldId: event.worldId, research: await researchListView(client, event.worldId), researchQueue: await researchQueueView(client, event.worldId), serverTime };
+          return { type: 'research', worldId: event.worldId, research: await researchListView(client, event.worldId), researchQueue: await researchQueueView(client, event.worldId), researchEmbers: await researchEmbers(client, event.worldId), serverTime };
         }
         if (event.type === 'expeditions') {
           return { type: 'expeditions', worldId: event.worldId, expeditions: await expeditionsView(client, event.worldId), serverTime };

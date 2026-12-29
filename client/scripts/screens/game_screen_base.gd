@@ -123,6 +123,12 @@ var _village_view: VillageView
 ## A fort full screen (the "fort" view): its picture, which fort, its
 ## picked plot and which tab of its sheet is open.
 var _fort_view: FortView
+## The group's tech tree, full screen (data/research.json): its scroll, the
+## branch shown and the tech picked on it.
+var _tree_scroll: ScrollContainer
+var _tech_tree: TechTreeView
+var _tree_branch := "economy"
+var _tree_tech := ""
 var _fort_id := 0
 var _fort_plot := "keep"
 var _fort_tab := "plot"
@@ -706,6 +712,23 @@ func _build_ui() -> void:
 		_fort_tab = "plot"
 		_rebuild_panel())
 	main.add_child(_fort_view)
+	_tree_scroll = ScrollContainer.new()
+	_tree_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_tree_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_tree_scroll.visible = false
+	# (Parchment behind the tree, wherever it leaves room.)
+	var parchment := StyleBoxFlat.new()
+	parchment.bg_color = Color("#e6d6b0")
+	_tree_scroll.add_theme_stylebox_override("panel", parchment)
+	_tech_tree = TechTreeView.new()
+	_tech_tree.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tech_tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_tech_tree.clock = Game.server_now
+	_tech_tree.tech_tapped.connect(func(tech: String) -> void:
+		_tree_tech = tech
+		_rebuild_panel())
+	_tree_scroll.add_child(_tech_tree)
+	main.add_child(_tree_scroll)
 	_battle_view = BattleMap.new()
 	_battle_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_battle_view.visible = false
@@ -1165,6 +1188,7 @@ func _set_view(view: String) -> void:
 	_grade.visible = on_map
 	_village_view.visible = view == "village"
 	_fort_view.visible = view == "fort"
+	_tree_scroll.visible = view == "research"
 	# Into the village view: yours, unless a visit was asked for.
 	_visiting = _visit_next if view == "village" else 0
 	_visit_next = 0
@@ -1177,6 +1201,7 @@ func _set_view(view: String) -> void:
 	_panel_mode = "hex"
 	_update_music()
 	_rebuild_panel()
+	_refresh_quest_card()
 
 
 ## This player's entry in the world's members ({} if none).
@@ -1279,6 +1304,9 @@ func _rebuild_panel() -> void:
 		return
 	if _view == "fort":
 		_fort_screen_panel()
+		return
+	if _view == "research":
+		_research_screen_panel()
 		return
 	if _view == "battle":
 		_battle_panel()
@@ -1862,6 +1890,9 @@ func _building_def(building: String) -> Dictionary:
 # game_screen_map.gd
 
 func _fort_screen_panel() -> void:
+	pass
+
+func _research_screen_panel() -> void:
 	pass
 
 func _picking_panel() -> void:

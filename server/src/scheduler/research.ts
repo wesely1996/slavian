@@ -5,7 +5,7 @@ import { notorietyBonuses } from '../sim/notoriety.js';
 import { allUnlocks, ELITE_KEY } from '../sim/unlocks.js';
 import { ruinStorage } from '../sim/horde.js';
 import { smithingBonuses } from '../sim/smithing.js';
-import { findBridge } from '../db/bridges.js';
+import { findBridge, worldStagesStanding } from '../db/bridges.js';
 import { listShipyards } from '../db/shipyards.js';
 import { mountainCityBonuses } from '../sim/events.js';
 import { bridgeBonuses } from '../sim/bridge.js';
@@ -17,14 +17,15 @@ import type { GameData } from '../data/index.js';
 import type { DbClient } from '../db/pool.js';
 import { listScrolls } from '../db/sites.js';
 import { listHeroes } from '../db/heroes.js';
-import { getWorld, listMembers, type World } from '../db/worlds.js';
+import { addResearchEmbers, getWorld, listMembers, researchEmbers, type World } from '../db/worlds.js';
 import { combine, heroBonuses, rosterBonuses } from '../sim/heroes.js';
 import { loreBonuses } from '../sim/sites.js';
 import { shrineBonuses } from '../sim/shrines.js';
 import { notifyWorld } from '../db/notify.js';
-import { deleteQueuedTech, finishResearch, insertProject, listResearch, listResearchQueue, loadResearchPoints, saveProject, saveResearchPoints } from '../db/research.js';
+import { deleteQueuedTech, finishResearch, insertProject, listResearch, listResearchQueue, loadResearchPoints, saveProject, saveResearchPoints, type ResearchEntry } from '../db/research.js';
 import { listVillages, loadVillage, saveVillageState } from '../db/villages.js';
-import { bonusesOf, researchCost, researchMs, researchPointsAt } from '../sim/research.js';
+import { ACADEMY, bonusesOf, nextResearch, researchCost, researchMs, researchPointsAt } from '../sim/research.js';
+import { addDonation, amountsAt, mapResources, RESOURCE_KINDS, spend, type Resources } from '../sim/resources.js';
 import { researchPerHour, withBonuses } from '../sim/village.js';
 import { scheduleEvent, type HandlerRegistry } from './events.js';
 import { tell } from './notices.js';
@@ -122,16 +123,34 @@ export async function spendGroupPoints(client: DbClient, data: GameData, world: 
   }
 }
 
-// The next queued tech begins once the scholars are free and the group's
-// Academies have brought in the research it takes (research.json
-// queueMax): it was paid when queued, so it goes straight to work, timed by
-// the village that queued it. Short of research, it tries again when the
-// group should have enough. `retry`: the research_queue event being handled.
+// When the scholars are free, the group takes up its next tech: first what
+// waits in the old queue (paid when queued, so it goes straight to work,
+// timed by the village that queued it), else the tech its members' goals
+// call for (sim/research.ts nextResearch), whose resources are then gathered
+// (by hand, and the members' share of production: research_tithe). Either
+// takes its research from the pool first; short of it, it tries again when
+// the group should have enough. `retry`: the research_queue event handled.
 export async function advanceResearch(client: DbClient, data: GameData, world: World, at: Date, retry?: number): Promise<void> {
-  if ((await listResearch(client, world.id)).some((e) => e.status !== 'done')) return;
+  const entries = await listResearch(client, world.id);
+  if (entries.some((e) => e.status === 'researching')) return;
+  const funding = entries.find((e) => e.status === 'funding');
+  if (funding) {
+    if (!(await beginIfReady(client, data, world, funding, at))) await ensureTithe(client, data, world, at);
+    return;
+  }
+  const members = await listMembers(client, world.id);
   const [head] = await listResearchQueue(client, world.id);
-  if (!head) return;
-  const needed = researchCost(data, head.tech);
+  const pick = head
+    ? { tech: head.tech, accountId: head.accountId }
+    : nextResearch(data, {
+        goals: members.flatMap((m) => (m.researchGoal ? [{ accountId: m.accountId, tech: m.researchGoal, setAt: m.researchGoalAt ?? at }] : [])),
+        known: new Set(await groupKnown(client, world.id)),
+        academyLevel: await groupAcademyLevel(client, world.id),
+        scrolls: new Set((await listScrolls(client, world.id)).map((s) => s.scroll)),
+        bridgeStages: await worldStagesStanding(client, world.id),
+      });
+  if (!pick) return;
+  const needed = researchCost(data, pick.tech, members.length);
   const points = await groupPoints(client, data, world, at);
   if (points < needed) {
     const { rows } = await client.query(
@@ -140,27 +159,117 @@ export async function advanceResearch(client: DbClient, data: GameData, world: W
     );
     if (rows.length) return;
     let rate = 0;
-    for (const member of await listMembers(client, world.id)) rate += await researchRate(client, data, world, member.accountId);
+    for (const member of members) rate += await researchRate(client, data, world, member.accountId);
     // (No Academy at all: look again in an hour.)
     const hours = rate > 0 ? (needed - points) / rate : 1;
     await scheduleEvent(client, world.id, new Date(at.getTime() + Math.ceil(hours * 60 + 1) * 60_000), 'research_queue', {});
     return;
   }
   await spendGroupPoints(client, data, world, needed, at);
-  await deleteQueuedTech(client, head.id);
-  const village = head.villageId === null ? null : await loadVillage(client, head.villageId).catch(() => null);
-  const bonuses = village && village.ownerAccountId === head.accountId ? village.state.bonuses : {};
-  const completesAt = new Date(at.getTime() + researchMs(data, head.tech, world.speed, bonuses));
-  const project = await insertProject(client, { worldId: world.id, accountId: head.accountId, tech: head.tech, villageId: head.villageId, startedAt: at, cost: head.cost });
-  await saveProject(client, { ...project, paid: head.cost, status: 'researching', completesAt });
-  const payload: ResearchPayload = { accountId: head.accountId, tech: head.tech };
+  if (head) {
+    await deleteQueuedTech(client, head.id);
+    const village = head.villageId === null ? null : await loadVillage(client, head.villageId).catch(() => null);
+    const bonuses = village && village.ownerAccountId === head.accountId ? village.state.bonuses : {};
+    const completesAt = new Date(at.getTime() + researchMs(data, head.tech, world.speed, bonuses));
+    const project = await insertProject(client, { worldId: world.id, accountId: head.accountId, tech: head.tech, villageId: head.villageId, startedAt: at, cost: head.cost });
+    await saveProject(client, { ...project, paid: head.cost, status: 'researching', completesAt });
+    const payload: ResearchPayload = { accountId: head.accountId, tech: head.tech };
+    await scheduleEvent(client, world.id, completesAt, 'research_complete', payload);
+    await notifyWorld(client, { worldId: world.id, type: 'research' });
+    return;
+  }
+  // For the goals: no village started it (its Embers are the ones given to it).
+  const project = await insertProject(client, { worldId: world.id, accountId: pick.accountId, tech: pick.tech, villageId: null, startedAt: at, cost: data.research.techs[pick.tech]!.cost });
+  for (const member of members) {
+    await tell(client, world, member.accountId, {
+      kind: 'research_done',
+      tier: 'digest',
+      title: 'The scholars take up {tech}',
+      body: 'For the group\'s goals. Its resources are gathered now: from the share of production each of you gives, and whatever you send.',
+      vars: { tech: data.research.techs[pick.tech]!.name },
+    }, at);
+  }
+  if (!(await beginIfReady(client, data, world, project, at))) await ensureTithe(client, data, world, at);
+  await notifyWorld(client, { worldId: world.id, type: 'research' });
+}
+
+// The highest Academy among the members' villages (a tech is begun for the
+// goals once some member could have begun it).
+async function groupAcademyLevel(client: DbClient, worldId: number): Promise<number> {
+  return Math.max(0, ...(await listVillages(client, worldId)).filter((v) => v.ownerAccountId !== null && !v.ruin).map((v) => v.state.levels[ACADEMY] ?? 0));
+}
+
+// A tech being gathered for begins once all of its resources are paid and,
+// one taken up for the goals, its Svarog's Embers given (spent now).
+// Returns whether it began.
+export async function beginIfReady(client: DbClient, data: GameData, world: World, project: ResearchEntry, at: Date): Promise<boolean> {
+  if (project.status !== 'funding') return false;
+  const cost = project.cost;
+  const paid = project.paid;
+  if (cost && paid && RESOURCE_KINDS.some((kind) => paid[kind] < cost[kind])) return false;
+  const embers = data.research.techs[project.tech]?.embers ?? 0;
+  if (project.villageId === null && embers > 0) {
+    if (((await researchEmbers(client, world.id))[project.tech] ?? 0) < embers) return false;
+    await addResearchEmbers(client, world.id, project.tech, -embers);
+  }
+  const bonuses = await playerBonuses(client, data, world.id, project.accountId);
+  const completesAt = new Date(at.getTime() + researchMs(data, project.tech, world.speed, bonuses));
+  await saveProject(client, { ...project, status: 'researching', completesAt });
+  const payload: ResearchPayload = { accountId: project.accountId, tech: project.tech };
   await scheduleEvent(client, world.id, completesAt, 'research_complete', payload);
   await notifyWorld(client, { worldId: world.id, type: 'research' });
+  return true;
+}
+
+const tithePayload = z.object({ since: z.string() });
+
+// While a tech is being gathered for and some member gives a share of
+// production, the share is taken every research.json share.everyHours.
+export async function ensureTithe(client: DbClient, data: GameData, world: World, at: Date): Promise<void> {
+  const { rows } = await client.query("SELECT 1 FROM scheduled_events WHERE world_id = $1 AND type = 'research_tithe' AND status = 'pending'", [world.id]);
+  if (rows.length) return;
+  if (!(await listMembers(client, world.id)).some((m) => m.researchShare > 0)) return;
+  const every = (data.research.share.everyHours * 3_600_000) / world.speed;
+  await scheduleEvent(client, world.id, new Date(at.getTime() + every), 'research_tithe', { since: at.toISOString() });
+}
+
+// Each member's share of what each of their villages made since `since`,
+// of every resource the tech under way still needs, and no more than it
+// still needs, goes to it.
+export async function takeTithe(client: DbClient, data: GameData, world: World, since: Date, at: Date): Promise<void> {
+  let project = (await listResearch(client, world.id)).find((e) => e.status === 'funding');
+  if (!project || !project.cost || !project.paid) return;
+  const hours = Math.max(0, at.getTime() - since.getTime()) / 3_600_000;
+  const members = (await listMembers(client, world.id)).filter((m) => m.researchShare > 0);
+  for (const member of members) {
+    for (const village of (await listVillages(client, world.id)).filter((v) => v.ownerAccountId === member.accountId && !v.ruin)) {
+      const cost: Resources = project.cost!;
+      const paid: Resources = project.paid!;
+      const have = amountsAt(village.state.ledger, at);
+      const give = mapResources((kind) =>
+        Math.max(0, Math.min(Math.floor(have[kind]), Math.floor(Math.max(0, village.state.ledger.ratesPerHour[kind]) * hours * (member.researchShare / 100)), cost[kind] - paid[kind])),
+      );
+      if (RESOURCE_KINDS.every((kind) => give[kind] <= 0)) continue;
+      await saveVillageState(client, village.id, { ...village.state, ledger: spend(village.state.ledger, at, give) });
+      project = { ...project, paid: mapResources((kind) => paid[kind] + give[kind]), donors: addDonation(project.donors, member.accountId, give) };
+      await notifyWorld(client, { worldId: world.id, type: 'village', villageId: village.id });
+    }
+  }
+  await saveProject(client, project);
+  await notifyWorld(client, { worldId: world.id, type: 'research' });
+  await beginIfReady(client, data, world, project, at);
 }
 
 export const researchHandlers: HandlerRegistry = {
   async research_queue({ client, data, world }, event) {
     await advanceResearch(client, data, world, event.dueAt, event.id);
+  },
+
+  async research_tithe({ client, data, world }, event) {
+    const { since } = tithePayload.parse(event.payload);
+    await takeTithe(client, data, world, new Date(since), event.dueAt);
+    // On while a tech is still being gathered for.
+    if ((await listResearch(client, world.id)).some((e) => e.status === 'funding')) await ensureTithe(client, data, world, event.dueAt);
   },
 
   async research_complete({ client, data, world }, event) {

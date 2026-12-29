@@ -287,7 +287,7 @@
     "academy": {
       "name": "Academy",
       "description": "Studies the techs of the research tree and brings in the research every tech costs; what you learn helps all your villages.",
-      "research": { "basePerHour": 30, "growth": 1.35 },
+      "research": { "basePerHour": 6, "growth": 1.35 },
       "kind": "center",
       "maxLevel": 5,
       "cost": {

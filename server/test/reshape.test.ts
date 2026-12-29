@@ -16,9 +16,24 @@ describe('reshaping the land', () => {
   const base = { toward: null, land, rivers: [], villages: [hex(3, 0)] };
 
   it("won't flood the only way to a village", () => {
-    expect(reshapeProblem(data, { ...base, action: 'flood', cell: hex(2, 0) })).toMatch(/cut a village off/);
-    expect(reshapeProblem(data, { ...base, action: 'flood', cell: hex(-2, 0) })).toBe('');
+    // (Rivers along both hexes: a lake is made where a river runs.)
+    const rivers = [{ a: hex(2, 0), b: hex(2, -1) }, { a: hex(-2, 0), b: hex(-2, 1) }];
+    expect(reshapeProblem(data, { ...base, rivers, action: 'flood', cell: hex(2, 0) })).toMatch(/cut a village off/);
+    expect(reshapeProblem(data, { ...base, rivers, action: 'flood', cell: hex(-2, 0) })).toBe('');
     expect(reshapeProblem(data, { ...base, action: 'soak', cell: hex(2, 0) })).toBe('');
+  });
+
+  it('makes a lake only where a river runs or beside a lake', () => {
+    const flood = (cell: { q: number; r: number }, rivers: { a: { q: number; r: number }; b: { q: number; r: number } }[], land = base.land) =>
+      reshapeProblem(data, { ...base, land, rivers, action: 'flood', cell });
+    expect(flood(hex(-2, 0), [])).toMatch(/where a river runs/);
+    // Along the hex, or at a river's end (a corner of its edge).
+    expect(flood(hex(-2, 0), [{ a: hex(-2, 0), b: hex(-2, 1) }])).toBe('');
+    expect(flood(hex(-2, 0), [{ a: hex(-3, 1), b: hex(-2, 1) }])).toBe('');
+    // Beside a lake.
+    const wet = new Map(terrain);
+    wet.set('-3,0', 'lake');
+    expect(flood(hex(-2, 0), [], landOf(wet, []))).toBe('');
   });
 
   it('digs rivers on from rivers, between land', () => {
