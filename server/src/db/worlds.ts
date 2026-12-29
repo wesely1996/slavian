@@ -224,6 +224,11 @@ export interface Member {
   rallyFortId: number | null;
   // Their Svarog's Embers: each player's own.
   embers: number;
+  // Their research goal (a tech; null: none) and when they set it, and the
+  // share (percent) of their villages' production they give to research.
+  researchGoal: string | null;
+  researchGoalAt: Date | null;
+  researchShare: number;
   // When they may send their next merchant caravan (null: now).
   merchantReadyAt: Date | null;
   // Their Blacksmith's work: forged levels (unit -> line -> level), and the
@@ -296,7 +301,7 @@ export async function listMembers(client: DbClient, worldId: number): Promise<Me
             m.rally_village_id AS "rallyVillageId", m.rally_fort_id AS "rallyFortId", m.embers, m.merchant_ready_at AS "merchantReadyAt",
             m.smithing, m.smith_work AS "smithWork", m.smith_queue AS "smithQueue", m.mercy_until AS "mercyUntil", m.mercy_power AS "mercyPower",
             m.last_seen_at AS "lastSeenAt", m.caretaker_since AS "caretakerSince", m.caretaker_log AS "caretakerLog",
-            m.notoriety, m.tally
+            m.notoriety, m.tally, m.research_goal AS "researchGoal", m.research_goal_at AS "researchGoalAt", m.research_share AS "researchShare"
      FROM world_members m JOIN accounts a ON a.id = m.account_id
      WHERE m.world_id = $1 AND m.left_at IS NULL
      ORDER BY m.joined_at, m.account_id`,
@@ -596,4 +601,28 @@ export async function risenEvents(client: DbClient, worldId: number): Promise<st
 // An event that rises once a run has risen.
 export async function markEventRisen(client: DbClient, worldId: number, kind: string): Promise<void> {
   await client.query('UPDATE worlds SET risen_events = array_append(risen_events, $2) WHERE id = $1 AND NOT ($2 = ANY(risen_events))', [worldId, kind]);
+}
+
+// A member's research goal (null: none), set now.
+export async function setResearchGoal(client: DbClient, worldId: number, accountId: number, tech: string | null, at: Date): Promise<void> {
+  await client.query('UPDATE world_members SET research_goal = $3, research_goal_at = $4 WHERE world_id = $1 AND account_id = $2', [worldId, accountId, tech, tech === null ? null : at]);
+}
+
+// The share of a member's production given to research (percent).
+export async function setResearchShare(client: DbClient, worldId: number, accountId: number, share: number): Promise<void> {
+  await client.query('UPDATE world_members SET research_share = $3 WHERE world_id = $1 AND account_id = $2', [worldId, accountId, share]);
+}
+
+// The Svarog's Embers given to techs ahead of their turn (tech -> how many).
+export async function researchEmbers(client: DbClient, worldId: number): Promise<Record<string, number>> {
+  const { rows } = await client.query<{ embers: Record<string, number> }>('SELECT research_embers AS embers FROM worlds WHERE id = $1', [worldId]);
+  return rows[0]?.embers ?? {};
+}
+
+// `n` more Embers given to `tech` (negative: spent when it begins).
+export async function addResearchEmbers(client: DbClient, worldId: number, tech: string, n: number): Promise<void> {
+  await client.query(
+    `UPDATE worlds SET research_embers = research_embers || jsonb_build_object($2::text, GREATEST(0, COALESCE((research_embers->>$2)::int, 0) + $3::int)) WHERE id = $1`,
+    [worldId, tech, n],
+  );
 }

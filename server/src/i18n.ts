@@ -132,6 +132,8 @@ const SERBIAN: Record<string, string> = {
 	'They are walking home to {home}.': 'Vraćaju se peške kući u {home}.',
 	'{name} founded': '{name} je osnovano',
 	'Your settlers built a new village.': 'Tvoji doseljenici su sagradili novo selo.',
+	'The scholars take up {tech}': 'Učenjaci počinju {tech}',
+	"For the group's goals. Its resources are gathered now: from the share of production each of you gives, and whatever you send.": 'Za ciljeve grupe. Njeni resursi se sada skupljaju: iz dela proizvodnje koji svako od vas daje i onoga što pošaljete.',
 	'{tech} researched': '{tech} je istraženo',
 	// A campaign beyond the edge, home
 	'The campaign against the {faction} is over': 'Pohod protiv: {faction} je završen',

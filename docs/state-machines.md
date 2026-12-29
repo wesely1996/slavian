@@ -447,15 +447,19 @@ turns back into mountain.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> funding: the group picks a technology, donations
-  funding --> researching: fully paid (timer starts)
-  [*] --> researching: a queued tech's turn (paid when queued; research_queue retries while the pool is short)
+  [*] --> funding: the scholars free, the tech the members' goals call for (research_queue retries while the pool is short)
+  funding --> funding: research_tithe (the members' share of production), donations, Embers given
+  funding --> researching: fully paid and its Embers given (timer starts)
+  [*] --> researching: an old queued tech's turn (paid when queued)
   researching --> done: research_complete
 ```
 
-Queued techs (`research_queue`) wait in order, with no status, until the
-scholars are free; the Blacksmith's queue (`world_members.smith_queue`)
-likewise holds paid improvements until `smith_done` starts the next.
+Each member's goal (`world_members.research_goal`) and share of production
+(`research_share`) have no status; Embers given ahead sit in
+`worlds.research_embers` until their tech begins. Techs queued before the
+goals (`research_queue`) still wait in order until the scholars are free;
+the Blacksmith's queue (`world_members.smith_queue`) likewise holds paid
+improvements until `smith_done` starts the next.
 
 A branch's capstone can be picked only once four bridge stages stand, and
 costs a Svarog's Ember besides. The Holy City's works (`worlds.city_works`)

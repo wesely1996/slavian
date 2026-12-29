@@ -9,47 +9,61 @@ tech helps every member's villages.
 
 ### Research points
 
-- **Academies.** Each member's Academy brings in research points: 30 per hour
-  at level 1, ×1.35 a level, up to level 5.
+- **Academies.** Each member's Academies bring in research points: 30 per
+  hour at level 1, ×1.35 a level, up to level 5 (about 100 an hour).
 - **The pool.** The members' points make up the group's pool.
 
-### Starting and paying for a tech
+### Goals: the tech tree
 
-1. **Starting it.** A member starts a tech from a village with an Academy of
-   the tech's level, once the group knows every tech it requires and, for a
-   rare tech, has found its lore scroll.
-   - **Research cost.** 0.1 research point for every game second the tech
-     lasts, taken from the pool.
-   - **Embers.** The mightiest techs also take Svarog's Embers, paid by the
-     member who starts them.
-2. **Paying its resources.** Any member sends toward the tech's resource
-   cost from any village, choosing how much of each resource to give (at
-   first all the village can of what is still needed). Nothing is sent
-   beyond what is still needed. The Academy lists what each member has
-   sent so far.
-3. **The study.** Once it is all paid, the study begins. It lasts the tech's
-   game seconds, shortened by `researchTime` bonuses (Volkh, Gavran) or
-   lengthened by maluses (Rys, Marya).
+The research tab of a village opens the **tech tree**: a branch at a time,
+top-down by Academy level, each tech under the ones it needs.
 
-### The research queue
+- **Your goal.** Each member picks one goal: any tech the group doesn't know
+  yet. The techs it still needs, its requirements first, are its **path**,
+  drawn in red with each step numbered. Teammates' goals show as a blue
+  badge with how many aim at it.
+- **What comes next.** When the scholars are free, the group takes up the
+  tech on **the most members' paths** that it can begin: some member has an
+  Academy of its level, its requirements are known, its scroll found, its
+  bridge stages standing. A tie goes to the goal set first, then the lower
+  Academy level. Requirements two goals share therefore come first, so
+  goals that share a road are reached sooner together.
+- **Research cost.** It first takes **0.5 research point for every game
+  second the tech lasts**, and that again for every member after the first
+  (×2 for two members, ×4 for four), from the pool. If the pool is short,
+  it waits until the Academies have brought in enough. Two Academies of
+  level 5 a member bring in a little more than every tech takes by the
+  Black Moon ([page 14](14-bridge-and-endgame.md#the-black-moon)).
 
-While the scholars are busy, members can line up to **5 more techs** behind
-the one under way.
+### Paying its resources
 
-- **Paid up front.** A queued tech's whole resource cost comes from the
-  village that queues it, at once, and its Embers from the member who
-  queues it. Nobody sends anything for it later.
-- **Requirements.** What is under way or queued earlier counts as known: a
-  tech may wait behind the one it needs.
-- **Its turn.** When the scholars are free, the first queued tech begins on
-  its own. It takes its research points from the pool then; if the pool is
-  short, it waits until the Academies have brought in enough. Its time uses
-  the bonuses of the village that queued it.
-- **Starting fresh.** While techs wait in the queue, a new tech can't be
-  begun the usual way: it is queued behind them.
-- **Taking one off.** Whoever queued a tech can take it off before it
-  begins and gets its resources and Embers back, unless a later queued
-  tech needs it (take that one off first).
+- **A share of production.** Each member chooses how much of their
+  production goes to research: **0 to 50%**, in steps of 5. Every game hour
+  that share of what each of their villages made, of every resource, goes to
+  what the tech under way still needs, and never more than it needs.
+- **By hand.** Any member can also send toward the tech's cost from any
+  village, choosing how much of each resource to give. The Academy lists
+  what each member has given so far.
+- **The study.** Once it is all paid (and its Embers given, below), the
+  study begins. It lasts the tech's game seconds, shortened by
+  `researchTime` bonuses (Volkh, Gavran) or lengthened by maluses (Rys,
+  Marya).
+
+### Embers for a tech
+
+The mightiest techs take Svarog's Embers ([below](#svarogs-embers)).
+
+- **Slots.** Each such tech shows a slot for every Ember it takes; any
+  member gives one at a time, ahead of its turn too, and the slot fills.
+- **Its turn.** It waits, paid or not, until every slot is filled; the
+  Embers are spent when its study begins.
+
+### The old queue
+
+Techs queued before the tech tree (each paid in full when queued) still
+begin, in their order, before the goals' techs. Whoever queued one can take
+it off before it begins and get its resources and Embers back. No new tech
+can be queued.
 
 ### The tree
 

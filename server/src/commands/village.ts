@@ -25,12 +25,12 @@ import { ongoingBattleAt, saveSetup } from '../db/battles.js';
 import { notifyWorld } from '../db/notify.js';
 import type { Db, DbClient } from '../db/pool.js';
 import { listVillages, loadVillage, saveVillageState, type Village } from '../db/villages.js';
-import { addBought, addEmbers, boughtCount, loadHexes, memberEmbers, spendEmbers, type World } from '../db/worlds.js';
+import { addBought, addEmbers, boughtCount, listMembers, loadHexes, memberEmbers, spendEmbers, type World } from '../db/worlds.js';
 import { pickDeity } from '../sim/shrines.js';
 import { scheduleEvent, type SchedulerDeps } from '../scheduler/events.js';
 import type { BuildCompletePayload, TrainingCompletePayload } from '../scheduler/handlers.js';
 import type { ExpeditionPayload } from '../scheduler/expeditions.js';
-import { groupKnown, groupPoints, refreshBonuses, settleResearchPoints, spendGroupPoints, type ResearchPayload } from '../scheduler/research.js';
+import { beginIfReady, groupKnown, groupPoints, refreshBonuses, settleResearchPoints, spendGroupPoints, type ResearchPayload } from '../scheduler/research.js';
 import type { MissionPayload } from '../scheduler/scouting.js';
 import { hex, hexDistance, hexKey, type Hex } from '../sim/hex.js';
 import { SETTLER, settleProblem } from '../sim/expansion.js';
@@ -512,7 +512,7 @@ export async function startResearchCommand(
       bridgeStages: await worldStagesStanding(client, world.id),
     });
     if (problem) throw new RuleError(problem);
-    const needed = researchCost(deps.data, input.tech);
+    const needed = researchCost(deps.data, input.tech, (await listMembers(client, world.id)).length);
     const points = await groupPoints(client, deps.data, world, input.now);
     if (points < needed) {
       throw new RuleError(`${deps.data.research.techs[input.tech]!.name} takes ${needed} research; the group's Academies have brought in ${Math.floor(points)}`);
@@ -559,16 +559,10 @@ export async function fundResearchCommand(
     }
     const ledger = spend(village.state.ledger, input.now, sent);
     const now = mapResources((kind) => paid[kind] + sent[kind]);
-    const full = (Object.keys(cost) as (keyof typeof cost)[]).every((kind) => now[kind] >= cost[kind]);
     let next: ResearchEntry = { ...project, paid: now, donors: addDonation(project.donors, village.ownerAccountId, sent) };
-    if (full) {
-      // All paid: the research begins.
-      const completesAt = new Date(input.now.getTime() + researchMs(deps.data, project.tech, world.speed, village.state.bonuses));
-      next = { ...next, status: 'researching', completesAt };
-      const payload: ResearchPayload = { accountId: project.accountId, tech: project.tech };
-      await scheduleEvent(client, world.id, completesAt, 'research_complete', payload);
-    }
     await saveProject(client, next);
+    // All paid (and, taken up for the goals, its Embers given): it begins.
+    if (await beginIfReady(client, deps.data, world, next, input.now)) next = (await listResearch(client, world.id)).find((e) => e.tech === next.tech && e.status !== 'done') ?? next;
     await notifyWorld(client, { worldId: world.id, type: 'research' });
     return { state: { ...village.state, ledger }, result: next };
   });

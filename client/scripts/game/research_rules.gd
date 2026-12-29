@@ -93,9 +93,110 @@ static func production_factor(bonuses: Dictionary, kind: String) -> float:
 	return 1.0 + bonus(bonuses, "production." + kind) + bonus(bonuses, "production.all")
 
 
-## Research `tech` takes, besides its resources (sim/research.ts researchCost).
-static func research_cost(data: Dictionary, tech: String) -> int:
-	return roundi(float(data.research.techs[tech].seconds) * float(data.research.get("researchPerSecond", 0)))
+## Research `tech` takes, besides its resources (sim/research.ts
+## researchCost): more for every member after the first.
+static func research_cost(data: Dictionary, tech: String, players := 1) -> int:
+	var per_player := float(data.research.get("perPlayer", 0))
+	return roundi(float(data.research.techs[tech].seconds) * float(data.research.get("researchPerSecond", 0)) * (1.0 + per_player * maxi(0, players - 1)))
+
+
+## The techs `goal` still needs, requirements first, the goal last
+## (sim/research.ts researchPath; []: known).
+static func path(data: Dictionary, goal: String, done: Dictionary) -> Array:
+	var out: Array = []
+	var seen := {}
+	_visit(data, goal, done, seen, out)
+	return out
+
+
+static func _visit(data: Dictionary, tech: String, done: Dictionary, seen: Dictionary, out: Array) -> void:
+	if done.has(tech) or seen.has(tech) or not data.research.techs.has(tech):
+		return
+	seen[tech] = true
+	for required in data.research.techs[tech].requires:
+		_visit(data, String(required), done, seen, out)
+	out.append(tech)
+
+
+## Where each tech of `branch` sits in its tree, top-down: a row for every
+## Academy level it holds techs of (at most `per_row` side by side, more on a
+## row below), each tech under the column of what it needs where it can.
+## {tech: Vector2i(column, row)} and "rows": how many rows, "levels": the
+## Academy level of each row.
+static func tree_layout(data: Dictionary, branch: String, per_row := 3) -> Dictionary:
+	var techs: Dictionary = data.research.techs
+	var by_level := {}
+	for tech in techs:
+		if techs[tech].branch == branch:
+			var level := int(techs[tech].academyLevel)
+			if not by_level.has(level):
+				by_level[level] = []
+			by_level[level].append(tech)
+	var levels: Array = by_level.keys()
+	levels.sort()
+	# Within a level, what needs a tech of the same level comes after it.
+	var depth := {}
+	var depth_of := func(tech: String, self_ref: Callable) -> int:
+		if depth.has(tech):
+			return depth[tech]
+		var d := 0
+		for required in techs[tech].requires:
+			if techs.has(required) and techs[required].branch == branch and int(techs[required].academyLevel) == int(techs[tech].academyLevel):
+				d = maxi(d, int(self_ref.call(required, self_ref)) + 1)
+		depth[tech] = d
+		return d
+	var groups: Array = []
+	for level in levels:
+		var by_depth := {}
+		for tech in by_level[level]:
+			var d: int = depth_of.call(tech, depth_of)
+			if not by_depth.has(d):
+				by_depth[d] = []
+			by_depth[d].append(tech)
+		var depths: Array = by_depth.keys()
+		depths.sort()
+		for d in depths:
+			groups.append([level, by_depth[d]])
+	var at := {}
+	var row := 0
+	var row_levels: Array = []
+	for group in groups:
+		var level: int = group[0]
+		var list: Array = group[1]
+		# Under what they need: the average column of their requirements placed so far.
+		var wish := func(tech: String) -> float:
+			var cols: Array = []
+			for required in techs[tech].requires:
+				if at.has(required):
+					cols.append(float(at[required].x))
+			if cols.is_empty():
+				return 1.0
+			var sum := 0.0
+			for c in cols:
+				sum += c
+			return sum / cols.size()
+		list.sort_custom(func(a: String, b: String) -> bool:
+			var wa: float = wish.call(a)
+			var wb: float = wish.call(b)
+			return wa < wb or (wa == wb and a < b))
+		var i := 0
+		while i < list.size():
+			var chunk := list.slice(i, i + per_row)
+			# A short row sits under the columns its techs want.
+			var cols: Array = []
+			for tech in chunk:
+				cols.append(clampi(roundi(wish.call(tech)), 0, per_row - 1))
+			var used := {}
+			for j in chunk.size():
+				var c: int = cols[j]
+				while used.has(c):
+					c = (c + 1) % per_row
+				used[c] = true
+				at[chunk[j]] = Vector2i(c, row)
+			row_levels.append(level)
+			row += 1
+			i += per_row
+	return {"at": at, "rows": row, "levels": row_levels}
 
 
 ## The research a member's Academies have brought in by `now` (seconds),

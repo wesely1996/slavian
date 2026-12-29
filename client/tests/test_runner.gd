@@ -387,6 +387,31 @@ func _test_expansion() -> void:
 
 
 func _test_research() -> void:
+	# Goals: the path down the tree, the tree's layout, the cost with more members.
+	var tree_game := BundledData.load_data()
+	var goal_path := ResearchRules.path(tree_game, "three_field_rotation", {})
+	_check(goal_path.back() == "three_field_rotation" and goal_path.find("granary_lofts") < goal_path.find("master_builders") and goal_path.has("two_field_rotation"), "a goal's path, requirements first: %s" % [goal_path])
+	_check(ResearchRules.path(tree_game, "felling_axes", {"felling_axes": true}).is_empty(), "no path to what is known")
+	var tree_layout := ResearchRules.tree_layout(tree_game, "economy", 3)
+	var tree_at: Dictionary = tree_layout.at
+	var economy_count := 0
+	for tech in tree_game.research.techs:
+		if tree_game.research.techs[tech].branch == "economy":
+			economy_count += 1
+			for required in tree_game.research.techs[tech].requires:
+				if tree_at.has(required):
+					_check(tree_at[required].y < tree_at[tech].y, "%s sits below %s" % [tech, required])
+	_check(tree_at.size() == economy_count and int(tree_layout.rows) >= 5, "every economy tech has a place, a row per Academy level at least")
+	var tree_cells := {}
+	for tech in tree_at:
+		_check(not tree_cells.has(tree_at[tech]), "one tech to a place: %s" % tech)
+		tree_cells[tree_at[tech]] = true
+	var tree_one := ResearchRules.research_cost(tree_game, "felling_axes", 1)
+	_check(ResearchRules.research_cost(tree_game, "felling_axes", 3) == roundi(tree_one * (1.0 + 2.0 * float(tree_game.research.perPlayer))), "research costs more with every member")
+	var tree_view := ResearchText.tree_state(tree_game, [], [{"accountId": 1, "tech": "master_builders", "name": "Me"}, {"accountId": 2, "tech": "master_builders", "name": "Ola"}], 1, {"sun_forged_steel": 1}, 1, {}, 0)
+	_check(tree_view.goal == "master_builders" and tree_view.path == ["granary_lofts", "master_builders"] and tree_view.team == {"master_builders": ["Ola"]}, "the tree shows my path and the teammates' goals")
+	_check(tree_view.locked.has("granary_lofts") and not tree_view.locked.has("felling_axes"), "an Academy too low locks a tech")
+	_check(ResearchText.icon(tree_game.research.techs.felling_axes, "economy") == "resource/wood", "a tech's picture follows its effect")
 	var path := ProjectSettings.globalize_path("res://").path_join("../data/research.json")
 	var data := {"research": JSON.parse_string(FileAccess.get_file_as_string(path))}
 	var research := [

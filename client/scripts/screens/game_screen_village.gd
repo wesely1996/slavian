@@ -11,10 +11,7 @@ func _on_plot_tapped(plot: String) -> void:
 
 
 func _research_section(village: Dictionary) -> void:
-	var tabs := [["academy", "building/academy_1", tr("Academy"), _academy_tab.bind(village)]]
-	for branch in Game.data.research.branches:
-		tabs.append([branch, BRANCH_ART.get(branch, "icon/research"), tr(Game.data.research.branches[branch]), _research_branch.bind(village, branch)])
-	_side_tabs("research", tabs, VILLAGE_TOP)
+	_academy_tab(village)
 
 
 ## What the group studies now (and what it still needs sent), and the
@@ -25,8 +22,11 @@ func _academy_tab(village: Dictionary) -> void:
 	var group := ResearchRules.group(Game.research)
 	var current: Dictionary = group.current
 	var techs: Dictionary = Game.data.research.techs
+	_panel_body.add_child(UI.wide_button(tr("Open the tech tree"), _open_tech_tree, "icon/research"))
 	_panel_body.add_child(UI.with_info(UI.label(tr("Academy Lv %d · the group knows %d of %d techs") % [academy, group.done.size(), techs.size()], UI.SMALL_SIZE, UI.MUTED),
-		tr("Research is the group's: every tech helps every village of every member. One tech at a time: a member with a high enough Academy begins it with the group's research, then everyone sends its resources from any village; when it is all paid, the scholars set to work. While they are busy, up to %d more techs can wait in a queue, each paid in full from one village when queued; the next begins once the scholars are free and the group has the research it takes.") % int(Game.data.research.queueMax)))
+		tr("Research is the group's: every tech helps every village of every member, one tech at a time. Each of you picks a goal in the tech tree; the scholars take up the tech most of your goals need first, so goals that share a road are reached sooner together. Each tech takes research from the group's Academies, then its resources: from the share of production each of you gives, and whatever you send by hand. A tech that takes Svarog's Embers waits until they are given; give them ahead in the tree.")))
+	_research_goal_summary()
+	_research_share_row()
 	# Research comes in from every member's Academies; every tech takes some.
 	var points := UI.label("", UI.SMALL_SIZE)
 	_panel_body.add_child(points)
@@ -34,7 +34,7 @@ func _academy_tab(village: Dictionary) -> void:
 		var pool := Game.group_research()
 		return tr("The group's research: %d (+%d per hour from every Academy)") % [floori(pool.points), roundi(TimeUtil.per_real_hour(pool.perHour))])
 	if current.is_empty():
-		_panel_body.add_child(UI.label(tr("Nothing being researched: pick a tech from a branch.") if academy >= 1 else tr("Build an Academy to begin research for the group."), UI.SMALL_SIZE, UI.MUTED))
+		_panel_body.add_child(UI.label(tr("Nothing being researched: pick a goal in the tech tree.") if academy >= 1 else tr("Build an Academy to begin research for the group."), UI.SMALL_SIZE, UI.MUTED))
 	else:
 		var tech_name: String = tr(techs.get(current.tech, {}).get("name", current.tech))
 		var starter := Game.member_name(int(current.accountId))
@@ -98,84 +98,6 @@ func _cancel_queued_research(entry_id: int) -> void:
 	_rebuild_panel()
 
 
-## One branch of the group's tree, a few techs to a page.
-func _research_branch(village: Dictionary, branch: String) -> void:
-	var village_id := int(village.id)
-	var academy := int(village.levels.get("academy", 0))
-	var group := ResearchRules.group(Game.research)
-	var done: Dictionary = group.done
-	var current: Dictionary = group.current
-	var techs: Dictionary = Game.data.research.techs
-	var speed := float(Game.world.speed)
-	var queued := {}
-	for entry in Game.research_queue:
-		queued[entry.tech] = true
-	var busy := not current.is_empty() or not queued.is_empty()
-	var ahead := done.duplicate()
-	ahead.merge(queued)
-	if not current.is_empty():
-		ahead[current.tech] = true
-	_panel_body.add_child(UI.label(tr(Game.data.research.branches[branch]), UI.HEADING_SIZE))
-	var in_branch := techs.keys().filter(func(tech: String) -> bool: return techs[tech].branch == branch)
-	_paged("research " + branch, in_branch, 3 if _roomy() else 2, func(tech: String) -> void:
-		var def: Dictionary = techs[tech]
-		var info := UI.vbox(2)
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var known := done.has(tech)
-		info.add_child(UI.label(("✓ " if known else "") + tr(def.name)))
-		info.add_child(UI.label(tr(def.description), UI.SMALL_SIZE, UI.MUTED))
-		var row := UI.hbox()
-		row.add_child(info)
-		_panel_body.add_child(row)
-		if known:
-			return
-		if not current.is_empty() and current.tech == tech:
-			info.add_child(UI.label(tr("Being gathered for: see the Academy") if current.status == "funding" else tr("Being researched"), UI.SMALL_SIZE, UI.ACCENT))
-			return
-		if queued.has(tech):
-			info.add_child(UI.label(tr("Waiting in the queue: see the Academy"), UI.SMALL_SIZE, UI.ACCENT))
-			return
-		# While the scholars are busy, what is under way or queued counts as known.
-		var problem := ResearchRules.problem(Game.data, tech, academy, ahead if busy else done, false, Game.scrolls(), int(Game.bridge.get("stage", 0)))
-		var cost: Dictionary = def.cost
-		var needed := ResearchRules.research_cost(Game.data, tech)
-		var cost_line := UI.rich()
-		info.add_child(cost_line)
-		var duration := TimeUtil.format_duration(float(def.seconds) / speed)
-		var cost_text := tr("%d research, then %s from the members · %s") % [needed, UI.costs(cost), duration]
-		if busy:
-			cost_text = tr("%s from %s now, %d research when its turn comes · %s") % [UI.costs(cost), village.name, needed, duration]
-		# The mightiest take the group's Svarog's Embers too, spent at the start.
-		var embers := int(def.get("embers", 0)) if def.get("embers") != null else 0
-		if embers > 0:
-			cost_text = tr("%s · %s, spent at the start") % [cost_text, UI.embers(embers, 30, Game.my_embers())]
-		if problem != "":
-			cost_line.text = tr("%s  (%s)") % [cost_text, problem.trim_suffix(".").to_lower()]
-			return
-		var button := UI.button(tr("Queue") if busy else tr("Begin"), func() -> void: _start_research(village_id, tech, busy))
-		button.custom_minimum_size.x = 140
-		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(button)
-		if busy:
-			var full := Game.research_queue.size() >= int(Game.data.research.queueMax)
-			_tick(cost_line, func() -> String:
-				var home: Dictionary = Game.villages.get(village_id, village)
-				var have := Ledger.amounts_at(home.resources, Game.server_now())
-				var lit: bool = Game.my_embers() >= embers
-				button.disabled = full or not lit or not Ledger.can_afford(have, cost)
-				if full:
-					return tr("%s  (the queue is full)") % cost_text
-				return cost_text if lit else tr("%s  (not enough Svarog's Ember)") % cost_text)
-			return
-		_tick(cost_line, func() -> String:
-			var scholarly: bool = Game.group_research().points >= needed
-			var lit: bool = Game.my_embers() >= embers
-			button.disabled = not scholarly or not lit
-			if not lit:
-				return tr("%s  (not enough Svarog's Ember)") % cost_text
-			return cost_text if scholarly else tr("%s  (not enough research)") % cost_text))
-
-
 ## How much of each resource the research still needs to send from
 ## `village`: typed in or stepped, up to what it holds and what is still
 ## needed (all of that, until changed). Whether it has any to send.
@@ -223,18 +145,6 @@ func _fund_research(village_id: int, amounts: Dictionary) -> void:
 	# What is still needed now: all of it again, until changed.
 	_fund_for = ""
 	_fund_amounts = {}
-	Game.note_server_time(response.data.serverTime)
-	Game.update_village(response.data.village)
-
-
-func _start_research(village_id: int, tech: String, queue := false) -> void:
-	_status.text = ""
-	var response := await Api.post_json("/v1/villages/%d/research%s" % [village_id, "/queue" if queue else ""], {"tech": tech})
-	if not response.ok:
-		_status.text = response.error
-		Sound.effect("error")
-		return
-	Sound.effect("done")
 	Game.note_server_time(response.data.serverTime)
 	Game.update_village(response.data.village)
 
@@ -1329,3 +1239,170 @@ func _queue_build(village_id: int, plot: String, building: String) -> void:
 	_toast(tr("%s queued") % tr(_building_def(building).name) if building != "" else tr("Queued"))
 	Game.note_server_time(response.data.serverTime)
 	Game.update_village(response.data.village)
+
+
+# --- The tech tree ------------------------------------------------------------
+
+
+## Opens the group's tech tree full screen, on the branch of the player's goal.
+func _open_tech_tree() -> void:
+	var goal: Variant = Game.my_member().get("researchGoal")
+	if goal != null and Game.data.research.techs.has(goal):
+		_tree_branch = String(Game.data.research.techs[goal].branch)
+	_tree_tech = ""
+	_set_view("research")
+
+
+## The tree's state for this player (ResearchText.tree_state).
+func _tree_state() -> Dictionary:
+	var academy := 0
+	for village in Game.villages.values():
+		if village.get("ownerAccountId") != null and village.get("ruin") == null:
+			academy = maxi(academy, int(village.get("levels", {}).get("academy", 0)))
+	return ResearchText.tree_state(Game.data, Game.research, Game.research_goals(), Game.my_account_id(), Game.research_embers, academy, Game.scrolls(), int(Game.bridge.get("stage", 0)))
+
+
+## The tech tree's sheet: back to the village, the branches, and the picked
+## tech (or, with none picked, the player's goal and share).
+func _research_screen_panel() -> void:
+	var top := UI.hbox(8)
+	top.add_child(UI.button(tr("Village"), func() -> void:
+		_tree_tech = ""
+		_set_view("village"), "icon/village"))
+	var title := UI.label(tr("Tech tree"), UI.HEADING_SIZE)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(title)
+	_panel_body.add_child(top)
+	var branches: Array = []
+	for branch in Game.data.research.branches:
+		branches.append([branch, tr(Game.data.research.branches[branch])])
+	_panel_body.add_child(UI.tabs(branches, _tree_branch, func(key: String) -> void:
+		_tree_branch = key
+		_tree_tech = ""
+		_tree_scroll.scroll_vertical = 0
+		_rebuild_panel()))
+	var state := _tree_state()
+	state["selected"] = _tree_tech
+	_tech_tree.show_tree(Game.data, _tree_branch, state)
+	if _tree_tech == "" or not Game.data.research.techs.has(_tree_tech):
+		_research_goal_summary()
+		_research_share_row()
+		_panel_body.add_child(UI.label(tr("Tap a tech to see it, make it your goal or give it Svarog's Embers."), UI.SMALL_SIZE, UI.MUTED))
+		return
+	_tech_details(_tree_tech, state)
+
+
+## One tech: what it does, what it needs and costs, who aims at it, its
+## Embers, and the goal button.
+func _tech_details(tech: String, state: Dictionary) -> void:
+	var def: Dictionary = Game.data.research.techs[tech]
+	var known: bool = state.done.has(tech)
+	var current: Dictionary = state.current
+	_panel_body.add_child(UI.label(("✓ " if known else "") + tr(def.name), UI.HEADING_SIZE))
+	_panel_body.add_child(UI.label(tr(def.description), UI.SMALL_SIZE))
+	if known:
+		_panel_body.add_child(UI.label(tr("The group knows it."), UI.SMALL_SIZE, UI.GOOD))
+		return
+	if not current.is_empty() and current.tech == tech:
+		_panel_body.add_child(UI.label(tr("Being gathered for: see the Academy") if current.status == "funding" else tr("Being researched"), UI.SMALL_SIZE, UI.ACCENT))
+	# What it needs, and what it costs.
+	var needs := PackedStringArray()
+	for required in def.requires:
+		needs.append(("✓ " if state.done.has(required) else "") + tr(Game.data.research.techs[required].name))
+	var lines := PackedStringArray([tr("Academy %d") % int(def.academyLevel)])
+	if not needs.is_empty():
+		lines.append(tr("needs %s") % ", ".join(needs))
+	var scroll: Variant = def.get("requiresScroll")
+	if scroll != null:
+		lines.append(tr("needs the %s scroll") % tr(Game.data.lore.scrolls.get(scroll, {}).get("name", scroll)))
+	if def.get("bridgeStages") != null:
+		lines.append(tr("opens with %d bridge stages") % int(def.bridgeStages))
+	_panel_body.add_child(UI.label(" · ".join(lines), UI.SMALL_SIZE, UI.MUTED))
+	var players: int = Game.world.get("members", []).size()
+	_panel_body.add_child(UI.rich(tr("%s · %d research · %s") % [UI.costs(def.cost), ResearchRules.research_cost(Game.data, tech, maxi(1, players)), TimeUtil.format_duration(float(def.seconds) / float(Game.world.speed))]))
+	# Who aims at it.
+	var team: Array = state.team.get(tech, [])
+	if not team.is_empty():
+		_panel_body.add_child(UI.label(tr("The goal of %s too") % ", ".join(team), UI.SMALL_SIZE, HexMap.ALLY_COLOR))
+	# Its Svarog's Embers: given ahead into its slots.
+	var wanted := int(def.get("embers", 0)) if def.get("embers") != null else 0
+	if wanted > 0:
+		var given := int(state.embers.get(tech, 0))
+		var row := UI.hbox(8)
+		var words := UI.label(tr("Svarog's Embers given: %d of %d") % [given, wanted], UI.SMALL_SIZE)
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(UI.icon("resource/ember", 32))
+		row.add_child(words)
+		if given < wanted:
+			var give := UI.button(tr("Give one (you have %d)") % Game.my_embers(), func() -> void: _give_research_ember(tech), "resource/ember")
+			give.disabled = Game.my_embers() < 1
+			row.add_child(give)
+		_panel_body.add_child(row)
+	# The goal: this, or another.
+	var mine: String = state.goal
+	if mine == tech:
+		var path: Array = state.path
+		_panel_body.add_child(UI.label(tr("Your goal: %d techs on the way") % path.size(), UI.SMALL_SIZE, UiTheme.MADDER))
+		_panel_body.add_child(UI.button(tr("Clear my goal"), func() -> void: _set_research_goal(null)))
+	else:
+		var steps := ResearchRules.path(Game.data, tech, state.done).size()
+		_panel_body.add_child(UI.primary(tr("Make it my goal (%d techs on the way)") % steps, func() -> void: _set_research_goal(tech), "icon/research"))
+
+
+## The player's goal, and the road to it.
+func _research_goal_summary() -> void:
+	var state := _tree_state()
+	var mine: String = state.goal
+	if mine == "":
+		_panel_body.add_child(UI.label(tr("You have no research goal: pick one in the tech tree."), UI.SMALL_SIZE, UI.MUTED))
+		return
+	var path: Array = state.path
+	var names := PackedStringArray()
+	for tech in path:
+		names.append(tr(Game.data.research.techs[tech].name))
+	_panel_body.add_child(UI.label(tr("Your goal: %s") % tr(Game.data.research.techs[mine].name), UI.SMALL_SIZE, UiTheme.MADDER))
+	if not names.is_empty():
+		_panel_body.add_child(UI.label(tr("On the way: %s") % ", ".join(names), UI.SMALL_SIZE, UI.MUTED))
+
+
+## The share of the player's production given to research.
+func _research_share_row() -> void:
+	var rules: Dictionary = Game.data.research.get("share", {"max": 50, "step": 5})
+	var labels: Array = []
+	var step := int(rules.step)
+	for v in range(0, int(rules.max) + 1, step):
+		labels.append("%d%%" % v)
+	var share := int(Game.my_member().get("researchShare", 0))
+	var row := UI.hbox(8)
+	var words := UI.with_info(UI.label(tr("Production given to research"), UI.SMALL_SIZE),
+		tr("That share of what every village of yours makes, of every resource, goes to what the tech under way still needs, every game hour: never more than it needs."))
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(words)
+	var pick := UI.options(labels, share / step)
+	pick.item_selected.connect(func(i: int) -> void: _set_research_share(i * step))
+	row.add_child(pick)
+	_panel_body.add_child(row)
+
+
+func _set_research_goal(tech: Variant) -> void:
+	await _research_call(HTTPClient.METHOD_PUT, "goal", {"tech": tech})
+
+
+func _set_research_share(share: int) -> void:
+	await _research_call(HTTPClient.METHOD_PUT, "share", {"share": share})
+
+
+func _give_research_ember(tech: String) -> void:
+	await _research_call(HTTPClient.METHOD_POST, "embers", {"tech": tech})
+
+
+func _research_call(method: int, what: String, body: Dictionary) -> void:
+	_status.text = ""
+	var response := await Api.request(method, "/v1/worlds/%d/research/%s" % [Game.world_id(), what], body)
+	if not response.ok:
+		_status.text = response.error
+		Sound.effect("error")
+		return
+	Sound.effect("done")
+	Game.set_world(response.data)
+	_rebuild_panel()

@@ -49,6 +49,8 @@ var expeditions: Array = []
 var research: Array = []
 ## The techs waiting behind the one under way, in order, each already paid.
 var research_queue: Array = []
+## Svarog's Embers given to techs ahead of their turn: {tech: how many}.
+var research_embers: Dictionary = {}
 ## Your notifications in this world, newest first, and how many are unread.
 var inbox: Array = []
 var unread := 0
@@ -180,6 +182,7 @@ func set_world(new_world: Dictionary) -> void:
 	expeditions = new_world.get("expeditions", [])
 	research = new_world.get("research", [])
 	research_queue = new_world.get("researchQueue", [])
+	research_embers = new_world.get("researchEmbers", {}) if new_world.get("researchEmbers") is Dictionary else {}
 	heroes = new_world.get("heroes", [])
 	generals = new_world.get("generals", [])
 	leaders = new_world.get("leaders", [])
@@ -494,12 +497,23 @@ func village_bonuses(village: Dictionary) -> Dictionary:
 	return out
 
 
-func set_research(world_id_: int, new_research: Array, new_queue: Array = []) -> void:
+func set_research(world_id_: int, new_research: Array, new_queue: Array = [], new_embers: Variant = null) -> void:
 	if world_id_ != world_id():
 		return
 	research = new_research
 	research_queue = new_queue
+	if new_embers is Dictionary:
+		research_embers = new_embers
 	research_changed.emit()
+
+
+## Every member's research goal: [{accountId, tech, name}] (none: []).
+func research_goals() -> Array:
+	var out: Array = []
+	for member in world.get("members", []):
+		if member.get("researchGoal") != null:
+			out.append({"accountId": int(member.accountId), "tech": String(member.researchGoal), "name": String(member.get("displayName", ""))})
+	return out
 
 
 func set_expeditions(world_id_: int, new_expeditions: Array) -> void:

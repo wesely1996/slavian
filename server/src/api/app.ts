@@ -5,7 +5,7 @@ import { buildWorkCommand } from '../scheduler/cityWorks.js';
 import { markSeen } from '../scheduler/caretaker.js';
 import { withWorld } from '../scheduler/world.js';
 import { cancelSmithingCommand, startSmithingCommand } from '../commands/smithing.js';
-import { cancelQueuedResearchCommand, queueResearchCommand } from '../commands/research.js';
+import { cancelQueuedResearchCommand, giveResearchEmberCommand, queueResearchCommand, setResearchGoalCommand, setResearchShareCommand } from '../commands/research.js';
 import { releaseFromEnv } from '../push/announce.js';
 import { cancelBountyCommand, postBountyCommand, takeBountyCommand } from '../commands/bounties.js';
 import websocket from '@fastify/websocket';
@@ -1444,6 +1444,37 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     const { tech } = researchBody.parse(request.body);
     const { village, queued } = await queueResearchCommand(db, scheduler, { accountId: account.id, villageId: id, tech, now: clock() });
     return { village: villageView(village), queued: queuedTechView(queued), serverTime: clock().toISOString() };
+  });
+
+  // The caller's research goal: a tech (null: none). The group's scholars
+  // take up what the members' goals call for (research.json goals).
+  app.put('/v1/worlds/:id/research/goal', async (request) => {
+    const account = await authenticate(db, request);
+    const { id } = idParams.parse(request.params);
+    await requireMember(account, id);
+    const { tech } = z.object({ tech: z.string().nullable() }).parse(request.body);
+    await setResearchGoalCommand(db, scheduler, { accountId: account.id, worldId: id, tech, now: clock() });
+    return fullWorldView(id);
+  });
+
+  // The share of the caller's production given to the research (percent).
+  app.put('/v1/worlds/:id/research/share', async (request) => {
+    const account = await authenticate(db, request);
+    const { id } = idParams.parse(request.params);
+    await requireMember(account, id);
+    const { share } = z.object({ share: z.number().int() }).parse(request.body);
+    await setResearchShareCommand(db, scheduler, { accountId: account.id, worldId: id, share, now: clock() });
+    return fullWorldView(id);
+  });
+
+  // One of the caller's Svarog's Embers given to a tech, ahead of its turn.
+  app.post('/v1/worlds/:id/research/embers', async (request) => {
+    const account = await authenticate(db, request);
+    const { id } = idParams.parse(request.params);
+    await requireMember(account, id);
+    const { tech } = researchBody.parse(request.body);
+    await giveResearchEmberCommand(db, scheduler, { accountId: account.id, worldId: id, tech, now: clock() });
+    return fullWorldView(id);
   });
 
   // Takes a queued tech off the queue, refunded.
