@@ -327,6 +327,16 @@ function routeOnce(
   let cheapestVillage = Infinity;
   const minStep = roads ? fastestRoad(data) : 1;
   const costOf = (path: readonly Hex[]) => path.slice(1).reduce((sum, cell, i) => sum + searchCost(path[i]!, cell)!, 0);
+  // The Holy City's road counts at its land's full cost: a good road to it
+  // saves nothing, so a village as far away, roads or not, comes first.
+  const bareCost = (from: Hex, to: Hex): number => {
+    const step = searchCost(from, to)!;
+    if (!roads) return step;
+    const level = roadLevel(terrain, from, to);
+    const factor = roadFactor(data, level, !!terrain.damaged?.has(edgeKey(from, to)));
+    const walked = hordeCanCross(terrain, from, to) ? moveCost(to) : null;
+    return walked === null || factor >= 1 ? step : step + walked * (1 - factor);
+  };
   // Forts an army holds keep hordes out of the hexes beside them (field.json
   // fort.zoneDetour); one the horde already stands beside or on is no bar.
   const forts = [...(terrain.forts ?? [])]
@@ -358,7 +368,8 @@ function routeOnce(
     const road = costOf(path);
     const cost = road + rules.fear.targetWeight * (fear?.get(hexKey(target.cell)) ?? 0) - (target.id !== null ? (input.lure?.get(target.id) ?? 0) : 0);
     if (target.id === null) {
-      holy = { path, cost: cost + rules.holyCityExtraCost };
+      const bare = path.slice(1).reduce((sum, cell, i) => sum + bareCost(path[i]!, cell), 0);
+      holy = { path, cost: cost - road + bare + rules.holyCityExtraCost };
       continue;
     }
     cheapestVillage = Math.min(cheapestVillage, cost);

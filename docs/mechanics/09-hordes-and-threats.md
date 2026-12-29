@@ -166,8 +166,12 @@ draws its own front's, whatever the horde it sets out with.
 A horde goes for the **nearest settlement** by road, with costs that steer it:
 
 - **Fear:** places where hordes were beaten ([below](#fear)).
-- **The Holy City** is always a target, counted like the nearest settlement:
-  it is struck when no village is closer, and a tie goes to the village.
+- **The Holy City** is always a target, but the last a horde picks: its road
+  counts at the land's full cost (roads to it save nothing) and 4 more on
+  top, as if it were 4 hexes of open ground further off. A village as far
+  away comes first, roads or not, and so does one a little harder to
+  reach: two hexes from a village and two from the Holy City, a horde
+  always takes the village. A tie goes to the village too.
 - **Erratic fronts** jitter their costs: monsters choose wildly.
 - **Notoriety** (PvP worlds): a notorious player's villages count 1 hex
   nearer for every point ([page 15](15-player-vs-player.md#notoriety)).
