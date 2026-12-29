@@ -310,8 +310,8 @@ export const battleHandlers: HandlerRegistry = {
       .reduce<Record<string, number>>((sum, a) => addUnits(sum, combatants(data, a.units)), { ...garrisonNow });
     await setWaveStrength(client, wave.id, attackerNow);
     // Every harassing strike makes the horde's front hate the more.
-    const strikes = joining.filter((a) => a.orders === 'harass').length;
-    if (strikes > 0) await angerFront(client, data, world, wave.front, strikes * data.horde.hatred.perHarass, at);
+    // (Each striker's own aggro grows by its strike.)
+    for (const striker of joining.filter((a) => a.orders === 'harass')) await angerFront(client, data, world, wave.front, data.horde.hatred.perHarass, at, striker.ownerAccountId);
 
     const judged = battleOutcome(data, {
       round: round - volleys,

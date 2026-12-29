@@ -189,6 +189,8 @@ A horde goes for the **nearest settlement** by road, with costs that steer it:
 - **Erratic fronts** jitter their costs: monsters choose wildly.
 - **Notoriety** (PvP worlds): a notorious player's villages count 1 hex
   nearer for every point ([page 15](15-player-vs-player.md#notoriety)).
+- **Aggro:** a front's hordes go first for the players who angered it most
+  ([below](#aggro)).
 - **Forts an army holds** have a zone of control
   ([page 8](08-armies-and-field.md#forts)). A horde never steps onto a hex
   next to one, so it keeps two hexes away. If going round costs more than
@@ -328,6 +330,22 @@ Hatred belongs to a **front**, not to one horde. It grows, with no limit, for:
   The band is a small horde of its own that marches on the nearest player
   village other than the one the main horde is after. A band leaves no camps
   behind.
+
+### Aggro
+
+Hatred strengthens a front's next horde; **aggro** decides whom its hordes
+go for. Each player has their own with each front.
+
+- **Stirred by your deeds.** Every bit of hatred a player's own deed adds to
+  a front (a raid or strike, an ambush, a harassing strike, a camp burnt,
+  the Leshen slain, a front map's battles) adds as much to their aggro with
+  it. Map events left undone anger the front for nobody.
+- **Its pull.** That front's hordes count the player's villages **10 hexes
+  nearer for every 100%** of aggro (at most 15), so the players who angered
+  it most are struck first. Each horde's sheet shows its front's grudge.
+- **Fading.** Each time a horde of the front sets out, everyone's aggro with
+  it shrinks to **85%**; a player who **loses a settlement** keeps only
+  **half** of their aggro with every front.
 
 ## Retaliation hordes
 

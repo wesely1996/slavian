@@ -922,6 +922,8 @@ export async function worldView(base: DbClient, data: GameData, world: World, at
       // Their research goal and share of production (research.json goals).
       researchGoal: m.researchGoal,
       researchShare: m.researchShare,
+      // How much each front's hordes are after them (horde.json aggro): front -> amount.
+      aggro: m.aggro ?? {},
       research: {
         points: m.researchPoints,
         perHour: villages.filter((v) => v.ownerAccountId === m.accountId).reduce((sum, v) => sum + researchPerHour(data, v.state.plots, world.speed), 0),

@@ -78,7 +78,7 @@ export async function leshenEnds(client: DbClient, data: GameData, world: World,
   await addMoment(client, world.id, { kind: 'leshen_felled' }, at);
   const rules = data.events.leshen;
   if (rules.embers > 0) await addEmbers(client, world.id, victor, rules.embers);
-  await angerFront(client, data, world, 'north', rules.hatred, at);
+  await angerFront(client, data, world, 'north', rules.hatred, at, victor);
   const bounty = bountyAt(data, world, at);
   const great = mapResources((k) => Math.round(bounty[k] * data.events.leshen.bountyFactor));
   const owners = new Set((await listVillages(client, world.id)).filter((v) => !v.ruin && v.ownerAccountId !== null).map((v) => v.ownerAccountId!));

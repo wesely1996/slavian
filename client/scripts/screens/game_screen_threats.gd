@@ -786,6 +786,7 @@ func _wave_entry(wave: Dictionary) -> void:
 	threat_row.add_child(threat_ic)
 	threat_row.add_child(UI.label(tr("%s front · %s threat%s") % [String(wave.front).capitalize(), tr(wave.threat), known], UI.SMALL_SIZE, WaveMath.threat_color(String(wave.threat))))
 	_panel_body.add_child(threat_row)
+	_aggro_line(String(wave.front))
 	# Hatred belongs to the front: ambushes, harassment, raids, strikes and
 	# events left undone add to it, and its next horde to set out takes it all.
 	var band_share := roundi(float(Game.data.horde.hatred.bandShare) * 100.0)
@@ -913,3 +914,15 @@ func _send_scouts(village_id: int, wave_id: int, units: Dictionary) -> void:
 		return
 	Game.note_server_time(response.data.serverTime)
 	Game.update_village(response.data.village)
+
+
+## Whom a front's hordes are after (horde.json aggro): each player's aggro
+## with it, the strongest first, and how much nearer their villages count.
+func _aggro_line(front: String) -> void:
+	var rules: Dictionary = Game.data.horde.get("aggro", {})
+	var line := HordeText.aggro_line(Game.world.get("members", []), front, float(rules.get("lurePerHatred", 10)), float(rules.get("maxLure", 15)))
+	if line == "":
+		return
+	_panel_body.add_child(UI.with_info(UI.label(line, UI.SMALL_SIZE, UiTheme.MADDER),
+		tr("A player's own deeds against a front (raids, strikes, ambushes, harassing strikes, camps burnt, the Leshen slain) stir its aggro with them as much as its hatred. Its hordes count that player's villages %d hexes nearer for each 100%% of it (at most %d), so they go first for whoever angered them most. Aggro fades to %d%% each time one of its hordes sets out, and a player who loses a settlement keeps only %d%% of theirs.") % [
+			roundi(float(rules.get("lurePerHatred", 10))), roundi(float(rules.get("maxLure", 15))), roundi(float(rules.get("decayPerWave", 0.85)) * 100.0), roundi(float(rules.get("lossShare", 0.5)) * 100.0)]))

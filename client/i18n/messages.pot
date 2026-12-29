@@ -2017,6 +2017,14 @@ msgstr ""
 msgid "Driven off from %s: %d of them fell, we lost %d."
 msgstr ""
 
+#: client/scripts/game/horde_text.gd:112
+msgid "%s %d%% (%s hexes nearer)"
+msgstr ""
+
+#: client/scripts/game/horde_text.gd:113
+msgid "Their grudge: %s"
+msgstr ""
+
 #: client/scripts/game/inbox_text.gd:14
 msgid "just now"
 msgstr ""
@@ -6135,76 +6143,80 @@ msgstr ""
 msgid "%s front · %s threat%s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:796
+#: client/scripts/screens/game_screen_threats.gd:797
 msgid "Hatred of the %s front: +%d%% attack and defense"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:797
+#: client/scripts/screens/game_screen_threats.gd:798
 msgid "The front's hatred grows with every ambush, harassing strike, raid and strike against its hordes, and every map event left undone. Its next horde to set out takes all of it, and the front's hatred starts again from nothing. Each time it passes another 100%%, the front's next horde sends a band of %d%% of its troops against the nearest village. A horde that took it leaves %s more camps behind when it is over (the whole part surely, the rest by chance). Ambushes on the front are riskier, and worth more."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:802
+#: client/scripts/screens/game_screen_threats.gd:803
 msgid "Hatred: +%d%% attack and defense"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:803
+#: client/scripts/screens/game_screen_threats.gd:804
 msgid "It took all of its front's hatred as it set out. When it is over, it leaves %s more camps behind (the whole part surely, the rest by chance)."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:808
+#: client/scripts/screens/game_screen_threats.gd:809
 msgid "Blessed: %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:815
+#: client/scripts/screens/game_screen_threats.gd:816
 msgid "Appears in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:818
+#: client/scripts/screens/game_screen_threats.gd:819
 msgid " → %s in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:821
+#: client/scripts/screens/game_screen_threats.gd:822
 msgid "Marching on %s · arrives in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:823
+#: client/scripts/screens/game_screen_threats.gd:824
 msgid "At the gates of %s · leaves in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:825
+#: client/scripts/screens/game_screen_threats.gd:826
 msgid "Burning %s · done in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:828
+#: client/scripts/screens/game_screen_threats.gd:829
 msgid "Fighting at %s · round %d of %d · %d of them left"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:832
+#: client/scripts/screens/game_screen_threats.gd:833
 msgid " · next round in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:855
+#: client/scripts/screens/game_screen_threats.gd:856
 msgid "Scouts from %s: %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:868
+#: client/scripts/screens/game_screen_threats.gd:869
 msgid "%d scouts en route · report in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:869
+#: client/scripts/screens/game_screen_threats.gd:870
 msgid "Scouts heading home · back in %s"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:881
+#: client/scripts/screens/game_screen_threats.gd:882
 msgid "No scouts at home."
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:894
+#: client/scripts/screens/game_screen_threats.gd:895
 msgid "%s · %d home"
 msgstr ""
 
-#: client/scripts/screens/game_screen_threats.gd:898
+#: client/scripts/screens/game_screen_threats.gd:899
 msgid "Send scouts"
+msgstr ""
+
+#: client/scripts/screens/game_screen_threats.gd:927
+msgid "A player's own deeds against a front (raids, strikes, ambushes, harassing strikes, camps burnt, the Leshen slain) stir its aggro with them as much as its hatred. Its hordes count that player's villages %d hexes nearer for each 100%% of it (at most %d), so they go first for whoever angered them most. Aggro fades to %d%% each time one of its hordes sets out, and a player who loses a settlement keeps only %d%% of theirs."
 msgstr ""
 
 #: client/scripts/screens/game_screen_village.gd:25

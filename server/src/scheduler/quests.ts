@@ -330,7 +330,7 @@ async function fulfil(client: DbClient, data: GameData, world: World, hero: Hero
       await client.query(`UPDATE waves SET spawn_at = spawn_at + make_interval(secs => $2::double precision / 1000) WHERE id = $1`, [wave.id, delay]);
       // Held up, its front hates the more.
       const hatred = Number((await getWorld(client, world.id)).hatred[wave.front] ?? 0) + data.horde.hatred.perAmbush;
-      await angerFront(client, data, world, wave.front, data.horde.hatred.perAmbush, at);
+      await angerFront(client, data, world, wave.front, data.horde.hatred.perAmbush, at, hero.accountId);
       await client.query(
         `UPDATE scheduled_events SET due_at = due_at + make_interval(secs => $3::double precision / 1000)
          WHERE world_id = $1 AND status = 'pending' AND type IN ('wave_spawn', 'wave_warning') AND (payload->>'waveId')::bigint = $2`,

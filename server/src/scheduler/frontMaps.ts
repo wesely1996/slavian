@@ -390,7 +390,7 @@ export const frontMapHandlers: HandlerRegistry = {
         const fought = await fight(client, data, world, save(army, expedition), stage, at, { id: army.id * 8 + 3 + step * 128 });
         army = fought.army;
         lines.push(fought.won ? `It broke a patrol on the way (${fought.kills} fell).` : 'A patrol on the way beat it.');
-        if (fought.won) await angerFront(client, data, world, map.front, data.raids.hatred.perBattle, at);
+        if (fought.won) await angerFront(client, data, world, map.front, data.raids.hatred.perBattle, at, army.ownerAccountId);
         beaten = !fought.won;
       }
     }
@@ -422,7 +422,7 @@ export const frontMapHandlers: HandlerRegistry = {
         }
         expedition = { ...expedition, sallied: [...expedition.sallied, source.id], left: { ...expedition.left, [String(source.id)]: left } };
         lines.push(fought.won ? `Spotted on the way, it beat a sally from the ${source.name}.` : `Spotted on the way, a sally from the ${source.name} beat it.`);
-        if (fought.won) await angerFront(client, data, world, map.front, data.raids.hatred.perBattle, at);
+        if (fought.won) await angerFront(client, data, world, map.front, data.raids.hatred.perBattle, at, army.ownerAccountId);
         beaten = !fought.won;
       }
     }
@@ -469,7 +469,7 @@ export const frontMapHandlers: HandlerRegistry = {
           await notifyWorld(client, { worldId: world.id, type: 'waves' });
         }
         if (fought.won) {
-          await angerFront(client, data, world, map.front, data.raids.hatred.perBattle + (seat ? data.raids.hatred.stronghold : 0), at);
+          await angerFront(client, data, world, map.front, data.raids.hatred.perBattle + (seat ? data.raids.hatred.stronghold : 0), at, army.ownerAccountId);
           const done = await sacked(client, data, world, army, map, cell, expedition, at);
           expedition = done.expedition;
           finds = done.finds;

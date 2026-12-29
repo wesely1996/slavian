@@ -2028,6 +2028,14 @@ msgstr "Očišćeno %s: %d palo, izgubili smo %d."
 msgid "Driven off from %s: %d of them fell, we lost %d."
 msgstr "Odbačeni od %s: %d njih je palo, izgubili smo %d."
 
+#: client/scripts/game/horde_text.gd:112
+msgid "%s %d%% (%s hexes nearer)"
+msgstr "%s %d%% (%s polja bliže)"
+
+#: client/scripts/game/horde_text.gd:113
+msgid "Their grudge: %s"
+msgstr "Njihova ljutnja: %s"
+
 #: client/scripts/game/inbox_text.gd:14
 msgid "just now"
 msgstr "upravo sada"
@@ -6165,77 +6173,81 @@ msgstr " · sastav nepoznat"
 msgid "%s front · %s threat%s"
 msgstr "Strana %s · pretnja: %s%s"
 
-#: client/scripts/screens/game_screen_threats.gd:796
+#: client/scripts/screens/game_screen_threats.gd:797
 msgid "Hatred of the %s front: +%d%% attack and defense"
 msgstr "Mržnja strane %s: +%d%% napada i odbrane"
 
-#: client/scripts/screens/game_screen_threats.gd:797
+#: client/scripts/screens/game_screen_threats.gd:798
 msgid "The front's hatred grows with every ambush, harassing strike, raid and strike against its hordes, and every map event left undone. Its next horde to set out takes all of it, and the front's hatred starts again from nothing. Each time it passes another 100%%, the front's next horde sends a band of %d%% of its troops against the nearest village. A horde that took it leaves %s more camps behind when it is over (the whole part surely, the rest by chance). Ambushes on the front are riskier, and worth more."
 msgstr "Mržnja strane raste sa svakom zasedom, svakim napadom uznemiravanja, pohodom i udarom na njene horde, i sa svakim događajem na mapi koji ostane nedovršen. Sledeća horda te strane koja krene uzima je svu, i mržnja strane kreće ispočetka. Svaki put kad pređe još 100%%, sledeća horda te strane šalje odred od %d%% svojih trupa na najbliže selo. Horda koja ju je uzela ostavlja za sobom još %s logora kad se završi (ceo deo sigurno, ostatak slučajno). Zasede na toj strani su rizičnije, i vrede više."
 
-#: client/scripts/screens/game_screen_threats.gd:802
+#: client/scripts/screens/game_screen_threats.gd:803
 msgid "Hatred: +%d%% attack and defense"
 msgstr "Mržnja: +%d%% napada i odbrane"
 
-#: client/scripts/screens/game_screen_threats.gd:803
+#: client/scripts/screens/game_screen_threats.gd:804
 msgid "It took all of its front's hatred as it set out. When it is over, it leaves %s more camps behind (the whole part surely, the rest by chance)."
 msgstr "Uzela je svu mržnju svoje strane kad je krenula. Kad se završi, ostavlja za sobom još %s logora (ceo deo sigurno, ostatak slučajno)."
 
-#: client/scripts/screens/game_screen_threats.gd:808
+#: client/scripts/screens/game_screen_threats.gd:809
 msgid "Blessed: %s"
 msgstr "Blagosloveno: %s"
 
-#: client/scripts/screens/game_screen_threats.gd:815
+#: client/scripts/screens/game_screen_threats.gd:816
 msgid "Appears in %s"
 msgstr "Pojavljuje se za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:818
+#: client/scripts/screens/game_screen_threats.gd:819
 msgid " → %s in %s"
 msgstr " → %s za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:821
+#: client/scripts/screens/game_screen_threats.gd:822
 msgid "Marching on %s · arrives in %s"
 msgstr "Maršira na %s · stiže za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:823
+#: client/scripts/screens/game_screen_threats.gd:824
 msgid "At the gates of %s · leaves in %s"
 msgstr "Pred kapijama %s · odlazi za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:825
+#: client/scripts/screens/game_screen_threats.gd:826
 msgid "Burning %s · done in %s"
 msgstr "Spaljuje %s · gotovo za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:828
+#: client/scripts/screens/game_screen_threats.gd:829
 msgid "Fighting at %s · round %d of %d · %d of them left"
 msgstr "Borba kod %s · runda %d od %d · preostalo %d"
 
-#: client/scripts/screens/game_screen_threats.gd:832
+#: client/scripts/screens/game_screen_threats.gd:833
 msgid " · next round in %s"
 msgstr " · sledeća runda za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:855
+#: client/scripts/screens/game_screen_threats.gd:856
 msgid "Scouts from %s: %s"
 msgstr "Izviđači iz %s: %s"
 
-#: client/scripts/screens/game_screen_threats.gd:868
+#: client/scripts/screens/game_screen_threats.gd:869
 msgid "%d scouts en route · report in %s"
 msgstr "%d izviđača na putu · izveštaj za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:869
+#: client/scripts/screens/game_screen_threats.gd:870
 msgid "Scouts heading home · back in %s"
 msgstr "Izviđači se vraćaju kući · nazad za %s"
 
-#: client/scripts/screens/game_screen_threats.gd:881
+#: client/scripts/screens/game_screen_threats.gd:882
 msgid "No scouts at home."
 msgstr "Nema izviđača kod kuće."
 
-#: client/scripts/screens/game_screen_threats.gd:894
+#: client/scripts/screens/game_screen_threats.gd:895
 msgid "%s · %d home"
 msgstr "%s · %d kod kuće"
 
-#: client/scripts/screens/game_screen_threats.gd:898
+#: client/scripts/screens/game_screen_threats.gd:899
 msgid "Send scouts"
 msgstr "Pošalji izviđače"
+
+#: client/scripts/screens/game_screen_threats.gd:927
+msgid "A player's own deeds against a front (raids, strikes, ambushes, harassing strikes, camps burnt, the Leshen slain) stir its aggro with them as much as its hatred. Its hordes count that player's villages %d hexes nearer for each 100%% of it (at most %d), so they go first for whoever angered them most. Aggro fades to %d%% each time one of its hordes sets out, and a player who loses a settlement keeps only %d%% of theirs."
+msgstr "Igračeva sopstvena dela protiv fronta (pohodi, udari, zasede, uznemiravanje, spaljeni logori, ubijeni Lešij) podižu njegovu ljutnju fronta prema njemu koliko i mržnju. Horde tog fronta računaju sela tog igrača %d polja bližim za svakih 100%% (najviše %d), pa prvo napadaju onoga ko ih je najviše razljutio. Ljutnja pada na %d%% svaki put kad krene horda tog fronta, a igrač koji izgubi naselje zadržava samo %d%% svoje."
 
 #: client/scripts/screens/game_screen_village.gd:25
 msgid "Open the tech tree"

@@ -387,6 +387,10 @@ func _test_expansion() -> void:
 
 
 func _test_research() -> void:
+	# Aggro: whom a front's hordes are after, strongest first.
+	var grudge := HordeText.aggro_line([{"displayName": "Ola", "aggro": {"north": 0.45}}, {"displayName": "Tester", "aggro": {"north": 0.1, "south": 2.0}}, {"displayName": "Mila", "aggro": {}}], "north", 10.0, 15.0)
+	_check(grudge == "Their grudge: Ola 45% (4.5 hexes nearer), Tester 10% (1.0 hexes nearer)", "the front's grudge: %s" % grudge)
+	_check(HordeText.aggro_line([{"displayName": "Mila", "aggro": {}}], "north", 10.0, 15.0) == "", "no grudge, no line")
 	# Goals: the path down the tree, the tree's layout, the cost with more members.
 	var tree_game := BundledData.load_data()
 	var goal_path := ResearchRules.path(tree_game, "three_field_rotation", {})
