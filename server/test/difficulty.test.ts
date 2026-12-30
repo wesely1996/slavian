@@ -144,6 +144,10 @@ describe('the horde unit cap', () => {
     const village = (hall: number) => ({ state: { levels: { elder_hall: hall } } });
     const slots = slotCap(data, [village(9), village(9)]);
     expect(slots).toBe(2 * (data.units.armySlots.base + 9 * data.units.armySlots.perHallLevel));
+    // Every level of a Barracks, Shooting Range or Stables adds 10 more.
+    const armed = slotCap(data, [{ state: { levels: { elder_hall: 9, barracks: 5, shooting_range: 3, stables: 2 } } }]);
+    expect(data.units.armySlots.perMilitaryLevel).toBe(10);
+    expect(armed).toBe(data.units.armySlots.base + 9 * data.units.armySlots.perHallLevel + 10 * (5 + 3 + 2));
     expect(Math.round(data.horde.unitCap.perArmySlot * 400)).toBe(480);
   });
 

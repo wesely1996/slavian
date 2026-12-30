@@ -3586,8 +3586,8 @@ msgid "Army slots: %d / %d"
 msgstr "Mesta u vojsci: %d / %d"
 
 #: client/scripts/screens/game_screen_army.gd:1692
-msgid "Every unit takes army slots: 1 below a building level of 4, 2 from 4 to 6, 3 from 7 (siege engines 2, scouts and settlers none). Each village gives %d, plus %d for each Elder's Hall level. Garrisons, troops in training, armies and caravan escorts all count; nothing more is trained once they are full."
-msgstr "Svaka jedinica zauzima mesta u vojsci: 1 ispod nivoa zgrade 4, 2 od 4 do 6, 3 od 7 (opsadne sprave 2, izviđači i doseljenici nijedno). Svako selo daje %d, plus %d za svaki nivo Starešinske kuće. Računaju se posade, trupe na obuci, vojske i pratnje karavana; kad se popune, više se ništa ne obučava."
+msgid "Every unit takes army slots: 1 below a building level of 4, 2 from 4 to 6, 3 from 7 (siege engines 2, scouts and settlers none). Each village gives %d, plus %d for each Elder's Hall level and %d for each level of its Barracks, Shooting Range and Stables. Garrisons, troops in training, armies and caravan escorts all count; nothing more is trained once they are full."
+msgstr "Svaka jedinica zauzima mesta u vojsci: 1 ispod nivoa zgrade 4, 2 od 4 do 6, 3 od 7 (opsadne sprave 2, izviđači i doseljenici nijedno). Svako selo daje %d, plus %d za svaki nivo Starešinske kuće i %d za svaki nivo Kasarne, Strelišta i Konjušnice. Računaju se posade, trupe na obuci, vojske i pratnje karavana; kad se popune, više se ništa ne obučava."
 
 #: client/scripts/screens/game_screen_army.gd:1704
 msgid "Build a Barracks, Shooting Range or Stables in the village to train troops."

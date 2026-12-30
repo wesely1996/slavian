@@ -381,7 +381,13 @@ const unitsFileSchema = z.object({
   buildingLevelsPerTrainingSlot: z.number().positive(),
   maxBatch: z.number().int().positive(),
   // Each standing village's army slots: base + perHallLevel x its Elder's Hall level.
-  armySlots: z.object({ base: z.number().int().nonnegative(), perHallLevel: z.number().int().nonnegative() }),
+  armySlots: z.object({
+    base: z.number().int().nonnegative(),
+    perHallLevel: z.number().int().nonnegative(),
+    // More for each level of each building where troops are recruited.
+    perMilitaryLevel: z.number().int().nonnegative().default(0),
+    military: z.array(z.string()).default([]),
+  }),
   trainingSpeedup: z.number().positive().max(1),
   units: z.record(z.string(), unitSchema),
 });
