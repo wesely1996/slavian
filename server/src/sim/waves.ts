@@ -380,6 +380,22 @@ function routeOnce(
   }
   if (holy && holy.cost < cheapestVillage) best = { id: null, path: holy.path, score: holy.cost };
   if (!best) return null;
+  // A village its road passes near (horde.json passBy): it strikes that one
+  // first, the first it comes near, and moves on from there after.
+  const reach = data.horde.passBy.reach;
+  if (reach > 0) {
+    const chosen = best.id;
+    const others = input.targets.filter((t) => t.id !== null && t.id !== chosen);
+    for (const cell of best.path.slice(1)) {
+      const near = others
+        .filter((t) => hexDistance(cell, t.cell) <= reach)
+        .sort((a, b) => hexDistance(cell, a.cell) - hexDistance(cell, b.cell) || (a.id ?? 0) - (b.id ?? 0))[0];
+      if (!near) continue;
+      const path = wayTo(near.cell);
+      if (path) best = { id: near.id, path, score: costOf(path) };
+      break;
+    }
+  }
   if (input.outposts?.length) {
     const rules = data.horde.outposts;
     const worth = rules.valuePerLevel * data.enemies.fronts[input.front]!.personality.lootFactor;

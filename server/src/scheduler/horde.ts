@@ -6,7 +6,7 @@
 // horde reaching the Holy City fights its guard there (see field.ts).
 import type { WallRing } from './edgeWalls.js';
 import { addMoment } from '../db/chronicle.js';
-import { notorietyLure } from './pvp.js';
+import { hordeLureFor } from './pvp.js';
 import { grantMercy } from './mercy.js';
 import { hordeCrossing, landAt, planWaveIce } from './ice.js';
 import { listShipyards } from '../db/shipyards.js';
@@ -42,7 +42,7 @@ import {
   startRampage,
   type Wave,
 } from '../db/waves.js';
-import { getWorld, listMembers, type World } from '../db/worlds.js';
+import { getWorld, listMembers, scaleAggro, type World } from '../db/worlds.js';
 import { fighters, total } from '../sim/armies.js';
 import { roundMs, subtractUnits } from '../sim/battle.js';
 import { cityWallsDefense, guardWithHall, towerStrike } from '../sim/cityWorks.js';
@@ -215,7 +215,7 @@ export async function moveOn(client: DbClient, data: GameData, world: World, wav
     front: wave.front,
     composition: wave.composition,
     fear: await fearOf(client, data, world),
-    lure: await notorietyLure(client, data, world),
+    lure: await hordeLureFor(client, data, world, wave.front),
     rng: rngFor(world.seed, wave.index, 0x90 + wave.struck.length),
     startMs: sinceSpawn,
     baseAt: wave.spawnAt.getTime(),
@@ -261,6 +261,8 @@ function ruinedState(data: GameData, state: VillageState, at: Date, worldSpeed: 
 }
 
 export async function ruinVillage(client: DbClient, data: GameData, world: World, village: Village, at: Date): Promise<void> {
+  // Losing a settlement softens the hordes' grudge against its player (horde.json aggro).
+  if (village.ownerAccountId !== null) await scaleAggro(client, world.id, village.ownerAccountId, null, data.horde.aggro.lossShare);
   if (village.ruin) return;
   await addMoment(client, world.id, { kind: 'razed', village: village.name, accountId: village.ownerAccountId }, at);
   if (researchPerHour(data, village.state.plots, world.speed) > 0 && village.ownerAccountId !== null) {

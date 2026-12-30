@@ -235,7 +235,7 @@ battle report says so ([page 18](18-enemy-lands.md#enemy-forces)).
   ([page 17](17-forts.md#sharing-a-hex)).
 - **Zone of control.** While an army or its own defenders hold it, no
   horde steps onto a hex beside it. Hordes plan their road at least two
-  hexes away. If that way round costs more than 50% more than the straight
+  hexes away. If that way round costs more than 30% more than the straight
   road, the horde attacks the fort first, then goes on. Forts channel
   hordes and make their attacks predictable. Hordes plan around the forts
   held when they set out (or re-plan, for a fire or a new road).

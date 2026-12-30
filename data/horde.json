@@ -12,6 +12,8 @@
   },
   "holyCityExtraCost": 4,
   "unitCap": { "perArmySlot": 1.2 },
+  "passBy": { "reach": 1 },
+  "aggro": { "lurePerHatred": 10, "maxLure": 15, "decayPerWave": 0.85, "lossShare": 0.5 },
   "rampageHours": 18,
   "raid": {
     "recruitShare": 0.1

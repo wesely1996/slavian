@@ -189,11 +189,16 @@ A horde goes for the **nearest settlement** by road, with costs that steer it:
 - **Erratic fronts** jitter their costs: monsters choose wildly.
 - **Notoriety** (PvP worlds): a notorious player's villages count 1 hex
   nearer for every point ([page 15](15-player-vs-player.md#notoriety)).
+- **Aggro:** a front's hordes go first for the players who angered it most
+  ([below](#aggro)).
 - **Forts an army holds** have a zone of control
   ([page 8](08-armies-and-field.md#forts)). A horde never steps onto a hex
   next to one, so it keeps two hexes away. If going round costs more than
-  50% more than the straight road, it marches on the fort first, fights its
+  30% more than the straight road, it marches on the fort first, fights its
   holders, and goes on to its target after.
+- **Villages have a zone of control too:** a horde whose road steps onto a
+  hex next to another village it may strike goes for that village first
+  (the first it comes near), then moves on as after any target.
 - **Frozen lakes** in winter: a horde may cross them in parties of 10, one
   after another, weighing the risk of drowning against the way round
   ([page 2](02-map-and-movement.md#frozen-lakes)).
@@ -329,6 +334,22 @@ Hatred belongs to a **front**, not to one horde. It grows, with no limit, for:
   village other than the one the main horde is after. A band leaves no camps
   behind.
 
+### Aggro
+
+Hatred strengthens a front's next horde; **aggro** decides whom its hordes
+go for. Each player has their own with each front.
+
+- **Stirred by your deeds.** Every bit of hatred a player's own deed adds to
+  a front (a raid or strike, an ambush, a harassing strike, a camp burnt,
+  the Leshen slain, a front map's battles) adds as much to their aggro with
+  it. Map events left undone anger the front for nobody.
+- **Its pull.** That front's hordes count the player's villages **10 hexes
+  nearer for every 100%** of aggro (at most 15), so the players who angered
+  it most are struck first. Each horde's sheet shows its front's grudge.
+- **Fading.** Each time a horde of the front sets out, everyone's aggro with
+  it shrinks to **85%**; a player who **loses a settlement** keeps only
+  **half** of their aggro with every front.
+
 ## Retaliation hordes
 
 Each battle a raid wins in a front's lands may call down a **retaliation
@@ -365,17 +386,3 @@ Front-map expeditions count as raids; strikes on a gathering horde don't.
 
 The bandit camps and monster lairs that rise after hordes, and what
 clearing them brings, are on [their own page](20-camps-and-lairs.md#camps-and-lairs).
-
-## Bridge construction raids
-
-While a bridge stage is being raised, one small horde of 5 + 2 × the
-stage's number units sets out against **each of the group's villages**,
-1 game hour after the raising starts ([page 14](14-bridge-and-endgame.md#while-a-stage-is-raised)).
-
-- **Fronts.** The active fronts take the villages in turn: with two fronts
-  and three villages, the first front sends two hordes.
-- **Locked on.** Each horde marches on its own village and no other. Only
-  once it has struck it, and if its rampage allows, does it go on, to the
-  nearest village it hasn't struck yet (the Holy City once none is left).
-- **No village left.** A single horde goes for the Holy City.
-- **Intercepts.** Armies and forts can still catch them on the way.

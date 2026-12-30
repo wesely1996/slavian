@@ -93,3 +93,21 @@ static func assault(battle: Dictionary, lost: Dictionary) -> String:
 ## none of their villages stands, and none of their ruins is being rebuilt.
 static func rebuilds_free(villages: Array, account_id: int) -> bool:
 	return HordeRules.rebuilds_free(villages, account_id)
+
+
+## Whom a front's hordes are after, strongest aggro first: "Their grudge:
+## Ola 45% (4.5 hexes nearer), Tester 10% (1 hex nearer)" ("": nobody).
+static func aggro_line(members: Array, front: String, per_hatred: float, max_lure: float) -> String:
+	var rows: Array = []
+	for member in members:
+		var n := float(member.get("aggro", {}).get(front, 0.0)) if member.get("aggro") is Dictionary else 0.0
+		if n >= 0.01:
+			rows.append([n, String(member.get("displayName", ""))])
+	if rows.is_empty():
+		return ""
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var parts := PackedStringArray()
+	for row in rows:
+		var hexes := minf(max_lure, float(row[0]) * per_hatred)
+		parts.append(UI.t("%s %d%% (%s hexes nearer)") % [row[1], roundi(float(row[0]) * 100.0), String.num(hexes, 1)])
+	return UI.t("Their grudge: %s") % ", ".join(parts)

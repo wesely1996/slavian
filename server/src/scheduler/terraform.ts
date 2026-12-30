@@ -112,7 +112,7 @@ async function catchFire(client: DbClient, data: GameData, world: World, cell: H
       vars: { q: cell.q, r: cell.r },
     }, at);
   }
-  await burnCamps(client, data, world, cell, at);
+  await burnCamps(client, data, world, cell, at, villageId === null ? null : (villages.find((v) => v.id === villageId)?.ownerAccountId ?? null));
   await damageRoads(client, data, world, cell, at);
   const work: Terraform = { cell, action, villageId, completesAt: new Date(at.getTime() + (def.hours * 3_600_000) / world.speed), generation };
   await insertTerraform(client, world.id, work);
@@ -138,7 +138,8 @@ async function damageRoads(client: DbClient, data: GameData, world: World, cell:
 // A camp on a burning hex is gone. A bandit camp's or a lair's survivors
 // (camps.json burnt) flee at once as a small horde of its front from where
 // it stood, on the nearest player village, and the front hates the more.
-async function burnCamps(client: DbClient, data: GameData, world: World, cell: Hex, at: Date): Promise<void> {
+// `who`: the player whose fire it is (their aggro grows).
+async function burnCamps(client: DbClient, data: GameData, world: World, cell: Hex, at: Date, who: number | null = null): Promise<void> {
   for (const camp of await listCamps(client, world.id)) {
     if (camp.q !== cell.q || camp.r !== cell.r) continue;
     await deleteCamp(client, camp.id);
@@ -167,7 +168,7 @@ async function burnCamps(client: DbClient, data: GameData, world: World, cell: H
         }, at);
       }
     }
-    await angerFront(client, data, world, camp.front as Front, data.camps.burnt.hatred, at);
+    await angerFront(client, data, world, camp.front as Front, data.camps.burnt.hatred, at, who);
     await notifyWorld(client, { worldId: world.id, type: 'waves' });
   }
 }
@@ -326,7 +327,7 @@ export async function startTerraform(
   await insertTerraform(client, world.id, work);
   await scheduleEvent(client, world.id, work.completesAt, 'terraform_done', { q: cell.q, r: cell.r });
   if (def.fire) {
-    await burnCamps(client, data, world, cell, at);
+    await burnCamps(client, data, world, cell, at, village.ownerAccountId);
     await damageRoads(client, data, world, cell, at);
     await avoidFire(client, data, world, cell, work.completesAt, at);
     await spreadFire(client, data, world, work, at);

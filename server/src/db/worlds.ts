@@ -229,6 +229,8 @@ export interface Member {
   researchGoal: string | null;
   researchGoalAt: Date | null;
   researchShare: number;
+  // Their aggro with each front (horde.json aggro): front -> amount.
+  aggro: Partial<Record<Front, number>>;
   // When they may send their next merchant caravan (null: now).
   merchantReadyAt: Date | null;
   // Their Blacksmith's work: forged levels (unit -> line -> level), and the
@@ -301,7 +303,7 @@ export async function listMembers(client: DbClient, worldId: number): Promise<Me
             m.rally_village_id AS "rallyVillageId", m.rally_fort_id AS "rallyFortId", m.embers, m.merchant_ready_at AS "merchantReadyAt",
             m.smithing, m.smith_work AS "smithWork", m.smith_queue AS "smithQueue", m.mercy_until AS "mercyUntil", m.mercy_power AS "mercyPower",
             m.last_seen_at AS "lastSeenAt", m.caretaker_since AS "caretakerSince", m.caretaker_log AS "caretakerLog",
-            m.notoriety, m.tally, m.research_goal AS "researchGoal", m.research_goal_at AS "researchGoalAt", m.research_share AS "researchShare"
+            m.notoriety, m.tally, m.research_goal AS "researchGoal", m.research_goal_at AS "researchGoalAt", m.research_share AS "researchShare", m.aggro
      FROM world_members m JOIN accounts a ON a.id = m.account_id
      WHERE m.world_id = $1 AND m.left_at IS NULL
      ORDER BY m.joined_at, m.account_id`,
@@ -625,4 +627,27 @@ export async function addResearchEmbers(client: DbClient, worldId: number, tech:
     `UPDATE worlds SET research_embers = research_embers || jsonb_build_object($2::text, GREATEST(0, COALESCE((research_embers->>$2)::int, 0) + $3::int)) WHERE id = $1`,
     [worldId, tech, n],
   );
+}
+
+// `amount` more of a player's aggro with `front` (horde.json aggro).
+export async function addAggro(client: DbClient, worldId: number, accountId: number, front: Front, amount: number): Promise<void> {
+  await client.query(
+    `UPDATE world_members SET aggro = aggro || jsonb_build_object($3::text, COALESCE((aggro->>$3)::double precision, 0) + $4::double precision)
+     WHERE world_id = $1 AND account_id = $2`,
+    [worldId, accountId, front, amount],
+  );
+}
+
+// Aggro shrinks by `factor`: one player's (null: everyone's) with one front
+// (null: every front).
+export async function scaleAggro(client: DbClient, worldId: number, accountId: number | null, front: Front | null, factor: number): Promise<void> {
+  const members = (await listMembers(client, worldId)).filter((m) => accountId === null || m.accountId === accountId);
+  for (const m of members) {
+    const next: Partial<Record<Front, number>> = {};
+    for (const [f, n] of Object.entries(m.aggro ?? {}) as [Front, number][]) {
+      const v = front === null || f === front ? n * factor : n;
+      if (v >= 0.005) next[f] = Math.round(v * 1000) / 1000;
+    }
+    await client.query('UPDATE world_members SET aggro = $3 WHERE world_id = $1 AND account_id = $2', [worldId, m.accountId, JSON.stringify(next)]);
+  }
 }

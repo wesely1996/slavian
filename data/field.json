@@ -11,7 +11,7 @@
     "buildSeconds": 3600,
     "defenseBonus": 0.3,
     "attackBonus": 0.3,
-    "zoneDetour": 0.5
+    "zoneDetour": 0.3
   },
   "bridge": {
     "range": 4,

@@ -469,7 +469,7 @@ async function strikeBattle(client: DbClient, data: GameData, world: World, army
     await setWaveStrength(client, wave.id, left);
   }
   // Its front hates the more.
-  await angerFront(client, data, world, wave.front, data.raids.strike.hatred, at);
+  await angerFront(client, data, world, wave.front, data.raids.strike.hatred, at, army.ownerAccountId);
   const entry = {
     stage: 1,
     name: stage.name,
@@ -574,7 +574,7 @@ async function wallsStormed(
       if (ember) await addEmbers(client, world.id, army.ownerAccountId, 1);
     }
   }
-  await angerFront(client, data, world, front, data.raids.hatred.perBattle, at);
+  await angerFront(client, data, world, front, data.raids.hatred.perBattle, at, army.ownerAccountId);
   return ember;
 }
 
@@ -744,7 +744,7 @@ export const raidHandlers: HandlerRegistry = {
     const finds: string[] = [];
     if (result.won) {
       await onboardingStep(client, data, world, army.ownerAccountId, 'raid', at);
-      await angerFront(client, data, world, front, data.raids.hatred.perBattle + (stage.stronghold ? data.raids.hatred.stronghold : 0), at);
+      await angerFront(client, data, world, front, data.raids.hatred.perBattle + (stage.stronghold ? data.raids.hatred.stronghold : 0), at, army.ownerAccountId);
       // The North's stronghold sacked at the full depth: the Eye of Veles (a bridge quest).
       if (front === 'north' && stage.stronghold && raid.depth === data.raids.maxDepth) await bridgeQuest(client, data, world, 'artifact', at);
       if (stage.stronghold) {

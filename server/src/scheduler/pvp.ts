@@ -1,6 +1,7 @@
 // Player against player (armies.json pvp, sim/pvp.ts): an army sent to
 // attack another player's village arrives and fights at once. Won, it
 // plunders the stores or razes the village; then it comes home.
+import type { Front } from '../sim/mapgen.js';
 import { seasonAt, seasonDefense } from '../sim/seasons.js';
 import type { GameData } from '../data/index.js';
 import { armiesAt, type Army } from '../db/armies.js';
@@ -230,6 +231,21 @@ export async function notorietyLure(client: DbClient, data: GameData, world: Wor
   for (const v of await listVillages(client, world.id)) {
     const n = v.ownerAccountId !== null ? notorious.get(v.ownerAccountId) : undefined;
     if (n) lure.set(v.id, hordeLure(data, n));
+  }
+  return lure;
+}
+
+// The villages a horde of `front` counts nearer: a notorious player's
+// (PvP), and those of the players who angered the front most (horde.json
+// aggro), by road cost.
+export async function hordeLureFor(client: DbClient, data: GameData, world: World, front: Front): Promise<Map<number, number>> {
+  const lure = await notorietyLure(client, data, world);
+  const rules = data.horde.aggro;
+  const pull = new Map((await listMembers(client, world.id)).map((m) => [m.accountId, Math.min(rules.maxLure, Math.max(0, m.aggro?.[front] ?? 0) * rules.lurePerHatred)]));
+  if (![...pull.values()].some((n) => n > 0)) return lure;
+  for (const v of await listVillages(client, world.id)) {
+    const n = v.ownerAccountId !== null ? (pull.get(v.ownerAccountId) ?? 0) : 0;
+    if (n > 0) lure.set(v.id, (lure.get(v.id) ?? 0) + n);
   }
   return lure;
 }

@@ -6,7 +6,7 @@
 import { ruinCut, seatQuietUntil } from './frontMaps.js';
 import { shareOf } from '../sim/enemyForces.js';
 import type { WallRing } from './edgeWalls.js';
-import { notorietyLure } from './pvp.js';
+import { hordeLureFor } from './pvp.js';
 import { assignLeader } from './leaders.js';
 import { loadLand } from '../db/rivers.js';
 import { landAt, planWaveIce } from './ice.js';
@@ -19,7 +19,7 @@ import { notifyWorld } from '../db/notify.js';
 import type { DbClient } from '../db/pool.js';
 import { listVillages, loadVillage } from '../db/villages.js';
 import { endWave, insertWave, isWrath, lastWave, loadWave, markDispersed, markMarching, markStruck, setWaveHatred, setWaveStrength, type Wave } from '../db/waves.js';
-import { addFrontHatred, drainFrontHatred, getWorld, hordeFloor, listMembers, loadHexes, quietWindow, raiseHordeFloor, type World } from '../db/worlds.js';
+import { addAggro, addFrontHatred, drainFrontHatred, scaleAggro, getWorld, hordeFloor, listMembers, loadHexes, quietWindow, raiseHordeFloor, type World } from '../db/worlds.js';
 import { hatredCrossings, planMarch, planWave, routeFrom, rngFor, spawnTime, splitBand, threatOf, waveHexAt, waveLevel, type March, type PathStep, type PlannedWave, type Target, type WaveContext } from '../sim/waves.js';
 import { decayFear, loadFear } from '../db/fear.js';
 import { findBridge } from '../db/bridges.js';
@@ -181,8 +181,8 @@ export async function forecastMarches(client: DbClient, data: GameData, world: W
   const villages = all.filter((v) => !v.ruin).map((v) => ({ id: v.id, q: v.q, r: v.r }));
   const outposts = outpostSites(all);
   const fear = await fearOf(client, data, world);
-  const lure = await notorietyLure(client, data, world);
   for (const wave of scheduled) {
+    const lure = await hordeLureFor(client, data, world, wave.front);
     try {
       const march = planMarch(data, {
         terrain: frozenLand(terrain, iceUntil(data, world, wave.spawnAt)),
@@ -207,8 +207,10 @@ export async function forecastMarches(client: DbClient, data: GameData, world: W
 // A front grows to hate (horde.json hatred): its next horde to set out takes
 // all of it. Each time the front's hatred passes another whole 100%, its next
 // horde yet to set out sends out a band of its troops.
-export async function angerFront(client: DbClient, data: GameData, world: World, front: Front, amount: number, at: Date): Promise<void> {
+export async function angerFront(client: DbClient, data: GameData, world: World, front: Front, amount: number, at: Date, who: number | null = null): Promise<void> {
   if (amount <= 0) return;
+  // The player whose deed it was: the front's hordes go for them first.
+  if (who !== null) await addAggro(client, world.id, who, front, amount);
   const before = await addFrontHatred(client, world.id, front, amount);
   const { rows } = await client.query<{ id: number }>(
     `SELECT id FROM waves WHERE world_id = $1 AND front = $2 AND status = 'scheduled' AND band_of IS NULL ORDER BY spawn_at, id LIMIT 1`,
@@ -405,8 +407,9 @@ export const waveHandlers: HandlerRegistry = {
     await campsJoin(client, data, world, wave);
     wave = await loadWave(client, wave.id);
 
-    // Old memories fade as a new horde sets out.
+    // Old memories fade as a new horde sets out, and its front's grudges.
     await decayFear(client, world.id, data.horde.fear.decayPerWave, data.horde.fear.minimum);
+    await scaleAggro(client, world.id, null, wave.front, data.horde.aggro.decayPerWave);
     const terrain = await landAt(client, data, world, event.dueAt);
     const all = await listVillages(client, world.id);
     const villages = all.filter((v) => !v.ruin).map((v) => ({ id: v.id, q: v.q, r: v.r }));
@@ -420,7 +423,7 @@ export const waveHandlers: HandlerRegistry = {
       worldSpeed: world.speed,
       fear: await fearOf(client, data, world),
       outposts: outpostSites(all),
-      lure: await notorietyLure(client, data, world),
+      lure: await hordeLureFor(client, data, world, wave.front),
     });
     await markMarching(client, wave.id, holdForQuiet(world, wave.spawnAt, march));
     const payload: WavePayload = { waveId: wave.id };
