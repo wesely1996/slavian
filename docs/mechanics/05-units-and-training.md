@@ -161,8 +161,9 @@ villages give only so many:
 | Scouts and settlers | 0 |
 
 - **What a player has.** Each of their standing villages gives **30**, plus
-  **20** for each Elder's Hall level. A village at Hall 5 gives 130, at Hall
-  10 230.
+  **20** for each Elder's Hall level and **10** for each level of its
+  Barracks, Shooting Range and Stables. A village at Hall 5 with no
+  military buildings gives 130; at Hall 10 with all three at level 10, 530.
 - **What counts.** All the player's garrisons and troops in training, their
   armies out on the map and their caravans' escorts.
 - **Full.** No more units are trained once the slots are full. Troops

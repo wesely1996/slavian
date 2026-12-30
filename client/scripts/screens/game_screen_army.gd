@@ -1689,7 +1689,7 @@ func _train_tab(village: Dictionary) -> void:
 	if not slots.is_empty():
 		var full: bool = int(slots.used) >= int(slots.cap)
 		_panel_body.add_child(UI.with_info(UI.label(tr("Army slots: %d / %d") % [int(slots.used), int(slots.cap)], UI.SMALL_SIZE, UI.ERROR if full else UI.MUTED),
-			tr("Every unit takes army slots: 1 below a building level of 4, 2 from 4 to 6, 3 from 7 (siege engines 2, scouts and settlers none). Each village gives %d, plus %d for each Elder's Hall level. Garrisons, troops in training, armies and caravan escorts all count; nothing more is trained once they are full.") % [int(Game.data.units.armySlots.base), int(Game.data.units.armySlots.perHallLevel)]))
+			tr("Every unit takes army slots: 1 below a building level of 4, 2 from 4 to 6, 3 from 7 (siege engines 2, scouts and settlers none). Each village gives %d, plus %d for each Elder's Hall level and %d for each level of its Barracks, Shooting Range and Stables. Garrisons, troops in training, armies and caravan escorts all count; nothing more is trained once they are full.") % [int(Game.data.units.armySlots.base), int(Game.data.units.armySlots.perHallLevel), int(Game.data.units.armySlots.get("perMilitaryLevel", 0))]))
 
 	var queue_full := training.size() >= limit
 	var max_batch := int(Game.data.units.maxBatch)

@@ -1,6 +1,8 @@
 // Army slots (units.json armySlots): every unit takes its `slots` of its
-// owner's army slots; each standing village gives `base` plus
-// `perHallLevel` for each Elder's Hall level. No unit is trained beyond them.
+// owner's army slots; each standing village gives `base`, plus
+// `perHallLevel` for each Elder's Hall level and `perMilitaryLevel` for each
+// level of each of its `military` buildings (Barracks, Shooting Range,
+// Stables). No unit is trained beyond them.
 import type { GameData } from '../data/index.js';
 import { RuleError } from '../errors.js';
 import { HALL } from './village.js';
@@ -17,7 +19,9 @@ export function unitSlots(data: GameData, units: Units): number {
 // The slots a player's standing villages give.
 export function slotCap(data: GameData, villages: readonly { ruin?: unknown; state: { levels: Readonly<Record<string, number>> } }[]): number {
   const rules = data.units.armySlots;
-  return villages.filter((v) => !v.ruin).reduce((n, v) => n + rules.base + rules.perHallLevel * (v.state.levels[HALL] ?? 0), 0);
+  return villages
+    .filter((v) => !v.ruin)
+    .reduce((n, v) => n + rules.base + rules.perHallLevel * (v.state.levels[HALL] ?? 0) + rules.perMilitaryLevel * rules.military.reduce((sum, b) => sum + (v.state.levels[b] ?? 0), 0), 0);
 }
 
 // The slots a player's troops take: garrisons and training queues, armies

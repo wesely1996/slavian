@@ -1827,6 +1827,9 @@ describe.skipIf(!TEST_DATABASE_URL)('api (postgres)', () => {
          plots = plots || '{"c1": {"building": "caravan_yard", "level": 3}}', levels = levels || '{"caravan_yard": 3}' WHERE id = $1`,
       [home.id],
     );
+    // No horde that reaches the Holy City may end the run before the forts
+    // are tried (a lost world runs no more events).
+    await db.query('UPDATE worlds SET sanctity = 1000000 WHERE id = $1', [worldId]);
 
     // The garrison beats the first horde; a camp of its front rises near its road.
     const first = started.body.waves[0];
