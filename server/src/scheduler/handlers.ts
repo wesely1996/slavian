@@ -35,6 +35,7 @@ import { questHandlers } from './quests.js';
 import { noticeHandlers } from './notices.js';
 import { orderHandlers } from './orders.js';
 import { refreshBonuses, researchHandlers, settleResearchPoints } from './research.js';
+import { mercenaryHandlers } from './mercenaries.js';
 import { outpostHandlers, outpostStanding } from './outposts.js';
 import { tell } from './notices.js';
 import { scoutingHandlers } from './scouting.js';
@@ -115,6 +116,7 @@ export const handlers: HandlerRegistry = {
   ...caravanHandlers,
   ...expeditionHandlers,
   ...researchHandlers,
+  ...mercenaryHandlers,
   ...smithingHandlers,
   ...heroHandlers,
   ...generalHandlers,

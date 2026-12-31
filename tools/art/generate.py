@@ -1014,6 +1014,8 @@ def unit(kind):
         s.path("M28,100 Q38,94 48,100 Q58,106 68,100 Q78,94 88,100", "none", stroke="#7fb6cf", sw=3)
     elif kind in TROOPS:
         troop(s, pale, *TROOPS[kind])
+    elif kind in MERCENARY_TROOPS:
+        troop(s, pale, *MERCENARY_TROOPS[kind])
     return s
 
 
@@ -1035,6 +1037,13 @@ TROOPS = {
     "aurochs_guard": ("tall_shield", "boar", 2), "raven_javelineer": ("javelins", "moon", 2), "fox_rider": ("horse", "sack", 2), "serpent_axeman": ("axe", "poison", 2),
     "raider": ("horse", "sack", 1), "mounted_archer": ("horse", "bow", 2), "bear_rider": ("bear", None, 2),
     "svarog_raider": ("horse", "fire", 3),
+}
+
+# The Mercenary Camp's troops: the unit they copy, with a silver coin for
+# whom they serve (whoever pays).
+MERCENARY_TROOPS = {
+    "sellsword": ("sword_shield", "coin", 1), "hired_bowman": ("bow", "coin", 1), "free_rider": ("horse", "coin", 1),
+    "varangian": ("axe_shield", "coin", 2), "steppe_archer": ("horse", "coin_bow", 2),
 }
 
 FIRE = [(0, "#fff1b0"), (0.5, "#ffb347"), (1, "#c2410c")]
@@ -1141,6 +1150,14 @@ def troop(s, pale, weapon, mark, tier):
         s.path("M86,70 Q108,84 96,104", "none", stroke="#d9cfb8", sw=3.5)
     elif mark == "fire":
         s.path("M98,104 Q86,92 94,78 Q96,88 102,88 Q100,76 108,70 Q116,90 106,104 Z", s.rad(FIRE, 0.5, 0.7, 0.7), stroke="none", sw=0)
+    elif mark in ("coin", "coin_bow"):
+        # A silver coin stamped with a cross: they serve whoever pays.
+        s.circle(32, 34, 11, s.rad([(0, "#f4f6f8"), (0.7, "#b9c0c8"), (1, "#7d858f")]), stroke="none", sw=0)
+        s.circle(32, 34, 8, "none", stroke="#8a929c", sw=1.4)
+        s.line(32, 28, 32, 40, stroke="#8a929c", sw=1.6)
+        s.line(26, 34, 38, 34, stroke="#8a929c", sw=1.6)
+        if mark == "coin_bow":
+            s.path("M86,70 Q108,84 96,104", "none", stroke="#d9cfb8", sw=3.5)
     for i in range(tier):
         s.circle(64 + (i - (tier - 1) / 2) * 10, 104, 3.2, "#f2cf72", stroke="none", sw=0)
 
@@ -1736,6 +1753,10 @@ def sign(s, x, y, emblem):
     elif emblem == "bow":
         s.path(f"M{x - 4},{y - 8} Q{x + 8},{y} {x - 4},{y + 8}", "none", stroke=pale, sw=2.5)
         s.line(x - 7, y, x + 8, y, stroke=pale, sw=2)
+    elif emblem == "coin":
+        s.circle(x, y, 7, "#dfe3e8", stroke="none", sw=0)
+        s.line(x, y - 4, x, y + 4, stroke="#7d858f", sw=1.6)
+        s.line(x - 4, y, x + 4, y, stroke="#7d858f", sw=1.6)
 
 
 def standing_horse(s, x, foot, color):
@@ -1817,6 +1838,24 @@ def building(kind, stage):
             s.circle(tx, foot - 22, 6.5, "#c9614a", stroke="none", sw=0)
             s.circle(tx, foot - 22, 2.5, "#f4ead2", stroke="none", sw=0)
         sign(s, 108, 62, "bow")
+    elif kind == "mercenary_camp":
+        # Sellswords' tents round a fire and a pay chest; a timber hall at
+        # stage 2, a palisaded hall with a watchtower at stage 3.
+        if stage == 1:
+            tent(s, 36, 108, 34, ("#9fa58c", "#6f765e", "#454a39"))
+            tent(s, 74, 112, 30, ("#b98a5e", "#8a5e3c", "#563821"))
+        else:
+            house(s, 50, 110, 58 * big, 28 * big, roof="thatch" if stage == 2 else "slate", wall="wood", windows=1)
+            tent(s, 98, 114, 26, ("#9fa58c", "#6f765e", "#454a39"))
+        if stage == 3:
+            for x in range(10, 120, 9):
+                s.line(x, 120, x, 106, stroke="#6e4b2c", sw=4)
+            round_tower(s, 112, 112, 14, 46)
+        # The fire and the pay chest.
+        s.ellipse(92 if stage == 1 else 76, 118, 7, 3, s.rad(FIRE, 0.5, 0.6, 0.7), stroke="none", sw=0)
+        barrel(s, 104 if stage == 1 else 26, 118, 6)
+        banner_pole(s, 18 if stage < 3 else 60, 112, 44 + stage * 6, "#6f765e")
+        sign(s, 58 if stage == 1 else 34, 62 if stage == 1 else 70, "coin")
     elif kind == "heroes_hall":
         # A tall timber hall hung with the shields of its generals.
         house(s, 56, 110, 62 * big, 32 * big, roof="red" if stage < 3 else "slate", wall="wood" if stage < 3 else "plaster", windows=2)
@@ -2804,6 +2843,11 @@ def assets():
             out[f"badge/{title}_{grade}"] = badge(title, grade)
     for count in (1, 2):
         out[f"badge/swords_{count}"] = badge_swords(count)
+    # The Mercenary Camp and its troops, after everything else.
+    for kind in MERCENARY_TROOPS:
+        out[f"unit/{kind}"] = unit(kind)
+    for stage in (1, 2, 3):
+        out[f"building/mercenary_camp_{stage}"] = building("mercenary_camp", stage)
     return out
 
 

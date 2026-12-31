@@ -80,6 +80,7 @@ import {
   startResearchCommand,
   fundResearchCommand,
   trainUnitsCommand,
+  hireCampCommand,
   tradeCommand,
   cancelBuildCommand,
   cancelTrainingCommand,
@@ -866,6 +867,15 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       now: clock(),
     });
     return { village: villageView(village), serverTime: clock().toISOString() };
+  });
+
+  // Hires a bandit camp near the village whole, as mercenaries.
+  app.post('/v1/villages/:id/hire-camp', async (request) => {
+    const account = await authenticate(db, request);
+    const { id } = idParams.parse(request.params);
+    const body = z.object({ campId: z.number().int().positive() }).parse(request.body);
+    const { village, units } = await hireCampCommand(db, scheduler, { accountId: account.id, villageId: id, campId: body.campId, now: clock() });
+    return { village: villageView(village), units, serverTime: clock().toISOString() };
   });
 
   app.post('/v1/villages/:id/scout', async (request) => {

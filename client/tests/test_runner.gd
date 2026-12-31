@@ -387,6 +387,17 @@ func _test_expansion() -> void:
 
 
 func _test_research() -> void:
+	# The Mercenary Camp: the nearest of your villages with one, in reach of a bandit camp.
+	var merc_villages := [
+		{"id": 4, "q": 0, "r": 0, "levels": {"mercenary_camp": 2}},
+		{"id": 2, "q": 5, "r": 0, "levels": {"mercenary_camp": 1}},
+		{"id": 3, "q": 3, "r": 0, "levels": {}},
+		{"id": 1, "q": 9, "r": 0, "levels": {"mercenary_camp": 5}, "ruin": {"at": "x"}},
+	]
+	_check(int(MercenaryText.hiring_village(merc_villages, Vector2i(3, 0), 6).get("id", 0)) == 2, "the nearest village with a Mercenary Camp hires (a tie goes to the lower id)")
+	_check(int(MercenaryText.hiring_village(merc_villages, Vector2i(-1, 0), 6).get("id", 0)) == 4, "the nearer one hires")
+	_check(MercenaryText.hiring_village(merc_villages, Vector2i(14, 0), 6).is_empty(), "none in reach, none hires (a ruin neither)")
+	_check(MercenaryText.offer_line(BundledData.load_data(), {"units": {"sellsword": 3}}) == "They would serve as: Sellsword ×3", "what the bandits would serve as")
 	# Aggro: whom a front's hordes are after, strongest first.
 	var grudge := HordeText.aggro_line([{"displayName": "Ola", "aggro": {"north": 0.45}}, {"displayName": "Tester", "aggro": {"north": 0.1, "south": 2.0}}, {"displayName": "Mila", "aggro": {}}], "north", 10.0, 15.0)
 	_check(grudge == "Their grudge: Ola 45% (4.5 hexes nearer), Tester 10% (1.0 hexes nearer)", "the front's grudge: %s" % grudge)

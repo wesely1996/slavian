@@ -95,6 +95,33 @@ Cost is wood / stone / grain / iron. "Bldg" is the building level needed.
 | Bear Rider | 6 | 80/60/160/140 | 300 s | 115 | 70 | 555 | 7 | 4 | 2 | ×1.5 archers, ×1.2 infantry; +10% defense in woods |
 | Svarog's Raider | 8 | 120/70/145/210 | 420 s | 250 | 80 | 860 | 11 | 4 | 3 |  |
 
+### Mercenaries (Mercenary Camp)
+
+Sellswords who fight for pay. Each copies one of our own first- or
+second-tier units (its stats, speed and counters), and another kind comes
+every 2 levels of the Mercenary Camp.
+
+| Unit | Bldg | Cost | Train | Atk | Def | HP | Spd | Upk | Slots | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Sellsword | 1 | 60/30/53/53 | 65 s | 31 | 30 | 235 | 5 | 3 | 0 | Copies the Warrior |
+| Hired Bowman | 3 | 75/23/45/60 | 75 s | 35 | 20 | 165 | 5 | 3 | 0 | Copies the Archer |
+| Free Rider | 5 | 60/45/90/120 | 120 s | 45 | 25 | 200 | 10 | 6 | 0 | Copies the Horse Raider |
+| Varangian | 7 | 113/53/90/135 | 150 s | 100 | 35 | 400 | 5 | 6 | 0 | Copies the Axe Warrior |
+| Steppe Archer | 9 | 105/45/120/135 | 180 s | 75 | 30 | 310 | 11 | 6 | 0 | Copies the Horse Archer; ×1.5 archers, ×1.3 infantry |
+
+- **Dearer.** They cost **50% more** than the unit they copy and eat **3
+  times** its grain.
+- **No army slots.** They take none and the Mercenary Camp gives none: as
+  many stay as you can feed.
+- **Unfed, they leave.** Every game hour, a village whose grain has run
+  out (none left, and eating more than it makes) loses every mercenary in
+  its garrison. **20%** of them (rounded) set up a bandit camp 2–3 hexes
+  away ([page 20](20-camps-and-lairs.md#hiring-bandits)). Recruit new ones
+  once the grain is back. Mercenaries out with an army eat its supplies
+  like anyone else ([page 8](08-armies-and-field.md)).
+- **Hiring bandits.** A bandit camp near a Mercenary Camp can be bought
+  whole, at once ([page 20](20-camps-and-lairs.md#hiring-bandits)).
+
 ### Scouts (Scout Lodge)
 
 | Unit | Bldg | Cost | Train | Spd | Stealth | Intel | Notes |
@@ -160,6 +187,8 @@ villages give only so many:
 | Wagons and Shamans | 1 |
 | Scouts and settlers | 0 |
 
+- **Mercenaries** take no slots
+  ([above](#mercenaries-mercenary-camp)).
 - **What a player has.** Each of their standing villages gives **30**, plus
   **20** for each Elder's Hall level and **10** for each level of its
   Barracks, Shooting Range and Stables. A village at Hall 5 with no

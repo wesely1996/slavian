@@ -1738,6 +1738,8 @@ func _train_tab(village: Dictionary) -> void:
 		info.add_child(stats)
 		if int(def.get("slots", 0)) > 0:
 			info.add_child(UI.label(tr("Takes %d army slots") % int(def.slots) if int(def.slots) != 1 else tr("Takes 1 army slot"), UI.SMALL_SIZE, UI.MUTED))
+		if def.has("mercenary"):
+			info.add_child(_mercenary_note(String(def.mercenary)))
 		_panel_body.add_child(frame)
 		if not unlocked:
 			info.add_child(UI.label(tr("Needs %s level %d") % [tr(_building_def(def.building).name), def.requiresLevel], UI.SMALL_SIZE, UI.ERROR))
@@ -2400,3 +2402,14 @@ func _disband_group(group_id: int) -> void:
 	Game.set_army_groups(Game.world_id(), Game.army_groups.filter(func(g: Dictionary) -> bool: return int(g.id) != group_id))
 	_sync_after_command()
 	_rebuild_panel()
+
+
+## A mercenary's terms (units.json mercenaries): the unit it fights as, its
+## price and grain, no army slots, and leaving when the grain runs out.
+func _mercenary_note(base: String) -> Control:
+	var rules: Dictionary = Game.data.units.get("mercenaries", {})
+	var base_name: String = tr(String(Game.data.units.units.get(base, {}).get("name", base)))
+	return UI.with_info(UI.label(tr("Mercenary · copies the %s · no army slots") % base_name, UI.SMALL_SIZE, UI.ACCENT),
+		tr("Mercenaries fight as the unit they copy but cost %d%% as much and eat %d times the grain. They take no army slots: as many stay as you can feed. Every game hour, a village whose grain has run out loses the mercenaries in its garrison, and %d%% of them set up a bandit camp nearby. Bandit camps within %d hexes of a Mercenary Camp can be hired whole, at once, for %d%% of the mercenaries' price.") % [
+			roundi(float(rules.get("costFactor", 1.5)) * 100), int(rules.get("upkeepFactor", 3)), roundi(float(rules.get("campShare", 0.2)) * 100),
+			int(rules.get("hireRange", 6)), roundi(float(rules.get("hireFactor", 1.25)) * 100)])

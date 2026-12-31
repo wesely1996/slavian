@@ -42,3 +42,23 @@ Bandit camps (human fronts) and monster lairs (the North) rise on the map.
   player village, and its front's hatred rises by +0.2. The fleeing horde
   waits out quiet hours like any other, leaves no new camps behind when it
   is over, and settles into a camp again if its rampage runs out.
+
+## Hiring bandits
+
+Bandits serve whoever pays. A village with a **Mercenary Camp** (any
+level) may buy out a bandit camp within **6 hexes** of it, from the camp's
+sheet on the map.
+
+- **Who they become.** Each bandit joins the village's garrison at once as
+  the mercenary of their kind: foot soldiers as Sellswords, archers as
+  Hired Bowmen, riders as Free Riders. Second-tier enemies and above become
+  Varangians (foot) or Steppe Archers (riders); archers stay Hired Bowmen
+  ([page 5](05-units-and-training.md#mercenaries-mercenary-camp)).
+- **The price.** **125%** of what recruiting those mercenaries would cost,
+  but instant. The camp is gone.
+- **Not every camp.** Only bandit camps: not monster lairs, an event's
+  camp, or a camp kept for one player (a starter camp, an army quest's).
+  Bandits who went off with a horde are no longer in their camp.
+- **Deserters.** Mercenaries who leave a village whose grain ran out
+  set up a bandit camp of 20% of their number 2–3 hexes away, of the
+  bandits of the front whose side of the map it is on.
