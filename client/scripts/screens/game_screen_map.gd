@@ -195,6 +195,9 @@ func _terrain_panel() -> Array:
 	elif not site.is_empty() and Art.has("site/%s" % site.kind):
 		hold_art = "site/%s" % site.kind
 	parts.append(["hold", hold_art, tr("Send an army"), _hold_panel.bind(id)])
+	# A bandit camp anyone may buy out as mercenaries.
+	if not camp.is_empty() and camp.get("hire") != null:
+		parts.append(["hire", "unit/sellsword", tr("Hire them"), _hire_panel.bind(camp)])
 	# A fort here (yours, or a teammate's to look inside).
 	for fort in Game.forts:
 		if Vector2i(int(fort.q), int(fort.r)) == _selected and fort.get("ownerAccountId") != null:
@@ -1821,3 +1824,40 @@ func _blessed_line(champion: Dictionary) -> void:
 	var item := String(champion.blessed)
 	_panel_body.add_child(UI.with_info(UI.label(tr("Carries the blessed %s") % tr(String(Game.data.heroes.items.get(item, {}).get("name", item))), UI.SMALL_SIZE, UI.ACCENT),
 		tr("Its garrison fights %d%% harder still. Slain, the hero leaves it to yours, if yours leads the army and lacks it (else to the Holy City's armory).") % roundi(float(rules.attack) * 100.0)))
+
+
+## Hiring a bandit camp whole (units.json mercenaries): from your nearest
+## village with a Mercenary Camp in reach, at once, a quarter dearer than
+## recruiting the mercenaries.
+func _hire_panel(camp: Dictionary) -> void:
+	var rules: Dictionary = Game.data.units.get("mercenaries", {})
+	var reach := int(rules.get("hireRange", 6))
+	var offer: Dictionary = camp.hire
+	_panel_body.add_child(UI.label(tr("Hire the bandits"), UI.HEADING_SIZE))
+	_panel_body.add_child(UI.with_info(UI.label(MercenaryText.offer_line(Game.data, offer), UI.SMALL_SIZE),
+		tr("Bandits will serve anyone who pays. Every one of them joins the garrison at once as the mercenary of their kind, for %d%% of what recruiting those mercenaries costs, and the camp is gone. Like all mercenaries they take no army slots and leave if the grain runs out. Bandits who went off with a horde are not in the camp any more.") % roundi(float(rules.get("hireFactor", 1.25)) * 100)))
+	var home := MercenaryText.hiring_village(Game.my_villages(), _selected, reach)
+	if home.is_empty():
+		_panel_body.add_child(UI.label(tr("Needs one of your villages with a Mercenary Camp within %d hexes.") % reach, UI.SMALL_SIZE, UI.ERROR))
+		return
+	var village_id := int(home.id)
+	var cost: Dictionary = offer.cost
+	var cost_line := UI.rich()
+	_panel_body.add_child(cost_line)
+	var button := UI.button(tr("Hire them for %s") % String(home.name), func() -> void: _hire_camp(village_id, int(camp.id)))
+	_panel_body.add_child(button)
+	_tick(cost_line, func() -> String:
+		var current: Dictionary = Game.villages.get(village_id, home)
+		var have := Ledger.amounts_at(current.resources, Game.server_now())
+		button.disabled = not Ledger.can_afford(have, cost)
+		return UI.costs(cost, 30, have))
+
+
+func _hire_camp(village_id: int, camp_id: int) -> void:
+	_status.text = ""
+	var response := await Api.post_json("/v1/villages/%d/hire-camp" % village_id, {"campId": camp_id})
+	if not response.ok:
+		_status.text = response.error
+		return
+	Game.note_server_time(response.data.serverTime)
+	_sync_after_command()

@@ -41,7 +41,10 @@ import { loadVault, saveVault } from '../db/vaults.js';
 import { SCOUT_UNIT, isScout, scoutTarget, scoutTravelMs } from '../sim/scouting.js';
 import { withWorld } from '../scheduler/world.js';
 import { startRebuild } from '../scheduler/horde.js';
-import { campAt } from '../db/camps.js';
+import { campAt, deleteCamp, loadCamp } from '../db/camps.js';
+import { ensureMercenaryCheck } from '../scheduler/mercenaries.js';
+import { hireOffer, isMercenary } from '../sim/mercenaries.js';
+import { privateOwner } from '../sim/quests.js';
 import { listScrolls, siteAt } from '../db/sites.js';
 import { rebuildCost, rebuildsFree } from '../sim/horde.js';
 import { batchCompletesAt, type TrainingBatch } from '../sim/training.js';
@@ -172,11 +175,43 @@ export async function trainUnitsCommand(
     const bought = await boughtCount(client, world.id, village.ownerAccountId!, input.unit);
     const { state, batch } = queueTraining(deps.data, village.state, input.unit, input.count, input.now, world.speed, owned, bought);
     if (deps.data.units.units[input.unit]?.costStep) await addBought(client, world.id, village.ownerAccountId!, input.unit, input.count);
+    // Mercenaries stay only while fed: their check starts.
+    if (isMercenary(deps.data, input.unit)) await ensureMercenaryCheck(client, deps.data, world, input.now, true);
     const payload: TrainingCompletePayload = { villageId: village.id };
     await scheduleEvent(client, world.id, batchCompletesAt(batch), 'training_complete', payload);
     return { state, result: batch, onboarding: 'train' };
   });
   return { village, batch: result };
+}
+
+// Hires a bandit camp whole (units.json mercenaries): within hireRange of a
+// village with a Mercenary Camp, its soldiers become mercenaries in that
+// village's garrison at once, at hireFactor times their price, and the
+// camp is gone. Bandits who went off with a horde are no longer in it.
+export async function hireCampCommand(
+  db: Db,
+  deps: SchedulerDeps,
+  input: VillageCommandInput & { campId: number },
+): Promise<{ village: Village; units: Record<string, number> }> {
+  const { village, result } = await ownVillageCommand(db, deps, { ...input, action: 'hired bandits as mercenaries' }, async ({ client, world, village }) => {
+    const rules = deps.data.units.mercenaries;
+    const camp = await loadCamp(client, input.campId);
+    if (!camp || camp.worldId !== world.id || camp.status !== 'active') throw new NotFoundError('No such camp');
+    if (camp.kind !== 'bandit' || privateOwner(camp.quest) !== null) throw new RuleError('Only a bandit camp can be hired');
+    if ((village.state.levels.mercenary_camp ?? 0) < 1) throw new RuleError(`${village.name} has no Mercenary Camp`);
+    if (hexDistance(hex(camp.q, camp.r), hex(village.q, village.r)) > rules.hireRange) {
+      throw new RuleError(`The camp is more than ${rules.hireRange} hexes from ${village.name}`);
+    }
+    const offer = hireOffer(deps.data, camp.front, camp.units);
+    if (!offer) throw new RuleError('These bandits will not take your silver');
+    const paid = { ...village.state, ledger: spend(village.state.ledger, input.now, offer.cost) };
+    const state = joinGarrison(deps.data, completeTraining(paid, input.now), offer.units, input.now, world.speed);
+    await deleteCamp(client, camp.id);
+    await notifyWorld(client, { worldId: world.id, type: 'world' });
+    await ensureMercenaryCheck(client, deps.data, world, input.now, true);
+    return { state, result: offer.units };
+  });
+  return { village, units: result };
 }
 
 // Calls off a training batch: the units not yet trained are paid back

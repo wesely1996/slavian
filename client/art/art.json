@@ -347,5 +347,13 @@
   "badge/duke_2": "res://art/generated/badge/duke_2.svg",
   "badge/duke_3": "res://art/generated/badge/duke_3.svg",
   "badge/swords_1": "res://art/generated/badge/swords_1.svg",
-  "badge/swords_2": "res://art/generated/badge/swords_2.svg"
+  "badge/swords_2": "res://art/generated/badge/swords_2.svg",
+  "building/mercenary_camp_1": "res://art/generated/building/mercenary_camp_1.svg",
+  "building/mercenary_camp_2": "res://art/generated/building/mercenary_camp_2.svg",
+  "building/mercenary_camp_3": "res://art/generated/building/mercenary_camp_3.svg",
+  "unit/sellsword": "res://art/generated/unit/sellsword.svg",
+  "unit/hired_bowman": "res://art/generated/unit/hired_bowman.svg",
+  "unit/free_rider": "res://art/generated/unit/free_rider.svg",
+  "unit/varangian": "res://art/generated/unit/varangian.svg",
+  "unit/steppe_archer": "res://art/generated/unit/steppe_archer.svg"
 }

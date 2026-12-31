@@ -187,6 +187,16 @@
       "timeGrowth": 1.55,
       "kind": "center"
     },
+    "mercenary_camp": {
+      "name": "Mercenary Camp",
+      "description": "Where sellswords gather for pay. Every 2 levels another kind of mercenary comes. Mercenaries cost half as much again as your own troops and eat three times the grain, but take no army slots; if the grain runs out they leave.",
+      "maxLevel": 10,
+      "cost": { "wood": 200, "stone": 110, "grain": 160, "iron": 130 },
+      "costGrowth": 1.48,
+      "buildSeconds": 180,
+      "timeGrowth": 1.55,
+      "kind": "center"
+    },
     "shooting_range": {
       "name": "Shooting Range",
       "description": "Trains archers, skirmishers and throwers. Each level trains them faster, and higher levels open stronger shooters.",

@@ -21,6 +21,7 @@ import { activeDelegations, recentDelegationLog } from '../db/delegations.js';
 import { runSummary } from '../db/runs.js';
 import { listForts, type Fort } from '../db/forts.js';
 import { listCamps } from '../db/camps.js';
+import { hireOffer } from '../sim/mercenaries.js';
 import { loadFear } from '../db/fear.js';
 import { listScrolls, listSites } from '../db/sites.js';
 import { findBridge } from '../db/bridges.js';
@@ -788,6 +789,9 @@ export async function worldView(base: DbClient, data: GameData, world: World, at
     // The one player it is for, who alone sees it (a hero's army quest, a
     // starter camp); null: everyone's.
     owner: privateOwner(c.quest),
+    // A bandit camp anyone may hire whole as mercenaries (units.json
+    // mercenaries): who they become and what it costs; null: not for hire.
+    hire: c.kind === 'bandit' && privateOwner(c.quest) === null ? hireOffer(data, c.front, c.units) : null,
   }));
   const sites = (await listSites(client, world.id)).map((s) => ({
     id: s.id,

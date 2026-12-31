@@ -50,6 +50,6 @@ export function checkSlots(data: GameData, slots: { used: number; cap: number },
   if (need === 0 || slots.used + need <= slots.cap) return;
   const left = Math.max(0, slots.cap - slots.used);
   throw new RuleError(
-    `Your army has ${left} of ${slots.cap} slots free; ${count} ${data.units.units[unit]?.name ?? unit} take ${need}. Raise an Elder's Hall or found a village for more.`,
+    `Your army has ${left} of ${slots.cap} slots free; ${count} ${data.units.units[unit]?.name ?? unit} take ${need}. Raise an Elder's Hall, a Barracks, Shooting Range or Stables, or found a village for more; mercenaries take none.`,
   );
 }

@@ -71,7 +71,7 @@ export type AmbushPayload = z.infer<typeof ambushPayload>;
 // `since`: the last check (its upkeep is counted from there).
 export const fortCheckPayload = z.object({ fortId: z.number().int(), since: z.string().optional() });
 
-function hoursMs(hours: number, worldSpeed: number): number {
+export function hoursMs(hours: number, worldSpeed: number): number {
   return (hours * MS_PER_HOUR) / worldSpeed;
 }
 
@@ -442,7 +442,7 @@ export async function planFortCheck(client: DbClient, data: GameData, world: Wor
 }
 
 // The front whose bandits would take over a fort here.
-function banditFront(world: World, cell: Hex): Front {
+export function banditFront(world: World, cell: Hex): Front {
   const here = frontOf(cell);
   if (here !== 'north' && world.activeFronts.includes(here)) return here;
   return world.activeFronts.find((f) => f !== 'north') ?? world.activeFronts[0] ?? 'south';

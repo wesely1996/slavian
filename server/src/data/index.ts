@@ -336,6 +336,9 @@ const unitSchema = z.object({
     .optional(),
   trainSeconds: z.number().positive(),
   upkeepPerHour: z.number().nonnegative(),
+  // A mercenary (units.json mercenaries): the unit it copies, at a dearer
+  // price and upkeep; it takes no army slots and leaves when unfed.
+  mercenary: z.string().optional(),
   // Army slots it takes of its owner's (units.json armySlots).
   slots: z.number().int().nonnegative(),
   // Game hours of its own upkeep it carries when it marches out with an army.
@@ -381,6 +384,18 @@ const unitsFileSchema = z.object({
   buildingLevelsPerTrainingSlot: z.number().positive(),
   maxBatch: z.number().int().positive(),
   // Each standing village's army slots: base + perHallLevel x its Elder's Hall level.
+  mercenaries: z
+    .object({
+      costFactor: z.number().positive(),
+      upkeepFactor: z.number().positive(),
+      // Of those who leave unfed, the share that set up a bandit camp.
+      campShare: z.number().min(0).max(1),
+      // Hiring a bandit camp whole: this times the mercenaries' price.
+      hireFactor: z.number().positive(),
+      hireRange: z.number().int().positive(),
+      checkHours: z.number().positive(),
+    })
+    .default({ costFactor: 1.5, upkeepFactor: 3, campShare: 0.2, hireFactor: 1.25, hireRange: 6, checkHours: 1 }),
   armySlots: z.object({
     base: z.number().int().nonnegative(),
     perHallLevel: z.number().int().nonnegative(),
