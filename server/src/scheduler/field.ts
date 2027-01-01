@@ -19,7 +19,7 @@ import type { GameData, Stance } from '../data/index.js';
 import { armiesAt, armiesHolding, armiesInBattle, saveArmy, type Army } from '../db/armies.js';
 import type { EdgeWall } from '../db/edgeWalls.js';
 import { insertBattle, recordRound, saveSetup, type Battle, type BattleSetup, type RoundLog } from '../db/battles.js';
-import { ballistaKills, heldBack, overTheWalls, siegeDamage, wallFactors, wallIntegrity } from '../sim/walls.js';
+import { ballistaKills, heldBack, hordeFieldEngines, isEngine, overTheWalls, setAside, siegeCut, siegeDamage, wallFactors, wallIntegrity } from '../sim/walls.js';
 import { GATE_RING, gateRingPlots } from '../sim/edgeWalls.js';
 import { createRng } from '../sim/rng.js';
 import { forceSeed, hordeScouts, scoutsIn, spotChance } from '../sim/enemyForces.js';
@@ -76,7 +76,7 @@ export const wallSiegePayload = z.object({ waveId: z.number().int(), q: z.number
 async function defended(client: DbClient, data: GameData, villageId: number): Promise<boolean> {
   const village = await loadVillage(client, villageId);
   if (village.ruin) return false;
-  return total(combatants(data, village.state.garrison)) > 0 || (await armiesAt(client, villageId, ['stationed'])).length > 0;
+  return total(combatants(data, village.state.garrison)) + total(village.state.defenders ?? {}) > 0 || (await armiesAt(client, villageId, ['stationed'])).length > 0;
 }
 
 export type FortPayload = z.infer<typeof fortPayload>;
@@ -348,6 +348,13 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
   const ringAt = ringIndex >= 0 ? rings[ringIndex] : undefined;
   const smashed = wallPlots ? ballistaKills(data, wave.front, wave.composition, wallPlots, rng) : {};
   const assault = subtractUnits(wave.composition, smashed);
+  // Short of battering, a horde whose front builds engines builds rough
+  // ones in its first round at the rings; their crews stand aside after
+  // (walls.json fieldEngines).
+  const engined = ringAt && wallPlots ? battle.setup.fieldEngines ?? hordeFieldEngines(data, wave.front, assault, ringAt.integrity, wallPlots, round) : undefined;
+  const building = !!engined && engined.round === round && engined.count > 0;
+  const aside = engined && engined.count > 0 ? engined.count * (building ? data.walls.fieldEngines.builders : data.walls.fieldEngines.crew) : 0;
+  const fighting = setAside(assault, aside, (unit) => isEngine(data, wave.front, unit)).fighting;
   const shooters = [...(guard ? [guard] : []), ...engaged.map((a) => a.units)].reduce(
     (n, units) => n + Object.entries(units).reduce((m, [unit, k]) => m + (data.units.units[unit]?.family === 'archers' ? k : 0), 0),
     0,
@@ -385,7 +392,7 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
   const result = resolveRound(
     data,
     {
-      units: assault,
+      units: fighting,
       // Caught by surprise, the horde can't keep its formation.
       stance: factors.hordeStanceless ? 'balanced' : battle.attackerStance,
       stats: hordeFighting,
@@ -425,7 +432,8 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
   let ringsNow = rings;
   let ringLeft: number | undefined;
   if (ringAt && wallPlots) {
-    ringLeft = Math.max(0, Math.round(ringAt.integrity - siegeDamage(data, wave.front, assault, wallPlots)));
+    const rough = engined && !building ? engined.count * data.walls.fieldEngines.siege * (1 - siegeCut(data, wallPlots)) : 0;
+    ringLeft = Math.max(0, Math.round(ringAt.integrity - siegeDamage(data, wave.front, assault, wallPlots) - rough));
     ringsNow = rings.map((r, i) => (i === ringIndex ? { ...r, integrity: ringLeft! } : r));
   }
   await setWaveStrength(client, wave.id, attackerNow);
@@ -502,6 +510,7 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
   // Burning and poison carry into the next round, and so do the lines.
   let carried = withLines(withAfflictions(battle.setup, result.afflictions), result.lines);
   if (ringsNow !== rings) carried = { ...carried, rings: ringsNow };
+  if (engined && !battle.setup.fieldEngines) carried = { ...carried, fieldEngines: engined };
   if (guardNow) await saveSetup(client, battle.id, { ...carried, guard: guardNow, ...(homeBroke ? { home: { initial: homeInitial, broken: true } } : {}) });
   else if (carried !== battle.setup) await saveSetup(client, battle.id, carried);
   const log: RoundLog = {
@@ -513,6 +522,7 @@ export async function fieldRound(client: DbClient, data: GameData, world: World,
     defenderLeft: total(defendersNow),
     ...(ringAt ? { ring: ringAt.ring, wallLeft: ringLeft!, ...(ringLeft === 0 ? { breach: true } : {}), ...(over > 0 ? { over } : {}) } : {}),
     ...(Object.keys(smashed).length ? { smashed } : {}),
+    ...(aside > 0 ? { engines: { built: building ? engined!.count : 0, aside } } : {}),
     ...(armies.some(breaks) ? { broke: armies.filter(breaks).map((a) => ({ armyId: a.id, villageId: a.homeVillageId, stance: a.stance, units: combatants(data, a.units, ringed(a)) })) } : {}),
     ...(homeBroke ? { homeBroke: true } : {}),
     ...(rout ? { rout } : {}),

@@ -1,6 +1,9 @@
+import { armyEnginesNeeded, fieldEngineCount } from '../sim/walls.js';
+import type { Stance } from '../data/index.js';
 // Player against player (armies.json pvp, sim/pvp.ts): an army sent to
 // attack another player's village arrives and fights at once. Won, it
 // plunders the stores or razes the village; then it comes home.
+import { bonus } from '../sim/research.js';
 import type { Front } from '../sim/mapgen.js';
 import { seasonAt, seasonDefense } from '../sim/seasons.js';
 import type { GameData } from '../data/index.js';
@@ -57,15 +60,29 @@ export async function attackVillage(client: DbClient, data: GameData, world: Wor
   // The defenders, behind the walls while they stand; each battering ram
   // takes its share of them off.
   const breach = Object.entries(attackers).reduce((n, [unit, count]) => n + (data.units.units[unit]?.breach ?? 0) * count, 0);
-  const standing = wallIntegrity(data, state.plots) > 0 ? Math.max(0, 1 - breach) : 0;
+  const walled = wallIntegrity(data, state.plots) > 0;
+  const standing = walled ? Math.max(0, 1 - breach) : 0;
+  // Short of rams, the attackers build rough engines at the walls
+  // (walls.json fieldEngines); recruited engines need no crew.
+  const fighters = Object.entries(attackers).reduce((n, [unit, count]) => n + ((data.units.units[unit]?.attack ?? 0) > 0 && !data.units.units[unit]?.engine ? count : 0), 0);
+  const engines = walled ? fieldEngineCount(data, fighters, armyEnginesNeeded(data, breach)) : 0;
+  const standingAfter = walled ? Math.max(0, 1 - breach - engines * data.walls.fieldEngines.breach) : 0;
   const stationed = await armiesAt(client, target.id, ['stationed']);
-  const defenders = stationed.reduce((sum, a) => addUnits(sum, combatants(data, a.units)), combatants(data, state.garrison));
+  const guard = { ...(state.defenders ?? {}) };
+  const defenders = stationed.reduce((sum, a) => addUnits(sum, combatants(data, a.units)), addUnits(combatants(data, state.garrison), guard));
   const archers = Object.entries(defenders).reduce((n, [unit, count]) => n + (data.units.units[unit]?.family === 'archers' ? count : 0), 0);
   const full = wallFactors(data, state.plots, archers, 0);
-  const walls = { defense: 1 + (full.defense - 1) * standing, attack: 1 + (full.attack - 1) * standing, archers: 1 + (full.archers - 1) * standing };
-  const behindWalls = (stats: (unit: string) => UnitStats) => (unit: string): UnitStats => {
+  const wallsAt = (share: number) => ({ defense: 1 + (full.defense - 1) * share, attack: 1 + (full.attack - 1) * share, archers: 1 + (full.archers - 1) * share });
+  const walls = wallsAt(standing);
+  const behindWalls = (stats: (unit: string) => UnitStats, w = walls) => (unit: string): UnitStats => {
     const base = stats(unit);
-    return { ...base, attack: base.attack * walls.attack * (base.family === 'archers' ? walls.archers : 1), defense: base.defense * walls.defense };
+    return { ...base, attack: base.attack * w.attack * (base.family === 'archers' ? w.archers : 1), defense: base.defense * w.defense };
+  };
+  // The same defenders once the engines work, force by force.
+  const unwalled: ((unit: string) => UnitStats)[] = [];
+  const sheltered = (stats: (unit: string) => UnitStats): ((unit: string) => UnitStats) => {
+    unwalled.push(behindWalls(stats, wallsAt(standingAfter)));
+    return behindWalls(stats);
   };
   const villageHero = await heroAt(client, target.id);
   const villageGeneral = await generalAt(client, target.id);
@@ -75,8 +92,20 @@ export async function attackVillage(client: DbClient, data: GameData, world: Wor
       units: combatants(data, state.garrison),
       stance: state.stance,
       lastStand: state.lastStand ?? false,
-      stats: behindWalls(playerStats(data, commandBonuses(data, own, villageHero, villageGeneral), true)),
+      stats: sheltered(playerStats(data, commandBonuses(data, own, villageHero, villageGeneral), true)),
       champions: championsOf(data, villageHero, villageGeneral, own),
+    },
+    // The Garrison's defenders, in their own stance, with the Drill Yard and
+    // the Armory (buildings.json garrison).
+    {
+      units: guard,
+      stance: data.buildings.garrison.stance as Stance,
+      lastStand: state.lastStand ?? false,
+      stats: sheltered((unit) => {
+        const base = playerStats(data, own, true)(unit);
+        return { ...base, attack: base.attack * (1 + bonus(own, 'garrison.attack')), defense: base.defense * (1 + bonus(own, 'garrison.defense')) };
+      }),
+      champions: [],
     },
   ];
   const leaders = [];
@@ -89,7 +118,7 @@ export async function attackVillage(client: DbClient, data: GameData, world: Wor
       units: combatants(data, a.units),
       stance: a.stance,
       lastStand: a.lastStand,
-      stats: behindWalls(withIntel(data, a.units, playerStats(data, commandBonuses(data, theirs, aHero, aGeneral), true))),
+      stats: sheltered(withIntel(data, a.units, playerStats(data, commandBonuses(data, theirs, aHero, aGeneral), true))),
       champions: championsOf(data, aHero, aGeneral, theirs),
     });
   }
@@ -100,6 +129,7 @@ export async function attackVillage(client: DbClient, data: GameData, world: Wor
     seed: world.seed,
     season: seasonDefense(data, seasonAt(data, world, at).season),
     id: army.id,
+    ...(engines > 0 ? { siege: { engines, builders: engines * data.walls.fieldEngines.builders, crew: engines * data.walls.fieldEngines.crew, after: unwalled } } : {}),
     ground: await groundOf(client, data, world.id, { q: target.q, r: target.r }),
     // In lines; nobody maneuvers at standing walls.
     lines: {
@@ -130,10 +160,10 @@ export async function attackVillage(client: DbClient, data: GameData, world: Wor
   await championsFall(client, data, world, result.attackerFallen, { hero, general, homeVillageId: army.homeVillageId }, fell);
   await championsFall(client, data, world, result.defenderFallen[0] ?? [], { hero: villageHero, general: villageGeneral, homeVillageId: null }, fell);
   let after = await armyLosses(client, data, world, army, lost(attackers, result.attackerNow), at);
-  let villageState = loseGarrison(data, state, lost(forces[0]!.units, result.defendersNow[0]!), at, world.speed);
+  let villageState = loseGarrison(data, { ...state, defenders: result.defendersNow[1]! }, lost(forces[0]!.units, result.defendersNow[0]!), at, world.speed);
   for (const [i, a] of stationed.entries()) {
-    await championsFall(client, data, world, result.defenderFallen[i + 1] ?? [], { ...leaders[i]!, homeVillageId: a.homeVillageId }, fell);
-    const beaten = await armyLosses(client, data, world, a, lost(forces[i + 1]!.units, result.defendersNow[i + 1]!), at);
+    await championsFall(client, data, world, result.defenderFallen[i + 2] ?? [], { ...leaders[i]!, homeVillageId: a.homeVillageId }, fell);
+    const beaten = await armyLosses(client, data, world, a, lost(forces[i + 2]!.units, result.defendersNow[i + 2]!), at);
     // Beaten, the armies standing there fall back home.
     if (result.won) await sendHome(client, world, beaten, at, data);
   }

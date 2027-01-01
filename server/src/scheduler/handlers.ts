@@ -36,6 +36,7 @@ import { noticeHandlers } from './notices.js';
 import { orderHandlers } from './orders.js';
 import { refreshBonuses, researchHandlers, settleResearchPoints } from './research.js';
 import { mercenaryHandlers } from './mercenaries.js';
+import { ensureGarrisonMuster, garrisonHandlers } from './garrison.js';
 import { outpostHandlers, outpostStanding } from './outposts.js';
 import { tell } from './notices.js';
 import { scoutingHandlers } from './scouting.js';
@@ -89,6 +90,8 @@ export const handlers: HandlerRegistry = {
       body: big ? 'Finished. Your build queue may have room for more.' : 'Finished.',
       vars: { building: def?.name ?? payload.building, level: payload.targetLevel, village: village.name },
     }, event.dueAt);
+    // A Garrison raised: its defenders begin to muster.
+    if (payload.building === 'garrison') await ensureGarrisonMuster(client, data, world, event.dueAt, true);
     const cell = outpostHex(plot);
     if (cell && payload.targetLevel === 1) {
       await outpostStanding(client, data, world, { villageId: village.id, plot, cell }, event.dueAt);
@@ -117,6 +120,7 @@ export const handlers: HandlerRegistry = {
   ...expeditionHandlers,
   ...researchHandlers,
   ...mercenaryHandlers,
+  ...garrisonHandlers,
   ...smithingHandlers,
   ...heroHandlers,
   ...generalHandlers,

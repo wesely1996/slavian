@@ -52,7 +52,8 @@ const buildingSchema = z.object({
   // 'field': a resource plot around the village; 'center': a building slot;
   // 'outpost': built on a resource hex near the village; 'wall': the walls
   // (plot "w"); 'tower': a wall slot's defensive work (plots "t0"...).
-  kind: z.enum(['field', 'center', 'outpost', 'wall', 'tower']),
+  // 'module': a Garrison's module (plots "m:<module>"), levels of its own.
+  kind: z.enum(['field', 'center', 'outpost', 'wall', 'tower', 'module']),
   maxLevel: z.number().int().positive(),
   cost: resourcesSchema,
   costGrowth: z.number().min(1),
@@ -78,6 +79,8 @@ const buildingSchema = z.object({
   // village's bonuses per level.
   clan: z.string().optional(),
   effects: z.record(z.string(), z.number()).optional(),
+  // A Garrison module's defenders, of each kind at level 1 (buildings.json garrison).
+  defenders: z.record(z.string(), z.number().positive()).optional(),
   // May stand in more than one slot of a village (otherwise one per village).
   multiple: z.boolean().optional(),
   // Buildings (and their levels) the village needs before it can build this.
@@ -99,6 +102,17 @@ const buildingSchema = z.object({
 
 const buildingsFileSchema = z.object({
   version: z.number().int(),
+  garrison: z
+    .object({
+      militia: z.array(z.number().int().nonnegative()),
+      slingerShare: z.number().min(0).max(1),
+      musterShare: z.number().positive(),
+      musterHours: z.number().positive(),
+      defenderGrowth: z.number().min(1),
+      upkeepPerDefender: z.number().nonnegative(),
+      stance: z.string(),
+    })
+    .default({ militia: [3, 10, 30, 90, 250], slingerShare: 0.5, musterShare: 0.1, musterHours: 1, defenderGrowth: 1.25, upkeepPerDefender: 0.3, stance: 'defensive' }),
   village: z.object({
     startingResources: resourcesSchema,
     baseProductionPerHour: resourcesSchema,
@@ -339,6 +353,10 @@ const unitSchema = z.object({
   // A mercenary (units.json mercenaries): the unit it copies, at a dearer
   // price and upkeep; it takes no army slots and leaves when unfed.
   mercenary: z.string().optional(),
+  // The Garrison's militia: kept by it, never trained or sent anywhere.
+  defender: z.boolean().optional(),
+  // Its blows fall only on the enemy's front line (its infantry).
+  frontOnly: z.boolean().optional(),
   // Army slots it takes of its owner's (units.json armySlots).
   slots: z.number().int().nonnegative(),
   // Game hours of its own upkeep it carries when it marches out with an army.
@@ -689,6 +707,10 @@ const wallsFileSchema = z.object({
     breachRounds: z.number().int().positive(),
     setupHours: z.number().nonnegative(),
   }),
+  // Rough engines built on the spot at the walls (sim/walls.ts fieldEngines).
+  fieldEngines: z
+    .object({ builders: z.number().int().positive(), crew: z.number().int().nonnegative(), breach: z.number().positive(), siege: z.number().positive(), maxAside: z.number().positive().max(1) })
+    .default({ builders: 20, crew: 10, breach: 0.25, siege: 40, maxAside: 0.5 }),
 });
 
 // Enemy heroes: one named leader per front (sim/leaders.ts).

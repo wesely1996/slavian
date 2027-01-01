@@ -122,6 +122,12 @@ every 2 levels of the Mercenary Camp.
 - **Hiring bandits.** A bandit camp near a Mercenary Camp can be bought
   whole, at once ([page 20](20-camps-and-lairs.md#hiring-bandits)).
 
+### Militia (Garrison)
+
+The Garrison's Militia and Militia Slingers are never trained: it keeps
+them, and they never leave the village
+([page 21](21-garrison.md#militia)).
+
 ### Scouts (Scout Lodge)
 
 | Unit | Bldg | Cost | Train | Spd | Stealth | Intel | Notes |

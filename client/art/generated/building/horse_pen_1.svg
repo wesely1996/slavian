@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs><radialGradient id="g2663" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#a08f6a" stop-opacity="0.9"/><stop offset="0.75" stop-color="#7a6a4b" stop-opacity="0.7"/><stop offset="1" stop-color="#7a6a4b" stop-opacity="0"/></radialGradient><radialGradient id="g2664" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000000" stop-opacity="0.3"/><stop offset="1" stop-color="#000000" stop-opacity="0"/></radialGradient><linearGradient id="g2665" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#8a5e3c"/><stop offset="1" stop-color="#2b211a"/></linearGradient><linearGradient id="g2666" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9614a"/><stop offset="1" stop-color="#6e2a1f"/></linearGradient></defs>
+  <ellipse cx="64" cy="104" rx="58" ry="19" fill="url(#g2663)" stroke="none" stroke-width="0" opacity="1"/>
+  <line x1="14" y1="118" x2="14" y2="98" stroke="#6e4b2c" stroke-width="3" stroke-linecap="round" opacity="1"/>
+  <line x1="26" y1="118" x2="26" y2="98" stroke="#6e4b2c" stroke-width="3" stroke-linecap="round" opacity="1"/>
+  <line x1="38" y1="118" x2="38" y2="98" stroke="#6e4b2c" stroke-width="3" stroke-linecap="round" opacity="1"/>
+  <line x1="50" y1="118" x2="50" y2="98" stroke="#6e4b2c" stroke-width="3" stroke-linecap="round" opacity="1"/>
+  <line x1="62" y1="118" x2="62" y2="98" stroke="#6e4b2c" stroke-width="3" stroke-linecap="round" opacity="1"/>
+  <line x1="74" y1="118" x2="74" y2="98" stroke="#6e4b2c" stroke-width="3" stroke-linecap="round" opacity="1"/>
+  <line x1="86" y1="118" x2="86" y2="98" stroke="#6e4b2c" stroke-width="3" stroke-linecap="round" opacity="1"/>
+  <line x1="98" y1="118" x2="98" y2="98" stroke="#6e4b2c" stroke-width="3" stroke-linecap="round" opacity="1"/>
+  <line x1="110" y1="118" x2="110" y2="98" stroke="#6e4b2c" stroke-width="3" stroke-linecap="round" opacity="1"/>
+  <line x1="12" y1="104" x2="116" y2="104" stroke="#8a6440" stroke-width="2.5" stroke-linecap="round" opacity="1"/>
+  <line x1="12" y1="112" x2="116" y2="112" stroke="#8a6440" stroke-width="2.5" stroke-linecap="round" opacity="1"/>
+  <ellipse cx="34" cy="108" rx="14" ry="3" fill="url(#g2664)" stroke="none" stroke-width="0" opacity="1"/>
+  <polygon points="20,97 24,93 38,93 42,87 46,85 49,89 45,91 42,97 41,108 39,108 38,100 26,100 25,108 23,108 22,99 18,103" fill="url(#g2665)" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/>
+  <path d="M20,97 Q15,100 16,106" fill="none" stroke="#2b211a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+  <rect x="89" y="69" width="22" height="22" rx="3" fill="url(#g2666)" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/>
+  <path d="M94,87 L94,79 Q94,73 100,73 Q106,73 106,79 L106,87" fill="none" stroke="#f4ead2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+</svg>

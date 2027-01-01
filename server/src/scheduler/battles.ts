@@ -41,6 +41,8 @@ import {
   withAfflictions,
 } from '../sim/battle.js';
 import { amountsAt } from '../sim/resources.js';
+import { bonus } from '../sim/research.js';
+import type { Stance } from '../data/index.js';
 import { breachWalls, completeTraining, joinGarrison, healerChance, hospitalHealed, loseGarrison, plunder, setBesieged } from '../sim/village.js';
 import { heroAt, heroWithArmy } from '../db/heroes.js';
 import { generalAt, generalWithArmy } from '../db/generals.js';
@@ -59,7 +61,7 @@ import { fallBack, fieldRound } from './field.js';
 import { combatants, withIntel } from '../sim/scouting.js';
 import { hordeBeaten, hordeWins, moveOn } from './horde.js';
 import { hex } from '../sim/hex.js';
-import { ballistaKills, heldBack, overTheWalls, siegeDamage, siegeWorks, towerLevel, wallFactors, wallIntegrity, wallLevel } from '../sim/walls.js';
+import { ballistaKills, heldBack, hordeFieldEngines, isEngine, overTheWalls, setAside, siegeCut, siegeDamage, siegeWorks, towerLevel, wallFactors, wallIntegrity, wallLevel } from '../sim/walls.js';
 import { record } from '../db/telemetry.js';
 import { groundOf, roadAt } from './ground.js';
 import { commandOf, linesFor, linesLog, withLines } from '../sim/lines.js';
@@ -91,7 +93,7 @@ export async function startBattle(
   // Walls must be battered down; a horde without the siege to do it in time
   // builds engines first, and the assault waits for them. Meanwhile the
   // archers of both sides shoot (volley rounds).
-  const setup: BattleSetup = { home: { initial: combatants(data, state.garrison) } };
+  const setup: BattleSetup = { home: { initial: addUnits(combatants(data, state.garrison), state.defenders ?? {}) } };
   if (cameOverRiver(wave.path ?? [], { q: village.q, r: village.r }, await riverKeys(client, world.id))) setup.river = true;
   const crossing = await hordeCrossing(client, data, world, wave, at);
   if (crossing) setup.crossing = crossing;
@@ -120,7 +122,8 @@ export async function startBattle(
     setup,
     attackerStance: wave.stance,
     attackerInitial: composition,
-    defenderInitial: combatants(data, state.garrison),
+    // The garrison and the Garrison's defenders.
+    defenderInitial: addUnits(combatants(data, state.garrison), state.defenders ?? {}),
     startedAt: at,
   });
   const payload: BattlePayload = { battleId: battle.id };
@@ -133,7 +136,7 @@ export async function startBattle(
     tier: 'push',
     title: '{village} is under attack',
     body: 'A horde of {enemy} is fighting your garrison of {defenders}.',
-    vars: { village: village.name, enemy: total(wave.composition), defenders: total(state.garrison) },
+    vars: { village: village.name, enemy: total(wave.composition), defenders: total(state.garrison) + total(state.defenders ?? {}) },
   }, at);
 }
 
@@ -176,7 +179,10 @@ export const battleHandlers: HandlerRegistry = {
     const homeBroken = battle.setup.home?.broken === true;
     // Scouts never fight; an army's tell it what it faces (intel).
     const garrison = homeBroken ? {} : combatants(data, state.garrison);
-    const forces = [garrison, ...engaged.map((a) => combatants(data, a.units))];
+    // The Garrison's defenders fight beside it, in their own stance, and
+    // break with it (buildings.json garrison).
+    const guard = homeBroken ? {} : { ...(state.defenders ?? {}) };
+    const forces = [garrison, guard, ...engaged.map((a) => combatants(data, a.units))];
     const joining = engaged.filter((a) => a.joinsRound === round);
     const surge = 1 + joining.reduce((sum, a) => sum + a.joinBonus, 0);
     const baseStats = playerStats(data, bonuses, true);
@@ -201,6 +207,13 @@ export const battleHandlers: HandlerRegistry = {
     const volley = standing && !!battle.setup.siege && at.getTime() < Date.parse(battle.setup.siege.readyAt);
     const smashed = standing && !volley ? ballistaKills(data, wave.front, wave.composition, linePlots, rng) : {};
     const assault = subtractUnits(wave.composition, smashed);
+    // Short of battering, a horde whose front builds engines builds rough
+    // ones in its first round at the walls; their crews stand aside after
+    // (walls.json fieldEngines).
+    const engined = standing && !volley ? battle.setup.fieldEngines ?? hordeFieldEngines(data, wave.front, assault, (outerRing ?? wall)!.integrity, linePlots, round) : undefined;
+    const building = !!engined && engined.round === round && engined.count > 0;
+    const aside = engined && engined.count > 0 ? engined.count * (building ? data.walls.fieldEngines.builders : data.walls.fieldEngines.crew) : 0;
+    const fighting = setAside(assault, aside, (unit) => isEngine(data, wave.front, unit)).fighting;
     const defenders = forces.reduce<Record<string, number>>((sum, f) => addUnits(sum, f), {});
     const archers = Object.entries(defenders).reduce((sum, [unit, n]) => sum + (data.units.units[unit]?.family === 'archers' ? n : 0), 0);
     const over = standing && !volley ? overTheWalls(data, wave.front, assault, linePlots) : 0;
@@ -221,6 +234,18 @@ export const battleHandlers: HandlerRegistry = {
       return stats.family === 'archers' ? stats : { ...stats, attack: 0 };
     };
     const homeStats = volley ? shotStats : defenderStats;
+    // The Drill Yard: those defending their own village strike harder; the
+    // Armory: the Garrison's defenders turn more aside.
+    const drill = 1 + bonus(own, 'garrison.attack');
+    const armor = 1 + bonus(own, 'garrison.defense');
+    const drilled = (unit: string) => {
+      const stats = homeStats(unit);
+      return { ...stats, attack: stats.attack * drill };
+    };
+    const guardStats = (unit: string) => {
+      const stats = drilled(unit);
+      return { ...stats, defense: stats.defense * armor };
+    };
     const hordeFighting = (unit: string) => {
       const base = led.stats(unit);
       return { ...base, attack: base.attack * river * weak * (base.family === 'archers' ? 1 : held), defense: base.defense * weak };
@@ -228,7 +253,7 @@ export const battleHandlers: HandlerRegistry = {
     const result = resolveRound(
       data,
       {
-        units: assault,
+        units: fighting,
         stance: battle.attackerStance,
         stats: hordeFighting,
         home: false,
@@ -239,7 +264,8 @@ export const battleHandlers: HandlerRegistry = {
         stats: homeStats,
         home: true,
         groups: [
-          { units: garrison, stance: state.stance, champions: homeBroken || volley ? [] : championsOf(data, hero, general, own) },
+          { units: garrison, stance: state.stance, stats: drilled, champions: homeBroken || volley ? [] : championsOf(data, hero, general, own) },
+          { units: guard, stance: data.buildings.garrison.stance as Stance, stats: guardStats, champions: [] },
           ...engaged.map((a, i) => ({
             units: combatants(data, a.units),
             stance: a.stance,
@@ -269,11 +295,13 @@ export const battleHandlers: HandlerRegistry = {
     let wallLeft: number | undefined;
     // Burning and poison carry into the next round, and so do the lines.
     let setup: BattleSetup = withLines(withAfflictions(battle.setup, result.afflictions), result.lines);
+    if (engined && !battle.setup.fieldEngines) setup = { ...setup, fieldEngines: engined };
     if (standing && !volley) {
       // The outer wall first, then the village's own.
       const line = outerRing ?? wall;
       if (line) {
-        const left = Math.max(0, Math.round(line.integrity - siegeDamage(data, wave.front, assault, linePlots)));
+        const rough = engined && !building ? engined.count * data.walls.fieldEngines.siege * (1 - siegeCut(data, linePlots)) : 0;
+        const left = Math.max(0, Math.round(line.integrity - siegeDamage(data, wave.front, assault, linePlots) - rough));
         wallLeft = left;
         setup = outerRing ? { ...setup, rings: rings.map((r, i) => (i === outerIndex ? { ...r, integrity: left } : r)) } : { ...setup, wall: { ...wall!, integrity: left } };
       }
@@ -287,15 +315,17 @@ export const battleHandlers: HandlerRegistry = {
     const fell = { kills: 0, battleId: battle.id, at };
     await championsFall(client, data, world, result.defenderFallen[0] ?? [], { hero, general, homeVillageId: null }, fell);
     for (const [i, army] of engaged.entries()) {
-      await championsFall(client, data, world, result.defenderFallen[i + 1] ?? [], { ...armyLeaders[i]!, homeVillageId: army.homeVillageId }, fell);
+      await championsFall(client, data, world, result.defenderFallen[i + 2] ?? [], { ...armyLeaders[i]!, homeVillageId: army.homeVillageId }, fell);
     }
-    let villageState = loseGarrison(data, state, shares[0]!, at, world.speed);
+    // The Garrison's defenders who fell muster back in time.
+    const guardNow = subtractUnits(guard, shares[1]!);
+    let villageState = loseGarrison(data, homeBroken ? state : { ...state, defenders: guardNow }, shares[0]!, at, world.speed);
     // Settlers who fall make the next ones cheaper again (units.json costStep).
     if ((shares[0]![SETTLER] ?? 0) > 0 && village.ownerAccountId !== null) await addBought(client, world.id, village.ownerAccountId, SETTLER, -shares[0]![SETTLER]!);
-    let defenderLosses: Record<string, number> = { ...shares[0]! };
+    let defenderLosses: Record<string, number> = addUnits(shares[0]!, shares[1]!);
     let armies: Army[] = [];
     for (const [i, army] of engaged.entries()) {
-      let losses = shares[i + 1]!;
+      let losses = shares[i + 2]!;
       // Harassers strike and ride off before the horde can close.
       if (army.orders === 'harass' && army.joinsRound === round) {
         losses = Object.fromEntries(Object.entries(losses).map(([u, n]) => [u, Math.floor(n * data.armies.harass.lossFactor)]));
@@ -304,7 +334,8 @@ export const battleHandlers: HandlerRegistry = {
       armies.push(await armyLosses(client, data, world, army, losses, at));
     }
     const leaving = (a: Army) => a.orders === 'harass' && a.joinsRound === round;
-    const garrisonNow = homeBroken ? {} : combatants(data, villageState.garrison);
+    // The village's own: its garrison and the Garrison's defenders.
+    const garrisonNow = homeBroken ? {} : addUnits(combatants(data, villageState.garrison), guardNow);
     const defendersNow = armies
       .filter((a) => !leaving(a))
       .reduce<Record<string, number>>((sum, a) => addUnits(sum, combatants(data, a.units)), { ...garrisonNow });
@@ -385,6 +416,7 @@ export const battleHandlers: HandlerRegistry = {
       ...(armies.some(breaks) ? { broke: armies.filter(breaks).map((a) => ({ armyId: a.id, villageId: a.homeVillageId, stance: a.stance, units: combatants(data, a.units) })) } : {}),
       ...(homeBroke ? { homeBroke: true } : {}),
       ...(wallLeft !== undefined ? { wallLeft, breach: wallLeft === 0, ...(outerRing ? { ring: GATE_RING } : {}) } : {}),
+      ...(aside > 0 ? { engines: { built: building ? engined!.count : 0, aside } } : {}),
       ...(volley ? { volley: true } : {}),
       ...(battle.setup.sally && !battle.rounds.some((r) => r.sally) ? { sally: true } : {}),
       ...(total(smashed) ? { smashed } : {}),

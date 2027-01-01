@@ -198,11 +198,11 @@ const cancelTrainBody = z.object({ index: z.number().int().min(0).max(99) });
 const cancelBuildBody = z.object({ plot: z.string().min(1).max(32), targetLevel: z.number().int().positive() });
 const buildBody = z
   .object({
-    plot: z.string().regex(/^([fc]\d{1,2}|w|t\d{1,2}|o-?\d{1,3},-?\d{1,3})$/).optional(),
+    plot: z.string().regex(/^([fc]\d{1,2}|w|t\d{1,2}|m:[a-z_]{1,32}|o-?\d{1,3},-?\d{1,3})$/).optional(),
     building: z.string().min(1).max(64).optional(),
   })
   .refine((body) => body.plot || body.building, { message: 'Give a plot or a building' });
-const plotBody = z.object({ plot: z.string().regex(/^([fc]\d{1,2}|w|t\d{1,2})$/) });
+const plotBody = z.object({ plot: z.string().regex(/^([fc]\d{1,2}|w|t\d{1,2}|m:[a-z_]{1,32})$/) });
 const tradeBody = z.object({ give: z.enum(RESOURCE_KINDS), get: z.enum(RESOURCE_KINDS), amount: z.number().int().positive().max(1_000_000) });
 const trainBody = z.object({ unit: z.string().min(1).max(64), count: z.number().int().positive() });
 const stanceBody = z.object({ stance: z.enum(STANCES) });

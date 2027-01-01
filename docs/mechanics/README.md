@@ -34,6 +34,7 @@ balance changes land there first.
 | 18 | [The enemy lands](18-enemy-lands.md) | The lands beyond the edge: four bands per active front, their terrain, rifts between fronts, fog and sight, marching in, their rivers, the enemy's settlements, how they grow and what they build, their war bands and scouts, their heroes and generals, storming their walls and sacking them |
 | 19 | [Front maps (experiment)](19-front-maps.md) | The world option: a map of the front made for each expedition, its lanes, rows and bands, places and their defenders, paths, fords and patrols, fog, planning a route, being spotted, what sacking each place does, retaliation, what a front remembers |
 | 20 | [Camps and lairs](20-camps-and-lairs.md) | Bandit camps and monster lairs: where they rise after a horde, how they grow and waylay caravans, clearing them and what they hold (loot, gear, Svarog's Embers), hiring bandits as mercenaries |
+| 21 | [The Garrison](21-garrison.md) | The village's own defenders: militia by level, modules with their own levels (wards of trained defenders, Drill Yard, Armory, Muster Hall), mustering back, grain, fighting beside the garrison |
 
 ## Reading the numbers
 

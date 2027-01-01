@@ -1,6 +1,7 @@
 {
   "version": 1,
-  "_comment": "Unique buildings carry `clan` (only that clan builds them) and `effects`, added per level to the village's bonuses. Village layout: `fields` are the resource plots around the village (one building type each, upgraded individually); a village founded by settlers takes its fields from the land within `outpostRange` instead (one of each kind, the rest shared out by what the outposts' `yields` say that land gives; starting villages and refugee camps keep the balanced `fields`); the center has `centerSlots` building slots, the first holding the Elder's Hall. Each Hall level above 1 unlocks `slotsPerHallLevel` more slots, every `hallLevelsPerQueueSlot` levels add a build-queue place, and each level speeds construction by `hallBuildSpeedup`. Outposts are claimed on resource hexes within `outpostRange` of the village; a village may hold `baseOutposts` plus one per `hallLevelsPerOutpost` Hall levels. An outpost's yield per hour depends on its hex's terrain (`yields`), multiplied by `yieldGrowth` per level above 1. Each terrain's outpost has its own name and look (`kinds`: a Farmstead on plains, a Sawmill in forests, a Quarry in hills, a Woodland camp on wooded hills, a Mine in mountains, a Fishing boat on a lake); the rules are the same. A building marked `multiple` may stand in more than one slot (its effects add up; storehouses add their capacity); one with `requires` needs those buildings at those levels first; one with `site` only where the land allows it: `water` for a village beside a lake or on a river (one of its six edges a river's), `hills` for a village on hills. Demolishing a building gives the village back `demolishRefund` of everything it cost; cancelling a build in the queue gives back `cancelRefund.base` of what it cost, plus `cancelRefund.perHallLevel` per Elder's Hall level above 1 (at most all), and later levels of the same plot go with it; abandoning a whole village sends `abandonRefund` of everything that stood there to the Holy City vault. The Academy brings in research per hour (`research`), the player's own, which techs cost. The Market trades at `market.baseRate`, plus `ratePerLevel` per level above 1 (what one resource fetches of another), and buys a spare piece of the hero's gear for `gearValue`. Its bounty board (`bounties`): a village with a Market posts an offer of resources for others; what it offers is paid at once, with `feeShare` of it on top as a fee, and when another player takes it (paying what is asked, at once) the poster gets what was asked less `feeShare`. A Market keeps one open bounty, plus one every `levelsPerBounty` levels above 1, each offering and asking at most `amountPerLevel` x its level in all. A bounty can be called off at any time: what it offers comes back, the fee does not. (A solo world has no bounty board.) A building with `embers` takes that many of the group's Svarog's Embers for every level (given back in full when the build is cancelled). The Shrine also has `deities`: its village picks one god, whose `effects` times the Shrine's level add to the owner's bonuses in all their villages; turning to another god takes `switchEmbers` Embers.",
+  "_comment": "Unique buildings carry `clan` (only that clan builds them) and `effects`, added per level to the village's bonuses. Village layout: `fields` are the resource plots around the village (one building type each, upgraded individually); a village founded by settlers takes its fields from the land within `outpostRange` instead (one of each kind, the rest shared out by what the outposts' `yields` say that land gives; starting villages and refugee camps keep the balanced `fields`); the center has `centerSlots` building slots, the first holding the Elder's Hall. Each Hall level above 1 unlocks `slotsPerHallLevel` more slots, every `hallLevelsPerQueueSlot` levels add a build-queue place, and each level speeds construction by `hallBuildSpeedup`. Outposts are claimed on resource hexes within `outpostRange` of the village; a village may hold `baseOutposts` plus one per `hallLevelsPerOutpost` Hall levels. An outpost's yield per hour depends on its hex's terrain (`yields`), multiplied by `yieldGrowth` per level above 1. Each terrain's outpost has its own name and look (`kinds`: a Farmstead on plains, a Sawmill in forests, a Quarry in hills, a Woodland camp on wooded hills, a Mine in mountains, a Fishing boat on a lake); the rules are the same. A building marked `multiple` may stand in more than one slot (its effects add up; storehouses add their capacity); one with `requires` needs those buildings at those levels first; one with `site` only where the land allows it: `water` for a village beside a lake or on a river (one of its six edges a river's), `hills` for a village on hills. Demolishing a building gives the village back `demolishRefund` of everything it cost; cancelling a build in the queue gives back `cancelRefund.base` of what it cost, plus `cancelRefund.perHallLevel` per Elder's Hall level above 1 (at most all), and later levels of the same plot go with it; abandoning a whole village sends `abandonRefund` of everything that stood there to the Holy City vault. The Academy brings in research per hour (`research`), the player's own, which techs cost. The Market trades at `market.baseRate`, plus `ratePerLevel` per level above 1 (what one resource fetches of another), and buys a spare piece of the hero's gear for `gearValue`. Its bounty board (`bounties`): a village with a Market posts an offer of resources for others; what it offers is paid at once, with `feeShare` of it on top as a fee, and when another player takes it (paying what is asked, at once) the poster gets what was asked less `feeShare`. A Market keeps one open bounty, plus one every `levelsPerBounty` levels above 1, each offering and asking at most `amountPerLevel` x its level in all. A bounty can be called off at any time: what it offers comes back, the fee does not. (A solo world has no bounty board.) A building with `embers` takes that many of the group's Svarog's Embers for every level (given back in full when the build is cancelled). The Shrine also has `deities`: its village picks one god, whose `effects` times the Shrine's level add to the owner's bonuses in all their villages; turning to another god takes `switchEmbers` Embers. The Garrison (`garrison`, a building) keeps the village's own defenders, who never leave it, take no army slots and fight its battles in `garrison.stance`: at its level (1-5) `garrison.militia` militia, `slingerShare` of them (rounded down) Militia Slingers and the rest Militia; and each of its modules (kind `module`, on plots \"m:<module>\", levels of their own, `requires` a Garrison) either keeps trained defenders, `defenders` x level x `defenderGrowth`^(level-1) of each kind (rounded), or gives its `effects` per level: garrison.attack to everyone defending the village (its garrison and the Garrison's defenders), garrison.defense to the Garrison's defenders, garrison.muster to how fast they come back. While the village has grain (some left, or making more than it eats), every `musterHours` game hours `musterShare` (plus garrison.muster) of the full complement of fallen defenders comes back (at least one), the kind most short first; each defender eats `upkeepPerDefender` grain a game hour.",
+  "garrison": { "militia": [3, 10, 30, 90, 250], "slingerShare": 0.5, "musterShare": 0.1, "musterHours": 1, "defenderGrowth": 1.25, "upkeepPerDefender": 0.3, "stance": "defensive" },
   "village": {
     "startingResources": {
       "wood": 500,
@@ -196,6 +197,88 @@
       "buildSeconds": 180,
       "timeGrowth": 1.55,
       "kind": "center"
+    },
+    "garrison": {
+      "name": "Garrison Hall",
+      "description": "The village's own defenders: militia with slings, flails and pitchforks who muster back by themselves, and modules with levels of their own that keep trained defenders and strengthen those who defend the village.",
+      "kind": "center",
+      "maxLevel": 5,
+      "cost": { "wood": 360, "stone": 300, "grain": 240, "iron": 200},
+      "costGrowth": 1.7,
+      "buildSeconds": 300,
+      "timeGrowth": 1.6
+    },
+    "spear_ward": {
+      "name": "Spear Ward",
+      "description": "A Garrison module: keeps spearmen who never leave the village.",
+      "kind": "module",
+      "requires": { "garrison": 1},
+      "defenders": { "spearman": 4},
+      "maxLevel": 5,
+      "cost": { "wood": 300, "stone": 220, "grain": 200, "iron": 240},
+      "costGrowth": 1.7,
+      "buildSeconds": 300,
+      "timeGrowth": 1.6
+    },
+    "archer_nest": {
+      "name": "Archer Nest",
+      "description": "A Garrison module: keeps archers who never leave the village.",
+      "kind": "module",
+      "requires": { "garrison": 1},
+      "defenders": { "archer": 4},
+      "maxLevel": 5,
+      "cost": { "wood": 320, "stone": 200, "grain": 200, "iron": 240},
+      "costGrowth": 1.7,
+      "buildSeconds": 300,
+      "timeGrowth": 1.6
+    },
+    "horse_pen": {
+      "name": "Horse Pen",
+      "description": "A Garrison module: keeps riders who never leave the village.",
+      "kind": "module",
+      "requires": { "garrison": 1},
+      "defenders": { "horseman": 2},
+      "maxLevel": 5,
+      "cost": { "wood": 300, "stone": 220, "grain": 280, "iron": 260},
+      "costGrowth": 1.7,
+      "buildSeconds": 300,
+      "timeGrowth": 1.6
+    },
+    "drill_yard": {
+      "name": "Drill Yard",
+      "description": "A Garrison module: everyone defending the village, its garrison and the Garrison's defenders, strikes harder.",
+      "kind": "module",
+      "requires": { "garrison": 1},
+      "effects": { "garrison.attack": 0.05},
+      "maxLevel": 5,
+      "cost": { "wood": 280, "stone": 260, "grain": 220, "iron": 200},
+      "costGrowth": 1.7,
+      "buildSeconds": 300,
+      "timeGrowth": 1.6
+    },
+    "armory": {
+      "name": "Armory",
+      "description": "A Garrison module: arms the militia and the Garrison's defenders, who turn more blows aside.",
+      "kind": "module",
+      "requires": { "garrison": 1},
+      "effects": { "garrison.defense": 0.08},
+      "maxLevel": 5,
+      "cost": { "wood": 260, "stone": 240, "grain": 160, "iron": 320},
+      "costGrowth": 1.7,
+      "buildSeconds": 300,
+      "timeGrowth": 1.6
+    },
+    "muster_hall": {
+      "name": "Muster Hall",
+      "description": "A Garrison module: the fallen militia and defenders come back faster.",
+      "kind": "module",
+      "requires": { "garrison": 1},
+      "effects": { "garrison.muster": 0.05},
+      "maxLevel": 5,
+      "cost": { "wood": 300, "stone": 280, "grain": 260, "iron": 160},
+      "costGrowth": 1.7,
+      "buildSeconds": 300,
+      "timeGrowth": 1.6
     },
     "shooting_range": {
       "name": "Shooting Range",

@@ -387,6 +387,20 @@ func _test_expansion() -> void:
 
 
 func _test_research() -> void:
+	# The Garrison (copy of server/src/sim/garrison.ts).
+	var gdata := BundledData.load_data()
+	var militia_totals := []
+	for level in [1, 2, 3, 4, 5]:
+		var m := GarrisonRules.militia_at(gdata, level)
+		militia_totals.append(int(m.get("militia", 0)) + int(m.get("militia_slinger", 0)))
+	_check(militia_totals == [3, 10, 30, 90, 250], "the Garrison keeps 3/10/30/90/250 militia: %s" % str(militia_totals))
+	_check(GarrisonRules.militia_at(gdata, 1) == {"militia": 2, "militia_slinger": 1}, "half the militia are slingers, rounded down")
+	_check(GarrisonRules.defenders_wanted(gdata, {"spear_ward": 3}).is_empty(), "no Garrison, no defenders")
+	_check(GarrisonRules.defenders_wanted(gdata, {"garrison": 2, "spear_ward": 1, "archer_nest": 5}) == {"militia": 5, "militia_slinger": 5, "spearman": 4, "archer": 49}, "the modules' defenders by their own levels")
+	_check(GarrisonRules.muster_count(gdata, {"militia": 45, "militia_slinger": 45}, {"garrison": 5}) == 9, "10% muster back an hour")
+	_check(GarrisonRules.muster_count(gdata, {"militia": 45, "militia_slinger": 45}, {"garrison": 5, "muster_hall": 2}) == 18, "a Muster Hall brings more back")
+	_check(GarrisonRules.modules(gdata).size() == 6, "six Garrison modules")
+	_check(BattleStory.engine_lines({"engines": {"built": 3, "aside": 60}}).size() == 1, "field engines built are told")
 	# The Mercenary Camp: the nearest of your villages with one, in reach of a bandit camp.
 	var merc_villages := [
 		{"id": 4, "q": 0, "r": 0, "levels": {"mercenary_camp": 2}},

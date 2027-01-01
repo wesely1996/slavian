@@ -275,6 +275,9 @@ Some units' blows leave something behind:
 
 - **Support units stay out.** Scouts, healers and wagons don't fight and
   aren't struck ([page 5](05-units-and-training.md#support-units)).
+- **Front-line units** (the Garrison's Militia Slingers) strike only the
+  enemy's infantry, every round, while it has any: their blows never reach
+  the archers behind it ([page 21](21-garrison.md#militia)).
 - **Wagons in a wagon fort** do fight, as a wall: the share of the blows aimed
   at their side's archers falls on the wagons instead, split among the wagon
   kinds by their numbers, while any wagon stands.

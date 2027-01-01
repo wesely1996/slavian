@@ -25,6 +25,8 @@ export interface UnitStats {
   // Its strength on some ground beyond its family's (battle.json terrain):
   // its own, and its clan's for a player's unit.
   readonly terrain?: TerrainShares | undefined;
+  // It reaches only the enemy's front line (units.json frontOnly).
+  readonly frontOnly?: boolean | undefined;
 }
 
 // What burns and poisons a side carries into the next round
@@ -125,6 +127,7 @@ export function playerStats(data: GameData, bonuses: Bonuses = {}, home = false)
       ...('counters' in def && def.counters ? { counters: def.counters } : {}),
       ...inflictsOf('inflicts' in def ? def.inflicts : undefined, bonuses, unit),
       ...terrainOf(playerShares('terrain' in def ? def.terrain : undefined, bonuses)),
+      ...('frontOnly' in def && def.frontOnly ? { frontOnly: true } : {}),
     };
   };
 }
@@ -251,10 +254,11 @@ function kills(
       const fromStance = battle.stances[striker.stance];
       const matchup = battle.matchups[striker.stance]?.[group.stance] ?? 1;
       const charging = !plight.opening || fromStance.charge === true;
-      const reach = charging ? share : volleyShare;
       for (const [unit, count] of Object.entries(striker.units)) {
         if (count <= 0) continue;
         const attacker = (striker.stats ?? from.stats)(unit);
+        // Slingers and the like reach only the front line, every round.
+        const reach = charging && !attacker.frontOnly ? share : volleyShare;
         if (!charging && attacker.family !== 'archers') continue;
         const counter = (attacker.counters ?? battle.counters[attacker.family])?.[stats.family] ?? 1;
         const onGround = groundFactors(data, plight.ground, attacker.family, attacker.terrain).attack;
