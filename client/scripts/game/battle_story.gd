@@ -196,6 +196,7 @@ static func narrate(data: Dictionary, battle: Dictionary, round: int, ctx: Dicti
 	var share_ours := ours / maxf(1.0, BattleText.total(before.defender))
 	if entry.has("smashed"):
 		lines.append(UI.t("Our ballistae smashed %s.") % units_text(data, entry.smashed))
+	lines.append_array(engine_lines(entry))
 	for army in entry.get("broke", []):
 		lines.append(UI.t("The army from %s broke and fell back home.") % village_name.call(army.villageId))
 	if entry.get("homeBroke", false):
@@ -283,3 +284,17 @@ static func _add(into: Dictionary, units: Dictionary) -> void:
 static func _subtract(from: Dictionary, units: Dictionary) -> void:
 	for unit in units:
 		from[unit] = maxi(0, int(from.get(unit, 0)) - int(units[unit]))
+
+
+## Rough siege engines built at the walls, or worked (walls.json
+## fieldEngines): neutral, whoever besieged.
+static func engine_lines(entry: Dictionary) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var engines: Variant = entry.get("engines")
+	if not (engines is Dictionary):
+		return lines
+	if int(engines.get("built", 0)) > 0:
+		lines.append(UI.t("The besiegers built %d rough siege engines at the walls; %d men put down their weapons to build them.") % [int(engines.built), int(engines.aside)])
+	elif int(engines.get("aside", 0)) > 0:
+		lines.append(UI.t("%d of the besiegers worked their siege engines instead of fighting.") % int(engines.aside))
+	return lines

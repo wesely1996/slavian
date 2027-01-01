@@ -21,7 +21,8 @@ import { tell } from './notices.js';
 // Starts the check if some village keeps mercenaries (`kept`: the caller
 // knows one does, not yet saved) and none is planned.
 export async function ensureMercenaryCheck(client: DbClient, data: GameData, world: World, at: Date, kept = false): Promise<void> {
-  const { rows } = await client.query("SELECT 1 FROM scheduled_events WHERE world_id = $1 AND type = 'mercenary_check' AND status = 'pending'", [world.id]);
+  // (An event being handled is still pending: only later ones count.)
+  const { rows } = await client.query("SELECT 1 FROM scheduled_events WHERE world_id = $1 AND type = 'mercenary_check' AND status = 'pending' AND due_at > $2", [world.id, at]);
   if (rows.length) return;
   const any = kept || (await listVillages(client, world.id)).some(
     (v) => !v.ruin && (Object.keys(mercenariesOf(data, v.state.garrison)).length > 0 || v.state.training.some((b) => isMercenary(data, b.unit))),

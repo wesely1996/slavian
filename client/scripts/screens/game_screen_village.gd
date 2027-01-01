@@ -509,6 +509,8 @@ func _plot_section(village: Dictionary) -> void:
 		_generals_section(village)
 	if building == "blacksmith" and level > 0:
 		_smithy_section(village, level)
+	if building == GarrisonRules.GARRISON and level > 0:
+		_garrison_section(village)
 	if def.get("deities") != null and level > 0:
 		_shrine_section(village, holds, def, level)
 	_demolish_row(village, building, level)
@@ -1194,7 +1196,29 @@ func _effect_text(village: Dictionary, building: String, level: int) -> String:
 		if top:
 			return tr("Trades at %d%%") % roundi(Rules.market_rate(Game.data, level) * 100.0)
 		return tr("Trades at %d%% now, %d%% at level %d") % [roundi(Rules.market_rate(Game.data, level) * 100.0), roundi(Rules.market_rate(Game.data, level + 1) * 100.0), level + 1]
+	if building == GarrisonRules.GARRISON:
+		var now_count := _units_total(GarrisonRules.militia_at(Game.data, level))
+		if top:
+			return tr("Keeps %d militia") % now_count
+		return tr("Keeps %d militia now, %d at level %d") % [now_count, _units_total(GarrisonRules.militia_at(Game.data, level + 1)), level + 1]
+	if def.get("defenders") is Dictionary:
+		var only := func(l: int) -> Dictionary:
+			var all := GarrisonRules.defenders_wanted(Game.data, {GarrisonRules.GARRISON: 1, building: l})
+			var out := {}
+			for unit in def.defenders:
+				out[unit] = int(all.get(unit, 0))
+			return out
+		if top:
+			return tr("Keeps %s") % ArmyText.units_text(only.call(level), Game.data.units.units)
+		return tr("Keeps %s now, %s at level %d") % [ArmyText.units_text(only.call(level), Game.data.units.units) if level > 0 else tr("none"), ArmyText.units_text(only.call(level + 1), Game.data.units.units), level + 1]
 	var effects: Dictionary = def.get("effects", {}) if def.get("effects") != null else {}
+	for key in ["garrison.attack", "garrison.defense", "garrison.muster"]:
+		if effects.has(key):
+			var what: String = {"garrison.attack": tr("Those defending the village strike %d%% harder"), "garrison.defense": tr("The Garrison's defenders turn %d%% more aside"), "garrison.muster": tr("%d%% more of the fallen muster back each hour")}[key]
+			var now_pct := roundi(float(effects[key]) * level * 100.0)
+			if top:
+				return what % now_pct
+			return (what % now_pct) + tr(" (%d%% at level %d)") % [roundi(float(effects[key]) * (level + 1) * 100.0), level + 1]
 	if effects.has("hospital"):
 		return tr("%d%% of the garrison's fallen get up again when it holds the village") % roundi(float(effects.hospital) * level * 100.0)
 	for key in effects:
@@ -1406,3 +1430,36 @@ func _research_call(method: int, what: String, body: Dictionary) -> void:
 	Sound.effect("done")
 	Game.set_world(response.data)
 	_rebuild_panel()
+
+
+func _units_total(units: Dictionary) -> int:
+	var n := 0
+	for unit in units:
+		n += int(units[unit])
+	return n
+
+
+## The Garrison (buildings.json garrison): its defenders now and in full,
+## how they muster, and its modules, each with its own level.
+func _garrison_section(village: Dictionary) -> void:
+	var rules: Dictionary = Game.data.buildings.garrison
+	var levels: Dictionary = village.get("levels", {})
+	var wanted := GarrisonRules.defenders_wanted(Game.data, levels)
+	var have: Dictionary = village.get("defenders", {}) if village.get("defenders") is Dictionary else {}
+	_panel_body.add_child(UI.with_info(UI.label(tr("Defenders: %d / %d") % [_units_total(have), _units_total(wanted)], UI.HEADING_SIZE),
+		tr("The Garrison's defenders never leave the village and take no army slots. They fight its battles beside its garrison, in the defensive stance, and break with it. While the village has grain, %d of the fallen come back every game hour (%d%% of the full number, at least one); each defender eats %s grain an hour. Militia are the weakest troops there are: slingers reach only the enemy's front line.") % [
+			GarrisonRules.muster_count(Game.data, wanted, levels), roundi(float(rules.musterShare) * 100.0), str(rules.upkeepPerDefender)]))
+	_panel_body.add_child(UI.label(ArmyText.units_text(have, Game.data.units.units) if _units_total(have) > 0 else tr("None yet: they muster hour by hour."), UI.SMALL_SIZE, UI.MUTED))
+	_panel_body.add_child(UI.label(tr("Modules"), UI.HEADING_SIZE))
+	for module in GarrisonRules.modules(Game.data):
+		var plot := GarrisonRules.module_plot(module)
+		var def := _building_def(module)
+		var at := int(village.plots.get(plot, {}).get("level", 0))
+		var planned := maxi(at, int(Rules.planned_plot(village, plot).level))
+		var effect := _effect_text(village, module, at)
+		if planned >= int(def.maxLevel):
+			_panel_body.add_child(UI.label(tr("%s  Lv %d  (max)") % [tr(def.name), at], UI.SMALL_SIZE))
+			if effect != "":
+				_panel_body.add_child(UI.label(effect, UI.SMALL_SIZE, UI.MUTED))
+			continue
+		_build_row(village, plot, module, planned + 1, tr("Build") if planned == 0 else tr("Upgrade"), effect)

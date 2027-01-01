@@ -121,5 +121,9 @@ describe.skipIf(!TEST_DATABASE_URL)('mercenaries (postgres)', () => {
     const deserters = w.camps.filter((c: { kind: string; waveId: number | null }) => c.kind === 'bandit' && c.waveId === null);
     expect(w.camps.length).toBe(campsBefore + 1);
     expect(deserters.at(-1).size).toBe(deserterCampSize(data, 45));
+    // The check had come round every hour till then, and stops with none left.
+    const checks = await db.query("SELECT status FROM scheduled_events WHERE world_id = $1 AND type = 'mercenary_check'", [created.id]);
+    expect(checks.rows.filter((r: { status: string }) => r.status === 'done').length).toBeGreaterThan(0);
+    expect(checks.rows.some((r: { status: string }) => r.status === 'pending')).toBe(false);
   });
 });

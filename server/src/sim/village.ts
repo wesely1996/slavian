@@ -1,4 +1,5 @@
 import { levelCap, levelTech, unitUnlockProblem } from './unlocks.js';
+import { defenderUpkeep, modulePlot, moduleOfPlot } from './garrison.js';
 import type { BuildingDef, GameData, Stance, TerrainId } from '../data/index.js';
 import { openTowerSlots, towerIndex, towerPlot, WALL, WALL_PLOT } from './walls.js';
 import { clanName, hasClan, villageBonuses } from './clans.js';
@@ -81,6 +82,9 @@ export interface VillageState {
   // (null or absent: data/armies.json quarters.settlementFloor of its grain
   // storage; sim/quarters.ts).
   readonly armyFloor?: number | null;
+  // The Garrison's defenders (sim/garrison.ts): they never leave the
+  // village and take no army slots.
+  readonly defenders?: Units;
 }
 
 const MS_PER_SECOND = 1000;
@@ -266,14 +270,15 @@ export function unitsFed(state: Pick<VillageState, 'garrison' | 'training' | 'aw
 // Grain can go negative; the ledger floors amounts at zero.
 export function villageRates(
   data: GameData,
-  state: Pick<VillageState, 'plots' | 'besieged' | 'garrison' | 'training' | 'away' | 'adminUpkeep' | 'bonuses'>,
+  state: Pick<VillageState, 'plots' | 'besieged' | 'garrison' | 'training' | 'away' | 'adminUpkeep' | 'bonuses' | 'defenders'>,
   worldSpeed: number,
 ): Resources {
   const bonuses = villageBonuses(data, state);
   const rates = productionPerHour(data, state.plots, worldSpeed, state.besieged, bonuses);
   const home = upkeepPerHour(data, allUnits(state.garrison, state.training), worldSpeed) * data.armies.supply.garrisonUpkeep;
   const troops = (home + upkeepPerHour(data, state.away, worldSpeed)) * Math.max(0, 1 + bonus(bonuses, 'upkeep'));
-  const upkeep = troops + state.adminUpkeep * worldSpeed;
+  // The Garrison's defenders eat too (buildings.json garrison).
+  const upkeep = troops + (state.adminUpkeep + defenderUpkeep(data, state.defenders)) * worldSpeed;
   return { ...rates, grain: rates.grain - upkeep };
 }
 
@@ -382,6 +387,7 @@ function resolvePlot(data: GameData, state: VillageState, order: BuildOrder, hal
     return fields[0];
   }
   if (def.kind === 'wall') return WALL_PLOT;
+  if (def.kind === 'module') return modulePlot(order.building);
   const existing = ids.find((id) => plannedPlot(state, id).building === order.building);
   if (existing) return existing;
   if (def.kind === 'tower') {
@@ -443,6 +449,9 @@ export function queueBuild(
   if (state.queue.length >= buildQueueLimit(data, hallLevel)) throw new RuleError('Build queue is full');
 
   const plot = resolvePlot(data, state, request, hallLevel);
+  // A Garrison module's plot is there once it is first built.
+  const module = moduleOfPlot(data, plot);
+  if (module && !state.plots[plot]) state = { ...state, plots: { ...state.plots, [plot]: { building: module, level: 0 } } };
   const current = state.plots[plot];
   if (!current) throw new RuleError(`No plot "${plot}"`);
   const planned = plannedPlot(state, plot);
@@ -451,6 +460,12 @@ export function queueBuild(
     building = planned.building;
     if (request.building && request.building !== building) {
       throw new RuleError(`That plot holds a ${buildingDef(data, building).name}`);
+    }
+    // A module's first level needs what it requires (a Garrison).
+    if (planned.level === 0) {
+      const needs = buildingDef(data, building).requires ?? {};
+      const missing = Object.entries(needs).find(([needed, level]) => (state.levels[needed] ?? 0) < level);
+      if (missing) throw new RuleError(`${buildingDef(data, building).name} needs ${buildingDef(data, missing[0]).name} level ${missing[1]}`);
     }
   } else {
     const slot = towerIndex(plot);
@@ -783,6 +798,7 @@ export function queueTraining(
     throw new RuleError(`A ${def.name} is already in training here`);
   }
   if (def.clan && !hasClan(state.bonuses, def.clan)) throw new RuleError(`Only ${clanName(data, def.clan)} can train a ${def.name}`);
+  if (def.defender) throw new RuleError(`${def.name} are kept by the Garrison, not trained`);
   const buildingLevel = state.levels[def.building] ?? 0;
   if (buildingLevel < def.requiresLevel) {
     throw new RuleError(`${def.name} needs ${buildingDef(data, def.building).name} level ${def.requiresLevel}`);

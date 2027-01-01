@@ -48,6 +48,7 @@ interface VillageRow {
   settled_at: Date;
   queue: { plot?: string; building: string; targetLevel: number; startsAt: string; completesAt: string }[];
   garrison: Record<string, number>;
+  defenders: Record<string, number> | null;
   training: { unit: string; count: number; startsAt: string; perUnitMs: number; size?: number; group?: number }[];
   away: Record<string, number>;
   stance: Stance;
@@ -102,6 +103,7 @@ function fromRow(row: VillageRow): Village {
       adminUpkeep: Number(row.admin_upkeep),
       bonuses: row.bonuses,
       armyFloor: row.army_floor === null ? null : Number(row.army_floor),
+      ...(row.defenders && Object.keys(row.defenders).length ? { defenders: row.defenders } : {}),
       ledger: {
         amounts: row.amounts,
         ratesPerHour: row.rates_per_hour,
@@ -119,8 +121,8 @@ export async function insertVillage(
   const { state } = village;
   const { rows } = await client.query<VillageRow>(
     `INSERT INTO villages
-       (world_id, owner_account_id, name, q, r, levels, amounts, rates_per_hour, capacity, settled_at, queue, garrison, training, away, stance, plots, besieged, admin_upkeep, bonuses, army_floor, founded_at, last_stand)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)
+       (world_id, owner_account_id, name, q, r, levels, amounts, rates_per_hour, capacity, settled_at, queue, garrison, training, away, stance, plots, besieged, admin_upkeep, bonuses, army_floor, founded_at, last_stand, defenders)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)
      RETURNING *`,
     [
       village.worldId,
@@ -146,6 +148,7 @@ export async function insertVillage(
       // Founded as its stores start.
       state.ledger.settledAt,
       state.lastStand ?? false,
+      JSON.stringify(state.defenders ?? {}),
     ],
   );
   return fromRow(rows[0]!);
@@ -167,7 +170,7 @@ export async function saveVillageState(client: DbClient, id: number, state: Vill
     `UPDATE villages
      SET levels = $2, amounts = $3, rates_per_hour = $4, capacity = $5, settled_at = $6, queue = $7,
          garrison = $8, training = $9, away = $10, stance = $11, plots = $12, besieged = $13, admin_upkeep = $14, bonuses = $15, army_floor = $16,
-         last_stand = $17
+         last_stand = $17, defenders = $18
      WHERE id = $1`,
     [
       id,
@@ -187,6 +190,7 @@ export async function saveVillageState(client: DbClient, id: number, state: Vill
       JSON.stringify(state.bonuses),
       state.armyFloor ?? null,
       state.lastStand ?? false,
+      JSON.stringify(state.defenders ?? {}),
     ],
   );
 }

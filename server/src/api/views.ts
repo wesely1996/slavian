@@ -77,6 +77,7 @@ export interface VillageView {
   // Units at home as of the last settle; units finished since are counted
   // from `training` (each batch trains one unit every perUnitMs).
   garrison: Record<string, number>;
+  defenders: Record<string, number>;
   away: Record<string, number>;
   stance: string;
   // The garrison fights to the last man.
@@ -127,6 +128,8 @@ export function villageView(village: Village): VillageView {
       completesAt: item.completesAt.toISOString(),
     })),
     garrison: { ...garrison },
+    // The Garrison's defenders (buildings.json garrison).
+    defenders: { ...(village.state.defenders ?? {}) },
     away: { ...village.state.away },
     stance: village.state.stance,
     lastStand: village.state.lastStand ?? false,

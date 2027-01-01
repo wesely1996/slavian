@@ -3,6 +3,7 @@
 // army arrives: the attacking army against the village's garrison and the
 // armies standing in it, round after round until one side breaks or the
 // last round passes (then the defenders hold).
+import { setAside } from './walls.js';
 import type { GameData, Stance } from '../data/index.js';
 import { RuleError } from '../errors.js';
 import {
@@ -61,6 +62,8 @@ export interface PvpRound {
   defenderLosses: Record<string, number>;
   attackerLeft: number;
   defenderLeft: number;
+  // Field engines built or crewed this round, and the men aside for them.
+  engines?: { built: number; aside: number };
 }
 
 // The fight: `attacker` (with `statsWithoutHero` once its hero falls)
@@ -80,6 +83,11 @@ export function pvpAssault(
     lines?: LineSetup;
     // The season's toughness for everyone (sim/seasons.ts seasonDefense).
     season?: number;
+    // Field engines (walls.json fieldEngines): built the first round by
+    // `builders` of the attackers, crewed after by `crew`, who don't fight;
+    // from the second round the defenders fight with `after`'s stats (the
+    // walls' protection the engines took off).
+    siege?: { engines: number; builders: number; crew: number; after: readonly ((unit: string) => UnitStats)[] };
   },
 ): {
   won: boolean;
@@ -99,10 +107,14 @@ export function pvpAssault(
   let won = false;
   for (let round = 1; round <= data.battle.maxRounds; round++) {
     const heroDown = attackerFallen.includes('hero') && input.statsWithoutHero;
+    const siege = input.siege && input.siege.engines > 0 ? input.siege : null;
+    const aside = siege ? (round === 1 ? siege.builders : siege.crew) : 0;
+    const { fighting } = setAside(attackerNow, aside, (unit) => data.units.units[unit]?.engine === true);
+    const statsOf = (i: number) => (siege && round > 1 ? siege.after[i]! : input.defenders[i]!.stats);
     const result = resolveRound(
       data,
       {
-        units: attackerNow,
+        units: fighting,
         stance: input.attacker.stance,
         stats: heroDown ? input.statsWithoutHero! : input.attacker.stats,
         home: false,
@@ -114,12 +126,12 @@ export function pvpAssault(
           return sum;
         }, {}),
         stance: input.defenders[0]!.stance,
-        stats: input.defenders[0]!.stats,
+        stats: statsOf(0),
         home: true,
         groups: input.defenders.map((d, i) => ({
           units: defendersNow[i]!,
           stance: d.stance,
-          stats: d.stats,
+          stats: statsOf(i),
           champions: d.champions.filter((c) => !defenderFallen[i]!.includes(c.id)),
         })),
       },
@@ -143,6 +155,7 @@ export function pvpAssault(
       defenderLosses: result.defenderLosses,
       attackerLeft: total(attackerNow),
       defenderLeft: defendersNow.reduce((n, d) => n + total(d), 0),
+      ...(aside > 0 ? { engines: { built: round === 1 ? siege!.engines : 0, aside } } : {}),
     });
     const outcome = battleOutcome(data, {
       round,

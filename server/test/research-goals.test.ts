@@ -109,6 +109,9 @@ describe.skipIf(!TEST_DATABASE_URL)('research goals (postgres)', () => {
     const axes = after.research.find((r: { tech: string }) => r.tech === 'felling_axes');
     expect(['researching', 'done']).toContain(axes.status);
     expect(axes.donors[String(account.id)]).toBeDefined();
+    // The share is taken hour after hour while a tech is gathered for.
+    const tithes = await db.query("SELECT 1 FROM scheduled_events WHERE world_id = $1 AND type = 'research_tithe' AND status = 'done'", [worldId]);
+    expect(tithes.rows.length).toBeGreaterThan(1);
 
     // An Ember given ahead to a tech that takes them fills its slot.
     await db.query('UPDATE world_members SET embers = 1 WHERE world_id = $1', [worldId]);

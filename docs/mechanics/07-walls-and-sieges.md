@@ -81,6 +81,28 @@ engine on site:
   catapults and siege towers with them (from waves 10, 13 and 15, in bigger
   groups).
 
+### Rough engines built in a round
+
+Any besieger short of what it needs at standing walls can throw rough
+engines together on the spot, besides the above:
+
+- **Who.** Your armies at the enemy's walls or another player's village,
+  when their Battering Rams' breach falls short of the whole walls; and
+  hordes at your walls or fort rings, when their battering falls short of
+  breaching in 6 rounds. The North's monsters build none.
+- **The first round.** **20 men build one engine** in their first round at
+  the walls, as many as are needed and no more, and never with more than
+  **half** the fighters. The builders don't fight that round (and aren't
+  struck).
+- **Crews.** From the next round each engine needs **10 men** to work it,
+  who don't fight either while the walls stand. Engines trained or brought
+  along need no crew.
+- **What they do.** Each takes **25%** of the walls' protection off, like a
+  Battering Ram (an army's), or batters the walls **40** a round (a
+  horde's; the moat cuts it too).
+- **Gone** when the battle ends. The battle report tells how many were
+  built and how many men stood aside for them.
+
 ### Volley rounds
 
 While the horde builds its engines before standing walls, each round is a

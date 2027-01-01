@@ -1016,6 +1016,8 @@ def unit(kind):
         troop(s, pale, *TROOPS[kind])
     elif kind in MERCENARY_TROOPS:
         troop(s, pale, *MERCENARY_TROOPS[kind])
+    elif kind in MILITIA_TROOPS:
+        troop(s, pale, *MILITIA_TROOPS[kind])
     return s
 
 
@@ -1038,6 +1040,9 @@ TROOPS = {
     "raider": ("horse", "sack", 1), "mounted_archer": ("horse", "bow", 2), "bear_rider": ("bear", None, 2),
     "svarog_raider": ("horse", "fire", 3),
 }
+
+# The Garrison's militia: farm tools and slings, a single pip each.
+MILITIA_TROOPS = {"militia": ("pitchfork", None, 1), "militia_slinger": ("sling", None, 1)}
 
 # The Mercenary Camp's troops: the unit they copy, with a silver coin for
 # whom they serve (whoever pays).
@@ -1091,6 +1096,21 @@ def troop(s, pale, weapon, mark, tier):
         s.line(48, 22, 48, 102, stroke="#d9cfb8", sw=1.5)
         s.line(40, 62, 96, 62, stroke=pale, sw=3.5)
         s.poly([(96, 62), (86, 56), (86, 68)], pale, stroke="none", sw=0)
+    elif weapon == "pitchfork":
+        # A farmer's pitchfork and flail: no armour, no shield.
+        s.line(44, 102, 80, 28, stroke=wood, sw=4.5)
+        for dx in (-7, 0, 7):
+            s.line(80 + dx * 0.5, 28 + dx * 0.9, 88 + dx * 0.5, 12 + dx * 0.9, stroke=pale, sw=2.6)
+        s.line(74, 24, 86, 30, stroke=pale, sw=2.6)
+        s.line(36, 46, 54, 84, stroke=wood, sw=3.5)
+        s.rect(28, 36, 9, 16, pale, stroke="none", sw=0, rx=3)
+    elif weapon == "sling":
+        # A sling whirled overhead, and the stone it throws.
+        s.path("M40,96 Q46,62 64,48", "none", stroke=wood, sw=3)
+        s.path("M64,48 Q82,30 96,40 Q90,56 70,54 Z", "none", stroke="#c49a6c", sw=2.5)
+        s.circle(90, 44, 7, s.rad([(0, "#d9d2c3"), (1, "#7d7468")]), stroke="none", sw=0)
+        for i, (x, y) in enumerate([(30, 30), (44, 22), (22, 44)]):
+            s.circle(x, y, 3 - i * 0.6, "#bdb29b", stroke="none", sw=0)
     elif weapon == "javelins":
         for dx in (-12, 0, 12):
             s.line(44 + dx, 100, 76 + dx, 26, stroke=pale, sw=3.5)
@@ -1838,6 +1858,69 @@ def building(kind, stage):
             s.circle(tx, foot - 22, 6.5, "#c9614a", stroke="none", sw=0)
             s.circle(tx, foot - 22, 2.5, "#f4ead2", stroke="none", sw=0)
         sign(s, 108, 62, "bow")
+    elif kind == "garrison":
+        # The village's own hall of arms: a long hall behind a palisade,
+        # pitchforks and spears racked by the door; a watchtower at stage 3.
+        house(s, 54, 108, 60 * big, 28 * big, roof="thatch" if stage == 1 else ("red" if stage == 2 else "slate"), wall="wood" if stage < 3 else "stone", windows=2)
+        for i in range(2 + stage):
+            x = 92 + i * 6
+            s.line(x, 116, x + 2, 84, stroke="#6e4b2c", sw=2.2)
+            s.poly([(x + 2, 84), (x - 1, 90), (x + 5, 90)], "#d9dee4", stroke="none", sw=0)
+        for x in range(8, 122, 8):
+            s.line(x, 124, x, 112 if stage == 1 else 108, stroke="#6e4b2c", sw=4)
+        if stage == 3:
+            round_tower(s, 112, 110, 13, 44)
+        banner_pole(s, 20, 110, 40 + stage * 6, "#3f6b35")
+        sign(s, 34, 72, "spears")
+    elif kind in ("spear_ward", "archer_nest", "horse_pen", "drill_yard", "armory", "muster_hall"):
+        # A Garrison module: a small works of the hall of arms.
+        if kind == "spear_ward":
+            house(s, 44, 108, 46 * big, 22 * big, roof="thatch" if stage == 1 else "red", wall="wood", windows=1)
+            for i in range(3 + stage):
+                x = 78 + i * 7
+                s.line(x, 116, x, 74, stroke="#6e4b2c", sw=2.4)
+                s.poly([(x, 70), (x - 3, 78), (x + 3, 78)], "#d9dee4", stroke="none", sw=0)
+            sign(s, 30, 70, "spears")
+        elif kind == "archer_nest":
+            for x in (38, 70):
+                s.line(x, 118, x, 74, stroke="#6e4b2c", sw=4)
+            s.rect(30, 66, 48, 10, s.lin([(0, "#b78d5e"), (1, "#594027")], 0, 0, 0, 1), stroke="none", sw=0, rx=2)
+            s.path("M28,66 L54,44 L80,66 Z", s.lin([(0, "#c9a77a"), (1, "#8c6a45")], 0, 0, 1, 0), stroke="none", sw=0)
+            for i in range(stage):
+                tx = 90 + i * 12
+                s.line(tx, 118, tx, 100, stroke="#6e4b2c", sw=3)
+                s.circle(tx, 96, 7, "#f4ead2", stroke="none", sw=0)
+                s.circle(tx, 96, 4, "#c9614a", stroke="none", sw=0)
+            sign(s, 54, 88, "bow")
+        elif kind == "horse_pen":
+            for x in range(14, 118, 12):
+                s.line(x, 118, x, 98, stroke="#6e4b2c", sw=3)
+            s.line(12, 104, 116, 104, stroke="#8a6440", sw=2.5)
+            s.line(12, 112, 116, 112, stroke="#8a6440", sw=2.5)
+            for i in range(stage):
+                standing_horse(s, 34 + i * 26, 108 - (i % 2) * 4, ["#8a5e3c", "#5a4129", "#c9a77a"][i])
+            sign(s, 100, 80, "horseshoe")
+        elif kind == "drill_yard":
+            s.ellipse(64, 106, 46, 12, s.rad([(0, "#cdb98c"), (1, "#a08f6a", 0)]), stroke="none", sw=0)
+            for i in range(1 + stage):
+                x = 30 + i * 22
+                s.line(x, 112, x, 80, stroke="#6e4b2c", sw=3)
+                s.line(x - 9, 90, x + 9, 90, stroke="#6e4b2c", sw=3)
+                s.ellipse(x, 80, 6, 7, "#e3c27a", stroke="none", sw=0)
+                s.rect(x - 6, 86, 12, 16, "#c9a77a", stroke="none", sw=0, rx=3)
+            banner_pole(s, 110, 112, 40 + stage * 5, "#b5452f")
+        elif kind == "armory":
+            house(s, 56, 110, 52 * big, 26 * big, roof="slate", wall="stone" if stage > 1 else "wood", windows=0)
+            for i in range(2 + stage):
+                sx = 30 + i * 13
+                s.circle(sx, 96, 6, s.rad([(0, "#c9614a"), (1, "#6e2a1f")]), stroke="none", sw=0)
+                s.circle(sx, 96, 6, "none", stroke="#f2cf72", sw=1.4)
+            sign(s, 96, 66, "hammer")
+        elif kind == "muster_hall":
+            house(s, 54, 110, 58 * big, 30 * big, roof="red" if stage < 3 else "slate", wall="wood", windows=2)
+            # The horn that calls them back.
+            s.path("M92,64 Q104,58 112,44 L116,48 Q110,64 96,70 Z", s.lin([(0, "#f4ead2"), (1, "#bdb29b")], 0, 0, 1, 0), stroke="none", sw=0)
+            banner_pole(s, 18, 112, 38 + stage * 6, "#3f6b35")
     elif kind == "mercenary_camp":
         # Sellswords' tents round a fire and a pay chest; a timber hall at
         # stage 2, a palisaded hall with a watchtower at stage 3.
@@ -2848,6 +2931,12 @@ def assets():
         out[f"unit/{kind}"] = unit(kind)
     for stage in (1, 2, 3):
         out[f"building/mercenary_camp_{stage}"] = building("mercenary_camp", stage)
+    # The Garrison, its modules and its militia, after everything else.
+    for kind in MILITIA_TROOPS:
+        out[f"unit/{kind}"] = unit(kind)
+    for kind in ("garrison", "spear_ward", "archer_nest", "horse_pen", "drill_yard", "armory", "muster_hall"):
+        for stage in (1, 2, 3):
+            out[f"building/{kind}_{stage}"] = building(kind, stage)
     return out
 
 

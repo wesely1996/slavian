@@ -210,3 +210,61 @@ export function ballistaKills(data: GameData, front: Front, units: Units, plots:
 export function warningHours(data: GameData, plots: Plots): number {
   return towerLevel(plots, 'watchtower') * data.walls.towers.watchtower.warningHoursPerLevel;
 }
+
+// --- Field engines (walls.json fieldEngines) ---------------------------------
+
+// How many rough engines a besieger with `fighters` builds at standing
+// walls: one for every `builders` of them, as many as it `needs` and no
+// more, never setting aside more than half of them (maxAside).
+export function fieldEngineCount(data: GameData, fighters: number, needs: number): number {
+  const rules = data.walls.fieldEngines;
+  return Math.max(0, Math.min(Math.floor((fighters * rules.maxAside) / rules.builders), Math.ceil(needs)));
+}
+
+// Engines an army of the players needs: enough to bring its rams' breach
+// up to the whole of the walls.
+export function armyEnginesNeeded(data: GameData, breach: number): number {
+  return Math.max(0, (1 - breach) / data.walls.fieldEngines.breach);
+}
+
+// Engines a horde needs at walls of `integrity`: enough, beside what it
+// batters already (`battering`, a round), to breach them within
+// siege.breachRounds rounds. The moat takes its share of theirs too.
+export function hordeEnginesNeeded(data: GameData, integrity: number, battering: number, plots: Plots): number {
+  const per = data.walls.fieldEngines.siege * (1 - siegeCut(data, plots));
+  return per > 0 ? Math.max(0, (integrity / data.walls.siege.breachRounds - battering) / per) : 0;
+}
+
+// `count` of these units stand aside (building or crewing engines): a share
+// of every kind but the engines already there (recruited ones need no
+// crew), the largest remainders first. What fights, and who stood aside.
+export function setAside(units: Readonly<Record<string, number>>, count: number, isEngine: (unit: string) => boolean): { fighting: Record<string, number>; aside: Record<string, number> } {
+  const pool = Object.entries(units).filter(([unit, n]) => n > 0 && !isEngine(unit));
+  const men = pool.reduce((sum, [, n]) => sum + n, 0);
+  const take = Math.min(men, Math.max(0, count));
+  const aside: Record<string, number> = {};
+  if (take > 0) {
+    const shares = pool.map(([unit, n]) => ({ unit, exact: (n * take) / men }));
+    let left = take;
+    for (const s of shares) {
+      aside[s.unit] = Math.floor(s.exact);
+      left -= aside[s.unit]!;
+    }
+    for (const s of [...shares].sort((a, b) => b.exact - Math.floor(b.exact) - (a.exact - Math.floor(a.exact)) || a.unit.localeCompare(b.unit))) {
+      if (left <= 0) break;
+      aside[s.unit]! += 1;
+      left -= 1;
+    }
+  }
+  const fighting: Record<string, number> = {};
+  for (const [unit, n] of Object.entries(units)) if (n - (aside[unit] ?? 0) > 0) fighting[unit] = n - (aside[unit] ?? 0);
+  return { fighting, aside: Object.fromEntries(Object.entries(aside).filter(([, n]) => n > 0)) };
+}
+
+// The rough engines a horde builds in `round`, its first at walls of
+// `integrity`: none if its front builds no engines (siegeCraft 0).
+export function hordeFieldEngines(data: GameData, front: Front, units: Units, integrity: number, plots: Plots, round: number): { count: number; round: number } {
+  if ((data.enemies.fronts[front]?.personality.siegeCraft ?? 0) <= 0) return { count: 0, round };
+  const fighters = Object.entries(units).reduce((sum, [unit, n]) => sum + (isEngine(data, front, unit) ? 0 : n), 0);
+  return { count: fieldEngineCount(data, fighters, hordeEnginesNeeded(data, integrity, siegeDamage(data, front, units, plots), plots)), round };
+}

@@ -226,7 +226,8 @@ const tithePayload = z.object({ since: z.string() });
 // While a tech is being gathered for and some member gives a share of
 // production, the share is taken every research.json share.everyHours.
 export async function ensureTithe(client: DbClient, data: GameData, world: World, at: Date): Promise<void> {
-  const { rows } = await client.query("SELECT 1 FROM scheduled_events WHERE world_id = $1 AND type = 'research_tithe' AND status = 'pending'", [world.id]);
+  // (An event being handled is still pending: only later ones count.)
+  const { rows } = await client.query("SELECT 1 FROM scheduled_events WHERE world_id = $1 AND type = 'research_tithe' AND status = 'pending' AND due_at > $2", [world.id, at]);
   if (rows.length) return;
   if (!(await listMembers(client, world.id)).some((m) => m.researchShare > 0)) return;
   const every = (data.research.share.everyHours * 3_600_000) / world.speed;

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs><radialGradient id="g2645" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#a08f6a" stop-opacity="0.9"/><stop offset="0.75" stop-color="#7a6a4b" stop-opacity="0.7"/><stop offset="1" stop-color="#7a6a4b" stop-opacity="0"/></radialGradient><radialGradient id="g2646" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000000" stop-opacity="0.4"/><stop offset="1" stop-color="#000000" stop-opacity="0"/></radialGradient><linearGradient id="g2647" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8c6640"/><stop offset="1" stop-color="#594027"/></linearGradient><linearGradient id="g2648" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b78d5e"/><stop offset="1" stop-color="#8c6640"/></linearGradient><linearGradient id="g2649" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#c9714f"/><stop offset="0.55" stop-color="#9a4733"/><stop offset="1" stop-color="#5e281c"/></linearGradient><linearGradient id="g2650" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9614a"/><stop offset="1" stop-color="#6e2a1f"/></linearGradient></defs>
+  <ellipse cx="64" cy="104" rx="58" ry="19" fill="url(#g2645)" stroke="none" stroke-width="0" opacity="1"/>
+  <ellipse cx="56.5" cy="107" rx="37.1" ry="7.9" fill="url(#g2646)" stroke="none" stroke-width="0" opacity="1"/>
+  <polygon points="68.8,108 89.7,98.6 89.7,74.9 68.8,84.2" fill="url(#g2647)" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/>
+  <polygon points="19.2,108 19.2,84.2 44,58.4 68.8,84.2 68.8,108" fill="url(#g2648)" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/>
+  <polygon points="43.1,55.4 64,46 92.7,77.8 71.8,87.2" fill="url(#g2649)" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/>
+  <path d="M16.2,87.2 L43.1,55.4 L71.8,87.2" fill="none" stroke="#9a4733" stroke-width="3.9744000000000006" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+  <rect x="38" y="93.3" width="11.9" height="14.7" rx="0" fill="#3a2a1c" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/>
+  <rect x="53.4" y="90.9" width="7" height="5.7" rx="0" fill="#f3c46a" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="0.9"/>
+  <line x1="19.2" y1="108" x2="89.7" y2="98.6" stroke="#1d1813" stroke-width="1.2" stroke-linecap="round" opacity="0.35"/>
+  <line x1="78" y1="116" x2="78" y2="74" stroke="#6e4b2c" stroke-width="2.4" stroke-linecap="round" opacity="1"/>
+  <polygon points="78,70 75,78 81,78" fill="#d9dee4" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/>
+  <line x1="85" y1="116" x2="85" y2="74" stroke="#6e4b2c" stroke-width="2.4" stroke-linecap="round" opacity="1"/>
+  <polygon points="85,70 82,78 88,78" fill="#d9dee4" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/>
+  <line x1="92" y1="116" x2="92" y2="74" stroke="#6e4b2c" stroke-width="2.4" stroke-linecap="round" opacity="1"/>
+  <polygon points="92,70 89,78 95,78" fill="#d9dee4" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/>
+  <line x1="99" y1="116" x2="99" y2="74" stroke="#6e4b2c" stroke-width="2.4" stroke-linecap="round" opacity="1"/>
+  <polygon points="99,70 96,78 102,78" fill="#d9dee4" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/>
+  <line x1="106" y1="116" x2="106" y2="74" stroke="#6e4b2c" stroke-width="2.4" stroke-linecap="round" opacity="1"/>
+  <polygon points="106,70 103,78 109,78" fill="#d9dee4" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/>
+  <line x1="113" y1="116" x2="113" y2="74" stroke="#6e4b2c" stroke-width="2.4" stroke-linecap="round" opacity="1"/>
+  <polygon points="113,70 110,78 116,78" fill="#d9dee4" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/>
+  <rect x="19" y="59" width="22" height="22" rx="3" fill="url(#g2650)" stroke="none" stroke-width="0" stroke-linejoin="round" opacity="1"/>
+  <line x1="23" y1="77" x2="37" y2="63" stroke="#f4ead2" stroke-width="2.5" stroke-linecap="round" opacity="1"/>
+  <line x1="37" y1="77" x2="23" y2="63" stroke="#f4ead2" stroke-width="2.5" stroke-linecap="round" opacity="1"/>
+</svg>

@@ -31,6 +31,9 @@ export interface RoundLog {
   // round, and the engines the ballistae smashed (also in attackerLosses).
   wallLeft?: number;
   breach?: boolean;
+  // Field engines (walls.json fieldEngines): the rough engines the besieger
+  // built this round, or has working, and how many stood aside for them.
+  engines?: { built: number; aside: number };
   // A siege's last round run out: the enemy's walls fell and a field battle
   // followed with those left (sim/raids.ts raidBattle).
   wallsFell?: boolean;
@@ -78,6 +81,9 @@ export interface BattleSetup {
   // The walls (and the level of the moat before them) and what is left of them.
   wall?: { level: number; integrity: number; max: number; moat?: number };
   siege?: { engine: string; count: number; readyAt: string };
+  // Rough engines the horde built at the walls in its first assault round
+  // (walls.json fieldEngines), and that round.
+  fieldEngines?: { count: number; round: number };
   // Rounds shot while the horde built its engines: they don't count
   // against the battle's length.
   volleys?: number;

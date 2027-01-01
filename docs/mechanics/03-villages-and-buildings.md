@@ -104,6 +104,7 @@ Costs are wood / stone / grain / iron at level 1, then ×growth each level.
 | Barracks | 10 | 180/144/72/72 | ×1.48 | Trains infantry; faster each level; higher levels open stronger troops; +10 army slots a level |
 | Shooting Range | 10 | 204/108/72/60 | ×1.48 | Trains archers, skirmishers, throwers and engines; +10 army slots a level |
 | Stables | 10 | 192/120/144/84 | ×1.48 | Trains riders and military caravans; +10 army slots a level |
+| Garrison Hall | 5 | 360/300/240/200 | ×1.7 | Keeps militia (3–250) and modules with levels of their own: defenders and local strength ([page 21](21-garrison.md)) |
 | Mercenary Camp | 10 | 200/110/160/130 | ×1.48 | Trains mercenaries, a new kind every 2 levels; no army slots ([page 5](05-units-and-training.md#mercenaries-mercenary-camp)) |
 | Scout Lodge | 10 | 120/96/48/24 | ×1.48 | Trains scouts, pathfinders, assassins |
 | Hospital | 10 | 216/192/144/48 | ×1.48 | 5% a level of a garrison's fallen get up again when it holds its village; trains the Shaman |

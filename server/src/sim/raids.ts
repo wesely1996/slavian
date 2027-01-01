@@ -2,6 +2,7 @@
 // edge on a front's side, fights `depth` field battles in the enemy's lands
 // and then besieges the front's stronghold, carrying home what it takes.
 import { gateRingLevel } from './edgeWalls.js';
+import { armyEnginesNeeded, fieldEngineCount, setAside } from './walls.js';
 import type { GameData, Stance, TerrainId } from '../data/index.js';
 import { linesFor, linesLog, type LineSetup, type LineState, type Move, type SideId } from './lines.js';
 import { battleOutcome, battleRng, broken, forcePower, routLosses, enemyStats, NO_AFFLICTIONS, resolveRound, subtractUnits, total, type Champion, type UnitStats } from './battle.js';
@@ -99,6 +100,9 @@ export interface RaidRound {
   attackerLeft: number;
   defenderLeft: number;
   wallsFell?: boolean;
+  // Field engines built (round 1) or crewed (after) at the walls, and how
+  // many of the army stood aside for them (walls.json fieldEngines).
+  engines?: { built: number; aside: number };
   // The side that broke in a field battle, and what it lost as it fled
   // (battle.json rout), on top of the round's losses.
   rout?: { side: SideId; lost: Units };
@@ -150,7 +154,15 @@ export function raidBattle(
   let breach = 0;
   for (const [unit, n] of Object.entries(input.army)) breach += (data.units.units[unit]?.breach ?? 0) * n;
   const sheltered = input.stage.stronghold || (input.wallDefense ?? 0) > 0;
-  const wallsUp = 1 + (input.stage.stronghold ? rules.stronghold.walls : (input.wallDefense ?? 0)) * Math.max(0, 1 - breach);
+  const wallDefense = input.stage.stronghold ? rules.stronghold.walls : (input.wallDefense ?? 0);
+  // Short of the rams to break in, the army builds rough engines in its
+  // first round at the walls; their crews stand aside after (walls.json
+  // fieldEngines). Recruited engines need none.
+  const isEngine = (unit: string) => data.units.units[unit]?.engine === true;
+  const fighters = Object.entries(input.army).reduce((n, [unit, count]) => n + ((data.units.units[unit]?.attack ?? 0) > 0 && !isEngine(unit) ? count : 0), 0);
+  const engines = sheltered ? fieldEngineCount(data, fighters, armyEnginesNeeded(data, breach)) : 0;
+  const wallsUp = 1 + wallDefense * Math.max(0, 1 - breach);
+  const wallsEngined = 1 + wallDefense * Math.max(0, 1 - breach - engines * data.walls.fieldEngines.breach);
   const led = input.enemyFactors ?? { attack: 1, defense: 1 };
   const base = enemyStats(data, input.front);
   // The deeper, the tougher.
@@ -172,7 +184,7 @@ export function raidBattle(
   type End = 'won' | 'lost' | 'rounds' | 'enemyBroke' | 'armyBroke';
   let enemyStatsNow: (unit: string) => UnitStats = base;
   const fight = (sheltered: boolean, first: number): End => {
-    const walls = sheltered ? wallsUp : 1;
+    let walls = sheltered ? wallsUp : 1;
     const enemyStatsAt = (unit: string): UnitStats => {
       const s = base(unit);
       return { ...s, attack: s.attack * (field?.enemy.attack ?? 1) * tough * led.attack, defense: s.defense * (field?.enemy.defense ?? 1) * walls * tough * led.defense };
@@ -186,9 +198,15 @@ export function raidBattle(
     const lines = input.lines ? { ...input.lines, still: sheltered, ...(first > 1 ? { noOpening: true } : {}) } : undefined;
     for (let n = 1; n <= data.battle.maxRounds; n++) {
       const round = first + n - 1;
+      // Building the engines the first round, crewing them after, while
+      // the walls stand: those men don't fight (and aren't struck).
+      const building = sheltered && engines > 0 && round === 1;
+      const aside = sheltered && engines > 0 ? engines * (building ? data.walls.fieldEngines.builders : data.walls.fieldEngines.crew) : 0;
+      const { fighting } = setAside(armyNow, aside, isEngine);
+      if (sheltered && engines > 0 && !building) walls = wallsEngined;
       const result = resolveRound(
         data,
-        { units: armyNow, stance: input.armyStance, stats: armyStatsAt, home: false, champions },
+        { units: fighting, stance: input.armyStance, stats: armyStatsAt, home: false, champions },
         { units: enemyNow, stance: enemyStance, stats: enemyStatsAt, home: sheltered },
         battleRng(input.seed, input.id + 0x30000, round),
         afflictions,
@@ -202,7 +220,15 @@ export function raidBattle(
       champions = champions.filter((c) => !fallen.includes(c.id));
       armyNow = subtractUnits(armyNow, result.attackerLosses);
       enemyNow = subtractUnits(enemyNow, result.defenderLosses);
-      rounds.push({ ...linesLog(result.lines), round, attackerLosses: result.attackerLosses, defenderLosses: result.defenderLosses, attackerLeft: total(armyNow), defenderLeft: total(enemyNow) });
+      rounds.push({
+        ...linesLog(result.lines),
+        round,
+        attackerLosses: result.attackerLosses,
+        defenderLosses: result.defenderLosses,
+        attackerLeft: total(armyNow),
+        defenderLeft: total(enemyNow),
+        ...(aside > 0 ? { engines: { built: building ? engines : 0, aside } } : {}),
+      });
       const outcome = battleOutcome(data, {
         round: n,
         attackerStance: input.armyStance,

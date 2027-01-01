@@ -1693,7 +1693,8 @@ func _train_tab(village: Dictionary) -> void:
 
 	var queue_full := training.size() >= limit
 	var max_batch := int(Game.data.units.maxBatch)
-	var allowed := units.keys().filter(func(unit: String) -> bool: return ClanText.allowed(units[unit], village.get("bonuses", {})))
+	# The Garrison's militia are kept, never trained.
+	var allowed := units.keys().filter(func(unit: String) -> bool: return ClanText.allowed(units[unit], village.get("bonuses", {})) and not units[unit].get("defender", false))
 	# One training building's troops at a time, picked from those built.
 	var buildings := []
 	for unit in allowed:
